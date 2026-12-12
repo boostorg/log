@@ -100,6 +100,7 @@ set(boost_log_common_public_defines
     # and we don't implement name mangling for the library file anyway.
     # Ususally the parent CMakeLists.txt file should already have globally defined BOOST_ALL_NO_LIB
     BOOST_LOG_NO_LIB
+    BOOST_LOG_SETUP_NO_LIB
 )
 
 set(boost_log_common_private_defines
