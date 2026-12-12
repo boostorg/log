@@ -94,34 +94,30 @@ endif()
 
 unset(CMAKE_REQUIRED_INCLUDES)
 
-set(boost_log_common_public_defines
-    # NOTE:
-    # We deactivate autolinking, because cmake based builds don't need it
-    # and we don't implement name mangling for the library file anyway.
-    # Ususally the parent CMakeLists.txt file should already have globally defined BOOST_ALL_NO_LIB
-    BOOST_LOG_NO_LIB
-)
-
 set(boost_log_common_private_defines
     __STDC_CONSTANT_MACROS
     BOOST_SPIRIT_USE_PHOENIX_V3=1
     BOOST_THREAD_DONT_USE_CHRONO=1 # Don't introduce false dependency on Boost.Chrono
 )
 
-set(boost_log_private_defines
-    BOOST_LOG_BUILDING_THE_LIB
-)
+set(boost_log_private_defines BOOST_LOG_BUILDING_THE_LIB)
+set(boost_log_setup_private_defines BOOST_LOG_SETUP_BUILDING_THE_LIB)
 
-set(boost_log_setup_private_defines
-    BOOST_LOG_SETUP_BUILDING_THE_LIB
-)
+# NOTE:
+# We deactivate autolinking, because cmake based builds don't need it
+# and we don't implement name mangling for the library file anyway.
+# Ususally the parent CMakeLists.txt file should already have globally defined BOOST_ALL_NO_LIB
+set(boost_log_public_defines BOOST_LOG_NO_LIB)
+set(boost_log_setup_public_defines BOOST_LOG_SETUP_NO_LIB)
 
 if (BUILD_SHARED_LIBS)
-    list(APPEND boost_log_common_public_defines BOOST_LOG_DYN_LINK)
+    list(APPEND boost_log_public_defines BOOST_LOG_DYN_LINK)
     list(APPEND boost_log_private_defines BOOST_LOG_DLL)
+    list(APPEND boost_log_setup_public_defines BOOST_LOG_SETUP_DYN_LINK)
     list(APPEND boost_log_setup_private_defines BOOST_LOG_SETUP_DLL)
 else()
-    list(APPEND boost_log_common_public_defines BOOST_LOG_STATIC_LINK)
+    list(APPEND boost_log_public_defines BOOST_LOG_STATIC_LINK)
+    list(APPEND boost_log_setup_public_defines BOOST_LOG_SETUP_STATIC_LINK)
 endif()
 
 if (BOOST_LOG_WITHOUT_ASIO)
@@ -659,6 +655,7 @@ if (NOT BOOST_LOG_WITHOUT_SETTINGS_PARSERS)
     target_compile_definitions(boost_log_setup
         PUBLIC
             ${boost_log_common_public_defines}
+            ${boost_log_setup_public_defines}
         PRIVATE
             ${boost_log_common_private_defines}
             ${boost_log_setup_private_defines}
