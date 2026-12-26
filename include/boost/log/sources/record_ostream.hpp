@@ -19,18 +19,15 @@
 #include <string>
 #include <iosfwd>
 #include <ostream>
+#include <utility>
 #include <boost/assert.hpp>
-#include <boost/move/core.hpp>
-#include <boost/move/utility_core.hpp>
 #include <boost/type_traits/is_enum.hpp>
 #include <boost/type_traits/is_scalar.hpp>
 #include <boost/type_traits/remove_cv.hpp>
 #include <boost/core/addressof.hpp>
 #include <boost/core/enable_if.hpp>
-#include <boost/core/explicit_operator_bool.hpp>
 #include <boost/core/uncaught_exceptions.hpp>
 #include <boost/log/detail/config.hpp>
-#include <boost/log/detail/native_typeof.hpp>
 #include <boost/log/core/record.hpp>
 #include <boost/log/utility/unique_identifier_name.hpp>
 #include <boost/log/utility/formatting_ostream.hpp>
@@ -82,20 +79,21 @@ template< typename CharT >
 class basic_record_ostream :
     public basic_formatting_ostream< CharT >
 {
+private:
     //! Self type
-    typedef basic_record_ostream< CharT > this_type;
+    using this_type = basic_record_ostream< CharT >;
     //! Base stream class
-    typedef basic_formatting_ostream< CharT > base_type;
+    using base_type = basic_formatting_ostream< CharT >;
 
 public:
     //! Character type
-    typedef CharT char_type;
+    using char_type = CharT;
     //! String type to be used as a message text holder
-    typedef std::basic_string< char_type > string_type;
+    using string_type = std::basic_string< char_type >;
     //! Stream type
-    typedef std::basic_ostream< char_type > stream_type;
+    using stream_type = std::basic_ostream< char_type >;
     //! Character traits
-    typedef typename base_type::traits_type traits_type;
+    using traits_type = typename base_type::traits_type;
 
 private:
     //! Log record
@@ -108,7 +106,7 @@ public:
      *
      * \post <tt>!*this == true</tt>
      */
-    basic_record_ostream() BOOST_NOEXCEPT : m_record(NULL) {}
+    basic_record_ostream() noexcept : m_record(nullptr) {}
 
     /*!
      * Constructor from a record object. Attaches to the provided record.
@@ -127,26 +125,33 @@ public:
     /*!
      * Destructor. Destroys the record, releases any sinks and attribute values that were involved in processing this record.
      */
-    ~basic_record_ostream() BOOST_NOEXCEPT
+    ~basic_record_ostream() noexcept
     {
         detach_from_record();
     }
 
+    //  Copy and assignment are closed
+    basic_record_ostream(basic_record_ostream const&) = delete;
+    basic_record_ostream& operator= (basic_record_ostream const&) = delete;
+
     /*!
-     * Conversion to an unspecified boolean type
+     * Checks if the stream is valid.
      *
      * \return \c true, if stream is valid and ready for formatting, \c false, if the stream is not valid. The latter also applies to
      *         the case when the stream is not attached to a log record.
      */
-    BOOST_EXPLICIT_OPERATOR_BOOL_NOEXCEPT()
+    explicit operator bool () const noexcept
+    {
+        return !this->operator! ();
+    }
 
     /*!
-     * Inverted conversion to an unspecified boolean type
+     * Checks if the stream is invalid.
      *
      * \return \c false, if stream is valid and ready for formatting, \c true, if the stream is not valid. The latter also applies to
      *         the case when the stream is not attached to a log record.
      */
-    bool operator! () const BOOST_NOEXCEPT
+    bool operator! () const noexcept
     {
         return (!m_record || base_type::fail());
     }
@@ -158,7 +163,7 @@ public:
      */
     record& get_record()
     {
-        BOOST_ASSERT(m_record != NULL);
+        BOOST_ASSERT(m_record != nullptr);
         this->flush();
         return *m_record;
     }
@@ -170,7 +175,7 @@ public:
      */
     record const& get_record() const
     {
-        BOOST_ASSERT(m_record != NULL);
+        BOOST_ASSERT(m_record != nullptr);
         const_cast< this_type* >(this)->flush();
         return *m_record;
     }
@@ -190,7 +195,7 @@ public:
     }
 
     //! The function resets the stream into a detached (default initialized) state
-    BOOST_LOG_API void detach_from_record() BOOST_NOEXCEPT;
+    BOOST_LOG_API void detach_from_record() noexcept;
 
     basic_record_ostream& operator<< (typename base_type::ios_base_manip manip)
     {
@@ -234,7 +239,6 @@ public:
     }
 #endif
 #if !defined(BOOST_LOG_NO_CXX11_CODECVT_FACETS)
-#if !defined(BOOST_NO_CXX11_CHAR16_T)
     basic_record_ostream& operator<< (char16_t c)
     {
         static_cast< base_type& >(*this) << c;
@@ -245,8 +249,6 @@ public:
         static_cast< base_type& >(*this) << p;
         return *this;
     }
-#endif
-#if !defined(BOOST_NO_CXX11_CHAR32_T)
     basic_record_ostream& operator<< (char32_t c)
     {
         static_cast< base_type& >(*this) << c;
@@ -257,7 +259,6 @@ public:
         static_cast< base_type& >(*this) << p;
         return *this;
     }
-#endif
 #endif
 
     basic_record_ostream& operator<< (bool value)
@@ -305,7 +306,6 @@ public:
         static_cast< base_type& >(*this) << value;
         return *this;
     }
-#if !defined(BOOST_NO_LONG_LONG)
     basic_record_ostream& operator<< (long long value)
     {
         static_cast< base_type& >(*this) << value;
@@ -316,7 +316,6 @@ public:
         static_cast< base_type& >(*this) << value;
         return *this;
     }
-#endif
 
     basic_record_ostream& operator<< (float value)
     {
@@ -343,18 +342,14 @@ public:
 private:
     //! The function initializes the stream and the stream buffer
     BOOST_LOG_API void init_stream();
-
-    //  Copy and assignment are closed
-    BOOST_DELETED_FUNCTION(basic_record_ostream(basic_record_ostream const&))
-    BOOST_DELETED_FUNCTION(basic_record_ostream& operator= (basic_record_ostream const&))
 };
 
 
 #ifdef BOOST_LOG_USE_CHAR
-typedef basic_record_ostream< char > record_ostream;        //!< Convenience typedef for narrow-character logging
+using record_ostream = basic_record_ostream< char >;        //!< Convenience typedef for narrow-character logging
 #endif
 #ifdef BOOST_LOG_USE_WCHAR_T
-typedef basic_record_ostream< wchar_t > wrecord_ostream;    //!< Convenience typedef for wide-character logging
+using wrecord_ostream = basic_record_ostream< wchar_t >;    //!< Convenience typedef for wide-character logging
 #endif
 
 // Implementation note: these operators below should be the least attractive for the compiler
@@ -370,7 +365,7 @@ template< typename StreamT, typename T >
 inline typename boost::log::aux::enable_record_ostream_generic_operator< StreamT, T, true, StreamT& >::type
 operator<< (StreamT& strm, T value)
 {
-    typedef basic_formatting_ostream< typename StreamT::char_type > formatting_ostream_type;
+    using formatting_ostream_type = basic_formatting_ostream< typename StreamT::char_type >;
     static_cast< formatting_ostream_type& >(strm) << value;
     return strm;
 }
@@ -379,7 +374,7 @@ template< typename StreamT, typename T >
 inline typename boost::log::aux::enable_record_ostream_generic_operator< StreamT, T, false, StreamT& >::type
 operator<< (StreamT& strm, T const& value)
 {
-    typedef basic_formatting_ostream< typename StreamT::char_type > formatting_ostream_type;
+    using formatting_ostream_type = basic_formatting_ostream< typename StreamT::char_type >;
     static_cast< formatting_ostream_type& >(strm) << value;
     return strm;
 }
@@ -388,18 +383,17 @@ template< typename StreamT, typename T >
 inline typename boost::log::aux::enable_record_ostream_generic_operator< StreamT, T, false, StreamT& >::type
 operator<< (StreamT& strm, T& value)
 {
-    typedef basic_formatting_ostream< typename StreamT::char_type > formatting_ostream_type;
+    using formatting_ostream_type = basic_formatting_ostream< typename StreamT::char_type >;
     static_cast< formatting_ostream_type& >(strm) << value;
     return strm;
 }
 
-#if !defined(BOOST_NO_CXX11_RVALUE_REFERENCES)
 
 template< typename StreamT, typename T >
 inline typename boost::log::aux::enable_record_ostream_generic_operator< StreamT, T, true, StreamT& >::type
 operator<< (StreamT&& strm, T value)
 {
-    typedef basic_formatting_ostream< typename StreamT::char_type > formatting_ostream_type;
+    using formatting_ostream_type = basic_formatting_ostream< typename StreamT::char_type >;
     static_cast< formatting_ostream_type& >(strm) << value;
     return strm;
 }
@@ -408,7 +402,7 @@ template< typename StreamT, typename T >
 inline typename boost::log::aux::enable_record_ostream_generic_operator< StreamT, T, false, StreamT& >::type
 operator<< (StreamT&& strm, T const& value)
 {
-    typedef basic_formatting_ostream< typename StreamT::char_type > formatting_ostream_type;
+    using formatting_ostream_type = basic_formatting_ostream< typename StreamT::char_type >;
     static_cast< formatting_ostream_type& >(strm) << value;
     return strm;
 }
@@ -417,12 +411,11 @@ template< typename StreamT, typename T >
 inline typename boost::log::aux::enable_record_ostream_generic_operator< StreamT, T, false, StreamT& >::type
 operator<< (StreamT&& strm, T& value)
 {
-    typedef basic_formatting_ostream< typename StreamT::char_type > formatting_ostream_type;
+    using formatting_ostream_type = basic_formatting_ostream< typename StreamT::char_type >;
     static_cast< formatting_ostream_type& >(strm) << value;
     return strm;
 }
 
-#endif // !defined(BOOST_NO_CXX11_RVALUE_REFERENCES)
 
 namespace aux {
 
@@ -431,7 +424,7 @@ template< typename CharT >
 struct stream_provider
 {
     //! Character type
-    typedef CharT char_type;
+    using char_type = CharT;
 
     //! Formatting stream compound
     struct stream_compound
@@ -442,18 +435,18 @@ struct stream_provider
         basic_record_ostream< char_type > stream;
 
         //! Initializing constructor
-        explicit stream_compound(record& rec) : next(NULL), stream(rec) {}
+        explicit stream_compound(record& rec) : next(nullptr), stream(rec) {}
     };
+
+    //  Non-constructible, non-copyable, non-assignable
+    stream_provider() = delete;
+    stream_provider(stream_provider const&) = delete;
+    stream_provider& operator= (stream_provider const&) = delete;
 
     //! The method returns an allocated stream compound
     BOOST_LOG_API static stream_compound* allocate_compound(record& rec);
     //! The method releases a compound
-    BOOST_LOG_API static void release_compound(stream_compound* compound) BOOST_NOEXCEPT;
-
-    //  Non-constructible, non-copyable, non-assignable
-    BOOST_DELETED_FUNCTION(stream_provider())
-    BOOST_DELETED_FUNCTION(stream_provider(stream_provider const&))
-    BOOST_DELETED_FUNCTION(stream_provider& operator= (stream_provider const&))
+    BOOST_LOG_API static void release_compound(stream_compound* compound) noexcept;
 };
 
 
@@ -469,17 +462,15 @@ struct stream_provider
 template< typename LoggerT >
 class record_pump
 {
-    BOOST_MOVABLE_BUT_NOT_COPYABLE(record_pump)
-
 private:
     //! Logger type
-    typedef LoggerT logger_type;
+    using logger_type = LoggerT;
     //! Character type
-    typedef typename logger_type::char_type char_type;
+    using char_type = typename logger_type::char_type;
     //! Stream compound provider
-    typedef stream_provider< char_type > stream_provider_type;
+    using stream_provider_type = stream_provider< char_type >;
     //! Stream compound type
-    typedef typename stream_provider_type::stream_compound stream_compound;
+    using stream_compound = typename stream_provider_type::stream_compound;
 
     //! Stream compound release guard
     class auto_release;
@@ -489,8 +480,8 @@ private:
         stream_compound* m_pCompound;
 
     public:
-        explicit auto_release(stream_compound* p) BOOST_NOEXCEPT : m_pCompound(p) {}
-        ~auto_release() BOOST_NOEXCEPT { stream_provider_type::release_compound(m_pCompound); }
+        explicit auto_release(stream_compound* p) noexcept : m_pCompound(p) {}
+        ~auto_release() noexcept { stream_provider_type::release_compound(m_pCompound); }
     };
 
 protected:
@@ -510,7 +501,7 @@ public:
     {
     }
     //! Move constructor
-    record_pump(BOOST_RV_REF(record_pump) that) BOOST_NOEXCEPT :
+    record_pump(record_pump&& that) noexcept :
         m_pLogger(that.m_pLogger),
         m_pStreamCompound(that.m_pStreamCompound),
         m_ExceptionCount(that.m_ExceptionCount)
@@ -519,19 +510,22 @@ public:
         that.m_pStreamCompound = 0;
     }
     //! Destructor. Pushes the composed message to log.
-    ~record_pump() BOOST_NOEXCEPT_IF(false)
+    ~record_pump() noexcept(false)
     {
         if (m_pLogger)
         {
             auto_release cleanup(m_pStreamCompound); // destructor doesn't throw
             // Only push the record if no exception has been thrown in the streaming expression (if possible)
             if (m_ExceptionCount >= boost::core::uncaught_exceptions())
-                m_pLogger->push_record(boost::move(m_pStreamCompound->stream.get_record()));
+                m_pLogger->push_record(std::move(m_pStreamCompound->stream.get_record()));
         }
     }
 
+    record_pump(record_pump const&) = delete;
+    record_pump& operator= (record_pump const&) = delete;
+
     //! Returns the stream to be used for message text formatting
-    basic_record_ostream< char_type >& stream() const BOOST_NOEXCEPT
+    basic_record_ostream< char_type >& stream() const noexcept
     {
         BOOST_ASSERT(m_pStreamCompound != 0);
         return m_pStreamCompound->stream;

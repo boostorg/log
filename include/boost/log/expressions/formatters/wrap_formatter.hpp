@@ -16,8 +16,6 @@
 #define BOOST_LOG_EXPRESSIONS_FORMATTERS_WRAP_FORMATTER_HPP_INCLUDED_
 
 #include <string>
-#include <boost/move/core.hpp>
-#include <boost/move/utility_core.hpp>
 #include <boost/mpl/has_xxx.hpp>
 #include <boost/phoenix/core/actor.hpp>
 #include <boost/phoenix/core/terminal_fwd.hpp>
@@ -50,16 +48,16 @@ class wrapped_formatter_output_terminal
 {
 private:
     //! Self type
-    typedef wrapped_formatter_output_terminal< LeftT, FunT > this_type;
+    using this_type = wrapped_formatter_output_terminal< LeftT, FunT >;
 
 public:
 #ifndef BOOST_LOG_DOXYGEN_PASS
     //! Internal typedef for type categorization
-    typedef void _is_boost_log_terminal;
+    using _is_boost_log_terminal = void;
 #endif
 
     //! Wrapped function type
-    typedef FunT function_type;
+    using function_type = FunT;
 
     //! Result type definition
     template< typename >
@@ -68,12 +66,12 @@ public:
     template< typename ThisT, typename ContextT >
     struct result< ThisT(ContextT) >
     {
-        typedef typename remove_cv< typename remove_reference< ContextT >::type >::type context_type;
-        typedef typename phoenix::evaluator::impl<
+        using context_type = typename remove_cv< typename remove_reference< ContextT >::type >::type;
+        using type = typename phoenix::evaluator::impl<
             typename LeftT::proto_base_expr&,
             context_type,
             phoenix::unused
-        >::result_type type;
+        >::result_type;
     };
 
 private:
@@ -96,7 +94,7 @@ public:
     template< typename ContextT >
     typename result< this_type(ContextT const&) >::type operator() (ContextT const& ctx)
     {
-        typedef typename result< this_type(ContextT const&) >::type result_type;
+        using result_type = typename result< this_type(ContextT const&) >::type;
         result_type strm = phoenix::eval(m_left, ctx);
         m_fun(fusion::at_c< 0 >(phoenix::env(ctx).args()), strm);
         return strm;
@@ -106,13 +104,11 @@ public:
     template< typename ContextT >
     typename result< const this_type(ContextT const&) >::type operator() (ContextT const& ctx) const
     {
-        typedef typename result< const this_type(ContextT const&) >::type result_type;
+        using result_type = typename result< const this_type(ContextT const&) >::type;
         result_type strm = phoenix::eval(m_left, ctx);
         m_fun(fusion::at_c< 0 >(phoenix::env(ctx).args()), strm);
         return strm;
     }
-
-    BOOST_DELETED_FUNCTION(wrapped_formatter_output_terminal())
 };
 
 BOOST_MPL_HAS_XXX_TRAIT_NAMED_DEF(has_char_type, char_type, false)
@@ -126,27 +122,27 @@ template<
 struct default_char_type
 {
     // Use this char type if all detection fails
-    typedef char type;
+    using type = char;
 };
 
 template< typename FunT, bool HasSecondArgumentV, bool HasArg2V >
 struct default_char_type< FunT, true, HasSecondArgumentV, HasArg2V >
 {
-    typedef typename FunT::char_type type;
+    using type = typename FunT::char_type;
 };
 
 template< typename FunT, bool HasArg2V >
 struct default_char_type< FunT, false, true, HasArg2V >
 {
-    typedef typename remove_cv< typename remove_reference< typename FunT::second_argument_type >::type >::type argument_type;
-    typedef typename argument_type::char_type type;
+    using argument_type = typename remove_cv< typename remove_reference< typename FunT::second_argument_type >::type >::type;
+    using type = typename argument_type::char_type;
 };
 
 template< typename FunT >
 struct default_char_type< FunT, false, false, true >
 {
-    typedef typename remove_cv< typename remove_reference< typename FunT::arg2_type >::type >::type argument_type;
-    typedef typename argument_type::char_type type;
+    using argument_type = typename remove_cv< typename remove_reference< typename FunT::arg2_type >::type >::type;
+    using type = typename argument_type::char_type;
 };
 
 } // namespace aux
@@ -160,20 +156,20 @@ class wrapped_formatter_terminal
 public:
 #ifndef BOOST_LOG_DOXYGEN_PASS
     //! Internal typedef for type categorization
-    typedef void _is_boost_log_terminal;
+    using _is_boost_log_terminal = void;
 #endif
 
     //! Character type
-    typedef CharT char_type;
+    using char_type = CharT;
     //! String type
-    typedef std::basic_string< char_type > string_type;
+    using string_type = std::basic_string< char_type >;
     //! Formatting stream type
-    typedef basic_formatting_ostream< char_type > stream_type;
+    using stream_type = basic_formatting_ostream< char_type >;
     //! Wrapped function type
-    typedef FunT function_type;
+    using function_type = FunT;
 
     //! Formatter result type
-    typedef string_type result_type;
+    using result_type = string_type;
 
 private:
     //! Wrapped function
@@ -203,7 +199,7 @@ public:
         stream_type strm(str);
         m_fun(fusion::at_c< 0 >(phoenix::env(ctx).args()), strm);
         strm.flush();
-        return BOOST_LOG_NRVO_RESULT(str);
+        return str;
     }
 
     //! Invokation operator
@@ -214,7 +210,7 @@ public:
         stream_type strm(str);
         m_fun(fusion::at_c< 0 >(phoenix::env(ctx).args()), strm);
         strm.flush();
-        return BOOST_LOG_NRVO_RESULT(str);
+        return str;
     }
 };
 
@@ -227,14 +223,14 @@ class wrapped_formatter_actor :
 {
 public:
     //! Character type
-    typedef CharT char_type;
+    using char_type = CharT;
     //! Wrapped function type
-    typedef FunT function_type;
+    using function_type = FunT;
     //! Base terminal type
-    typedef wrapped_formatter_terminal< function_type, char_type > terminal_type;
+    using terminal_type = wrapped_formatter_terminal< function_type, char_type >;
 
     //! Base actor type
-    typedef ActorT< terminal_type > base_type;
+    using base_type = ActorT< terminal_type >;
 
 public:
     //! Initializing constructor
@@ -258,7 +254,7 @@ public:
     BOOST_FORCEINLINE phoenix::actor< aux::wrapped_formatter_output_terminal< phoenix::actor< LeftExprT >, FunT > >\
     operator<< (phoenix::actor< LeftExprT > left_ref left, wrapped_formatter_actor< FunT, CharT > right_ref right)\
     {\
-        typedef aux::wrapped_formatter_output_terminal< phoenix::actor< LeftExprT >, FunT > terminal_type;\
+        using terminal_type = aux::wrapped_formatter_output_terminal< phoenix::actor< LeftExprT >, FunT >;\
         phoenix::actor< terminal_type > actor = {{ terminal_type(left, right.get_function()) }};\
         return actor;\
     }
@@ -282,8 +278,8 @@ public:
 template< typename FunT >
 BOOST_FORCEINLINE wrapped_formatter_actor< FunT, typename aux::default_char_type< FunT >::type > wrap_formatter(FunT const& fun)
 {
-    typedef wrapped_formatter_actor< FunT, typename aux::default_char_type< FunT >::type > actor_type;
-    typedef typename actor_type::terminal_type terminal_type;
+    using actor_type = wrapped_formatter_actor< FunT, typename aux::default_char_type< FunT >::type >;
+    using terminal_type = typename actor_type::terminal_type;
     typename actor_type::base_type act = {{ terminal_type(fun) }};
     return actor_type(act);
 }
@@ -301,8 +297,8 @@ BOOST_FORCEINLINE wrapped_formatter_actor< FunT, typename aux::default_char_type
 template< typename CharT, typename FunT >
 BOOST_FORCEINLINE wrapped_formatter_actor< FunT, CharT > wrap_formatter(FunT const& fun)
 {
-    typedef wrapped_formatter_actor< FunT, CharT > actor_type;
-    typedef typename actor_type::terminal_type terminal_type;
+    using actor_type = wrapped_formatter_actor< FunT, CharT >;
+    using terminal_type = typename actor_type::terminal_type;
     typename actor_type::base_type act = {{ terminal_type(fun) }};
     return actor_type(act);
 }

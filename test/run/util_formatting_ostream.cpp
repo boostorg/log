@@ -70,11 +70,11 @@ struct unreferencable_data
 template< typename CharT >
 struct test_impl
 {
-    typedef CharT char_type;
-    typedef test_data< char_type > strings;
-    typedef std::basic_string< char_type > string_type;
-    typedef std::basic_ostringstream< char_type > ostream_type;
-    typedef logging::basic_formatting_ostream< char_type > formatting_ostream_type;
+    using char_type = CharT;
+    using strings = test_data< char_type >;
+    using string_type = std::basic_string< char_type >;
+    using ostream_type = std::basic_ostringstream< char_type >;
+    using formatting_ostream_type = logging::basic_formatting_ostream< char_type >;
 
     template< typename StringT >
     static void width_formatting()
@@ -150,7 +150,6 @@ struct test_impl
         }
     }
 
-#if !defined(BOOST_NO_CXX11_RVALUE_REFERENCES)
     template< typename StringT >
     static void rvalue_stream()
     {
@@ -162,7 +161,6 @@ struct test_impl
 
         BOOST_CHECK(equal_strings(str_fmt, strm_correct.str()));
     }
-#endif
 
     static void output_unreferencable_data()
     {
@@ -178,7 +176,6 @@ struct test_impl
 
             BOOST_CHECK(equal_strings(strm_fmt.str(), strm_correct.str()));
         }
-#if !defined(BOOST_NO_CXX11_RVALUE_REFERENCES)
         {
             string_type str_fmt;
             formatting_ostream_type(str_fmt) << data.m << static_cast< char_type >(' ') << data.n << static_cast< char_type >(' ') << unreferencable_data::x << static_cast< char_type >(' ') << unreferencable_data::y << std::flush;
@@ -188,7 +185,6 @@ struct test_impl
 
             BOOST_CHECK(equal_strings(str_fmt, strm_correct.str()));
         }
-#endif
     }
 };
 
@@ -197,57 +193,55 @@ struct test_impl
 // Test support for width formatting
 BOOST_AUTO_TEST_CASE_TEMPLATE(width_formatting, CharT, char_types)
 {
-    typedef test_impl< CharT > test;
-    test::BOOST_NESTED_TEMPLATE width_formatting< const CharT* >();
-    test::BOOST_NESTED_TEMPLATE width_formatting< typename test::string_type >();
-    test::BOOST_NESTED_TEMPLATE width_formatting< boost::basic_string_view< CharT > >();
+    using test = test_impl< CharT >;
+    test::template width_formatting< const CharT* >();
+    test::template width_formatting< typename test::string_type >();
+    test::template width_formatting< boost::basic_string_view< CharT > >();
 #if !defined(BOOST_NO_CXX17_HDR_STRING_VIEW)
-    test::BOOST_NESTED_TEMPLATE width_formatting< std::basic_string_view< CharT > >();
+    test::template width_formatting< std::basic_string_view< CharT > >();
 #endif
 }
 
 // Test support for filler character setup
 BOOST_AUTO_TEST_CASE_TEMPLATE(fill_formatting, CharT, char_types)
 {
-    typedef test_impl< CharT > test;
-    test::BOOST_NESTED_TEMPLATE fill_formatting< const CharT* >();
-    test::BOOST_NESTED_TEMPLATE fill_formatting< typename test::string_type >();
-    test::BOOST_NESTED_TEMPLATE fill_formatting< boost::basic_string_view< CharT > >();
+    using test = test_impl< CharT >;
+    test::template fill_formatting< const CharT* >();
+    test::template fill_formatting< typename test::string_type >();
+    test::template fill_formatting< boost::basic_string_view< CharT > >();
 #if !defined(BOOST_NO_CXX17_HDR_STRING_VIEW)
-    test::BOOST_NESTED_TEMPLATE fill_formatting< std::basic_string_view< CharT > >();
+    test::template fill_formatting< std::basic_string_view< CharT > >();
 #endif
 }
 
 // Test support for text alignment
 BOOST_AUTO_TEST_CASE_TEMPLATE(alignment, CharT, char_types)
 {
-    typedef test_impl< CharT > test;
-    test::BOOST_NESTED_TEMPLATE alignment< const CharT* >();
-    test::BOOST_NESTED_TEMPLATE alignment< typename test::string_type >();
-    test::BOOST_NESTED_TEMPLATE alignment< boost::basic_string_view< CharT > >();
+    using test = test_impl< CharT >;
+    test::template alignment< const CharT* >();
+    test::template alignment< typename test::string_type >();
+    test::template alignment< boost::basic_string_view< CharT > >();
 #if !defined(BOOST_NO_CXX17_HDR_STRING_VIEW)
-    test::BOOST_NESTED_TEMPLATE alignment< std::basic_string_view< CharT > >();
+    test::template alignment< std::basic_string_view< CharT > >();
 #endif
 }
 
-#if !defined(BOOST_NO_CXX11_RVALUE_REFERENCES)
 // Test support for rvalue stream objects
 BOOST_AUTO_TEST_CASE_TEMPLATE(rvalue_stream, CharT, char_types)
 {
-    typedef test_impl< CharT > test;
-    test::BOOST_NESTED_TEMPLATE rvalue_stream< const CharT* >();
-    test::BOOST_NESTED_TEMPLATE rvalue_stream< typename test::string_type >();
-    test::BOOST_NESTED_TEMPLATE rvalue_stream< boost::basic_string_view< CharT > >();
+    using test = test_impl< CharT >;
+    test::template rvalue_stream< const CharT* >();
+    test::template rvalue_stream< typename test::string_type >();
+    test::template rvalue_stream< boost::basic_string_view< CharT > >();
 #if !defined(BOOST_NO_CXX17_HDR_STRING_VIEW)
-    test::BOOST_NESTED_TEMPLATE rvalue_stream< std::basic_string_view< CharT > >();
+    test::template rvalue_stream< std::basic_string_view< CharT > >();
 #endif
 }
-#endif
 
 // Test output of data to which a reference cannot be bound
 BOOST_AUTO_TEST_CASE_TEMPLATE(output_unreferencable_data, CharT, char_types)
 {
-    typedef test_impl< CharT > test;
+    using test = test_impl< CharT >;
     test::output_unreferencable_data();
 }
 
@@ -304,10 +298,10 @@ inline std::basic_ostream< CharT, TraitsT >& operator<< (std::basic_ostream< Cha
 // Test operator forwarding
 BOOST_AUTO_TEST_CASE_TEMPLATE(operator_forwarding, CharT, char_types)
 {
-    typedef CharT char_type;
-    typedef std::basic_string< char_type > string_type;
-    typedef std::basic_ostringstream< char_type > ostream_type;
-    typedef logging::basic_formatting_ostream< char_type > formatting_ostream_type;
+    using char_type = CharT;
+    using string_type = std::basic_string< char_type >;
+    using ostream_type = std::basic_ostringstream< char_type >;
+    using formatting_ostream_type = logging::basic_formatting_ostream< char_type >;
 
     string_type str_fmt;
     formatting_ostream_type strm_fmt(str_fmt);
@@ -353,13 +347,7 @@ inline logging::basic_formatting_ostream< CharT, TraitsT, AllocatorT >& operator
 
 class D {};
 template< typename CharT, typename TraitsT, typename AllocatorT >
-inline logging::basic_formatting_ostream< CharT, TraitsT, AllocatorT >& operator<< (logging::basic_formatting_ostream< CharT, TraitsT, AllocatorT >& strm,
-#if !defined(BOOST_NO_CXX11_RVALUE_REFERENCES)
-    D&&
-#else
-    D const&
-#endif
-    )
+inline logging::basic_formatting_ostream< CharT, TraitsT, AllocatorT >& operator<< (logging::basic_formatting_ostream< CharT, TraitsT, AllocatorT >& strm, D&&)
 {
     strm << "D";
     return strm;
@@ -378,10 +366,10 @@ inline logging::basic_formatting_ostream< CharT, TraitsT, AllocatorT >& operator
 // Test operator overriding
 BOOST_AUTO_TEST_CASE_TEMPLATE(operator_overriding, CharT, char_types)
 {
-    typedef CharT char_type;
-    typedef std::basic_string< char_type > string_type;
-    typedef std::basic_ostringstream< char_type > ostream_type;
-    typedef logging::basic_formatting_ostream< char_type > formatting_ostream_type;
+    using char_type = CharT;
+    using string_type = std::basic_string< char_type >;
+    using ostream_type = std::basic_ostringstream< char_type >;
+    using formatting_ostream_type = logging::basic_formatting_ostream< char_type >;
 
     string_type str_fmt;
     formatting_ostream_type strm_fmt(str_fmt);

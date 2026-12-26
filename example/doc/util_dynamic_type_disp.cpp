@@ -17,7 +17,7 @@ namespace logging = boost::log;
 // Base interface for the custom opaque value
 struct my_value_base
 {
-    virtual ~my_value_base() {}
+    virtual ~my_value_base() = default;
     virtual bool dispatch(logging::type_dispatcher& dispatcher) const = 0;
 };
 

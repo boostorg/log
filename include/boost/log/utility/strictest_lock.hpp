@@ -19,15 +19,6 @@
 #include <boost/type_traits/integral_constant.hpp>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/detail/locks.hpp>
-#if defined(BOOST_NO_CXX11_VARIADIC_TEMPLATES)
-#include <boost/preprocessor/cat.hpp>
-#include <boost/preprocessor/arithmetic/sub.hpp>
-#include <boost/preprocessor/arithmetic/inc.hpp>
-#include <boost/preprocessor/arithmetic/dec.hpp>
-#include <boost/preprocessor/repetition/enum_trailing.hpp>
-#include <boost/preprocessor/repetition/enum_params_with_a_default.hpp>
-#include <boost/log/detail/pp_identity.hpp>
-#endif
 #if defined(BOOST_LOG_BROKEN_CONSTANT_EXPRESSIONS)
 #include <boost/mpl/less.hpp>
 #endif
@@ -37,18 +28,6 @@
 #pragma once
 #endif
 
-#if defined(BOOST_NO_CXX11_VARIADIC_TEMPLATES)
-#if !defined(BOOST_LOG_STRICTEST_LOCK_LIMIT)
-/*!
- * The macro defines the maximum number of template arguments that the \c strictest_lock
- * metafunction accepts. Should not be less than 2.
- */
-#define BOOST_LOG_STRICTEST_LOCK_LIMIT 10
-#endif // BOOST_LOG_STRICTEST_LOCK_LIMIT
-#if BOOST_LOG_STRICTEST_LOCK_LIMIT < 2
-#error The BOOST_LOG_STRICTEST_LOCK_LIMIT macro should not be less than 2
-#endif
-#endif // defined(BOOST_NO_CXX11_VARIADIC_TEMPLATES)
 
 namespace boost {
 
@@ -160,12 +139,12 @@ template<
 >
 struct strictest_lock_impl
 {
-    typedef RightLockT type;
+    using type = RightLockT;
 };
 template< typename LeftLockT, typename RightLockT >
 struct strictest_lock_impl< LeftLockT, RightLockT, false >
 {
-    typedef LeftLockT type;
+    using type = LeftLockT;
 };
 
 } // namespace aux
@@ -184,12 +163,11 @@ struct strictest_lock_impl< LeftLockT, RightLockT, false >
 template< typename... LocksT >
 struct strictest_lock
 {
-    typedef implementation_defined type;
+    using type = implementation_defined;
 };
 
 #else // defined(BOOST_LOG_DOXYGEN_PASS)
 
-#if !defined(BOOST_NO_CXX11_VARIADIC_TEMPLATES)
 
 template< typename LockT, typename... LocksT >
 struct strictest_lock;
@@ -197,52 +175,24 @@ struct strictest_lock;
 template< typename LockT >
 struct strictest_lock< LockT >
 {
-    typedef LockT type;
+    using type = LockT;
 };
 
 template< typename LeftLockT, typename RightLockT >
 struct strictest_lock< LeftLockT, RightLockT >
 {
-    typedef typename aux::strictest_lock_impl< LeftLockT, RightLockT >::type type;
+    using type = typename aux::strictest_lock_impl< LeftLockT, RightLockT >::type;
 };
 
 template< typename LeftLockT, typename RightLockT, typename... LocksT >
 struct strictest_lock< LeftLockT, RightLockT, LocksT... >
 {
-    typedef typename strictest_lock<
+    using type = typename strictest_lock<
         typename aux::strictest_lock_impl< LeftLockT, RightLockT >::type,
         LocksT...
-    >::type type;
+    >::type;
 };
 
-#else // !defined(BOOST_NO_CXX11_VARIADIC_TEMPLATES)
-
-#   define BOOST_LOG_TYPE_INTERNAL(z, i, data) BOOST_PP_CAT(T, BOOST_PP_INC(i))
-
-template<
-    typename T,
-    BOOST_PP_ENUM_PARAMS_WITH_A_DEFAULT(BOOST_PP_DEC(BOOST_LOG_STRICTEST_LOCK_LIMIT), typename T, void)
->
-struct strictest_lock
-{
-    typedef typename strictest_lock<
-        typename boost::log::aux::strictest_lock_impl< T, T0 >::type
-        BOOST_PP_ENUM_TRAILING(BOOST_PP_SUB(BOOST_LOG_STRICTEST_LOCK_LIMIT, 2), BOOST_LOG_TYPE_INTERNAL, ~)
-    >::type type;
-};
-
-template< typename T >
-struct strictest_lock<
-    T
-    BOOST_PP_ENUM_TRAILING(BOOST_PP_DEC(BOOST_LOG_STRICTEST_LOCK_LIMIT), BOOST_LOG_PP_IDENTITY, void)
->
-{
-    typedef T type;
-};
-
-#   undef BOOST_LOG_TYPE_INTERNAL
-
-#endif // !defined(BOOST_NO_CXX11_VARIADIC_TEMPLATES)
 
 #endif // defined(BOOST_LOG_DOXYGEN_PASS)
 

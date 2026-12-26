@@ -27,52 +27,47 @@ namespace aux {
 
 namespace default_attribute_names {
 
-BOOST_LOG_ANONYMOUS_NAMESPACE {
+namespace {
 
-    class names :
-        public lazy_singleton< names, shared_ptr< names > >
+class names :
+    public lazy_singleton< names, shared_ptr< names > >
+{
+private:
+    using base_type = lazy_singleton< names, shared_ptr< names > >;
+    friend base_type;
+
+public:
+    const attribute_name severity;
+    const attribute_name channel;
+    const attribute_name message;
+    const attribute_name line_id;
+    const attribute_name timestamp;
+    const attribute_name process_id;
+    const attribute_name thread_id;
+
+private:
+    names() :
+        severity("Severity"),
+        channel("Channel"),
+        message("Message"),
+        line_id("LineID"),
+        timestamp("TimeStamp"),
+        process_id("ProcessID"),
+        thread_id("ThreadID")
     {
-    private:
-        typedef lazy_singleton< names, shared_ptr< names > > base_type;
+    }
 
-#if !defined(BOOST_LOG_BROKEN_FRIEND_TEMPLATE_SPECIALIZATIONS)
-        friend class lazy_singleton< names, shared_ptr< names > >;
-#else
-        friend class base_type;
-#endif
+    static void init_instance()
+    {
+        get_instance().reset(new names());
+    }
 
-    public:
-        const attribute_name severity;
-        const attribute_name channel;
-        const attribute_name message;
-        const attribute_name line_id;
-        const attribute_name timestamp;
-        const attribute_name process_id;
-        const attribute_name thread_id;
-
-    private:
-        names() :
-            severity("Severity"),
-            channel("Channel"),
-            message("Message"),
-            line_id("LineID"),
-            timestamp("TimeStamp"),
-            process_id("ProcessID"),
-            thread_id("ThreadID")
-        {
-        }
-
-        static void init_instance()
-        {
-            get_instance().reset(new names());
-        }
-
-    public:
-        static names& get()
-        {
-            return *base_type::get();
-        }
-    };
+public:
+    static names& get()
+    {
+        return *base_type::get();
+    }
+};
 
 } // namespace
 

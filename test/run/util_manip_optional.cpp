@@ -28,7 +28,7 @@ struct my_int_wrapper
 {
     int n;
 
-    my_int_wrapper(int x = 0) BOOST_NOEXCEPT : n(x) {}
+    my_int_wrapper(int x = 0) noexcept : n(x) {}
 };
 
 template< typename CharT, typename TraitsT >
@@ -42,9 +42,9 @@ inline std::basic_ostream< CharT, TraitsT >& operator<< (std::basic_ostream< Cha
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(opt_none_no_marker, CharT, char_types)
 {
-    typedef CharT char_type;
-    typedef std::basic_ostringstream< char_type > ostream_type;
-    typedef std::basic_string< char_type > string_type;
+    using char_type = CharT;
+    using ostream_type = std::basic_ostringstream< char_type >;
+    using string_type = std::basic_string< char_type >;
 
     boost::optional< int > data;
 
@@ -56,8 +56,8 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(opt_none_no_marker, CharT, char_types)
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(opt_none_with_marker_char, CharT, char_types)
 {
-    typedef CharT char_type;
-    typedef std::basic_ostringstream< char_type > ostream_type;
+    using char_type = CharT;
+    using ostream_type = std::basic_ostringstream< char_type >;
 
     boost::optional< int > data;
 
@@ -72,8 +72,8 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(opt_none_with_marker_char, CharT, char_types)
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(opt_none_with_marker_string, CharT, char_types)
 {
-    typedef CharT char_type;
-    typedef std::basic_ostringstream< char_type > ostream_type;
+    using char_type = CharT;
+    using ostream_type = std::basic_ostringstream< char_type >;
 
     boost::optional< int > data;
 
@@ -88,9 +88,9 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(opt_none_with_marker_string, CharT, char_types)
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(opt_none_with_marker_std_string, CharT, char_types)
 {
-    typedef CharT char_type;
-    typedef std::basic_ostringstream< char_type > ostream_type;
-    typedef std::basic_string< char_type > string_type;
+    using char_type = CharT;
+    using ostream_type = std::basic_ostringstream< char_type >;
+    using string_type = std::basic_string< char_type >;
 
     boost::optional< int > data;
 
@@ -113,8 +113,8 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(opt_none_with_marker_std_string, CharT, char_types
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(ptr_none_with_marker_string, CharT, char_types)
 {
-    typedef CharT char_type;
-    typedef std::basic_ostringstream< char_type > ostream_type;
+    using char_type = CharT;
+    using ostream_type = std::basic_ostringstream< char_type >;
 
     const int* data = 0;
 
@@ -129,8 +129,8 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(ptr_none_with_marker_string, CharT, char_types)
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(opt_int_with_marker_string, CharT, char_types)
 {
-    typedef CharT char_type;
-    typedef std::basic_ostringstream< char_type > ostream_type;
+    using char_type = CharT;
+    using ostream_type = std::basic_ostringstream< char_type >;
 
     boost::optional< int > data;
     data = 7;
@@ -146,8 +146,8 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(opt_int_with_marker_string, CharT, char_types)
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(ptr_int_with_marker_string, CharT, char_types)
 {
-    typedef CharT char_type;
-    typedef std::basic_ostringstream< char_type > ostream_type;
+    using char_type = CharT;
+    using ostream_type = std::basic_ostringstream< char_type >;
 
     int n = 7;
     int* data = &n;
@@ -163,8 +163,8 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(ptr_int_with_marker_string, CharT, char_types)
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(ptr_miw_with_marker_string, CharT, char_types)
 {
-    typedef CharT char_type;
-    typedef std::basic_ostringstream< char_type > ostream_type;
+    using char_type = CharT;
+    using ostream_type = std::basic_ostringstream< char_type >;
 
     my_int_wrapper n(7);
     const my_int_wrapper* data = &n;

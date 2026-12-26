@@ -18,7 +18,7 @@
 
 #include <boost/log/detail/config.hpp>
 #include <cstddef>
-#include <boost/cstdint.hpp>
+#include <cstdint>
 #include <boost/log/detail/header.hpp>
 
 namespace boost {
@@ -29,15 +29,15 @@ namespace aux {
 
 //! Checks that the integer is a power of 2.
 template< typename T >
-inline BOOST_CONSTEXPR bool is_power_of_2(T n) BOOST_NOEXCEPT
+inline constexpr bool is_power_of_2(T n) noexcept
 {
     return n != (T)0 && (n & (n - (T)1)) == (T)0;
 }
 
 //! Returns an integer comprising the four characters
-inline BOOST_CONSTEXPR uint32_t make_fourcc(unsigned char c1, unsigned char c2, unsigned char c3, unsigned char c4) BOOST_NOEXCEPT
+inline constexpr std::uint32_t make_fourcc(unsigned char c1, unsigned char c2, unsigned char c3, unsigned char c4) noexcept
 {
-    return (static_cast< uint32_t >(c1) << 24) | (static_cast< uint32_t >(c2) << 16) | (static_cast< uint32_t >(c3) << 8) | static_cast< uint32_t >(c4);
+    return (static_cast< std::uint32_t >(c1) << 24) | (static_cast< std::uint32_t >(c2) << 16) | (static_cast< std::uint32_t >(c3) << 8) | static_cast< std::uint32_t >(c4);
 }
 
 } // namespace aux

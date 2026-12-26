@@ -19,7 +19,7 @@
 #define BOOST_LOG_XORSHIFT_HPP_INCLUDED_
 
 #include <boost/log/detail/config.hpp>
-#include <boost/cstdint.hpp>
+#include <cstdint>
 #include <boost/log/detail/header.hpp>
 
 namespace boost {
@@ -32,20 +32,20 @@ namespace aux {
 class xorshift64
 {
 public:
-    using result_type = uint64_t;
+    using result_type = std::uint64_t;
 
 private:
-    uint64_t m_state;
+    std::uint64_t m_state;
 
 public:
-    explicit constexpr xorshift64(uint64_t seed) noexcept :
+    explicit constexpr xorshift64(std::uint64_t seed) noexcept :
         m_state(seed)
     {
     }
 
     result_type operator()() noexcept
     {
-        uint64_t state = m_state;
+        std::uint64_t state = m_state;
         state ^= state << 13u;
         state ^= state >> 7u;
         state ^= state << 17u;

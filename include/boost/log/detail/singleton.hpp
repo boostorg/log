@@ -35,7 +35,10 @@ template< typename DerivedT, typename StorageT = DerivedT >
 class lazy_singleton
 {
 public:
-    BOOST_DEFAULTED_FUNCTION(lazy_singleton(), {})
+    lazy_singleton() = default;
+
+    lazy_singleton(lazy_singleton const&) = delete;
+    lazy_singleton& operator= (lazy_singleton const&) = delete;
 
     //! Returns the singleton instance
     static StorageT& get()
@@ -52,9 +55,6 @@ public:
     {
         get_instance();
     }
-
-    BOOST_DELETED_FUNCTION(lazy_singleton(lazy_singleton const&))
-    BOOST_DELETED_FUNCTION(lazy_singleton& operator= (lazy_singleton const&))
 
 protected:
     //! Returns the singleton instance (not thread-safe)

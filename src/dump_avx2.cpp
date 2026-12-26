@@ -17,9 +17,10 @@
 //       is compiled with special compiler options, and any included header may result in generation of
 //       unintended code with these options and violation of ODR.
 #include <boost/log/detail/config.hpp>
+#include <cstddef>
+#include <cstdint>
 #include <ostream>
 #include <immintrin.h>
-#include <boost/cstdint.hpp>
 #include <boost/log/detail/header.hpp>
 
 #if defined(__x86_64) || defined(__x86_64__) || \
@@ -39,7 +40,7 @@ extern const char g_hex_char_table[2][16];
 template< typename CharT >
 extern void dump_data_generic(const void* data, std::size_t size, std::basic_ostream< CharT >& strm);
 
-BOOST_LOG_ANONYMOUS_NAMESPACE {
+namespace {
 
 enum
 {
@@ -83,7 +84,7 @@ BOOST_FORCEINLINE void store_characters_x3(__m256i mm_chars1, __m256i mm_chars2,
 
 union ymm_constant
 {
-    uint8_t as_bytes[32];
+    std::uint8_t as_bytes[32];
     __m256i as_mm;
 
     BOOST_FORCEINLINE operator __m256i () const { return as_mm; }
@@ -194,11 +195,11 @@ static BOOST_FORCEINLINE void dump_pack
 template< typename CharT >
 BOOST_FORCEINLINE void dump_data_avx2(const void* data, std::size_t size, std::basic_ostream< CharT >& strm)
 {
-    typedef CharT char_type;
+    using char_type = CharT;
 
     char_type buf_storage[stride * 3u + 32u];
     // Align the temporary buffer at 32 bytes
-    char_type* const buf = reinterpret_cast< char_type* >((uint8_t*)buf_storage + (32u - (((uintptr_t)(char_type*)buf_storage) & 31u)));
+    char_type* const buf = reinterpret_cast< char_type* >((std::uint8_t*)buf_storage + (32u - (((std::uintptr_t)(char_type*)buf_storage) & 31u)));
     char_type* buf_begin = buf + 1u; // skip the first space of the first chunk
     char_type* buf_end = buf + stride * 3u;
 
@@ -215,8 +216,8 @@ BOOST_FORCEINLINE void dump_data_avx2(const void* data, std::size_t size, std::b
 
     // First, check the input alignment. Also, if we can dump the whole data in one go, do it right away. It turns out to be faster than splitting
     // the work between prealign and tail part. It is also a fairly common case since on most platforms memory is not aligned to 32 bytes (i.e. prealign is often needed).
-    const uint8_t* p = static_cast< const uint8_t* >(data);
-    const std::size_t prealign_size = size == 32u ? static_cast< std::size_t >(32u) : static_cast< std::size_t >((32u - ((uintptr_t)p & 31u)) & 31u);
+    const std::uint8_t* p = static_cast< const std::uint8_t* >(data);
+    const std::size_t prealign_size = size == 32u ? static_cast< std::size_t >(32u) : static_cast< std::size_t >((32u - ((std::uintptr_t)p & 31u)) & 31u);
     if (prealign_size)
     {
         __m256i mm_input = _mm256_loadu_si256(reinterpret_cast< const __m256i* >(p));
@@ -279,7 +280,7 @@ BOOST_FORCEINLINE void dump_data_avx2(const void* data, std::size_t size, std::b
         _mm256_zeroall(); // need to zero all ymm registers to avoid register spills/restores the compiler generates around the function call
         for (unsigned int i = 0; i < tail_size; ++i, ++p, b += 3u)
         {
-            uint32_t n = *p;
+            std::uint32_t n = *p;
             b[0] = static_cast< char_type >(' ');
             b[1] = static_cast< char_type >(char_table[n >> 4]);
             b[2] = static_cast< char_type >(char_table[n & 0x0F]);
@@ -321,7 +322,6 @@ void dump_data_wchar_avx2(const void* data, std::size_t size, std::basic_ostream
     }
 }
 
-#if !defined(BOOST_NO_CXX11_CHAR16_T)
 void dump_data_char16_avx2(const void* data, std::size_t size, std::basic_ostream< char16_t >& strm)
 {
     if (size >= 32)
@@ -333,9 +333,7 @@ void dump_data_char16_avx2(const void* data, std::size_t size, std::basic_ostrea
         dump_data_generic(data, size, strm);
     }
 }
-#endif
 
-#if !defined(BOOST_NO_CXX11_CHAR32_T)
 void dump_data_char32_avx2(const void* data, std::size_t size, std::basic_ostream< char32_t >& strm)
 {
     if (size >= 32)
@@ -347,7 +345,6 @@ void dump_data_char32_avx2(const void* data, std::size_t size, std::basic_ostrea
         dump_data_generic(data, size, strm);
     }
 }
-#endif
 
 } // namespace aux
 

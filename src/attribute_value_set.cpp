@@ -17,6 +17,7 @@
 #include <cstddef>
 #include <new>
 #include <memory>
+#include <utility>
 #include <boost/intrusive/options.hpp>
 #include <boost/intrusive/list.hpp>
 #include <boost/intrusive/link_mode.hpp>
@@ -34,8 +35,8 @@ namespace boost {
 BOOST_LOG_OPEN_NAMESPACE
 
 BOOST_FORCEINLINE attribute_value_set::node_base::node_base() :
-    m_pPrev(NULL),
-    m_pNext(NULL)
+    m_pPrev(nullptr),
+    m_pNext(nullptr)
 {
 }
 
@@ -51,18 +52,18 @@ BOOST_FORCEINLINE attribute_value_set::node::node(key_type const& key, mapped_ty
 struct attribute_value_set::implementation
 {
 public:
-    typedef key_type::id_type id_type;
+    using id_type = key_type::id_type;
 
 private:
-    typedef attribute_set::implementation attribute_set_impl_type;
-    typedef boost::log::aux::stateless_allocator< char > stateless_allocator;
+    using attribute_set_impl_type = attribute_set::implementation;
+    using stateless_allocator = boost::log::aux::stateless_allocator< char >;
 
     //! Node base class traits for the intrusive list
     struct node_traits
     {
-        typedef node_base node;
-        typedef node* node_ptr;
-        typedef node const* const_node_ptr;
+        using node = node_base;
+        using node_ptr = node*;
+        using const_node_ptr = node const*;
         static node* get_next(const node* n) { return n->m_pNext; }
         static void set_next(node* n, node* next) { n->m_pNext = next; }
         static node* get_previous(const node* n) { return n->m_pPrev; }
@@ -70,18 +71,18 @@ private:
     };
 
     //! Contained node traits for the intrusive list
-    typedef intrusive::derivation_value_traits<
+    using value_traits = intrusive::derivation_value_traits<
         node,
         node_traits,
         intrusive::normal_link
-    > value_traits;
+    >;
 
     //! A container that provides iteration through elements of the container
-    typedef intrusive::list<
+    using node_list = intrusive::list<
         node,
         intrusive::value_traits< value_traits >,
         intrusive::constant_time_size< true >
-    > node_list;
+    >;
 
     //! A hash table bucket
     struct bucket
@@ -91,14 +92,14 @@ private:
         //! Points to the last element in the bucket (not the one after the last!)
         node* last;
 
-        bucket() : first(NULL), last(NULL) {}
+        bucket() : first(nullptr), last(nullptr) {}
     };
 
     //! Element disposer
     struct disposer
     {
-        typedef void result_type;
-        void operator() (node* p) const BOOST_NOEXCEPT
+        using result_type = void;
+        void operator() (node* p) const noexcept
         {
             if (!p->m_DynamicallyAllocated)
                 p->~node();
@@ -123,7 +124,7 @@ private:
     node* m_pEOS;
 
     //! Number of buckets in the hash table
-    static BOOST_CONSTEXPR_OR_CONST std::size_t bucket_count = static_cast< std::size_t >(1u) << BOOST_LOG_HASH_TABLE_SIZE_LOG;
+    static constexpr std::size_t bucket_count = static_cast< std::size_t >(1u) << BOOST_LOG_HASH_TABLE_SIZE_LOG;
     //! Hash table buckets
     bucket m_Buckets[bucket_count];
 
@@ -193,7 +194,7 @@ public:
     {
         implementation* p = create(
             source_attrs.m_pImpl->size() + thread_attrs.m_pImpl->size() + global_attrs.m_pImpl->size() + reserve_count,
-            NULL,
+            nullptr,
             thread_attrs.m_pImpl,
             global_attrs.m_pImpl);
         p->copy_nodes_from(source_attrs.m_pImpl);
@@ -202,13 +203,13 @@ public:
 
     //! The function allocates memory and creates the object
     static implementation* create(
-        BOOST_RV_REF(attribute_value_set) source_attrs,
+        attribute_value_set&& source_attrs,
         attribute_set const& thread_attrs,
         attribute_set const& global_attrs,
         size_type reserve_count)
     {
         implementation* p = source_attrs.m_pImpl;
-        source_attrs.m_pImpl = NULL;
+        source_attrs.m_pImpl = nullptr;
         p->m_pThreadAttributes = thread_attrs.m_pImpl;
         p->m_pGlobalAttributes = global_attrs.m_pImpl;
         return p;
@@ -217,14 +218,14 @@ public:
     //! The function allocates memory and creates the object
     static implementation* create(size_type reserve_count)
     {
-        return create(reserve_count, NULL, NULL, NULL);
+        return create(reserve_count, nullptr, nullptr, nullptr);
     }
 
     //! Creates a copy of the object
     static implementation* copy(implementation* that)
     {
         // Create new object
-        implementation* p = create(that->size(), NULL, NULL, NULL);
+        implementation* p = create(that->size(), nullptr, nullptr, nullptr);
 
         // Copy all elements
         p->copy_nodes_from(that);
@@ -283,17 +284,17 @@ public:
         if (m_pSourceAttributes)
         {
             freeze_nodes_from(m_pSourceAttributes);
-            m_pSourceAttributes = NULL;
+            m_pSourceAttributes = nullptr;
         }
         if (m_pThreadAttributes)
         {
             freeze_nodes_from(m_pThreadAttributes);
-            m_pThreadAttributes = NULL;
+            m_pThreadAttributes = nullptr;
         }
         if (m_pGlobalAttributes)
         {
             freeze_nodes_from(m_pGlobalAttributes);
-            m_pGlobalAttributes = NULL;
+            m_pGlobalAttributes = nullptr;
         }
     }
 
@@ -323,8 +324,8 @@ private:
     //! Attempts to find an element with the specified key in the bucket
     node* find_in_bucket(key_type key, bucket const& b)
     {
-        typedef node_list::node_traits node_traits;
-        typedef node_list::value_traits value_traits;
+        using node_traits = node_list::node_traits;
+        using value_traits = node_list::value_traits;
 
         // All elements within the bucket are sorted to speedup the search.
         node* p = b.first;
@@ -389,7 +390,7 @@ private:
         }
 
         node_list::iterator it;
-        if (b.first == NULL)
+        if (b.first == nullptr)
         {
             // The bucket is empty
             b.first = b.last = p;
@@ -453,7 +454,7 @@ private:
 
             // Since nodes within buckets are ordered, we can simply append the node to the end of the bucket
             bucket& b = get_bucket(n->m_Value.first.id());
-            if (b.first == NULL)
+            if (b.first == nullptr)
                 b.first = b.last = n;
             else
                 b.last = n;
@@ -499,7 +500,7 @@ BOOST_LOG_API void attribute_value_set::construct(
     size_type reserve_count
 )
 {
-    m_pImpl = implementation::create(boost::move(source_attrs), thread_attrs, global_attrs, reserve_count);
+    m_pImpl = implementation::create(std::move(source_attrs), thread_attrs, global_attrs, reserve_count);
 }
 
 //! Copy constructor
@@ -508,16 +509,16 @@ BOOST_LOG_API attribute_value_set::attribute_value_set(attribute_value_set const
     if (that.m_pImpl)
         m_pImpl = implementation::copy(that.m_pImpl);
     else
-        m_pImpl = NULL;
+        m_pImpl = nullptr;
 }
 
 //! Destructor
-BOOST_LOG_API attribute_value_set::~attribute_value_set() BOOST_NOEXCEPT
+BOOST_LOG_API attribute_value_set::~attribute_value_set() noexcept
 {
     if (m_pImpl)
     {
         implementation::destroy(m_pImpl);
-        m_pImpl = NULL;
+        m_pImpl = nullptr;
     }
 }
 

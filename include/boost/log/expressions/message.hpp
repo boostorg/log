@@ -43,14 +43,14 @@ struct message :
     public keyword_descriptor
 {
     // The attribute value type here is not essential since message attributes are not intended to be created via the keyword
-    typedef void attribute_type;
+    using attribute_type = void;
 
 #if defined(BOOST_LOG_USE_CHAR) && defined(BOOST_LOG_USE_WCHAR_T)
-    typedef mpl::vector2< std::string, std::wstring > value_type;
+    using value_type = mpl::vector2< std::string, std::wstring >;
 #elif defined(BOOST_LOG_USE_CHAR)
-    typedef std::string value_type;
+    using value_type = std::string;
 #elif defined(BOOST_LOG_USE_WCHAR_T)
-    typedef std::wstring value_type;
+    using value_type = std::wstring;
 #endif
 
     static attribute_name get_name() { return boost::log::aux::default_attribute_names::message(); }
@@ -64,8 +64,8 @@ struct smessage :
     public keyword_descriptor
 {
     // The attribute value type here is not essential since message attributes are not intended to be created via the keyword
-    typedef void attribute_type;
-    typedef std::string value_type;
+    using attribute_type = void;
+    using value_type = std::string;
 
     static attribute_name get_name() { return boost::log::aux::default_attribute_names::message(); }
 };
@@ -79,8 +79,8 @@ struct wmessage :
     public keyword_descriptor
 {
     // The attribute value type here is not essential since message attributes are not intended to be created via the keyword
-    typedef void attribute_type;
-    typedef std::wstring value_type;
+    using attribute_type = void;
+    using value_type = std::wstring;
 
     static attribute_name get_name() { return boost::log::aux::default_attribute_names::message(); }
 };
@@ -91,7 +91,7 @@ struct wmessage :
 /*!
  * Generic message keyword type.
  */
-typedef attribute_keyword< tag::message > message_type;
+using message_type = attribute_keyword< tag::message >;
 /*!
  * Generic message keyword.
  */
@@ -101,7 +101,7 @@ BOOST_INLINE_VARIABLE const message_type message = {};
 /*!
  * Narrow message keyword type.
  */
-typedef attribute_keyword< tag::smessage > smessage_type;
+using smessage_type = attribute_keyword< tag::smessage >;
 /*!
  * Narrow message keyword.
  */
@@ -112,7 +112,7 @@ BOOST_INLINE_VARIABLE const smessage_type smessage = {};
 /*!
  * Wide message keyword type.
  */
-typedef attribute_keyword< tag::wmessage > wmessage_type;
+using wmessage_type = attribute_keyword< tag::wmessage >;
 /*!
  * Wide message keyword.
  */

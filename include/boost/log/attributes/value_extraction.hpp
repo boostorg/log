@@ -62,7 +62,7 @@ namespace result_of {
 template< typename T, typename DefaultT, typename TagT >
 struct extract_or_default
 {
-    typedef typename mpl::eval_if<
+    using extracted_type = typename mpl::eval_if<
         mpl::is_sequence< T >,
         mpl::eval_if<
             mpl::contains< T, DefaultT >,
@@ -74,13 +74,13 @@ struct extract_or_default
             T,
             mpl::vector2< T, DefaultT >
         >
-    >::type extracted_type;
+    >::type;
 
-    typedef typename mpl::if_<
+    using type = typename mpl::if_<
         mpl::is_sequence< extracted_type >,
         value_ref< extracted_type, TagT >,
         extracted_type const&
-    >::type type;
+    >::type;
 };
 
 /*!
@@ -93,11 +93,11 @@ struct extract_or_default
 template< typename T, typename TagT >
 struct extract_or_throw
 {
-    typedef typename mpl::if_<
+    using type = typename mpl::if_<
         mpl::is_sequence< T >,
         value_ref< T, TagT >,
         T const&
-    >::type type;
+    >::type;
 };
 
 /*!
@@ -108,7 +108,7 @@ struct extract_or_throw
 template< typename T, typename TagT >
 struct extract
 {
-    typedef value_ref< T, TagT > type;
+    using type = value_ref< T, TagT >;
 };
 
 } // namespace result_of
@@ -119,7 +119,7 @@ namespace aux {
 template< typename RefT >
 struct value_ref_initializer
 {
-    typedef void result_type;
+    using result_type = void;
 
     value_ref_initializer(RefT& ref) : m_ref(ref)
     {
@@ -165,17 +165,17 @@ class value_extractor :
 {
 public:
     //! Fallback policy
-    typedef FallbackPolicyT fallback_policy;
+    using fallback_policy = FallbackPolicyT;
     //! Attribute value types
-    typedef T value_type;
+    using value_type = T;
     //! Function object result type
-    typedef value_ref< value_type, TagT > result_type;
+    using result_type = value_ref< value_type, TagT >;
 
 public:
     /*!
      * Default constructor
      */
-    BOOST_DEFAULTED_FUNCTION(value_extractor(), {})
+    value_extractor() = default;
 
     /*!
      * Copy constructor
@@ -280,14 +280,6 @@ public:
     }
 };
 
-#if !defined(BOOST_LOG_DOXYGEN_PASS)
-#if !defined(BOOST_NO_CXX11_FUNCTION_TEMPLATE_DEFAULT_ARGS)
-#define BOOST_LOG_AUX_VOID_DEFAULT = void
-#else
-#define BOOST_LOG_AUX_VOID_DEFAULT
-#endif
-#endif // !defined(BOOST_LOG_DOXYGEN_PASS)
-
 /*!
  * The function extracts an attribute value from the view. The user has to explicitly specify the
  * type or set of possible types of the attribute value to be extracted.
@@ -296,7 +288,7 @@ public:
  * \param attrs A set of attribute values in which to look for the specified attribute value.
  * \return A \c value_ref that refers to the extracted value, if found. An empty value otherwise.
  */
-template< typename T, typename TagT BOOST_LOG_AUX_VOID_DEFAULT >
+template< typename T, typename TagT = void >
 inline typename result_of::extract< T, TagT >::type extract(attribute_name const& name, attribute_value_set const& attrs)
 {
     value_extractor< T, fallback_to_none, TagT > extractor;
@@ -311,7 +303,7 @@ inline typename result_of::extract< T, TagT >::type extract(attribute_name const
  * \param rec A log record. The attribute value will be sought among those associated with the record.
  * \return A \c value_ref that refers to the extracted value, if found. An empty value otherwise.
  */
-template< typename T, typename TagT BOOST_LOG_AUX_VOID_DEFAULT >
+template< typename T, typename TagT = void >
 inline typename result_of::extract< T, TagT >::type extract(attribute_name const& name, record const& rec)
 {
     value_extractor< T, fallback_to_none, TagT > extractor;
@@ -326,7 +318,7 @@ inline typename result_of::extract< T, TagT >::type extract(attribute_name const
  * \param rec A log record view. The attribute value will be sought among those associated with the record.
  * \return A \c value_ref that refers to the extracted value, if found. An empty value otherwise.
  */
-template< typename T, typename TagT BOOST_LOG_AUX_VOID_DEFAULT >
+template< typename T, typename TagT = void >
 inline typename result_of::extract< T, TagT >::type extract(attribute_name const& name, record_view const& rec)
 {
     value_extractor< T, fallback_to_none, TagT > extractor;
@@ -340,7 +332,7 @@ inline typename result_of::extract< T, TagT >::type extract(attribute_name const
  * \param value Attribute value.
  * \return A \c value_ref that refers to the extracted value, if found. An empty value otherwise.
  */
-template< typename T, typename TagT BOOST_LOG_AUX_VOID_DEFAULT >
+template< typename T, typename TagT = void >
 inline typename result_of::extract< T, TagT >::type extract(attribute_value const& value)
 {
     value_extractor< T, fallback_to_none, TagT > extractor;
@@ -356,7 +348,7 @@ inline typename result_of::extract< T, TagT >::type extract(attribute_value cons
  * \return The extracted value or a non-empty \c value_ref that refers to the value.
  * \throws An exception is thrown if the requested value cannot be extracted.
  */
-template< typename T, typename TagT BOOST_LOG_AUX_VOID_DEFAULT >
+template< typename T, typename TagT = void >
 inline typename result_of::extract_or_throw< T, TagT >::type extract_or_throw(attribute_name const& name, attribute_value_set const& attrs)
 {
     value_extractor< T, fallback_to_throw, TagT > extractor;
@@ -372,7 +364,7 @@ inline typename result_of::extract_or_throw< T, TagT >::type extract_or_throw(at
  * \return The extracted value or a non-empty \c value_ref that refers to the value.
  * \throws An exception is thrown if the requested value cannot be extracted.
  */
-template< typename T, typename TagT BOOST_LOG_AUX_VOID_DEFAULT >
+template< typename T, typename TagT = void >
 inline typename result_of::extract_or_throw< T, TagT >::type extract_or_throw(attribute_name const& name, record const& rec)
 {
     value_extractor< T, fallback_to_throw, TagT > extractor;
@@ -388,7 +380,7 @@ inline typename result_of::extract_or_throw< T, TagT >::type extract_or_throw(at
  * \return The extracted value or a non-empty \c value_ref that refers to the value.
  * \throws An exception is thrown if the requested value cannot be extracted.
  */
-template< typename T, typename TagT BOOST_LOG_AUX_VOID_DEFAULT >
+template< typename T, typename TagT = void >
 inline typename result_of::extract_or_throw< T, TagT >::type extract_or_throw(attribute_name const& name, record_view const& rec)
 {
     value_extractor< T, fallback_to_throw, TagT > extractor;
@@ -403,7 +395,7 @@ inline typename result_of::extract_or_throw< T, TagT >::type extract_or_throw(at
  * \return The extracted value or a non-empty \c value_ref that refers to the value.
  * \throws An exception is thrown if the requested value cannot be extracted.
  */
-template< typename T, typename TagT BOOST_LOG_AUX_VOID_DEFAULT >
+template< typename T, typename TagT = void >
 inline typename result_of::extract_or_throw< T, TagT >::type extract_or_throw(attribute_value const& value)
 {
     value_extractor< T, fallback_to_throw, TagT > extractor;
@@ -422,11 +414,11 @@ inline typename result_of::extract_or_throw< T, TagT >::type extract_or_throw(at
  * \param def_val The default value
  * \return The extracted value, if found. The default value otherwise.
  */
-template< typename T, typename TagT BOOST_LOG_AUX_VOID_DEFAULT, typename DefaultT >
+template< typename T, typename TagT = void, typename DefaultT >
 inline typename result_of::extract_or_default< T, DefaultT, TagT >::type
 extract_or_default(attribute_name const& name, attribute_value_set const& attrs, DefaultT const& def_val)
 {
-    typedef typename result_of::extract_or_default< T, DefaultT, TagT >::extracted_type extracted_type;
+    using extracted_type = typename result_of::extract_or_default< T, DefaultT, TagT >::extracted_type;
     value_extractor< extracted_type, fallback_to_default< DefaultT const& >, TagT > extractor(def_val);
     return aux::unwrap_value_ref(extractor(name, attrs));
 }
@@ -443,11 +435,11 @@ extract_or_default(attribute_name const& name, attribute_value_set const& attrs,
  * \param def_val The default value
  * \return The extracted value, if found. The default value otherwise.
  */
-template< typename T, typename TagT BOOST_LOG_AUX_VOID_DEFAULT, typename DefaultT >
+template< typename T, typename TagT = void, typename DefaultT >
 inline typename result_of::extract_or_default< T, DefaultT, TagT >::type
 extract_or_default(attribute_name const& name, record const& rec, DefaultT const& def_val)
 {
-    typedef typename result_of::extract_or_default< T, DefaultT, TagT >::extracted_type extracted_type;
+    using extracted_type = typename result_of::extract_or_default< T, DefaultT, TagT >::extracted_type;
     value_extractor< extracted_type, fallback_to_default< DefaultT const& >, TagT > extractor(def_val);
     return aux::unwrap_value_ref(extractor(name, rec));
 }
@@ -464,11 +456,11 @@ extract_or_default(attribute_name const& name, record const& rec, DefaultT const
  * \param def_val The default value
  * \return The extracted value, if found. The default value otherwise.
  */
-template< typename T, typename TagT BOOST_LOG_AUX_VOID_DEFAULT, typename DefaultT >
+template< typename T, typename TagT = void, typename DefaultT >
 inline typename result_of::extract_or_default< T, DefaultT, TagT >::type
 extract_or_default(attribute_name const& name, record_view const& rec, DefaultT const& def_val)
 {
-    typedef typename result_of::extract_or_default< T, DefaultT, TagT >::extracted_type extracted_type;
+    using extracted_type = typename result_of::extract_or_default< T, DefaultT, TagT >::extracted_type;
     value_extractor< extracted_type, fallback_to_default< DefaultT const& >, TagT > extractor(def_val);
     return aux::unwrap_value_ref(extractor(name, rec));
 }
@@ -484,108 +476,14 @@ extract_or_default(attribute_name const& name, record_view const& rec, DefaultT 
  * \param def_val The default value
  * \return The extracted value, if found. The default value otherwise.
  */
-template< typename T, typename TagT BOOST_LOG_AUX_VOID_DEFAULT, typename DefaultT >
+template< typename T, typename TagT = void, typename DefaultT >
 inline typename result_of::extract_or_default< T, DefaultT, TagT >::type extract_or_default(attribute_value const& value, DefaultT const& def_val)
 {
-    typedef typename result_of::extract_or_default< T, DefaultT, TagT >::extracted_type extracted_type;
+    using extracted_type = typename result_of::extract_or_default< T, DefaultT, TagT >::extracted_type;
     value_extractor< extracted_type, fallback_to_default< DefaultT const& >, TagT > extractor(def_val);
     return aux::unwrap_value_ref(extractor(value));
 }
 
-#if defined(BOOST_NO_CXX11_FUNCTION_TEMPLATE_DEFAULT_ARGS)
-
-template< typename T >
-inline typename result_of::extract< T >::type extract(attribute_name const& name, attribute_value_set const& attrs)
-{
-    value_extractor< T, fallback_to_none > extractor;
-    return extractor(name, attrs);
-}
-
-template< typename T >
-inline typename result_of::extract< T >::type extract(attribute_name const& name, record const& rec)
-{
-    value_extractor< T, fallback_to_none > extractor;
-    return extractor(name, rec);
-}
-
-template< typename T >
-inline typename result_of::extract< T >::type extract(attribute_name const& name, record_view const& rec)
-{
-    value_extractor< T, fallback_to_none > extractor;
-    return extractor(name, rec);
-}
-
-template< typename T >
-inline typename result_of::extract< T >::type extract(attribute_value const& value)
-{
-    value_extractor< T, fallback_to_none > extractor;
-    return extractor(value);
-}
-
-template< typename T >
-inline typename result_of::extract_or_throw< T >::type extract_or_throw(attribute_name const& name, attribute_value_set const& attrs)
-{
-    value_extractor< T, fallback_to_throw > extractor;
-    return aux::unwrap_value_ref(extractor(name, attrs));
-}
-
-template< typename T >
-inline typename result_of::extract_or_throw< T >::type extract_or_throw(attribute_name const& name, record const& rec)
-{
-    value_extractor< T, fallback_to_throw > extractor;
-    return aux::unwrap_value_ref(extractor(name, rec));
-}
-
-template< typename T >
-inline typename result_of::extract_or_throw< T >::type extract_or_throw(attribute_name const& name, record_view const& rec)
-{
-    value_extractor< T, fallback_to_throw > extractor;
-    return aux::unwrap_value_ref(extractor(name, rec));
-}
-
-template< typename T >
-inline typename result_of::extract_or_throw< T >::type extract_or_throw(attribute_value const& value)
-{
-    value_extractor< T, fallback_to_throw > extractor;
-    return aux::unwrap_value_ref(extractor(value));
-}
-
-template< typename T, typename DefaultT >
-inline typename result_of::extract_or_default< T, DefaultT >::type extract_or_default(
-    attribute_name const& name, attribute_value_set const& attrs, DefaultT const& def_val)
-{
-    typedef typename result_of::extract_or_default< T, DefaultT >::extracted_type extracted_type;
-    value_extractor< extracted_type, fallback_to_default< DefaultT const& > > extractor(def_val);
-    return aux::unwrap_value_ref(extractor(name, attrs));
-}
-
-template< typename T, typename DefaultT >
-inline typename result_of::extract_or_default< T, DefaultT >::type extract_or_default(
-    attribute_name const& name, record const& rec, DefaultT const& def_val)
-{
-    typedef typename result_of::extract_or_default< T, DefaultT >::extracted_type extracted_type;
-    value_extractor< extracted_type, fallback_to_default< DefaultT const& > > extractor(def_val);
-    return aux::unwrap_value_ref(extractor(name, rec));
-}
-
-template< typename T, typename DefaultT >
-inline typename result_of::extract_or_default< T, DefaultT >::type extract_or_default(
-    attribute_name const& name, record_view const& rec, DefaultT const& def_val)
-{
-    typedef typename result_of::extract_or_default< T, DefaultT >::extracted_type extracted_type;
-    value_extractor< extracted_type, fallback_to_default< DefaultT const& > > extractor(def_val);
-    return aux::unwrap_value_ref(extractor(name, rec));
-}
-
-template< typename T, typename DefaultT >
-inline typename result_of::extract_or_default< T, DefaultT >::type extract_or_default(attribute_value const& value, DefaultT const& def_val)
-{
-    typedef typename result_of::extract_or_default< T, DefaultT >::extracted_type extracted_type;
-    value_extractor< extracted_type, fallback_to_default< DefaultT const& > > extractor(def_val);
-    return aux::unwrap_value_ref(extractor(value));
-}
-
-#endif // defined(BOOST_NO_CXX11_FUNCTION_TEMPLATE_DEFAULT_ARGS)
 
 /*!
  * The function extracts an attribute value from the view. The user has to explicitly specify the
@@ -702,7 +600,7 @@ template< typename DescriptorT, template< typename > class ActorT, typename Defa
 inline typename result_of::extract_or_default< typename DescriptorT::value_type, DefaultT, DescriptorT >::type
 extract_or_default(expressions::attribute_keyword< DescriptorT, ActorT > const& keyword, attribute_value_set const& attrs, DefaultT const& def_val)
 {
-    typedef typename result_of::extract_or_default< typename DescriptorT::value_type, DefaultT, DescriptorT >::extracted_type extracted_type;
+    using extracted_type = typename result_of::extract_or_default< typename DescriptorT::value_type, DefaultT, DescriptorT >::extracted_type;
     value_extractor< extracted_type, fallback_to_default< DefaultT const& >, DescriptorT > extractor(def_val);
     return aux::unwrap_value_ref(extractor(keyword.get_name(), attrs));
 }
@@ -723,7 +621,7 @@ template< typename DescriptorT, template< typename > class ActorT, typename Defa
 inline typename result_of::extract_or_default< typename DescriptorT::value_type, DefaultT, DescriptorT >::type
 extract_or_default(expressions::attribute_keyword< DescriptorT, ActorT > const& keyword, record const& rec, DefaultT const& def_val)
 {
-    typedef typename result_of::extract_or_default< typename DescriptorT::value_type, DefaultT, DescriptorT >::extracted_type extracted_type;
+    using extracted_type = typename result_of::extract_or_default< typename DescriptorT::value_type, DefaultT, DescriptorT >::extracted_type;
     value_extractor< extracted_type, fallback_to_default< DefaultT const& >, DescriptorT > extractor(def_val);
     return aux::unwrap_value_ref(extractor(keyword.get_name(), rec));
 }
@@ -744,7 +642,7 @@ template< typename DescriptorT, template< typename > class ActorT, typename Defa
 inline typename result_of::extract_or_default< typename DescriptorT::value_type, DefaultT, DescriptorT >::type
 extract_or_default(expressions::attribute_keyword< DescriptorT, ActorT > const& keyword, record_view const& rec, DefaultT const& def_val)
 {
-    typedef typename result_of::extract_or_default< typename DescriptorT::value_type, DefaultT, DescriptorT >::extracted_type extracted_type;
+    using extracted_type = typename result_of::extract_or_default< typename DescriptorT::value_type, DefaultT, DescriptorT >::extracted_type;
     value_extractor< extracted_type, fallback_to_default< DefaultT const& >, DescriptorT > extractor(def_val);
     return aux::unwrap_value_ref(extractor(keyword.get_name(), rec));
 }
@@ -775,37 +673,7 @@ inline typename result_of::extract_or_default< T, DefaultT, TagT >::type attribu
     return boost::log::extract_or_default< T, TagT >(*this, def_value);
 }
 
-#if defined(BOOST_NO_CXX11_FUNCTION_TEMPLATE_DEFAULT_ARGS)
-
-template< typename T >
-inline typename result_of::extract< T >::type attribute_value::extract() const
-{
-    return boost::log::extract< T >(*this);
-}
-
-template< typename T >
-inline typename result_of::extract_or_throw< T >::type attribute_value::extract_or_throw() const
-{
-    return boost::log::extract_or_throw< T >(*this);
-}
-
-template< typename T >
-inline typename result_of::extract_or_default< T, T >::type attribute_value::extract_or_default(T const& def_value) const
-{
-    return boost::log::extract_or_default< T >(*this, def_value);
-}
-
-template< typename T, typename DefaultT >
-inline typename result_of::extract_or_default< T, DefaultT >::type attribute_value::extract_or_default(DefaultT const& def_value) const
-{
-    return boost::log::extract_or_default< T >(*this, def_value);
-}
-
-#endif // defined(BOOST_NO_CXX11_FUNCTION_TEMPLATE_DEFAULT_ARGS)
-
 #endif // !defined(BOOST_LOG_DOXYGEN_PASS)
-
-#undef BOOST_LOG_AUX_VOID_DEFAULT
 
 BOOST_LOG_CLOSE_NAMESPACE // namespace log
 

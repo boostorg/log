@@ -57,7 +57,7 @@ namespace sinks {
 class unbounded_fifo_queue
 {
 private:
-    typedef boost::log::aux::threadsafe_queue< record_view > queue_type;
+    using queue_type = boost::log::aux::threadsafe_queue< record_view >;
 
 private:
     //! Thread-safe queue

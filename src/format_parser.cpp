@@ -18,8 +18,6 @@
 #include <algorithm>
 #include <boost/throw_exception.hpp>
 #include <boost/exception/exception.hpp>
-#include <boost/move/core.hpp>
-#include <boost/move/utility_core.hpp>
 #include <boost/spirit/include/qi_uint.hpp>
 #include <boost/spirit/include/qi_parse.hpp>
 #include <boost/log/detail/format.hpp>
@@ -39,13 +37,13 @@ namespace aux {
 template< typename CharT >
 BOOST_LOG_API format_description< CharT > parse_format(const CharT* begin, const CharT* end)
 {
-    typedef CharT char_type;
-    typedef format_description< char_type > description;
-    typedef typename encoding< char_type >::type traits;
-    typedef typename traits::classify_type char_classify_type;
+    using char_type = CharT;
+    using description = format_description< char_type >;
+    using traits = typename encoding< char_type >::type;
+    using char_classify_type = typename traits::classify_type;
 
-    const char_type* original_begin = begin;
     description descr;
+    const char_type* original_begin = begin;
     unsigned int literal_start_pos = 0;
 
     while (begin != end)
@@ -128,7 +126,7 @@ BOOST_LOG_API format_description< CharT > parse_format(const CharT* begin, const
     if (literal_start_pos < literal_chars_size)
         descr.format_elements.push_back(format_element::literal(literal_start_pos, literal_chars_size - literal_start_pos));
 
-    return BOOST_LOG_NRVO_RESULT(descr);
+    return descr;
 }
 
 

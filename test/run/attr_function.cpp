@@ -32,9 +32,9 @@ namespace {
             boost::mpl::vector< int, std::string >
         >
     {
-        typedef logging::static_type_dispatcher<
+        using base_type = logging::static_type_dispatcher<
             boost::mpl::vector< int, std::string >
-        > base_type;
+        >;
 
         enum type_expected
         {
@@ -87,7 +87,7 @@ namespace {
     // A test functional object that returns an attribute value
     struct attr_value_generator
     {
-        typedef std::string result_type;
+        using result_type = std::string;
 
         explicit attr_value_generator(unsigned int& count) : m_CallsCount(count) {}
         result_type operator() () const

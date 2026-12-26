@@ -23,7 +23,7 @@ int main()
 {
     try
     {
-        typedef logging::ipc::reliable_message_queue queue_t;
+        using queue_t = logging::ipc::reliable_message_queue;
 
         // Create a message_queue_type object that is associated with the interprocess
         // message queue named "ipc_message_queue".

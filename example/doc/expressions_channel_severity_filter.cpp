@@ -58,7 +58,7 @@ std::ostream& operator<< (std::ostream& strm, severity_level level)
 void init()
 {
     // Create a minimal severity table filter
-    typedef expr::channel_severity_filter_actor< std::string, severity_level > min_severity_filter;
+    using min_severity_filter = expr::channel_severity_filter_actor< std::string, severity_level >;
     min_severity_filter min_severity = expr::channel_severity_filter(channel, severity);
 
     // Set up the minimum severity levels for different channels
@@ -82,7 +82,7 @@ void init()
 }
 
 // Define our logger type
-typedef src::severity_channel_logger< severity_level, std::string > logger_type;
+using logger_type = src::severity_channel_logger< severity_level, std::string >;
 
 void test_logging(logger_type& lg, std::string const& channel_name)
 {

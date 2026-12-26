@@ -132,14 +132,16 @@ class asynchronous_sink :
     public aux::make_sink_frontend_base< SinkBackendT >::type,
     public QueueingStrategyT
 {
-    typedef typename aux::make_sink_frontend_base< SinkBackendT >::type base_type;
-    typedef QueueingStrategyT queue_base_type;
-
 private:
+    //! Frontend base type
+    using base_type = typename aux::make_sink_frontend_base< SinkBackendT >::type;
+    //! Queueing strategy base type
+    using queue_base_type = QueueingStrategyT;
+
     //! Backend synchronization mutex type
-    typedef std::recursive_mutex backend_mutex_type;
+    using backend_mutex_type = std::recursive_mutex;
     //! Frontend synchronization mutex type
-    typedef typename base_type::mutex_type frontend_mutex_type;
+    using frontend_mutex_type = typename base_type::mutex_type;
 
     //! Operation bit mask
     enum operation
@@ -153,13 +155,13 @@ private:
     class run_func
     {
     public:
-        typedef void result_type;
+        using result_type = void;
 
     private:
         asynchronous_sink* m_self;
 
     public:
-        explicit run_func(asynchronous_sink* self) BOOST_NOEXCEPT : m_self(self)
+        explicit run_func(asynchronous_sink* self) noexcept : m_self(self)
         {
         }
 
@@ -186,8 +188,8 @@ private:
             m_self.complete_feeding_operation();
         }
 
-        BOOST_DELETED_FUNCTION(scoped_feeding_operation(scoped_feeding_operation const&))
-        BOOST_DELETED_FUNCTION(scoped_feeding_operation& operator= (scoped_feeding_operation const&))
+        scoped_feeding_operation(scoped_feeding_operation const&) = delete;
+        scoped_feeding_operation& operator= (scoped_feeding_operation const&) = delete;
     };
 
     //! A scope guard for automatically updating a counter
@@ -206,13 +208,13 @@ private:
             --m_counter;
         }
 
-        BOOST_DELETED_FUNCTION(scoped_counter(scoped_counter const&))
-        BOOST_DELETED_FUNCTION(scoped_counter& operator= (scoped_counter const&))
+        scoped_counter(scoped_counter const&) = delete;
+        scoped_counter& operator= (scoped_counter const&) = delete;
     };
 
 public:
     //! Sink implementation type
-    typedef SinkBackendT sink_backend_type;
+    using sink_backend_type = SinkBackendT;
     //! \cond
     static_assert(has_requirement< typename sink_backend_type::frontend_requirements, synchronized_feeding >::value,
         "Asynchronous sink frontend is incompatible with the specified backend: thread synchronization requirements are not met");
@@ -221,12 +223,12 @@ public:
 #ifndef BOOST_LOG_DOXYGEN_PASS
 
     //! A pointer type that locks the backend until it's destroyed
-    typedef boost::log::aux::locking_ptr< sink_backend_type, backend_mutex_type > locked_backend_ptr;
+    using locked_backend_ptr = boost::log::aux::locking_ptr< sink_backend_type, backend_mutex_type >;
 
 #else // BOOST_LOG_DOXYGEN_PASS
 
     //! A pointer type that locks the backend until it's destroyed
-    typedef implementation_defined locked_backend_ptr;
+    using locked_backend_ptr = implementation_defined;
 
 #endif // BOOST_LOG_DOXYGEN_PASS
 
@@ -280,7 +282,7 @@ public:
      *                     started and it is assumed that the user will call
      *                     \c run, \c feed_records or \c flush himself.
      *
-     * \pre \a backend is not \c NULL.
+     * \pre \a backend is not \c nullptr.
      */
     explicit asynchronous_sink(shared_ptr< sink_backend_type > const& backend, bool start_thread = true) :
         base_type(true),
@@ -315,7 +317,7 @@ public:
     /*!
      * Destructor. Implicitly stops the dedicated feeding thread, if one is running.
      */
-    ~asynchronous_sink() BOOST_NOEXCEPT BOOST_OVERRIDE
+    ~asynchronous_sink() noexcept override
     {
         stop();
     }
@@ -331,7 +333,7 @@ public:
     /*!
      * Enqueues the log record to the backend
      */
-    void consume(record_view const& rec) BOOST_OVERRIDE
+    void consume(record_view const& rec) override
     {
         if (BOOST_UNLIKELY(m_FlushRequested.load(boost::memory_order_relaxed)))
         {
@@ -346,7 +348,7 @@ public:
     /*!
      * The method attempts to pass logging record to the backend
      */
-    bool try_consume(record_view const& rec) BOOST_OVERRIDE
+    bool try_consume(record_view const& rec) override
     {
         if (!m_FlushRequested.load(boost::memory_order_relaxed))
             return queue_base_type::try_enqueue(rec);
@@ -466,7 +468,7 @@ public:
      * or \c feed_records call. In this case, all unprocessed log records remain buffered and
      * may be processed by a subsequent call to \c flush, \c run or \c feed_records.
      */
-    void flush() BOOST_OVERRIDE
+    void flush() override
     {
         {
             std::unique_lock< frontend_mutex_type > lock(base_type::frontend_mutex());
@@ -531,7 +533,7 @@ private:
     }
 
     //! Completes record feeding operation
-    void complete_feeding_operation() BOOST_NOEXCEPT
+    void complete_feeding_operation() noexcept
     {
         try
         {

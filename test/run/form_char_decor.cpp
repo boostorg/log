@@ -68,7 +68,7 @@ struct test_strings< char > : public test_data< char >
 
     static std::vector< std::pair< std::string, std::string > > decorations()
     {
-        typedef std::pair< std::string, std::string > element;
+        using element = std::pair< std::string, std::string >;
         std::vector< element > v;
         v.push_back(element("A", "a"));
         v.push_back(element("B", "BBB"));
@@ -108,7 +108,7 @@ struct test_strings< wchar_t > : public test_data< wchar_t >
 
     static std::vector< std::pair< std::wstring, std::wstring > > decorations()
     {
-        typedef std::pair< std::wstring, std::wstring > element;
+        using element = std::pair< std::wstring, std::wstring >;
         std::vector< element > v;
         v.push_back(element(L"A", L"a"));
         v.push_back(element(L"B", L"BBB"));
@@ -123,12 +123,12 @@ struct test_strings< wchar_t > : public test_data< wchar_t >
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(decorator_formatting, CharT, char_types)
 {
-    typedef logging::record_view record_view;
-    typedef logging::attribute_set attr_set;
-    typedef std::basic_string< CharT > string;
-    typedef logging::basic_formatting_ostream< CharT > osstream;
-    typedef logging::basic_formatter< CharT > formatter;
-    typedef test_strings< CharT > data;
+    using record_view = logging::record_view;
+    using attr_set = logging::attribute_set;
+    using string = std::basic_string< CharT >;
+    using osstream = logging::basic_formatting_ostream< CharT >;
+    using formatter = logging::basic_formatter< CharT >;
+    using data = test_strings< CharT >;
 
     attrs::constant< string > attr1(data::printable_chars());
 
@@ -149,12 +149,12 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(decorator_formatting, CharT, char_types)
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(zip_decorator_formatting, CharT, char_types)
 {
-    typedef logging::record_view record_view;
-    typedef logging::attribute_set attr_set;
-    typedef std::basic_string< CharT > string;
-    typedef logging::basic_formatting_ostream< CharT > osstream;
-    typedef logging::basic_formatter< CharT > formatter;
-    typedef test_strings< CharT > data;
+    using record_view = logging::record_view;
+    using attr_set = logging::attribute_set;
+    using string = std::basic_string< CharT >;
+    using osstream = logging::basic_formatting_ostream< CharT >;
+    using formatter = logging::basic_formatter< CharT >;
+    using data = test_strings< CharT >;
 
     attrs::constant< string > attr1(data::printable_chars());
 

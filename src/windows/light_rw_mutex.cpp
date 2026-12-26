@@ -38,16 +38,16 @@ BOOST_LOG_OPEN_NAMESPACE
 
 namespace aux {
 
-BOOST_LOG_ANONYMOUS_NAMESPACE {
+namespace {
 
 struct BOOST_LOG_MAY_ALIAS mutex_impl { void* p; }; // has the same layout as SRWLOCK and light_rw_mutex::m_Mutex
 
-typedef void (BOOST_WINAPI_WINAPI_CC *init_fun_t)(mutex_impl*);
-typedef void (BOOST_WINAPI_WINAPI_CC *destroy_fun_t)(mutex_impl*);
-typedef void (BOOST_WINAPI_WINAPI_CC *lock_exclusive_fun_t)(mutex_impl*);
-typedef void (BOOST_WINAPI_WINAPI_CC *lock_shared_fun_t)(mutex_impl*);
-typedef void (BOOST_WINAPI_WINAPI_CC *unlock_exclusive_fun_t)(mutex_impl*);
-typedef void (BOOST_WINAPI_WINAPI_CC *unlock_shared_fun_t)(mutex_impl*);
+using init_fun_t = void (BOOST_WINAPI_WINAPI_CC *)(mutex_impl*);
+using destroy_fun_t = void (BOOST_WINAPI_WINAPI_CC *)(mutex_impl*);
+using lock_exclusive_fun_t = void (BOOST_WINAPI_WINAPI_CC *)(mutex_impl*);
+using lock_shared_fun_t = void (BOOST_WINAPI_WINAPI_CC *)(mutex_impl*);
+using unlock_exclusive_fun_t = void (BOOST_WINAPI_WINAPI_CC *)(mutex_impl*);
+using unlock_shared_fun_t = void (BOOST_WINAPI_WINAPI_CC *)(mutex_impl*);
 
 //! A complement stub function for InitializeSRWLock
 void BOOST_WINAPI_WINAPI_CC DeinitializeSRWLock(mutex_impl*)
@@ -68,7 +68,7 @@ void BOOST_WINAPI_WINAPI_CC InitializeSharedMutex(mutex_impl* mtx)
             * BOOST_LOG_CPU_CACHE_LINE_SIZE
     };
     mtx->p = alignment::aligned_alloc(BOOST_LOG_CPU_CACHE_LINE_SIZE, size);
-    BOOST_ASSERT(mtx->p != NULL);
+    BOOST_ASSERT(mtx->p != nullptr);
     new (mtx->p) shared_mutex();
 }
 
@@ -76,7 +76,7 @@ void BOOST_WINAPI_WINAPI_CC DeinitializeSharedMutex(mutex_impl* mtx)
 {
     static_cast< shared_mutex* >(mtx->p)->~shared_mutex();
     alignment::aligned_free(mtx->p);
-    mtx->p = NULL;
+    mtx->p = nullptr;
 }
 
 void BOOST_WINAPI_WINAPI_CC ExclusiveLockSharedMutex(mutex_impl* mtx)
@@ -100,12 +100,12 @@ void BOOST_WINAPI_WINAPI_CC SharedUnlockSharedMutex(mutex_impl* mtx)
 }
 
 // Pointers to the actual implementation functions
-init_fun_t g_pInitializeLWRWMutex = NULL;
-destroy_fun_t g_pDestroyLWRWMutex = NULL;
-lock_exclusive_fun_t g_pLockExclusiveLWRWMutex = NULL;
-lock_shared_fun_t g_pLockSharedLWRWMutex = NULL;
-unlock_exclusive_fun_t g_pUnlockExclusiveLWRWMutex = NULL;
-unlock_shared_fun_t g_pUnlockSharedLWRWMutex = NULL;
+init_fun_t g_pInitializeLWRWMutex = nullptr;
+destroy_fun_t g_pDestroyLWRWMutex = nullptr;
+lock_exclusive_fun_t g_pLockExclusiveLWRWMutex = nullptr;
+lock_shared_fun_t g_pLockSharedLWRWMutex = nullptr;
+unlock_exclusive_fun_t g_pUnlockExclusiveLWRWMutex = nullptr;
+unlock_shared_fun_t g_pUnlockSharedLWRWMutex = nullptr;
 
 //! The function dynamically initializes the implementation pointers
 void init_light_rw_mutex_impl()

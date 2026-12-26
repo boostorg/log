@@ -42,14 +42,14 @@ namespace aux {
 template< typename T, typename U, unsigned int TSizeV = sizeof(T), unsigned int USizeV = sizeof(U), bool TSmallerThanU = (sizeof(T) < sizeof(U)) >
 struct make_common_integral_type
 {
-    typedef T type;
+    using type = T;
 };
 
 //! Specialization for case when \c T is smaller than \c U
 template< typename T, typename U, unsigned int TSizeV, unsigned int USizeV >
 struct make_common_integral_type< T, U, TSizeV, USizeV, true >
 {
-    typedef U type;
+    using type = U;
 };
 
 //! Specialization for the case when both types have the same size
@@ -68,7 +68,7 @@ struct make_common_integral_type< T, U, SizeV, SizeV, false > :
 //! Equality predicate
 struct equal_to
 {
-    typedef bool result_type;
+    using result_type = bool;
 
     template< typename T, typename U >
     bool operator() (T const& left, U const& right) const
@@ -85,7 +85,7 @@ private:
     template< typename T, typename U >
     static bool op(T const& left, U const& right, true_type)
     {
-        typedef typename aux::make_common_integral_type< T, U >::type common_integral_type;
+        using common_integral_type = typename aux::make_common_integral_type< T, U >::type;
         return static_cast< common_integral_type >(left) == static_cast< common_integral_type >(right);
     }
 };
@@ -93,7 +93,7 @@ private:
 //! Inequality predicate
 struct not_equal_to
 {
-    typedef bool result_type;
+    using result_type = bool;
 
     template< typename T, typename U >
     bool operator() (T const& left, U const& right) const
@@ -110,7 +110,7 @@ private:
     template< typename T, typename U >
     static bool op(T const& left, U const& right, true_type)
     {
-        typedef typename aux::make_common_integral_type< T, U >::type common_integral_type;
+        using common_integral_type = typename aux::make_common_integral_type< T, U >::type;
         return static_cast< common_integral_type >(left) != static_cast< common_integral_type >(right);
     }
 };
@@ -118,7 +118,7 @@ private:
 //! Less predicate
 struct less
 {
-    typedef bool result_type;
+    using result_type = bool;
 
     template< typename T, typename U >
     bool operator() (T const& left, U const& right) const
@@ -135,7 +135,7 @@ private:
     template< typename T, typename U >
     static bool op(T const& left, U const& right, true_type)
     {
-        typedef typename aux::make_common_integral_type< T, U >::type common_integral_type;
+        using common_integral_type = typename aux::make_common_integral_type< T, U >::type;
         return static_cast< common_integral_type >(left) < static_cast< common_integral_type >(right);
     }
 };
@@ -143,7 +143,7 @@ private:
 //! Greater predicate
 struct greater
 {
-    typedef bool result_type;
+    using result_type = bool;
 
     template< typename T, typename U >
     bool operator() (T const& left, U const& right) const
@@ -160,7 +160,7 @@ private:
     template< typename T, typename U >
     static bool op(T const& left, U const& right, true_type)
     {
-        typedef typename aux::make_common_integral_type< T, U >::type common_integral_type;
+        using common_integral_type = typename aux::make_common_integral_type< T, U >::type;
         return static_cast< common_integral_type >(left) > static_cast< common_integral_type >(right);
     }
 };
@@ -168,7 +168,7 @@ private:
 //! Less or equal predicate
 struct less_equal
 {
-    typedef bool result_type;
+    using result_type = bool;
 
     template< typename T, typename U >
     bool operator() (T const& left, U const& right) const
@@ -185,7 +185,7 @@ private:
     template< typename T, typename U >
     static bool op(T const& left, U const& right, true_type)
     {
-        typedef typename aux::make_common_integral_type< T, U >::type common_integral_type;
+        using common_integral_type = typename aux::make_common_integral_type< T, U >::type;
         return static_cast< common_integral_type >(left) <= static_cast< common_integral_type >(right);
     }
 };
@@ -193,7 +193,7 @@ private:
 //! Greater or equal predicate
 struct greater_equal
 {
-    typedef bool result_type;
+    using result_type = bool;
 
     template< typename T, typename U >
     bool operator() (T const& left, U const& right) const
@@ -210,7 +210,7 @@ private:
     template< typename T, typename U >
     static bool op(T const& left, U const& right, true_type)
     {
-        typedef typename aux::make_common_integral_type< T, U >::type common_integral_type;
+        using common_integral_type = typename aux::make_common_integral_type< T, U >::type;
         return static_cast< common_integral_type >(left) >= static_cast< common_integral_type >(right);
     }
 };

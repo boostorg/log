@@ -15,11 +15,10 @@
 #ifndef BOOST_LOG_ATTRIBUTES_ATTRIBUTE_HPP_INCLUDED_
 #define BOOST_LOG_ATTRIBUTES_ATTRIBUTE_HPP_INCLUDED_
 
+#include <cstddef>
 #include <new>
-#include <boost/move/core.hpp>
 #include <boost/smart_ptr/intrusive_ptr.hpp>
 #include <boost/smart_ptr/intrusive_ref_counter.hpp>
-#include <boost/core/explicit_operator_bool.hpp>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/detail/header.hpp>
 
@@ -58,8 +57,6 @@ class attribute_set_reference_proxy;
  */
 class attribute
 {
-    BOOST_COPYABLE_AND_MOVABLE(attribute)
-
 public:
     /*!
      * \brief A base class for an attribute value factory
@@ -72,7 +69,7 @@ public:
         /*!
          * \brief Virtual destructor
          */
-        virtual ~impl() {}
+        virtual ~impl() = default;
 
         /*!
          * \return The actual attribute value. It shall not return empty values (exceptions
@@ -81,7 +78,7 @@ public:
         virtual attribute_value get_value() = 0;
 
         BOOST_LOG_API static void* operator new (std::size_t size);
-        BOOST_LOG_API static void operator delete (void* p, std::size_t size) BOOST_NOEXCEPT;
+        BOOST_LOG_API static void operator delete (void* p, std::size_t size) noexcept;
     };
 
 private:
@@ -93,29 +90,29 @@ public:
      * Default constructor. Creates an empty attribute value factory, which is not usable until
      * \c set_impl is called.
      */
-    BOOST_DEFAULTED_FUNCTION(attribute(), {})
+    attribute() = default;
 
     /*!
      * Copy constructor
      */
-    attribute(attribute const& that) BOOST_NOEXCEPT : m_pImpl(that.m_pImpl) {}
+    attribute(attribute const& that) noexcept : m_pImpl(that.m_pImpl) {}
 
     /*!
      * Move constructor
      */
-    attribute(BOOST_RV_REF(attribute) that) BOOST_NOEXCEPT { m_pImpl.swap(that.m_pImpl); }
+    attribute(attribute&& that) noexcept { m_pImpl.swap(that.m_pImpl); }
 
     /*!
      * Initializing constructor
      *
-     * \param p Pointer to the implementation. Must not be \c NULL.
+     * \param p Pointer to the implementation. Must not be \c nullptr.
      */
-    explicit attribute(intrusive_ptr< impl > p) BOOST_NOEXCEPT { m_pImpl.swap(p); }
+    explicit attribute(intrusive_ptr< impl > p) noexcept { m_pImpl.swap(p); }
 
     /*!
      * Copy assignment
      */
-    attribute& operator= (BOOST_COPY_ASSIGN_REF(attribute) that) BOOST_NOEXCEPT
+    attribute& operator= (const attribute& that) noexcept
     {
         m_pImpl = that.m_pImpl;
         return *this;
@@ -124,25 +121,25 @@ public:
     /*!
      * Move assignment
      */
-    attribute& operator= (BOOST_RV_REF(attribute) that) BOOST_NOEXCEPT
+    attribute& operator= (attribute&& that) noexcept
     {
         m_pImpl.swap(that.m_pImpl);
         return *this;
     }
 
 #ifndef BOOST_LOG_DOXYGEN_PASS
-    attribute& operator= (aux::attribute_set_reference_proxy const& that) BOOST_NOEXCEPT;
+    attribute& operator= (aux::attribute_set_reference_proxy const& that) noexcept;
 #endif
 
     /*!
      * Verifies that the factory is not in empty state
      */
-    BOOST_EXPLICIT_OPERATOR_BOOL_NOEXCEPT()
+    explicit operator bool () const noexcept { return !this->operator! (); }
 
     /*!
      * Verifies that the factory is in empty state
      */
-    bool operator! () const BOOST_NOEXCEPT { return !m_pImpl; }
+    bool operator! () const noexcept { return !m_pImpl; }
 
     /*!
      * \return The actual attribute value. It shall not return empty values (exceptions
@@ -153,19 +150,19 @@ public:
     /*!
      * The method swaps two factories (i.e. their implementations).
      */
-    void swap(attribute& that) BOOST_NOEXCEPT { m_pImpl.swap(that.m_pImpl); }
+    void swap(attribute& that) noexcept { m_pImpl.swap(that.m_pImpl); }
 
 protected:
     /*!
      * \returns The pointer to the implementation
      */
-    impl* get_impl() const BOOST_NOEXCEPT { return m_pImpl.get(); }
+    impl* get_impl() const noexcept { return m_pImpl.get(); }
     /*!
      * Sets the pointer to the factory implementation.
      *
-     * \param p Pointer to the implementation. Must not be \c NULL.
+     * \param p Pointer to the implementation. Must not be \c nullptr.
      */
-    void set_impl(intrusive_ptr< impl > p) BOOST_NOEXCEPT { m_pImpl.swap(p); }
+    void set_impl(intrusive_ptr< impl > p) noexcept { m_pImpl.swap(p); }
 
     template< typename T >
     friend T attribute_cast(attribute const&);
@@ -174,7 +171,7 @@ protected:
 /*!
  * The function swaps two attribute value factories
  */
-inline void swap(attribute& left, attribute& right) BOOST_NOEXCEPT
+inline void swap(attribute& left, attribute& right) noexcept
 {
     left.swap(right);
 }

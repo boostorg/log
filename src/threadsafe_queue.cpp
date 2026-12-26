@@ -78,6 +78,10 @@ public:
         m_Head.node = m_Tail.node = first_node;
     }
 
+    // Copying and assignment are closed
+    threadsafe_queue_impl_generic(threadsafe_queue_impl_generic const&) = delete;
+    threadsafe_queue_impl_generic& operator= (threadsafe_queue_impl_generic const&) = delete;
+
     static void* operator new (std::size_t size)
     {
         void* p = alignment::aligned_alloc(BOOST_LOG_CPU_CACHE_LINE_SIZE, size);
@@ -86,12 +90,12 @@ public:
         return p;
     }
 
-    static void operator delete (void* p, std::size_t) BOOST_NOEXCEPT
+    static void operator delete (void* p, std::size_t) noexcept
     {
         alignment::aligned_free(p);
     }
 
-    node_base* reset_last_node() BOOST_NOEXCEPT
+    node_base* reset_last_node() noexcept
     {
         BOOST_ASSERT(m_Head.node == m_Tail.node);
         node_base* p = m_Head.node;
@@ -99,7 +103,7 @@ public:
         return p;
     }
 
-    bool unsafe_empty() const BOOST_NOEXCEPT
+    bool unsafe_empty() const noexcept
     {
         return m_Head.node == m_Tail.node;
     }
@@ -128,10 +132,6 @@ public:
         else
             return false;
     }
-
-    // Copying and assignment are closed
-    BOOST_DELETED_FUNCTION(threadsafe_queue_impl_generic(threadsafe_queue_impl_generic const&))
-    BOOST_DELETED_FUNCTION(threadsafe_queue_impl_generic& operator= (threadsafe_queue_impl_generic const&))
 };
 
 inline threadsafe_queue_impl::threadsafe_queue_impl()
@@ -147,17 +147,17 @@ BOOST_LOG_API threadsafe_queue_impl* threadsafe_queue_impl::create(node_base* fi
     return new threadsafe_queue_impl_generic(first_node);
 }
 
-BOOST_LOG_API void threadsafe_queue_impl::destroy(threadsafe_queue_impl* impl) BOOST_NOEXCEPT
+BOOST_LOG_API void threadsafe_queue_impl::destroy(threadsafe_queue_impl* impl) noexcept
 {
     delete static_cast< threadsafe_queue_impl_generic* >(impl);
 }
 
-BOOST_LOG_API threadsafe_queue_impl::node_base* threadsafe_queue_impl::reset_last_node(threadsafe_queue_impl* impl) BOOST_NOEXCEPT
+BOOST_LOG_API threadsafe_queue_impl::node_base* threadsafe_queue_impl::reset_last_node(threadsafe_queue_impl* impl) noexcept
 {
     return static_cast< threadsafe_queue_impl_generic* >(impl)->reset_last_node();
 }
 
-BOOST_LOG_API bool threadsafe_queue_impl::unsafe_empty(const threadsafe_queue_impl* impl) BOOST_NOEXCEPT
+BOOST_LOG_API bool threadsafe_queue_impl::unsafe_empty(const threadsafe_queue_impl* impl) noexcept
 {
     return static_cast< const threadsafe_queue_impl_generic* >(impl)->unsafe_empty();
 }

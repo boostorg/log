@@ -27,7 +27,6 @@
 #include <limits>
 #include <string>
 #include <vector>
-#include <boost/move/utility_core.hpp>
 #include <boost/type_traits/make_unsigned.hpp>
 #include <boost/spirit/include/karma_uint.hpp>
 #include <boost/spirit/include/karma_generate.hpp>
@@ -42,11 +41,11 @@ BOOST_LOG_OPEN_NAMESPACE
 
 namespace ipc {
 
-BOOST_LOG_ANONYMOUS_NAMESPACE {
+namespace {
 
 #if defined(__ANDROID__) && (__ANDROID_API__+0) < 21
 // Until Android API version 21 NDK does not define getsid wrapper in libc, although there is the corresponding syscall
-inline pid_t getsid(pid_t pid) BOOST_NOEXCEPT
+inline pid_t getsid(pid_t pid) noexcept
 {
     return static_cast< pid_t >(::syscall(__NR_getsid, pid));
 }
@@ -57,11 +56,11 @@ template< typename Identifier >
 inline void format_id(Identifier id, std::string& str)
 {
     // Note: in the code below, avoid involving locale for string formatting to make sure the names are as stable as possible
-    typedef typename boost::make_unsigned< Identifier >::type unsigned_id_t;
+    using unsigned_id_t = typename boost::make_unsigned< Identifier >::type;
     char buf[std::numeric_limits< unsigned_id_t >::digits10 + 2];
     char* p = buf;
 
-    typedef karma::uint_generator< unsigned_id_t, 10 > unsigned_id_gen;
+    using unsigned_id_gen = karma::uint_generator< unsigned_id_t, 10 >;
     karma::generate(p, unsigned_id_gen(), static_cast< unsigned_id_t >(id));
     str.append(buf, p);
 }
@@ -104,7 +103,7 @@ std::string get_scope_prefix(object_name::scope ns)
                 limit = 65536;
             std::vector< char > string_storage;
             string_storage.resize(static_cast< std::size_t >(limit));
-            passwd pwd = {}, *result = NULL;
+            passwd pwd = {}, *result = nullptr;
 
             try
             {
@@ -144,7 +143,7 @@ std::string get_scope_prefix(object_name::scope ns)
 
     prefix.push_back('.');
 
-    return BOOST_LOG_NRVO_RESULT(prefix);
+    return prefix;
 }
 
 } // namespace

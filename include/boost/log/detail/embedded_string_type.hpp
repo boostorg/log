@@ -34,60 +34,56 @@ namespace aux {
 template< typename T, typename ArgT >
 struct make_embedded_string_type_impl
 {
-    typedef ArgT type;
+    using type = ArgT;
 };
 
 template< typename ArgT >
 struct make_embedded_string_type_impl< char, ArgT >
 {
-    typedef std::basic_string< char > type;
+    using type = std::basic_string< char >;
 };
 
 template< typename ArgT >
 struct make_embedded_string_type_impl< const char, ArgT >
 {
-    typedef std::basic_string< char > type;
+    using type = std::basic_string< char >;
 };
 
 template< typename ArgT >
 struct make_embedded_string_type_impl< wchar_t, ArgT >
 {
-    typedef std::basic_string< wchar_t > type;
+    using type = std::basic_string< wchar_t >;
 };
 
 template< typename ArgT >
 struct make_embedded_string_type_impl< const wchar_t, ArgT >
 {
-    typedef std::basic_string< wchar_t > type;
+    using type = std::basic_string< wchar_t >;
 };
 
-#if !defined(BOOST_NO_CXX11_CHAR16_T)
 template< typename ArgT >
 struct make_embedded_string_type_impl< char16_t, ArgT >
 {
-    typedef std::basic_string< char16_t > type;
+    using type = std::basic_string< char16_t >;
 };
 
 template< typename ArgT >
 struct make_embedded_string_type_impl< const char16_t, ArgT >
 {
-    typedef std::basic_string< char16_t > type;
+    using type = std::basic_string< char16_t >;
 };
-#endif
 
-#if !defined(BOOST_NO_CXX11_CHAR32_T)
 template< typename ArgT >
 struct make_embedded_string_type_impl< char32_t, ArgT >
 {
-    typedef std::basic_string< char32_t > type;
+    using type = std::basic_string< char32_t >;
 };
 
 template< typename ArgT >
 struct make_embedded_string_type_impl< const char32_t, ArgT >
 {
-    typedef std::basic_string< char32_t > type;
+    using type = std::basic_string< char32_t >;
 };
-#endif
 
 //! An auxiliary type translator to store strings by value in function objects and attribute values
 template< typename ArgT >

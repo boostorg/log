@@ -14,6 +14,7 @@
  */
 
 #include <boost/log/detail/config.hpp>
+#include <cstdint>
 #include <boost/log/detail/timestamp.hpp>
 
 #if defined(BOOST_WINDOWS)
@@ -56,7 +57,7 @@ BOOST_LOG_API get_tick_count_t get_tick_count = &boost::winapi::GetTickCount64;
 
 #else // BOOST_USE_WINAPI_VERSION >= BOOST_WINAPI_VERSION_WIN6
 
-BOOST_LOG_ANONYMOUS_NAMESPACE {
+namespace {
 
 enum init_state
 {
@@ -67,26 +68,26 @@ enum init_state
 
 struct get_tick_count64_state
 {
-    boost::atomic< uint64_t > ticks;
+    boost::atomic< std::uint64_t > ticks;
     boost::atomic< init_state > init;
     boost::winapi::HANDLE_ wait_event;
     boost::winapi::HANDLE_ wait_handle;
 };
 
 // Zero-initialized initially
-BOOST_ALIGNMENT(BOOST_LOG_CPU_CACHE_LINE_SIZE) static get_tick_count64_state g_state;
+BOOST_ALIGNMENT(BOOST_LOG_CPU_CACHE_LINE_SIZE) get_tick_count64_state g_state{};
 
 //! Artifical implementation of GetTickCount64
-uint64_t BOOST_WINAPI_WINAPI_CC get_tick_count64()
+std::uint64_t BOOST_WINAPI_WINAPI_CC get_tick_count64()
 {
     // Note: Even in single-threaded builds we have to implement get_tick_count64 in a thread-safe way because
     //       it can be called in the system thread pool during refreshes concurrently with user's calls.
-    uint64_t old_state = g_state.ticks.load(boost::memory_order_acquire);
+    std::uint64_t old_state = g_state.ticks.load(boost::memory_order_acquire);
 
-    uint32_t new_ticks = boost::winapi::GetTickCount();
+    std::uint32_t new_ticks = boost::winapi::GetTickCount();
 
-    uint32_t old_ticks = static_cast< uint32_t >(old_state & UINT64_C(0x00000000ffffffff));
-    uint64_t new_state = ((old_state & UINT64_C(0xffffffff00000000)) + (static_cast< uint64_t >(new_ticks < old_ticks) << 32)) | static_cast< uint64_t >(new_ticks);
+    std::uint32_t old_ticks = static_cast< std::uint32_t >(old_state & UINT64_C(0x00000000ffffffff));
+    std::uint64_t new_state = ((old_state & UINT64_C(0xffffffff00000000)) + (static_cast< std::uint64_t >(new_ticks < old_ticks) << 32)) | static_cast< std::uint64_t >(new_ticks);
 
     g_state.ticks.store(new_state, boost::memory_order_release);
 
@@ -105,17 +106,17 @@ void cleanup_get_tick_count64()
     if (g_state.wait_handle)
     {
         boost::winapi::UnregisterWait(g_state.wait_handle);
-        g_state.wait_handle = NULL;
+        g_state.wait_handle = nullptr;
     }
 
     if (g_state.wait_event)
     {
         boost::winapi::CloseHandle(g_state.wait_event);
-        g_state.wait_event = NULL;
+        g_state.wait_event = nullptr;
     }
 }
 
-uint64_t BOOST_WINAPI_WINAPI_CC get_tick_count_init()
+std::uint64_t BOOST_WINAPI_WINAPI_CC get_tick_count_init()
 {
     boost::winapi::HMODULE_ hKernel32 = boost::winapi::GetModuleHandleW(L"kernel32.dll");
     if (hKernel32)
@@ -134,10 +135,10 @@ uint64_t BOOST_WINAPI_WINAPI_CC get_tick_count_init()
     if (g_state.init.compare_exchange_strong(old_init, in_progress, boost::memory_order_acq_rel, boost::memory_order_relaxed))
     {
         if (!g_state.wait_event)
-            g_state.wait_event = boost::winapi::create_anonymous_event(NULL, false, false);
+            g_state.wait_event = boost::winapi::create_anonymous_event(nullptr, false, false);
         if (g_state.wait_event)
         {
-            boost::winapi::BOOL_ res = boost::winapi::RegisterWaitForSingleObject(&g_state.wait_handle, g_state.wait_event, &refresh_get_tick_count64, NULL, 0x7fffffff, boost::winapi::WT_EXECUTEINWAITTHREAD_);
+            boost::winapi::BOOL_ res = boost::winapi::RegisterWaitForSingleObject(&g_state.wait_handle, g_state.wait_event, &refresh_get_tick_count64, nullptr, 0x7fffffff, boost::winapi::WT_EXECUTEINWAITTHREAD_);
             if (res)
             {
                 std::atexit(&cleanup_get_tick_count64);
@@ -164,13 +165,13 @@ BOOST_LOG_API get_tick_count_t get_tick_count = &get_tick_count_init;
 #elif (defined(_POSIX_TIMERS) && (_POSIX_TIMERS+0) > 0)  /* POSIX timers supported */ \
       || defined(__GNU__) || defined(__OpenBSD__) || defined(__CloudABI__)  /* GNU Hurd, OpenBSD and Nuxi CloudABI don't support POSIX timers fully but do provide clock_gettime() */
 
-BOOST_LOG_API int64_t duration::milliseconds() const
+BOOST_LOG_API std::int64_t duration::milliseconds() const
 {
     // Timestamps are always in nanoseconds
     return m_ticks / INT64_C(1000000);
 }
 
-BOOST_LOG_ANONYMOUS_NAMESPACE {
+namespace {
 
 /*!
  * \c get_timestamp implementation based on POSIX realtime clock.
@@ -186,7 +187,7 @@ timestamp get_timestamp_realtime_clock()
         BOOST_LOG_THROW_DESCR_PARAMS(system_error, "Failed to acquire current time", (err));
     }
 
-    return timestamp(static_cast< uint64_t >(ts.tv_sec) * UINT64_C(1000000000) + ts.tv_nsec);
+    return timestamp(static_cast< std::uint64_t >(ts.tv_sec) * UINT64_C(1000000000) + ts.tv_nsec);
 }
 
 #   if defined(_POSIX_MONOTONIC_CLOCK)
@@ -209,7 +210,7 @@ timestamp get_timestamp_monotonic_clock()
         BOOST_LOG_THROW_DESCR_PARAMS(system_error, "Failed to acquire current time", (err));
     }
 
-    return timestamp(static_cast< uint64_t >(ts.tv_sec) * UINT64_C(1000000000) + ts.tv_nsec);
+    return timestamp(static_cast< std::uint64_t >(ts.tv_sec) * UINT64_C(1000000000) + ts.tv_nsec);
 }
 
 #       define BOOST_LOG_DEFAULT_GET_TIMESTAMP get_timestamp_monotonic_clock
@@ -227,7 +228,7 @@ BOOST_LOG_API get_timestamp_t get_timestamp = &BOOST_LOG_DEFAULT_GET_TIMESTAMP;
 
 #elif defined(macintosh) || defined(__APPLE__) || defined(__APPLE_CC__)
 
-BOOST_LOG_API int64_t duration::milliseconds() const
+BOOST_LOG_API std::int64_t duration::milliseconds() const
 {
     static mach_timebase_info_data_t timebase_info = {};
     BOOST_LOG_ONCE_BLOCK()
@@ -251,7 +252,7 @@ BOOST_LOG_API int64_t duration::milliseconds() const
     }
 }
 
-BOOST_LOG_ANONYMOUS_NAMESPACE {
+namespace {
 
 //! \c get_timestamp implementation based on MacOS X absolute time
 timestamp get_timestamp_mach()

@@ -33,12 +33,12 @@ namespace aux {
 template< typename T >
 struct cleanup_guard
 {
-    explicit cleanup_guard(T& obj) : m_Obj(obj) {}
+    explicit cleanup_guard(T& obj) noexcept : m_Obj(obj) {}
     ~cleanup_guard() { m_Obj.clear(); }
 
     // Copying prohibited
-    BOOST_DELETED_FUNCTION(cleanup_guard(cleanup_guard const&))
-    BOOST_DELETED_FUNCTION(cleanup_guard& operator= (cleanup_guard const&))
+    cleanup_guard(cleanup_guard const&) = delete;
+    cleanup_guard& operator= (cleanup_guard const&) = delete;
 
 private:
     T& m_Obj;

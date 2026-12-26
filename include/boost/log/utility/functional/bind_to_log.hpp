@@ -33,7 +33,7 @@ BOOST_LOG_OPEN_NAMESPACE
 template< typename TagT = void >
 struct to_log_fun
 {
-    typedef void result_type;
+    using result_type = void;
 
     template< typename StreamT, typename T >
     void operator() (StreamT& strm, T const& val) const
@@ -46,7 +46,7 @@ struct to_log_fun
 template< >
 struct to_log_fun< void >
 {
-    typedef void result_type;
+    using result_type = void;
 
     template< typename StreamT, typename T >
     void operator() (StreamT& strm, T const& val) const

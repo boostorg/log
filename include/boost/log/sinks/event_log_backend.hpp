@@ -73,7 +73,7 @@ namespace event_log {
         public basic_direct_mapping< event_type, AttributeValueT >
     {
         //! Base type
-        typedef basic_direct_mapping< event_type, AttributeValueT > base_type;
+        using base_type = basic_direct_mapping< event_type, AttributeValueT >;
 
     public:
         /*!
@@ -99,7 +99,7 @@ namespace event_log {
         public basic_custom_mapping< event_type, AttributeValueT >
     {
         //! Base type
-        typedef basic_custom_mapping< event_type, AttributeValueT > base_type;
+        using base_type = basic_custom_mapping< event_type, AttributeValueT >;
 
     public:
         /*!
@@ -125,7 +125,7 @@ namespace event_log {
         public basic_direct_mapping< event_id, AttributeValueT >
     {
         //! Base type
-        typedef basic_direct_mapping< event_id, AttributeValueT > base_type;
+        using base_type = basic_direct_mapping< event_id, AttributeValueT >;
 
     public:
         /*!
@@ -151,7 +151,7 @@ namespace event_log {
         public basic_custom_mapping< event_id, AttributeValueT >
     {
         //! Base type
-        typedef basic_custom_mapping< event_id, AttributeValueT > base_type;
+        using base_type = basic_custom_mapping< event_id, AttributeValueT >;
 
     public:
         /*!
@@ -177,7 +177,7 @@ namespace event_log {
         public basic_direct_mapping< event_category, AttributeValueT >
     {
         //! Base type
-        typedef basic_direct_mapping< event_category, AttributeValueT > base_type;
+        using base_type = basic_direct_mapping< event_category, AttributeValueT >;
 
     public:
         /*!
@@ -203,7 +203,7 @@ namespace event_log {
         public basic_custom_mapping< event_category, AttributeValueT >
     {
         //! Base type
-        typedef basic_custom_mapping< event_category, AttributeValueT > base_type;
+        using base_type = basic_custom_mapping< event_category, AttributeValueT >;
 
     public:
         /*!
@@ -248,17 +248,17 @@ namespace event_log {
     {
     public:
         //! Character type
-        typedef CharT char_type;
+        using char_type = CharT;
         //! String type to be used as a message text holder
-        typedef std::basic_string< char_type > string_type;
+        using string_type = std::basic_string< char_type >;
 
         //! Event identifier mapper type
-        typedef boost::log::aux::light_function< event_id (record_view const&) > event_id_mapper_type;
+        using event_id_mapper_type = boost::log::aux::light_function< event_id (record_view const&) >;
 
         //! Type of an insertion composer (a formatter)
-        typedef basic_formatter< char_type > formatter_type;
+        using formatter_type = basic_formatter< char_type >;
         //! Type of the composed insertions list
-        typedef std::vector< string_type > insertion_list;
+        using insertion_list = std::vector< string_type >;
 
     private:
         //! \cond
@@ -267,7 +267,7 @@ namespace event_log {
         class insertion_composer;
 
         //! Type of the events map
-        typedef std::map< event_id, insertion_composer > event_map;
+        using event_map = std::map< event_id, insertion_composer >;
 
         //! A smart reference that puts formatters into the composer
         class event_map_reference;
@@ -364,10 +364,10 @@ namespace event_log {
     };
 
 #ifdef BOOST_LOG_USE_CHAR
-    typedef basic_event_composer< char > event_composer;          //!< Convenience typedef for narrow-character logging
+    using event_composer = basic_event_composer< char >;          //!< Convenience typedef for narrow-character logging
 #endif
 #ifdef BOOST_LOG_USE_WCHAR_T
-    typedef basic_event_composer< wchar_t > wevent_composer;      //!< Convenience typedef for wide-character logging
+    using wevent_composer = basic_event_composer< wchar_t >;      //!< Convenience typedef for wide-character logging
 #endif
 
 } // namespace event_log
@@ -400,19 +400,20 @@ template< typename CharT >
 class basic_simple_event_log_backend :
     public basic_formatted_sink_backend< CharT, concurrent_feeding >
 {
+private:
     //! Base type
-    typedef basic_formatted_sink_backend< CharT, concurrent_feeding > base_type;
+    using base_type = basic_formatted_sink_backend< CharT, concurrent_feeding >;
     //! Implementation type
     struct implementation;
 
 public:
     //! Character type
-    typedef typename base_type::char_type char_type;
+    using char_type = typename base_type::char_type;
     //! String type to be used as a message text holder
-    typedef typename base_type::string_type string_type;
+    using string_type = typename base_type::string_type;
 
     //! Mapper type for the event type
-    typedef boost::log::aux::light_function< event_log::event_type (record_view const&) > event_type_mapper_type;
+    using event_type_mapper_type = boost::log::aux::light_function< event_log::event_type (record_view const&) >;
 
 private:
     //! Pointer to the backend implementation that hides various types from windows.h
@@ -514,24 +515,24 @@ class basic_event_log_backend :
     public basic_sink_backend< synchronized_feeding >
 {
     //! Base type
-    typedef basic_sink_backend< synchronized_feeding > base_type;
+    using base_type = basic_sink_backend< synchronized_feeding >;
     //! Implementation type
     struct implementation;
 
 public:
     //! Character type
-    typedef CharT char_type;
+    using char_type = CharT;
     //! String type
-    typedef std::basic_string< char_type > string_type;
+    using string_type = std::basic_string< char_type >;
     //! Type of the composed insertions list
-    typedef std::vector< string_type > insertion_list;
+    using insertion_list = std::vector< string_type >;
 
     //! Mapper type for the event type
-    typedef boost::log::aux::light_function< event_log::event_type (record_view const&) > event_type_mapper_type;
+    using event_type_mapper_type = boost::log::aux::light_function< event_log::event_type (record_view const&) >;
     //! Mapper type for the event category
-    typedef boost::log::aux::light_function< event_log::event_category (record_view const&) > event_category_mapper_type;
+    using event_category_mapper_type = boost::log::aux::light_function< event_log::event_category (record_view const&) >;
     //! Event composer type
-    typedef boost::log::aux::light_function< event_log::event_id (record_view const&, insertion_list&) > event_composer_type;
+    using event_composer_type = boost::log::aux::light_function< event_log::event_id (record_view const&, insertion_list&) >;
 
 private:
     //! Pointer to the backend implementation that hides various types from windows.h
@@ -641,12 +642,12 @@ private:
 };
 
 #ifdef BOOST_LOG_USE_CHAR
-typedef basic_simple_event_log_backend< char > simple_event_log_backend;      //!< Convenience typedef for narrow-character logging
-typedef basic_event_log_backend< char > event_log_backend;                    //!< Convenience typedef for narrow-character logging
+using simple_event_log_backend = basic_simple_event_log_backend< char >;      //!< Convenience typedef for narrow-character logging
+using event_log_backend = basic_event_log_backend< char >;                    //!< Convenience typedef for narrow-character logging
 #endif
 #ifdef BOOST_LOG_USE_WCHAR_T
-typedef basic_simple_event_log_backend< wchar_t > wsimple_event_log_backend;  //!< Convenience typedef for wide-character logging
-typedef basic_event_log_backend< wchar_t > wevent_log_backend;                //!< Convenience typedef for wide-character logging
+using wsimple_event_log_backend = basic_simple_event_log_backend< wchar_t >;  //!< Convenience typedef for wide-character logging
+using wevent_log_backend = basic_event_log_backend< wchar_t >;                //!< Convenience typedef for wide-character logging
 #endif
 
 } // namespace sinks

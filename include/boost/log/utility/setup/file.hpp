@@ -76,7 +76,7 @@ inline shared_ptr< sinks::file::collector > setup_file_collector(ArgsT const& ar
 template< typename ArgsT >
 shared_ptr< BOOST_LOG_FILE_SINK_FRONTEND_INTERNAL< sinks::text_file_backend > > add_file_log(ArgsT const& args)
 {
-    typedef sinks::text_file_backend backend_t;
+    using backend_t = sinks::text_file_backend;
     shared_ptr< backend_t > pBackend = boost::make_shared< backend_t >(args);
 
     shared_ptr< sinks::file::collector > pCollector = aux::setup_file_collector(args,

@@ -34,20 +34,10 @@ namespace aux {
 
 #if defined(_STLPORT_VERSION)
 
-#if !defined(BOOST_NO_CXX11_TEMPLATE_ALIASES)
 
 template< typename T >
 using stateless_allocator = std::allocator< T >;
 
-#else
-
-template< typename T >
-struct stateless_allocator :
-    public std::allocator< T >
-{
-};
-
-#endif
 
 #else
 
@@ -57,18 +47,18 @@ struct stateless_allocator
     template< typename U >
     struct rebind
     {
-        typedef stateless_allocator< U > other;
+        using other = stateless_allocator< U >;
     };
 
-    typedef T value_type;
-    typedef value_type* pointer;
-    typedef value_type const* const_pointer;
-    typedef value_type& reference;
-    typedef value_type const& const_reference;
-    typedef std::size_t size_type;
-    typedef std::ptrdiff_t difference_type;
+    using value_type = T;
+    using pointer = value_type*;
+    using const_pointer = value_type const*;
+    using reference = value_type&;
+    using const_reference = value_type const&;
+    using size_type = std::size_t;
+    using difference_type = std::ptrdiff_t;
 
-    static pointer allocate(size_type n, const void* = NULL)
+    static pointer allocate(size_type n, const void* = nullptr)
     {
         pointer p = static_cast< pointer >(std::malloc(n * sizeof(value_type)));
         if (p)

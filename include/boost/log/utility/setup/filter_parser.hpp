@@ -49,19 +49,22 @@ template< typename CharT >
 struct filter_factory
 {
     //! Character type
-    typedef CharT char_type;
+    using char_type = CharT;
     //! String type
-    typedef std::basic_string< char_type > string_type;
+    using string_type = std::basic_string< char_type >;
 
     /*!
      * Default constructor
      */
-    BOOST_DEFAULTED_FUNCTION(filter_factory(), {})
+    filter_factory() = default;
 
     /*!
      * Virtual destructor
      */
-    virtual ~filter_factory() {}
+    virtual ~filter_factory() = default;
+
+    filter_factory(filter_factory const&) = delete;
+    filter_factory& operator= (filter_factory const&) = delete;
 
     /*!
      * The callback for filter for the attribute existence test
@@ -128,9 +131,6 @@ struct filter_factory
         BOOST_LOG_THROW_DESCR_PARAMS(parse_error, "The custom attribute value relation \"" + boost::log::aux::to_narrow(rel) + "\" is not supported", (name));
         BOOST_LOG_UNREACHABLE_RETURN(filter());
     }
-
-    BOOST_DELETED_FUNCTION(filter_factory(filter_factory const&))
-    BOOST_DELETED_FUNCTION(filter_factory& operator= (filter_factory const&))
 };
 
 /*!
@@ -143,14 +143,15 @@ template< typename CharT, typename AttributeValueT >
 class basic_filter_factory :
     public filter_factory< CharT >
 {
+private:
     //! Base type
-    typedef filter_factory< CharT > base_type;
+    using base_type = filter_factory< CharT >;
 
 public:
     //! The type(s) of the attribute value expected
-    typedef AttributeValueT value_type;
+    using value_type = AttributeValueT;
     //  Type imports
-    typedef typename base_type::string_type string_type;
+    using string_type = typename base_type::string_type;
 
     /*!
      * The callback for filter for the attribute existence test
@@ -230,7 +231,7 @@ public:
  * The function registers a filter factory object for the specified attribute name. The factory will be
  * used to construct a filter during parsing the filter string.
  *
- * \pre <tt>name != NULL && factory != NULL</tt>, <tt>name</tt> points to a zero-terminated string
+ * \pre <tt>name != nullptr && factory != nullptr</tt>, <tt>name</tt> points to a zero-terminated string
  * \param name Attribute name to associate the factory with
  * \param factory The filter factory
  */
@@ -242,7 +243,7 @@ BOOST_LOG_SETUP_API void register_filter_factory(
  * The function registers a filter factory object for the specified attribute name. The factory will be
  * used to construct a filter during parsing the filter string.
  *
- * \pre <tt>name != NULL && factory != NULL</tt>, <tt>name</tt> points to a zero-terminated string
+ * \pre <tt>name != nullptr && factory != nullptr</tt>, <tt>name</tt> points to a zero-terminated string
  * \param name Attribute name to associate the factory with
  * \param factory The filter factory
  */
@@ -251,7 +252,7 @@ inline typename boost::enable_if_c<
     is_base_and_derived< filter_factory< typename FactoryT::char_type >, FactoryT >::value
 >::type register_filter_factory(attribute_name const& name, shared_ptr< FactoryT > const& factory)
 {
-    typedef filter_factory< typename FactoryT::char_type > factory_base;
+    using factory_base = filter_factory< typename FactoryT::char_type >;
     register_filter_factory(name, boost::static_pointer_cast< factory_base >(factory));
 }
 
@@ -260,7 +261,7 @@ inline typename boost::enable_if_c<
  * support attribute values of type \c AttributeValueT, which must support all relation operations, such as
  * equality comparison and less/greater ordering, and also extraction from stream.
  *
- * \pre <tt>name != NULL</tt>, <tt>name</tt> points to a zero-terminated string
+ * \pre <tt>name != nullptr</tt>, <tt>name</tt> points to a zero-terminated string
  * \param name Attribute name to associate the factory with
  */
 template< typename AttributeValueT, typename CharT >
@@ -276,7 +277,7 @@ inline void register_simple_filter_factory(attribute_name const& name)
  * support attribute values of type \c AttributeValueT, which must support all relation operations, such as
  * equality comparison and less/greater ordering, and also extraction from stream.
  *
- * \pre <tt>name != NULL</tt>, <tt>name</tt> points to a zero-terminated string
+ * \pre <tt>name != nullptr</tt>, <tt>name</tt> points to a zero-terminated string
  * \param name Attribute name to associate the factory with
  */
 template< typename AttributeValueT >
@@ -290,7 +291,7 @@ inline void register_simple_filter_factory(attribute_name const& name)
  * support attribute values described by the keyword. The values must support all relation operations, such as
  * equality comparison and less/greater ordering, and also extraction from stream.
  *
- * \pre <tt>name != NULL</tt>, <tt>name</tt> points to a zero-terminated string
+ * \pre <tt>name != nullptr</tt>, <tt>name</tt> points to a zero-terminated string
  * \param keyword Attribute keyword to associate the factory with
  */
 template< typename CharT, typename DescriptorT, template< typename > class ActorT >
@@ -302,7 +303,7 @@ inline void register_simple_filter_factory(expressions::attribute_keyword< Descr
 /*!
  * The function parses a filter from the sequence of characters
  *
- * \pre <tt>begin <= end</tt>, both pointers must not be \c NULL
+ * \pre <tt>begin <= end</tt>, both pointers must not be \c nullptr
  * \param begin Pointer to the first character of the sequence
  * \param end Pointer to the after-the-last character of the sequence
  * \return A function object that can be used as a filter.
@@ -330,7 +331,7 @@ inline filter parse_filter(std::basic_string< CharT, TraitsT, AllocatorT > const
 /*!
  * The function parses a filter from the string
  *
- * \pre <tt>str != NULL</tt>, <tt>str</tt> points to a zero-terminated string.
+ * \pre <tt>str != nullptr</tt>, <tt>str</tt> points to a zero-terminated string.
  * \param str A string that contains filter description.
  * \return A function object that can be used as a filter.
  *

@@ -30,7 +30,7 @@ namespace boost {
 BOOST_LOG_OPEN_NAMESPACE
 
 //! Process identifier type used by the library
-typedef boost::log::aux::process::id process_id;
+using process_id = boost::log::aux::process::id;
 
 namespace attributes {
 
@@ -40,7 +40,8 @@ namespace attributes {
 class current_process_id :
     public constant< process_id >
 {
-    typedef constant< process_id > base_type;
+private:
+    using base_type = constant< process_id >;
 
 public:
     /*!

@@ -25,7 +25,7 @@
 
 namespace logging = boost::log;
 
-typedef logging::basic_settings< char > settings;
+using settings = logging::basic_settings< char >;
 
 // Tests for single-level settings
 BOOST_AUTO_TEST_CASE(single_level)

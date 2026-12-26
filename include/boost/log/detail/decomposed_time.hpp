@@ -16,12 +16,11 @@
 #ifndef BOOST_LOG_DETAIL_DECOMPOSED_TIME_HPP_INCLUDED_
 #define BOOST_LOG_DETAIL_DECOMPOSED_TIME_HPP_INCLUDED_
 
+#include <cstdint>
 #include <ctime>
 #include <string>
 #include <vector>
 #include <locale>
-#include <boost/cstdint.hpp>
-#include <boost/move/core.hpp>
 #include <boost/range/iterator_range_core.hpp>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/detail/date_time_format_parser.hpp>
@@ -49,14 +48,14 @@ struct decomposed_time
         subseconds_digits10 = 6
     };
 
-    uint32_t year, month, day, hours, minutes, seconds, subseconds;
+    std::uint32_t year, month, day, hours, minutes, seconds, subseconds;
     bool negative;
 
     decomposed_time() : year(0), month(1), day(1), hours(0), minutes(0), seconds(0), subseconds(0), negative(false)
     {
     }
 
-    decomposed_time(uint32_t y, uint32_t mo, uint32_t d, uint32_t h, uint32_t mi, uint32_t s, uint32_t ss = 0, bool neg = false) :
+    decomposed_time(std::uint32_t y, std::uint32_t mo, std::uint32_t d, std::uint32_t h, std::uint32_t mi, std::uint32_t s, std::uint32_t ss = 0, bool neg = false) :
         year(y), month(mo), day(d), hours(h), minutes(mi), seconds(s), subseconds(ss), negative(neg)
     {
     }
@@ -97,11 +96,11 @@ template< typename T >
 struct decomposed_time_wrapper :
     public boost::log::aux::decomposed_time
 {
-    typedef boost::log::aux::decomposed_time base_type;
-    typedef T value_type;
+    using base_type = boost::log::aux::decomposed_time;
+    using value_type = T;
     value_type m_time;
 
-    BOOST_DEFAULTED_FUNCTION(decomposed_time_wrapper(), {})
+    decomposed_time_wrapper() = default;
 
     explicit decomposed_time_wrapper(value_type const& time) : m_time(time)
     {
@@ -109,23 +108,21 @@ struct decomposed_time_wrapper :
 };
 
 template< typename CharT >
-BOOST_LOG_API void put_integer(boost::log::aux::basic_ostringstreambuf< CharT >& strbuf, uint32_t value, unsigned int width, CharT fill_char);
+BOOST_LOG_API void put_integer(boost::log::aux::basic_ostringstreambuf< CharT >& strbuf, std::uint32_t value, unsigned int width, CharT fill_char);
 
 template< typename T, typename CharT >
 class date_time_formatter
 {
-    BOOST_COPYABLE_AND_MOVABLE_ALT(date_time_formatter)
-
 protected:
     // Note: This typedef is needed to work around MSVC 2012 crappy name lookup in the derived classes
-    typedef date_time_formatter date_time_formatter_;
+    using date_time_formatter_ = date_time_formatter;
 
 public:
-    typedef void result_type;
-    typedef T value_type;
-    typedef CharT char_type;
-    typedef std::basic_string< char_type > string_type;
-    typedef basic_formatting_ostream< char_type > stream_type;
+    using result_type = void;
+    using value_type = T;
+    using char_type = CharT;
+    using string_type = std::basic_string< char_type >;
+    using stream_type = basic_formatting_ostream< char_type >;
 
     struct context
     {
@@ -143,14 +140,14 @@ public:
         {
         }
 
-        BOOST_DELETED_FUNCTION(context(context const&))
-        BOOST_DELETED_FUNCTION(context& operator=(context const&))
+        context(context const&) = delete;
+        context& operator=(context const&) = delete;
     };
 
 private:
-    typedef void (*formatter_type)(context&);
-    typedef std::vector< formatter_type > formatters;
-    typedef std::vector< unsigned int > literal_lens;
+    using formatter_type = void (*)(context&);
+    using formatters = std::vector< formatter_type >;
+    using literal_lens = std::vector< unsigned int >;
 
 protected:
     formatters m_formatters;
@@ -158,19 +155,19 @@ protected:
     string_type m_literal_chars;
 
 public:
-    BOOST_DEFAULTED_FUNCTION(date_time_formatter(), {})
+    date_time_formatter() = default;
     date_time_formatter(date_time_formatter const& that) :
         m_formatters(that.m_formatters),
         m_literal_lens(that.m_literal_lens),
         m_literal_chars(that.m_literal_chars)
     {
     }
-    date_time_formatter(BOOST_RV_REF(date_time_formatter) that) BOOST_NOEXCEPT
+    date_time_formatter(date_time_formatter&& that) noexcept
     {
         this->swap(static_cast< date_time_formatter& >(that));
     }
 
-    date_time_formatter& operator= (date_time_formatter that) BOOST_NOEXCEPT
+    date_time_formatter& operator= (date_time_formatter that) noexcept
     {
         this->swap(that);
         return *this;
@@ -199,7 +196,7 @@ public:
         m_formatters.push_back(&date_time_formatter_::format_literal);
     }
 
-    void swap(date_time_formatter& that) BOOST_NOEXCEPT
+    void swap(date_time_formatter& that) noexcept
     {
         m_formatters.swap(that.m_formatters);
         m_literal_lens.swap(that.m_literal_lens);
@@ -210,8 +207,8 @@ public:
     template< char FormatCharV >
     static void format_through_locale(context& ctx)
     {
-        typedef std::time_put< char_type > facet_type;
-        typedef typename facet_type::iter_type iter_type;
+        using facet_type = std::time_put< char_type >;
+        using iter_type = typename facet_type::iter_type;
         std::tm t = to_tm(static_cast< decomposed_time const& >(ctx.value));
         std::use_facet< facet_type >(ctx.strm.getloc()).put(iter_type(ctx.strm.stream()), ctx.strm.stream(), ' ', &t, FormatCharV);
         ctx.strm.flush();
@@ -304,12 +301,12 @@ class decomposed_time_formatter_builder :
     public date_time_format_parser_callback< CharT >
 {
 public:
-    typedef date_time_format_parser_callback< CharT > base_type;
-    typedef typename base_type::char_type char_type;
-    typedef FormatterT formatter_type;
-    typedef typename formatter_type::value_type value_type;
-    typedef typename formatter_type::stream_type stream_type;
-    typedef typename stream_type::string_type string_type;
+    using base_type = date_time_format_parser_callback< CharT >;
+    using char_type = typename base_type::char_type;
+    using formatter_type = FormatterT;
+    using value_type = typename formatter_type::value_type;
+    using stream_type = typename formatter_type::stream_type;
+    using string_type = typename stream_type::string_type;
 
 protected:
     formatter_type& m_formatter;
@@ -341,20 +338,20 @@ public:
 
     void on_short_month()
     {
-        m_formatter.add_formatter(&formatter_type::BOOST_NESTED_TEMPLATE format_through_locale< 'b' >);
+        m_formatter.add_formatter(&formatter_type::template format_through_locale< 'b' >);
     }
 
     void on_full_month()
     {
-        m_formatter.add_formatter(&formatter_type::BOOST_NESTED_TEMPLATE format_through_locale< 'B' >);
+        m_formatter.add_formatter(&formatter_type::template format_through_locale< 'B' >);
     }
 
     void on_month_day(bool leading_zero)
     {
         if (leading_zero)
-            m_formatter.add_formatter(&formatter_type::BOOST_NESTED_TEMPLATE format_month_day< '0' >);
+            m_formatter.add_formatter(&formatter_type::template format_month_day< '0' >);
         else
-            m_formatter.add_formatter(&formatter_type::BOOST_NESTED_TEMPLATE format_month_day< ' ' >);
+            m_formatter.add_formatter(&formatter_type::template format_month_day< ' ' >);
     }
 
     void on_numeric_week_day()
@@ -364,28 +361,28 @@ public:
 
     void on_short_week_day()
     {
-        m_formatter.add_formatter(&formatter_type::BOOST_NESTED_TEMPLATE format_through_locale< 'a' >);
+        m_formatter.add_formatter(&formatter_type::template format_through_locale< 'a' >);
     }
 
     void on_full_week_day()
     {
-        m_formatter.add_formatter(&formatter_type::BOOST_NESTED_TEMPLATE format_through_locale< 'A' >);
+        m_formatter.add_formatter(&formatter_type::template format_through_locale< 'A' >);
     }
 
     void on_hours(bool leading_zero)
     {
         if (leading_zero)
-            m_formatter.add_formatter(&formatter_type::BOOST_NESTED_TEMPLATE format_hours< '0' >);
+            m_formatter.add_formatter(&formatter_type::template format_hours< '0' >);
         else
-            m_formatter.add_formatter(&formatter_type::BOOST_NESTED_TEMPLATE format_hours< ' ' >);
+            m_formatter.add_formatter(&formatter_type::template format_hours< ' ' >);
     }
 
     void on_hours_12(bool leading_zero)
     {
         if (leading_zero)
-            m_formatter.add_formatter(&formatter_type::BOOST_NESTED_TEMPLATE format_hours_12< '0' >);
+            m_formatter.add_formatter(&formatter_type::template format_hours_12< '0' >);
         else
-            m_formatter.add_formatter(&formatter_type::BOOST_NESTED_TEMPLATE format_hours_12< ' ' >);
+            m_formatter.add_formatter(&formatter_type::template format_hours_12< ' ' >);
     }
 
     void on_minutes()
@@ -406,17 +403,17 @@ public:
     void on_am_pm(bool upper_case)
     {
         if (upper_case)
-            m_formatter.add_formatter(&formatter_type::BOOST_NESTED_TEMPLATE format_am_pm< true >);
+            m_formatter.add_formatter(&formatter_type::template format_am_pm< true >);
         else
-            m_formatter.add_formatter(&formatter_type::BOOST_NESTED_TEMPLATE format_am_pm< false >);
+            m_formatter.add_formatter(&formatter_type::template format_am_pm< false >);
     }
 
     void on_duration_sign(bool display_positive)
     {
         if (display_positive)
-            m_formatter.add_formatter(&formatter_type::BOOST_NESTED_TEMPLATE format_sign< true >);
+            m_formatter.add_formatter(&formatter_type::template format_sign< true >);
         else
-            m_formatter.add_formatter(&formatter_type::BOOST_NESTED_TEMPLATE format_sign< false >);
+            m_formatter.add_formatter(&formatter_type::template format_sign< false >);
     }
 
     void on_iso_time_zone()

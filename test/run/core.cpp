@@ -17,8 +17,8 @@
 #include <cstddef>
 #include <map>
 #include <string>
+#include <utility>
 #include <boost/smart_ptr/shared_ptr.hpp>
-#include <boost/move/utility_core.hpp>
 #include <boost/test/unit_test.hpp>
 #include <boost/log/core/core.hpp>
 #include <boost/log/attributes/constant.hpp>
@@ -41,10 +41,10 @@ namespace expr = logging::expressions;
 // The test checks that message filtering works
 BOOST_AUTO_TEST_CASE(filtering)
 {
-    typedef logging::attribute_set attr_set;
-    typedef logging::core core;
-    typedef logging::record record_type;
-    typedef test_data< char > data;
+    using attr_set = logging::attribute_set;
+    using core = logging::core;
+    using record_type = logging::record;
+    using data = test_data< char >;
 
     attrs::constant< int > attr1(10);
     attrs::constant< double > attr2(5.5);
@@ -61,7 +61,7 @@ BOOST_AUTO_TEST_CASE(filtering)
     {
         record_type rec = pCore->open_record(set1);
         BOOST_REQUIRE(rec);
-        pCore->push_record(boost::move(rec));
+        pCore->push_record(std::move(rec));
         BOOST_CHECK_EQUAL(pSink->m_RecordCounter, 1UL);
         BOOST_CHECK_EQUAL(pSink->m_Consumed[data::attr1()], 1UL);
         BOOST_CHECK_EQUAL(pSink->m_Consumed[data::attr2()], 1UL);
@@ -86,7 +86,7 @@ BOOST_AUTO_TEST_CASE(filtering)
         pCore->set_filter(expr::has_attr(data::attr2()));
         record_type rec = pCore->open_record(set1);
         BOOST_REQUIRE(rec);
-        pCore->push_record(boost::move(rec));
+        pCore->push_record(std::move(rec));
         BOOST_CHECK_EQUAL(pSink->m_RecordCounter, 1UL);
         BOOST_CHECK_EQUAL(pSink->m_Consumed[data::attr1()], 1UL);
         BOOST_CHECK_EQUAL(pSink->m_Consumed[data::attr2()], 1UL);
@@ -101,7 +101,7 @@ BOOST_AUTO_TEST_CASE(filtering)
         pSink->set_filter(expr::has_attr(data::attr2()));
         record_type rec = pCore->open_record(set1);
         BOOST_REQUIRE(rec);
-        pCore->push_record(boost::move(rec));
+        pCore->push_record(std::move(rec));
         BOOST_CHECK_EQUAL(pSink->m_RecordCounter, 1UL);
         BOOST_CHECK_EQUAL(pSink->m_Consumed[data::attr1()], 1UL);
         BOOST_CHECK_EQUAL(pSink->m_Consumed[data::attr2()], 1UL);
@@ -131,7 +131,7 @@ BOOST_AUTO_TEST_CASE(filtering)
 
         record_type rec = pCore->open_record(set1);
         BOOST_REQUIRE(rec);
-        pCore->push_record(boost::move(rec));
+        pCore->push_record(std::move(rec));
 
         BOOST_CHECK_EQUAL(pSink->m_RecordCounter, 1UL);
         BOOST_CHECK_EQUAL(pSink->m_Consumed[data::attr1()], 1UL);
@@ -158,10 +158,10 @@ namespace {
     //! A test routine that runs in a separate thread
     void thread_attributes_test()
     {
-        typedef test_data< char > data;
-        typedef logging::core core;
-        typedef logging::record record_type;
-        typedef logging::attribute_set attr_set;
+        using data = test_data< char >;
+        using core = logging::core;
+        using record_type = logging::record;
+        using attr_set = logging::attribute_set;
         attrs::constant< short > attr4(255);
 
         boost::shared_ptr< core > pCore = core::get();
@@ -171,7 +171,7 @@ namespace {
         record_type rec = pCore->open_record(set1);
         BOOST_CHECK(rec);
         if (rec)
-            pCore->push_record(boost::move(rec));
+            pCore->push_record(std::move(rec));
     }
 
 } // namespace
@@ -180,10 +180,10 @@ namespace {
 // The test checks that global and thread-specific attributes work
 BOOST_AUTO_TEST_CASE(attributes)
 {
-    typedef logging::attribute_set attr_set;
-    typedef logging::core core;
-    typedef logging::record record_type;
-    typedef test_data< char > data;
+    using attr_set = logging::attribute_set;
+    using core = logging::core;
+    using record_type = logging::record;
+    using data = test_data< char >;
 
     attrs::constant< int > attr1(10);
     attrs::constant< double > attr2(5.5);
@@ -211,7 +211,7 @@ BOOST_AUTO_TEST_CASE(attributes)
     {
         record_type rec = pCore->open_record(set1);
         BOOST_REQUIRE(rec);
-        pCore->push_record(boost::move(rec));
+        pCore->push_record(std::move(rec));
         BOOST_CHECK_EQUAL(pSink->m_RecordCounter, 1UL);
         BOOST_CHECK_EQUAL(pSink->m_Consumed[data::attr1()], 1UL);
         BOOST_CHECK_EQUAL(pSink->m_Consumed[data::attr2()], 1UL);

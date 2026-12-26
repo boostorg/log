@@ -18,9 +18,7 @@
 
 #include <cstddef>
 #include <mutex> // try_to_lock_t
-#include <boost/move/core.hpp>
 #include <boost/smart_ptr/shared_ptr.hpp>
-#include <boost/core/explicit_operator_bool.hpp>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/detail/header.hpp>
 
@@ -38,16 +36,16 @@ namespace aux {
 template< typename T, typename LockableT >
 class locking_ptr
 {
-    typedef locking_ptr this_type;
-    BOOST_COPYABLE_AND_MOVABLE_ALT(this_type)
+private:
+    using this_type = locking_ptr;
 
 public:
     //! Pointed type
-    typedef T element_type;
+    using element_type = T;
 
 private:
     //! Lockable type
-    typedef LockableT lockable_type;
+    using lockable_type = LockableT;
 
 private:
     //! The pointer to the backend
@@ -57,7 +55,7 @@ private:
 
 public:
     //! Default constructor
-    locking_ptr() BOOST_NOEXCEPT : m_pLock(NULL)
+    locking_ptr() noexcept : m_pLock(nullptr)
     {
     }
     //! Constructor
@@ -71,7 +69,7 @@ public:
         if (!m_pLock->try_lock())
         {
             m_pElement.reset();
-            m_pLock = NULL;
+            m_pLock = nullptr;
         }
     }
     //! Copy constructor
@@ -81,10 +79,10 @@ public:
             m_pLock->lock();
     }
     //! Move constructor
-    locking_ptr(BOOST_RV_REF(this_type) that) BOOST_NOEXCEPT : m_pLock(that.m_pLock)
+    locking_ptr(this_type&& that) noexcept : m_pLock(that.m_pLock)
     {
         m_pElement.swap(that.m_pElement);
-        that.m_pLock = NULL;
+        that.m_pLock = nullptr;
     }
 
     //! Destructor
@@ -95,27 +93,27 @@ public:
     }
 
     //! Assignment
-    locking_ptr& operator= (locking_ptr that) BOOST_NOEXCEPT
+    locking_ptr& operator= (locking_ptr that) noexcept
     {
         this->swap(that);
         return *this;
     }
 
     //! Indirection
-    element_type* operator-> () const BOOST_NOEXCEPT { return m_pElement.get(); }
+    element_type* operator-> () const noexcept { return m_pElement.get(); }
     //! Dereferencing
-    element_type& operator* () const BOOST_NOEXCEPT { return *m_pElement; }
+    element_type& operator* () const noexcept { return *m_pElement; }
 
     //! Accessor to the raw pointer
-    element_type* get() const BOOST_NOEXCEPT { return m_pElement.get(); }
+    element_type* get() const noexcept { return m_pElement.get(); }
 
     //! Checks for null pointer
-    BOOST_EXPLICIT_OPERATOR_BOOL_NOEXCEPT()
+    explicit operator bool () const noexcept { return !this->operator! (); }
     //! Checks for null pointer
-    bool operator! () const BOOST_NOEXCEPT { return !m_pElement; }
+    bool operator! () const noexcept { return !m_pElement; }
 
     //! Swaps two pointers
-    void swap(locking_ptr& that) BOOST_NOEXCEPT
+    void swap(locking_ptr& that) noexcept
     {
         m_pElement.swap(that.m_pElement);
         lockable_type* p = m_pLock;
@@ -126,13 +124,13 @@ public:
 
 //! Free raw pointer getter to assist generic programming
 template< typename T, typename LockableT >
-inline T* get_pointer(locking_ptr< T, LockableT > const& p) BOOST_NOEXCEPT
+inline T* get_pointer(locking_ptr< T, LockableT > const& p) noexcept
 {
     return p.get();
 }
 //! Free swap operation
 template< typename T, typename LockableT >
-inline void swap(locking_ptr< T, LockableT >& left, locking_ptr< T, LockableT >& right) BOOST_NOEXCEPT
+inline void swap(locking_ptr< T, LockableT >& left, locking_ptr< T, LockableT >& right) noexcept
 {
     left.swap(right);
 }

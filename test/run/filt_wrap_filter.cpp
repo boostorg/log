@@ -29,10 +29,10 @@ namespace expr = logging::expressions;
 // The test checks that the wrap_filter adapter works
 BOOST_AUTO_TEST_CASE(wrap_filter_check)
 {
-    typedef logging::attribute_set attr_set;
-    typedef logging::attribute_value_set attr_values;
-    typedef logging::filter filter;
-    typedef test_data< char > data;
+    using attr_set = logging::attribute_set;
+    using attr_values = logging::attribute_value_set;
+    using filter = logging::filter;
+    using data = test_data< char >;
 
     attrs::constant< int > attr1(10);
     attrs::constant< double > attr2(5.5);

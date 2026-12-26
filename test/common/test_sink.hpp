@@ -28,14 +28,14 @@ struct test_sink :
     public boost::log::sinks::sink
 {
 public:
-    typedef boost::log::attribute_value_set attribute_values;
-    typedef boost::log::record_view record_type;
-    typedef boost::log::filter filter_type;
-    typedef attribute_values::key_type key_type;
+    using attribute_values = boost::log::attribute_value_set;
+    using record_type = boost::log::record_view;
+    using filter_type = boost::log::filter;
+    using key_type = attribute_values::key_type;
 
     struct key_type_order
     {
-        typedef bool result_type;
+        using result_type = bool;
 
         result_type operator() (key_type const& left, key_type const& right) const
         {
@@ -43,7 +43,7 @@ public:
         }
     };
 
-    typedef std::map< key_type, std::size_t, key_type_order > attr_counters_map;
+    using attr_counters_map = std::map< key_type, std::size_t, key_type_order >;
 
 public:
     filter_type m_Filter;

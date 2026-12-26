@@ -19,24 +19,10 @@
 
 #include <boost/type_traits/is_base_of.hpp>
 #include <boost/log/detail/config.hpp>
-#if defined(BOOST_NO_CXX11_VARIADIC_TEMPLATES)
-#include <boost/mpl/aux_/na.hpp>
-#include <boost/mpl/placeholders.hpp>
-#include <boost/mpl/inherit.hpp>
-#include <boost/mpl/inherit_linearly.hpp>
-#include <boost/mpl/vector.hpp>
-#include <boost/preprocessor/repetition/enum_params.hpp>
-#include <boost/preprocessor/repetition/enum_params_with_a_default.hpp>
-#endif
 #include <boost/log/detail/header.hpp>
 
 #ifdef BOOST_HAS_PRAGMA_ONCE
 #pragma once
-#endif
-
-#ifndef BOOST_LOG_COMBINE_REQUIREMENTS_LIMIT
-//! The macro specifies the maximum number of requirements that can be combined with the \c combine_requirements metafunction
-#define BOOST_LOG_COMBINE_REQUIREMENTS_LIMIT 5
 #endif
 
 namespace boost {
@@ -63,7 +49,7 @@ struct concurrent_feeding : synchronized_feeding {};
 #else // !defined(BOOST_LOG_NO_THREADS)
 
 //  If multithreading is disabled, threading models become redundant
-typedef synchronized_feeding concurrent_feeding;
+using concurrent_feeding = synchronized_feeding;
 
 #endif // !defined(BOOST_LOG_NO_THREADS)
 
@@ -86,7 +72,7 @@ struct flushing {};
 template< typename... RequirementsT >
 struct combine_requirements;
 
-#elif !defined(BOOST_NO_CXX11_VARIADIC_TEMPLATES)
+#else
 
 namespace aux {
 
@@ -101,18 +87,7 @@ struct combined_requirements :
 template< typename... RequirementsT >
 struct combine_requirements
 {
-    typedef sinks::aux::combined_requirements< RequirementsT... > type;
-};
-
-#else
-
-template< BOOST_PP_ENUM_PARAMS_WITH_A_DEFAULT(BOOST_LOG_COMBINE_REQUIREMENTS_LIMIT, typename ReqT, mpl::na) >
-struct combine_requirements :
-    mpl::inherit_linearly<
-        mpl::vector< BOOST_PP_ENUM_PARAMS(BOOST_LOG_COMBINE_REQUIREMENTS_LIMIT, ReqT) >,
-        mpl::inherit2< mpl::_1, mpl::_2 >
-    >
-{
+    using type = sinks::aux::combined_requirements< RequirementsT... >;
 };
 
 #endif // BOOST_LOG_DOXYGEN_PASS

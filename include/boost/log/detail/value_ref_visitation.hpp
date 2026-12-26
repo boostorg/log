@@ -42,22 +42,22 @@ namespace aux {
 template< typename SequenceT, typename VisitorT, unsigned int SizeV = mpl::size< SequenceT >::value >
 struct apply_visitor_dispatch
 {
-    typedef typename VisitorT::result_type result_type;
+    using result_type = typename VisitorT::result_type;
 
     static BOOST_FORCEINLINE result_type call(const void* p, unsigned int type_index, VisitorT& visitor)
     {
-        typedef typename mpl::begin< SequenceT >::type begin_type;
-        typedef typename mpl::advance_c< begin_type, SizeV / 2u >::type middle_type;
+        using begin_type = typename mpl::begin< SequenceT >::type;
+        using middle_type = typename mpl::advance_c< begin_type, SizeV / 2u >::type;
         if (type_index < (SizeV / 2u))
         {
-            typedef typename mpl::erase< SequenceT, middle_type, typename mpl::end< SequenceT >::type >::type new_sequence;
-            typedef apply_visitor_dispatch< new_sequence, VisitorT > new_dispatch;
+            using new_sequence = typename mpl::erase< SequenceT, middle_type, typename mpl::end< SequenceT >::type >::type;
+            using new_dispatch = apply_visitor_dispatch< new_sequence, VisitorT >;
             return new_dispatch::call(p, type_index, visitor);
         }
         else
         {
-            typedef typename mpl::erase< SequenceT, begin_type, middle_type >::type new_sequence;
-            typedef apply_visitor_dispatch< new_sequence, VisitorT > new_dispatch;
+            using new_sequence = typename mpl::erase< SequenceT, begin_type, middle_type >::type;
+            using new_dispatch = apply_visitor_dispatch< new_sequence, VisitorT >;
             return new_dispatch::call(p, type_index - (SizeV / 2u), visitor);
         }
     }
@@ -89,7 +89,7 @@ BOOST_LOG_CLOSE_NAMESPACE // namespace log
 template< typename SequenceT, typename VisitorT >
 struct apply_visitor_dispatch< SequenceT, VisitorT, BOOST_LOG_AUX_SWITCH_SIZE >
 {
-    typedef typename VisitorT::result_type result_type;
+    using result_type = typename VisitorT::result_type;
 
     static BOOST_FORCEINLINE result_type call(const void* p, unsigned int type_index, VisitorT& visitor)
     {

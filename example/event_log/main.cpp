@@ -18,9 +18,10 @@
  * should be displayed correctly with the Windows event log viewer.
  */
 
-#include <stdexcept>
+#include <cstdint>
 #include <string>
 #include <iostream>
+#include <stdexcept>
 #include <boost/smart_ptr/shared_ptr.hpp>
 #include <boost/date_time/posix_time/posix_time_types.hpp>
 
@@ -79,7 +80,7 @@ void init_logging()
         % expr::attr< std::string >("Drive")
         // the second placeholder in the message
         // will be replaced with contents of the "Size" attribute
-        % expr::attr< boost::uintmax_t >("Size");
+        % expr::attr< std::uintmax_t >("Size");
 
     composer[DEVICE_INACCESSIBLE_MSG]
         % expr::attr< std::string >("Drive");
@@ -126,7 +127,7 @@ void init_logging()
 BOOST_LOG_INLINE_GLOBAL_LOGGER_DEFAULT(event_logger, src::severity_logger_mt< severity_level >)
 
 // The function raises an event of the disk space depletion
-void announce_low_disk_space(std::string const& drive, boost::uintmax_t size)
+void announce_low_disk_space(std::string const& drive, std::uintmax_t size)
 {
     BOOST_LOG_SCOPED_THREAD_TAG("EventID", (int)LOW_DISK_SPACE_MSG);
     BOOST_LOG_SCOPED_THREAD_TAG("Drive", drive);

@@ -39,10 +39,10 @@ namespace aux {
 
 // MSVC versions up to 2008 (or their Platform SDKs, to be more precise) don't define LSTATUS.
 // Perhaps, that is also the case for MinGW and Cygwin (untested).
-typedef DWORD LSTATUS;
+using LSTATUS = DWORD;
 
 // Max registry string size, in characters (for security reasons)
-const DWORD max_string_size = 64u * 1024u;
+BOOST_INLINE_VARIABLE constexpr DWORD max_string_size = 64u * 1024u;
 
 //! Helper traits to integrate with WinAPI
 template< typename CharT >
@@ -65,7 +65,7 @@ struct registry_traits< char >
     static std::string make_default_source_name()
     {
         char buf[MAX_PATH];
-        DWORD size = GetModuleFileNameA(NULL, buf, sizeof(buf) / sizeof(*buf));
+        DWORD size = GetModuleFileNameA(nullptr, buf, sizeof(buf) / sizeof(*buf));
 
         std::string source_name(buf, buf + size);
         if (source_name.empty())
@@ -135,7 +135,7 @@ struct registry_traits< char >
     static LSTATUS get_value(HKEY hKey, const char* lpValueName, DWORD& value)
     {
         DWORD type = REG_NONE, size = sizeof(value);
-        LSTATUS res = RegQueryValueExA(hKey, lpValueName, NULL, &type, reinterpret_cast< LPBYTE >(&value), &size);
+        LSTATUS res = RegQueryValueExA(hKey, lpValueName, nullptr, &type, reinterpret_cast< LPBYTE >(&value), &size);
         if (res == ERROR_SUCCESS && type != REG_DWORD && type != REG_BINARY)
             res = ERROR_INVALID_DATA;
         return res;
@@ -144,14 +144,14 @@ struct registry_traits< char >
     static LSTATUS get_value(HKEY hKey, const char* lpValueName, std::string& value)
     {
         DWORD type = REG_NONE, size = 0;
-        LSTATUS res = RegQueryValueExA(hKey, lpValueName, NULL, &type, NULL, &size);
+        LSTATUS res = RegQueryValueExA(hKey, lpValueName, nullptr, &type, nullptr, &size);
         if (res == ERROR_SUCCESS && ((type != REG_EXPAND_SZ && type != REG_SZ) || size > max_string_size))
             return ERROR_INVALID_DATA;
         if (size == 0)
             return res;
 
         value.resize(size);
-        res = RegQueryValueExA(hKey, lpValueName, NULL, &type, reinterpret_cast< LPBYTE >(&value[0]), &size);
+        res = RegQueryValueExA(hKey, lpValueName, nullptr, &type, reinterpret_cast< LPBYTE >(&value[0]), &size);
         value.resize(std::strlen(value.c_str())); // remove extra terminating zero
 
         return res;
@@ -181,7 +181,7 @@ struct registry_traits< wchar_t >
     static std::wstring make_default_source_name()
     {
         wchar_t buf[MAX_PATH];
-        DWORD size = GetModuleFileNameW(NULL, buf, sizeof(buf) / sizeof(*buf));
+        DWORD size = GetModuleFileNameW(nullptr, buf, sizeof(buf) / sizeof(*buf));
 
         std::wstring source_name(buf, buf + size);
         if (source_name.empty())
@@ -251,7 +251,7 @@ struct registry_traits< wchar_t >
     static LSTATUS get_value(HKEY hKey, const wchar_t* lpValueName, DWORD& value)
     {
         DWORD type = REG_NONE, size = sizeof(value);
-        LSTATUS res = RegQueryValueExW(hKey, lpValueName, NULL, &type, reinterpret_cast< LPBYTE >(&value), &size);
+        LSTATUS res = RegQueryValueExW(hKey, lpValueName, nullptr, &type, reinterpret_cast< LPBYTE >(&value), &size);
         if (res == ERROR_SUCCESS && type != REG_DWORD && type != REG_BINARY)
             res = ERROR_INVALID_DATA;
         return res;
@@ -260,7 +260,7 @@ struct registry_traits< wchar_t >
     static LSTATUS get_value(HKEY hKey, const wchar_t* lpValueName, std::wstring& value)
     {
         DWORD type = REG_NONE, size = 0;
-        LSTATUS res = RegQueryValueExW(hKey, lpValueName, NULL, &type, NULL, &size);
+        LSTATUS res = RegQueryValueExW(hKey, lpValueName, nullptr, &type, nullptr, &size);
         size /= sizeof(wchar_t);
         if (res == ERROR_SUCCESS && ((type != REG_EXPAND_SZ && type != REG_SZ) || size > max_string_size))
             return ERROR_INVALID_DATA;
@@ -268,7 +268,7 @@ struct registry_traits< wchar_t >
             return res;
 
         value.resize(size);
-        res = RegQueryValueExW(hKey, lpValueName, NULL, &type, reinterpret_cast< LPBYTE >(&value[0]), &size);
+        res = RegQueryValueExW(hKey, lpValueName, nullptr, &type, reinterpret_cast< LPBYTE >(&value[0]), &size);
         value.resize(std::wcslen(value.c_str())); // remove extra terminating zero
 
         return res;
@@ -286,7 +286,7 @@ struct registry_traits< wchar_t >
 template< typename CharT >
 struct registry_params
 {
-    typedef std::basic_string< CharT > string_type;
+    using string_type = std::basic_string< CharT >;
 
     optional< string_type > event_message_file;
     optional< string_type > category_message_file;
@@ -308,8 +308,8 @@ private:
 template< typename CharT >
 bool verify_event_log_registry(std::basic_string< CharT > const& reg_key, bool force, registry_params< CharT > const& params)
 {
-    typedef std::basic_string< CharT > string_type;
-    typedef registry_traits< CharT > registry;
+    using string_type = std::basic_string< CharT >;
+    using registry = registry_traits< CharT >;
 
     // Open the key
     HKEY hkey = 0;
@@ -373,8 +373,8 @@ void init_event_log_registry(
     bool force,
     registry_params< CharT > const& params)
 {
-    typedef std::basic_string< CharT > string_type;
-    typedef registry_traits< CharT > registry;
+    using string_type = std::basic_string< CharT >;
+    using registry = registry_traits< CharT >;
     // Registry key name that contains log description
     string_type reg_key = registry::make_event_log_key(log_name, source_name);
 
@@ -390,10 +390,10 @@ void init_event_log_registry(
         HKEY_LOCAL_MACHINE,
         reg_key.c_str(),
         0,
-        NULL,
+        nullptr,
         REG_OPTION_NON_VOLATILE,
         KEY_WRITE,
-        NULL,
+        nullptr,
         &hkey,
         &disposition);
     if (res != ERROR_SUCCESS)

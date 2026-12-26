@@ -33,7 +33,7 @@ namespace {
     // The receiver functional object that verifies the extracted attribute values
     struct my_receiver
     {
-        typedef void result_type;
+        using result_type = void;
 
         enum type_expected
         {
@@ -99,9 +99,9 @@ namespace {
 // The test checks invokers specialized on a single attribute value type
 BOOST_AUTO_TEST_CASE(single_type)
 {
-    typedef logging::attribute_set attr_set;
-    typedef logging::attribute_value_set attr_values;
-    typedef test_data< char > data;
+    using attr_set = logging::attribute_set;
+    using attr_values = logging::attribute_value_set;
+    using data = test_data< char >;
 
     attrs::constant< int > attr1(10);
     attrs::constant< double > attr2(5.5);
@@ -149,14 +149,13 @@ BOOST_AUTO_TEST_CASE(single_type)
     BOOST_CHECK(!invoker1(data::attr2(), values1, recv));
 }
 
-
 // The test checks invokers specialized with type lists
 BOOST_AUTO_TEST_CASE(multiple_types)
 {
-    typedef logging::attribute_set attr_set;
-    typedef logging::attribute_value_set attr_values;
-    typedef test_data< char > data;
-    typedef mpl::vector< int, double, std::string, char >::type types;
+    using attr_set = logging::attribute_set;
+    using attr_values = logging::attribute_value_set;
+    using data = test_data< char >;
+    using types = mpl::vector< int, double, std::string, char >::type;
 
     attrs::constant< int > attr1(10);
     attrs::constant< double > attr2(5.5);
@@ -197,10 +196,10 @@ BOOST_AUTO_TEST_CASE(multiple_types)
 // The test verifies the visit function
 BOOST_AUTO_TEST_CASE(visit_function)
 {
-    typedef logging::attribute_set attr_set;
-    typedef logging::attribute_value_set attr_values;
-    typedef test_data< char > data;
-    typedef mpl::vector< int, double, std::string, char >::type types;
+    using attr_set = logging::attribute_set;
+    using attr_values = logging::attribute_value_set;
+    using data = test_data< char >;
+    using types = mpl::vector< int, double, std::string, char >::type;
 
     attrs::constant< int > attr1(10);
     attrs::constant< double > attr2(5.5);

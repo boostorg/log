@@ -15,13 +15,7 @@
 #ifndef BOOST_LOG_EXPRESSIONS_FILTER_HPP_INCLUDED_
 #define BOOST_LOG_EXPRESSIONS_FILTER_HPP_INCLUDED_
 
-#include <boost/move/core.hpp>
-#include <boost/move/utility_core.hpp>
-#if defined(BOOST_NO_CXX11_RVALUE_REFERENCES)
-#include <boost/type_traits/is_same.hpp>
-#include <boost/type_traits/remove_cv.hpp>
-#include <boost/log/detail/sfinae_tools.hpp>
-#endif
+#include <utility>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/attributes/attribute_value_set.hpp>
 #include <boost/log/detail/light_function.hpp>
@@ -40,20 +34,18 @@ BOOST_LOG_OPEN_NAMESPACE
  */
 class filter
 {
-    BOOST_COPYABLE_AND_MOVABLE(filter)
-
 public:
     //! Result type
-    typedef bool result_type;
+    using result_type = bool;
 
 private:
     //! Filter function type
-    typedef boost::log::aux::light_function< bool (attribute_value_set const&) > filter_type;
+    using filter_type = boost::log::aux::light_function< bool (attribute_value_set const&) >;
 
     //! Default filter, always returns \c true
     struct default_filter
     {
-        typedef bool result_type;
+        using result_type = bool;
         result_type operator() (attribute_value_set const&) const { return true; }
     };
 
@@ -77,46 +69,22 @@ public:
     /*!
      * Move constructor. The moved-from filter is left in an unspecified state.
      */
-    filter(BOOST_RV_REF(filter) that) BOOST_NOEXCEPT : m_Filter(boost::move(that.m_Filter))
+    filter(filter&& that) noexcept : m_Filter(std::move(that.m_Filter))
     {
     }
 
     /*!
      * Initializing constructor. Creates a filter which will invoke the specified function object.
      */
-#if !defined(BOOST_NO_CXX11_RVALUE_REFERENCES)
     template< typename FunT >
-    filter(FunT&& fun) : m_Filter(boost::forward< FunT >(fun))
+    filter(FunT&& fun) : m_Filter(std::forward< FunT >(fun))
     {
     }
-#elif !defined(BOOST_MSVC) || BOOST_MSVC >= 1600
-    template< typename FunT >
-    filter(FunT const& fun, typename boost::disable_if_c< move_detail::is_rv< FunT >::value, boost::log::aux::sfinae_dummy >::type = boost::log::aux::sfinae_dummy()) : m_Filter(fun)
-    {
-    }
-#else
-    // MSVC 9 and older blows up in unexpected ways if we use SFINAE to disable constructor instantiation
-    template< typename FunT >
-    filter(FunT const& fun) : m_Filter(fun)
-    {
-    }
-    template< typename FunT >
-    filter(rv< FunT >& fun) : m_Filter(fun)
-    {
-    }
-    template< typename FunT >
-    filter(rv< FunT > const& fun) : m_Filter(static_cast< FunT const& >(fun))
-    {
-    }
-    filter(rv< filter > const& that) : m_Filter(that.m_Filter)
-    {
-    }
-#endif
 
     /*!
      * Move assignment. The moved-from filter is left in an unspecified state.
      */
-    filter& operator= (BOOST_RV_REF(filter) that) BOOST_NOEXCEPT
+    filter& operator= (filter&& that) noexcept
     {
         m_Filter.swap(that.m_Filter);
         return *this;
@@ -124,7 +92,7 @@ public:
     /*!
      * Copy assignment.
      */
-    filter& operator= (BOOST_COPY_ASSIGN_REF(filter) that)
+    filter& operator= (filter const& that)
     {
         m_Filter = that.m_Filter;
         return *this;
@@ -132,14 +100,8 @@ public:
     /*!
      * Initializing assignment. Sets the specified function object to the filter.
      */
-#if !defined(BOOST_NO_CXX11_RVALUE_REFERENCES)
     template< typename FunT >
     filter& operator= (FunT const& fun)
-#else
-    template< typename FunT >
-    typename boost::disable_if_c< is_same< typename remove_cv< FunT >::type, filter >::value, filter& >::type
-    operator= (FunT const& fun)
-#endif
     {
         filter(fun).swap(*this);
         return *this;
@@ -167,13 +129,13 @@ public:
     /*!
      * Swaps two filters
      */
-    void swap(filter& that) BOOST_NOEXCEPT
+    void swap(filter& that) noexcept
     {
         m_Filter.swap(that.m_Filter);
     }
 };
 
-inline void swap(filter& left, filter& right) BOOST_NOEXCEPT
+inline void swap(filter& left, filter& right) noexcept
 {
     left.swap(right);
 }

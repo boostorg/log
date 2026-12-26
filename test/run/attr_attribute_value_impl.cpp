@@ -37,9 +37,9 @@ namespace {
             boost::mpl::vector< int, double, std::string >
         >
     {
-        typedef logging::static_type_dispatcher<
+        using base_type = logging::static_type_dispatcher<
             boost::mpl::vector< int, double, std::string >
-        > base_type;
+        >;
 
         enum type_expected
         {

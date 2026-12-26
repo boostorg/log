@@ -65,7 +65,7 @@ int main(int argc, char* argv[])
     try
     {
         // Create a text file sink
-        typedef sinks::synchronous_sink< sinks::text_multifile_backend > file_sink;
+        using file_sink = sinks::synchronous_sink< sinks::text_multifile_backend >;
         shared_ptr< file_sink > sink(new file_sink);
 
         // Set up how the file names will be generated

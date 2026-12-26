@@ -42,9 +42,9 @@ template< typename MappedT >
 struct basic_mapping
 {
     //! Mapped value type
-    typedef MappedT mapped_type;
+    using mapped_type = MappedT;
     //! Result type
-    typedef mapped_type result_type;
+    using result_type = mapped_type;
 };
 
 namespace aux {
@@ -53,8 +53,8 @@ namespace aux {
     template< typename MappedT >
     struct direct_mapping_visitor
     {
-        typedef void result_type;
-        typedef MappedT mapped_type;
+        using result_type = void;
+        using mapped_type = MappedT;
 
         explicit direct_mapping_visitor(mapped_type& extracted) :
             m_Extracted(extracted)
@@ -73,8 +73,8 @@ namespace aux {
     template< typename IntT, typename TagT >
     struct direct_mapping_visitor< boost::log::aux::tagged_integer< IntT, TagT > >
     {
-        typedef void result_type;
-        typedef boost::log::aux::tagged_integer< IntT, TagT > mapped_type;
+        using result_type = void;
+        using mapped_type = boost::log::aux::tagged_integer< IntT, TagT >;
 
         explicit direct_mapping_visitor(mapped_type& extracted) :
             m_Extracted(extracted)
@@ -104,14 +104,15 @@ template< typename MappedT, typename AttributeValueT = int >
 class basic_direct_mapping :
     public basic_mapping< MappedT >
 {
+private:
     //! Base type
-    typedef basic_direct_mapping< MappedT > base_type;
+    using base_type = basic_direct_mapping< MappedT >;
 
 public:
     //! Attribute contained value type
-    typedef AttributeValueT attribute_value_type;
+    using attribute_value_type = AttributeValueT;
     //! Mapped value type
-    typedef typename base_type::mapped_type mapped_type;
+    using mapped_type = typename base_type::mapped_type;
 
 private:
     //! Attribute name
@@ -164,20 +165,21 @@ template< typename MappedT, typename AttributeValueT = int >
 class basic_custom_mapping :
     public basic_mapping< MappedT >
 {
+private:
     //! Base type
-    typedef basic_mapping< MappedT > base_type;
+    using base_type = basic_mapping< MappedT >;
 
 public:
     //! Attribute contained value type
-    typedef AttributeValueT attribute_value_type;
+    using attribute_value_type = AttributeValueT;
     //! Mapped value type
-    typedef typename base_type::mapped_type mapped_type;
+    using mapped_type = typename base_type::mapped_type;
 
 private:
     //! \cond
 
     //! Mapping type
-    typedef std::map< attribute_value_type, mapped_type > mapping_type;
+    using mapping_type = std::map< attribute_value_type, mapped_type >;
     //! Smart reference class for implementing insertion into the map
     class reference_proxy;
     friend class reference_proxy;
@@ -202,7 +204,7 @@ private:
     friend struct visitor;
     struct visitor
     {
-        typedef void result_type;
+        using result_type = void;
 
         visitor(mapping_type const& mapping, mapped_type& extracted) :
             m_Mapping(mapping),

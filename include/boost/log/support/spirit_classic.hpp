@@ -64,7 +64,7 @@ template< typename T >
 struct is_spirit_classic_parser
 {
 private:
-    typedef char yes_type;
+    using yes_type = char;
     struct no_type { char dummy[2]; };
 
     template< typename U >
@@ -74,27 +74,27 @@ private:
 
 public:
     enum { value = sizeof(check_spirit_classic_parser(get_T())) == sizeof(yes_type) };
-    typedef mpl::bool_< value > type;
+    using type = mpl::bool_< value >;
 };
 
 //! The metafunction detects the matching expression kind and returns a tag that is used to specialize \c match_traits
 template< typename ExpressionT >
 struct matching_expression_kind< ExpressionT, typename boost::enable_if_c< is_spirit_classic_parser< ExpressionT >::value >::type >
 {
-    typedef boost_spirit_classic_expression_tag type;
+    using type = boost_spirit_classic_expression_tag;
 };
 
 //! The matching function implementation
 template< typename ExpressionT >
 struct match_traits< ExpressionT, boost_spirit_classic_expression_tag >
 {
-    typedef ExpressionT compiled_type;
+    using compiled_type = ExpressionT;
     static compiled_type compile(ExpressionT const& expr) { return expr; }
 
     template< typename StringT >
     static bool matches(StringT const& str, ExpressionT const& expr)
     {
-        typedef typename StringT::const_iterator const_iterator;
+        using const_iterator = typename StringT::const_iterator;
         spirit::classic::parse_info< const_iterator > info =
             spirit::classic::parse(str.begin(), str.end(), expr);
         return info.full;

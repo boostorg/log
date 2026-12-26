@@ -17,6 +17,8 @@
 
 #if !defined(BOOST_LOG_NO_THREADS)
 
+#include <cstddef>
+#include <cstdint>
 #include <new>
 #include <iostream>
 #include <boost/throw_exception.hpp>
@@ -53,13 +55,13 @@ namespace aux {
 
 enum { tid_size = sizeof(GetCurrentThreadId()) };
 
-BOOST_LOG_ANONYMOUS_NAMESPACE {
+namespace {
 
-    //! The function returns current process identifier
-    inline thread::id get_id_impl()
-    {
-        return thread::id(GetCurrentThreadId());
-    }
+//! The function returns current process identifier
+inline thread::id get_id_impl()
+{
+    return thread::id(GetCurrentThreadId());
+}
 
 } // namespace
 
@@ -81,27 +83,27 @@ namespace aux {
 
 enum
 {
-    headroom_size = sizeof(pthread_t) > sizeof(uintmax_t) ? 0u : (sizeof(uintmax_t) - sizeof(pthread_t)),
-    tid_size = sizeof(uintmax_t) - headroom_size
+    headroom_size = sizeof(pthread_t) > sizeof(std::uintmax_t) ? 0u : (sizeof(std::uintmax_t) - sizeof(pthread_t)),
+    tid_size = sizeof(std::uintmax_t) - headroom_size
 };
 
-BOOST_LOG_ANONYMOUS_NAMESPACE {
+namespace {
 
-    //! The function returns current thread identifier
-    inline thread::id get_id_impl()
-    {
-        // According to POSIX, pthread_t may not be an integer type:
-        // http://pubs.opengroup.org/onlinepubs/009695399/basedefs/sys/types.h.html
-        // For now we use the hackish cast to get some opaque number that hopefully correlates with system thread identification.
-        thread::id::native_type int_id = 0;
-        pthread_t pthread_id = pthread_self();
+//! The function returns current thread identifier
+inline thread::id get_id_impl()
+{
+    // According to POSIX, pthread_t may not be an integer type:
+    // http://pubs.opengroup.org/onlinepubs/009695399/basedefs/sys/types.h.html
+    // For now we use the hackish cast to get some opaque number that hopefully correlates with system thread identification.
+    thread::id::native_type int_id = 0;
+    pthread_t pthread_id = pthread_self();
 #if BOOST_ENDIAN_BIG_BYTE || BOOST_ENDIAN_BIG_WORD
-        std::memcpy(reinterpret_cast< unsigned char* >(&int_id) + headroom_size, &pthread_id, tid_size);
+    std::memcpy(reinterpret_cast< unsigned char* >(&int_id) + headroom_size, &pthread_id, tid_size);
 #else
-        std::memcpy(&int_id, &pthread_id, tid_size);
+    std::memcpy(&int_id, &pthread_id, tid_size);
 #endif
-        return thread::id(int_id);
-    }
+    return thread::id(int_id);
+}
 
 } // namespace
 
@@ -124,7 +126,7 @@ namespace this_thread {
 
 #if defined(BOOST_LOG_USE_COMPILER_TLS)
 
-BOOST_LOG_ANONYMOUS_NAMESPACE {
+namespace {
 
 struct id_storage
 {
@@ -151,14 +153,14 @@ BOOST_LOG_API thread::id const& get_id()
 
 #elif defined(BOOST_WINDOWS)
 
-BOOST_LOG_ANONYMOUS_NAMESPACE {
+namespace {
 
 struct id_storage :
     lazy_singleton< id_storage >
 {
     struct deleter
     {
-        typedef void result_type;
+        using result_type = void;
 
         explicit deleter(thread::id const* p) : m_p(p) {}
 
@@ -193,7 +195,7 @@ BOOST_LOG_API thread::id const& get_id()
 
 #else
 
-BOOST_LOG_ANONYMOUS_NAMESPACE {
+namespace {
 
 pthread_key_t g_key;
 

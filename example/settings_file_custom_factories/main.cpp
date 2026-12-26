@@ -101,8 +101,8 @@ inline std::istream& operator>> (std::istream& strm, severity_level& level)
 //! Our custom formatter for the scope list
 struct scope_list_formatter
 {
-    typedef void result_type;
-    typedef attrs::named_scope::value_type scope_stack;
+    using result_type = void;
+    using scope_stack = attrs::named_scope::value_type;
 
     explicit scope_list_formatter(logging::attribute_name const& name) :
         name_(name)

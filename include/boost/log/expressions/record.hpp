@@ -32,7 +32,7 @@ namespace expressions {
 /*!
  * Log record placeholder type in formatter template expressions.
  */
-typedef phoenix::expression::argument< 1 >::type record_type;
+using record_type = phoenix::expression::argument< 1 >::type;
 
 /*!
  * Log record placeholder in formatter template expressions.

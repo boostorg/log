@@ -19,20 +19,11 @@
 #include <string>
 #include <iterator>
 #include <boost/assert.hpp>
-#include <boost/move/core.hpp>
 #include <boost/type_traits/conditional.hpp>
 #include <boost/iterator/iterator_adaptor.hpp>
 #include <boost/optional/optional.hpp>
 #include <boost/property_tree/ptree.hpp>
-#include <boost/core/explicit_operator_bool.hpp>
 #include <boost/log/detail/setup_config.hpp>
-#include <boost/log/detail/native_typeof.hpp>
-#if !defined(BOOST_LOG_TYPEOF)
-#include <boost/core/enable_if.hpp>
-#endif
-#if defined(BOOST_LOG_TYPEOF) && defined(BOOST_NO_CXX11_TRAILING_RESULT_TYPES)
-#include <boost/type_traits/declval.hpp>
-#endif
 #include <boost/log/detail/header.hpp>
 
 #ifdef BOOST_HAS_PRAGMA_ONCE
@@ -52,29 +43,29 @@ struct basic_settings_section_iterator_base;
 template< typename SectionT >
 struct basic_settings_section_iterator_base< SectionT, true >
 {
-    typedef typename SectionT::BOOST_NESTED_TEMPLATE iter< true > iterator_type;
-    typedef typename SectionT::property_tree_type::const_iterator base_iterator_type;
-    typedef iterator_adaptor<
+    using iterator_type = typename SectionT::template iter< true >;
+    using base_iterator_type = typename SectionT::property_tree_type::const_iterator;
+    using type = iterator_adaptor<
         iterator_type,
         base_iterator_type,
         SectionT,
         use_default,
         const SectionT
-    > type;
+    >;
 };
 
 template< typename SectionT >
 struct basic_settings_section_iterator_base< SectionT, false >
 {
-    typedef typename SectionT::BOOST_NESTED_TEMPLATE iter< false > iterator_type;
-    typedef typename SectionT::property_tree_type::iterator base_iterator_type;
-    typedef iterator_adaptor<
+    using iterator_type = typename SectionT::template iter< false >;
+    using base_iterator_type = typename SectionT::property_tree_type::iterator;
+    using type = iterator_adaptor<
         iterator_type,
         base_iterator_type,
         SectionT,
         use_default,
         SectionT
-    > type;
+    >;
 };
 
 } // namespace aux
@@ -93,33 +84,27 @@ class basic_settings_section
 
 public:
     //! Character type
-    typedef CharT char_type;
+    using char_type = CharT;
     //! String type
-    typedef std::basic_string< char_type > string_type;
+    using string_type = std::basic_string< char_type >;
     //! Property tree type
-    typedef property_tree::basic_ptree< std::string, string_type > property_tree_type;
+    using property_tree_type = property_tree::basic_ptree< std::string, string_type >;
     //! Property tree path type
-    typedef typename property_tree_type::path_type path_type;
+    using path_type = typename property_tree_type::path_type;
 
 private:
 #if !defined(BOOST_LOG_DOXYGEN_PASS)
 
     //! A reference proxy object
-#ifndef BOOST_LOG_NO_MEMBER_TEMPLATE_FRIENDS
-    template< bool IsConstV >
-    class ref;
-    template< bool IsConstV >
-    friend class ref;
-#endif
     template< bool IsConstV >
     class ref
     {
     private:
-        typedef typename boost::conditional<
+        using section_type = typename boost::conditional<
             IsConstV,
             basic_settings_section< char_type > const,
             basic_settings_section< char_type >
-        >::type section_type;
+        >::type;
 
     private:
         section_type& m_section;
@@ -145,7 +130,7 @@ private:
 
         ref& operator= (string_type const& value)
         {
-            BOOST_ASSERT(m_section.m_ptree != NULL);
+            BOOST_ASSERT(m_section.m_ptree != nullptr);
             m_section.m_ptree->put(m_path, value);
             return *this;
         }
@@ -153,7 +138,7 @@ private:
         template< bool V >
         ref& operator= (ref< V > const& value)
         {
-            BOOST_ASSERT(m_section.m_ptree != NULL);
+            BOOST_ASSERT(m_section.m_ptree != nullptr);
             optional< string_type > val = value.get();
             if (!!val)
             {
@@ -170,12 +155,15 @@ private:
         template< typename T >
         ref& operator= (T const& value)
         {
-            BOOST_ASSERT(m_section.m_ptree != NULL);
+            BOOST_ASSERT(m_section.m_ptree != nullptr);
             m_section.m_ptree->put(m_path, value);
             return *this;
         }
 
-        BOOST_EXPLICIT_OPERATOR_BOOL()
+        explicit operator bool () const
+        {
+            return !this->operator! ();
+        }
 
         bool operator! () const
         {
@@ -222,47 +210,14 @@ private:
                 return section_type();
         }
 
-#if defined(BOOST_LOG_TYPEOF) && !(defined(__GNUC__) && !defined(__INTEL_COMPILER) && !defined(__clang__) && !defined(__PATHSCALE__) && !defined(__GXX_EXPERIMENTAL_CXX0X__) && (__GNUC__ == 4 && __GNUC_MINOR__ <= 5))
-#if !defined(BOOST_NO_CXX11_TRAILING_RESULT_TYPES)
         template< typename T >
-        auto or_default(T const& def_value) const -> BOOST_LOG_TYPEOF(property_tree_type().get(typename property_tree_type::path_type(), def_value))
+        auto or_default(T const& def_value) const -> decltype(property_tree_type().get(typename property_tree_type::path_type(), def_value))
         {
             if (m_section.m_ptree)
                 return m_section.m_ptree->get(m_path, def_value);
             else
                 return def_value;
         }
-#else
-        // GCC up to 4.5 (inclusively) segfaults on the following code, if C++11 mode is not enabled
-        template< typename T >
-        BOOST_LOG_TYPEOF(property_tree_type().get(typename property_tree_type::path_type(), boost::declval< T >())) or_default(T const& def_value) const
-        {
-            if (m_section.m_ptree)
-                return m_section.m_ptree->get(m_path, def_value);
-            else
-                return def_value;
-        }
-#endif
-#else
-        template< typename T >
-        T or_default(T const& def_value) const
-        {
-            if (m_section.m_ptree)
-                return m_section.m_ptree->get(m_path, def_value);
-            else
-                return def_value;
-        }
-
-        template< typename T >
-        typename boost::enable_if_c< boost::property_tree::detail::is_character< T >::value, std::basic_string< T > >::type
-        or_default(const T* def_value) const
-        {
-            if (m_section.m_ptree)
-                return m_section.m_ptree->get(m_path, def_value);
-            else
-                return def_value;
-        }
-#endif
         string_type or_default(string_type const& def_value) const
         {
             return get().get_value_or(def_value);
@@ -277,27 +232,22 @@ private:
     };
 
     //! An iterator over subsections and parameters
-#ifndef BOOST_LOG_NO_MEMBER_TEMPLATE_FRIENDS
-    template< bool IsConstV >
-    class iter;
-    template< bool IsConstV >
-    friend class iter;
-#endif
     template< bool IsConstV >
     class iter :
         public aux::basic_settings_section_iterator_base< basic_settings_section< char_type >, IsConstV >::type
     {
         friend class boost::iterator_core_access;
 
-        typedef typename iter::iterator_adaptor_ iterator_adaptor_;
+    private:
+        using iterator_adaptor_ = typename iter::iterator_adaptor_;
         // NOTE: This typedef must not come from iterator_adaptor_::base_type in order to work around MSVC 10 ICE
-        typedef typename aux::basic_settings_section_iterator_base< basic_settings_section< char_type >, IsConstV >::base_iterator_type base_iterator_type;
+        using base_iterator_type = typename aux::basic_settings_section_iterator_base< basic_settings_section< char_type >, IsConstV >::base_iterator_type;
 
     public:
-        typedef typename iterator_adaptor_::reference reference;
+        using reference = typename iterator_adaptor_::reference;
 
     public:
-        BOOST_DEFAULTED_FUNCTION(iter(), {})
+        iter() = default;
         template< bool OtherIsConstV >
         iter(iter< OtherIsConstV > const& that) : iterator_adaptor_(that.base()) {}
         explicit iter(base_iterator_type const& it) : iterator_adaptor_(it) {}
@@ -316,12 +266,12 @@ private:
     };
 
 public:
-    typedef ref< true > const_reference;
-    typedef ref< false > reference;
-    typedef iter< true > const_iterator;
-    typedef iter< false > iterator;
-    typedef std::reverse_iterator< const_iterator > const_reverse_iterator;
-    typedef std::reverse_iterator< iterator > reverse_iterator;
+    using const_reference = ref< true >;
+    using reference = ref< false >;
+    using const_iterator = iter< true >;
+    using iterator = iter< false >;
+    using const_reverse_iterator = std::reverse_iterator< const_iterator >;
+    using reverse_iterator = std::reverse_iterator< iterator >;
 
 #else
 
@@ -329,20 +279,20 @@ public:
     /*!
      * Constant reference to the parameter value
      */
-    typedef implementation_defined const_reference;
+    using const_reference = implementation_defined;
     /*!
      * Mutable reference to the parameter value
      */
-    typedef implementation_defined reference;
+    using reference = implementation_defined;
 
     /*!
      * Constant iterator over nested parameters and subsections
      */
-    typedef implementation_defined const_iterator;
+    using const_iterator = implementation_defined;
     /*!
      * Mutable iterator over nested parameters and subsections
      */
-    typedef implementation_defined iterator;
+    using iterator = implementation_defined;
 
 #endif // !defined(BOOST_LOG_DOXYGEN_PASS)
 
@@ -354,26 +304,26 @@ public:
     /*!
      * Default constructor. Creates an empty settings container.
      */
-    basic_settings_section() BOOST_NOEXCEPT : m_ptree(NULL)
+    basic_settings_section() noexcept : m_ptree(nullptr)
     {
     }
 
     /*!
      * Copy constructor.
      */
-    basic_settings_section(basic_settings_section const& that) BOOST_NOEXCEPT : m_ptree(that.m_ptree)
+    basic_settings_section(basic_settings_section const& that) noexcept : m_ptree(that.m_ptree)
     {
     }
 
     /*!
      * Checks if the section refers to the container.
      */
-    BOOST_EXPLICIT_OPERATOR_BOOL_NOEXCEPT()
+    explicit operator bool () const noexcept { return !this->operator! (); }
 
     /*!
      * Checks if the section refers to the container.
      */
-    bool operator! () const BOOST_NOEXCEPT { return !m_ptree; }
+    bool operator! () const noexcept { return !m_ptree; }
 
     /*!
      * Returns an iterator over the nested subsections and parameters.
@@ -442,7 +392,7 @@ public:
     /*!
      * Checks if the container is empty (i.e. contains no sections and parameters).
      */
-    bool empty() const { return m_ptree == NULL || m_ptree->empty(); }
+    bool empty() const { return m_ptree == nullptr || m_ptree->empty(); }
 
     /*!
      * Accessor to a single parameter. This operator should be used in conjunction
@@ -494,7 +444,7 @@ public:
      */
     bool has_section(string_type const& section_name) const
     {
-        return m_ptree != NULL && !!m_ptree->get_child_optional(section_name);
+        return m_ptree != nullptr && !!m_ptree->get_child_optional(section_name);
     }
     /*!
      * Checks if the specified parameter is present in the container.
@@ -517,7 +467,7 @@ public:
     /*!
      * Swaps two references to settings sections.
      */
-    void swap(basic_settings_section& that) BOOST_NOEXCEPT
+    void swap(basic_settings_section& that) noexcept
     {
         property_tree_type* const p = m_ptree;
         m_ptree = that.m_ptree;
@@ -525,13 +475,13 @@ public:
     }
 
 protected:
-    explicit basic_settings_section(property_tree_type* tree) BOOST_NOEXCEPT : m_ptree(tree)
+    explicit basic_settings_section(property_tree_type* tree) noexcept : m_ptree(tree)
     {
     }
 };
 
 template< typename CharT >
-inline void swap(basic_settings_section< CharT >& left, basic_settings_section< CharT >& right) BOOST_NOEXCEPT
+inline void swap(basic_settings_section< CharT >& left, basic_settings_section< CharT >& right) noexcept
 {
     left.swap(right);
 }
@@ -556,14 +506,14 @@ template< typename CharT >
 class basic_settings :
     public basic_settings_section< CharT >
 {
-    typedef basic_settings this_type;
-    BOOST_COPYABLE_AND_MOVABLE(this_type)
+private:
+    using this_type = basic_settings;
 
 public:
     //! Section type
-    typedef basic_settings_section< CharT > section;
+    using section = basic_settings_section< CharT >;
     //! Property tree type
-    typedef typename section::property_tree_type property_tree_type;
+    using property_tree_type = typename section::property_tree_type;
 
 public:
     /*!
@@ -577,14 +527,14 @@ public:
      * Copy constructor.
      */
     basic_settings(basic_settings const& that) :
-        section(that.m_ptree ? new property_tree_type(*that.m_ptree) : static_cast< property_tree_type* >(NULL))
+        section(that.m_ptree ? new property_tree_type(*that.m_ptree) : static_cast< property_tree_type* >(nullptr))
     {
     }
 
     /*!
      * Move constructor.
      */
-    basic_settings(BOOST_RV_REF(this_type) that) BOOST_NOEXCEPT
+    basic_settings(this_type&& that) noexcept
     {
         this->swap(that);
     }
@@ -598,7 +548,7 @@ public:
     /*!
      * Destructor
      */
-    ~basic_settings() BOOST_NOEXCEPT
+    ~basic_settings() noexcept
     {
         delete this->m_ptree;
     }
@@ -606,7 +556,7 @@ public:
     /*!
      * Copy assignment operator.
      */
-    basic_settings& operator= (BOOST_COPY_ASSIGN_REF(basic_settings) that)
+    basic_settings& operator= (basic_settings const& that)
     {
         if (this != &that)
         {
@@ -618,7 +568,7 @@ public:
     /*!
      * Move assignment operator.
      */
-    basic_settings& operator= (BOOST_RV_REF(basic_settings) that) BOOST_NOEXCEPT
+    basic_settings& operator= (basic_settings&& that) noexcept
     {
         this->swap(that);
         return *this;
@@ -626,12 +576,12 @@ public:
 };
 
 #ifdef BOOST_LOG_USE_CHAR
-typedef basic_settings< char > settings;                        //!< Convenience typedef for narrow-character logging
-typedef basic_settings_section< char > settings_section;        //!< Convenience typedef for narrow-character logging
+using settings = basic_settings< char >;                        //!< Convenience typedef for narrow-character logging
+using settings_section = basic_settings_section< char >;        //!< Convenience typedef for narrow-character logging
 #endif
 #ifdef BOOST_LOG_USE_WCHAR_T
-typedef basic_settings< wchar_t > wsettings;                    //!< Convenience typedef for wide-character logging
-typedef basic_settings_section< wchar_t > wsettings_section;    //!< Convenience typedef for wide-character logging
+using wsettings = basic_settings< wchar_t >;                    //!< Convenience typedef for wide-character logging
+using wsettings_section = basic_settings_section< wchar_t >;    //!< Convenience typedef for wide-character logging
 #endif
 
 BOOST_LOG_CLOSE_NAMESPACE // namespace log

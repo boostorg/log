@@ -31,36 +31,32 @@ namespace aux {
 template< typename T >
 struct is_character_type
 {
-    static BOOST_CONSTEXPR_OR_CONST bool value = false;
+    static constexpr bool value = false;
 };
 
 template< >
 struct is_character_type< char >
 {
-    static BOOST_CONSTEXPR_OR_CONST bool value = true;
+    static constexpr bool value = true;
 };
 
 template< >
 struct is_character_type< wchar_t >
 {
-    static BOOST_CONSTEXPR_OR_CONST bool value = true;
+    static constexpr bool value = true;
 };
 
-#if !defined(BOOST_NO_CXX11_CHAR16_T)
 template< >
 struct is_character_type< char16_t >
 {
-    static BOOST_CONSTEXPR_OR_CONST bool value = true;
+    static constexpr bool value = true;
 };
-#endif
 
-#if !defined(BOOST_NO_CXX11_CHAR32_T)
 template< >
 struct is_character_type< char32_t >
 {
-    static BOOST_CONSTEXPR_OR_CONST bool value = true;
+    static constexpr bool value = true;
 };
-#endif
 
 } // namespace aux
 

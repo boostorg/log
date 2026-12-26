@@ -52,7 +52,7 @@ class function :
 
 public:
     //! The attribute value type
-    typedef R value_type;
+    using value_type = R;
 
 protected:
     //! Base class for factory implementation
@@ -120,13 +120,13 @@ inline function<
     >::type
 > make_function(T const& fun)
 {
-    typedef typename remove_cv<
+    using result_type = typename remove_cv<
         typename remove_reference<
             typename boost::result_of< T() >::type
         >::type
-    >::type result_type;
+    >::type;
 
-    typedef function< result_type > function_type;
+    using function_type = function< result_type >;
     return function_type(fun);
 }
 
@@ -148,11 +148,11 @@ inline function<
     >::type
 > make_function(T const& fun)
 {
-    typedef typename remove_cv<
+    using result_type = typename remove_cv<
         typename remove_reference< R >::type
-    >::type result_type;
+    >::type;
 
-    typedef function< result_type > function_type;
+    using function_type = function< result_type >;
     return function_type(fun);
 }
 

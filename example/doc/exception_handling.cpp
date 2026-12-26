@@ -77,7 +77,7 @@ void logging_function()
 //[ example_utility_exception_handler
 struct my_handler
 {
-    typedef void result_type;
+    using result_type = void;
 
     void operator() (std::runtime_error const& e) const
     {
@@ -104,7 +104,7 @@ void init_exception_handler()
 //[ example_utility_exception_handler_nothrow
 struct my_handler_nothrow
 {
-    typedef void result_type;
+    using result_type = void;
 
     void operator() (std::runtime_error const& e) const
     {
@@ -135,7 +135,7 @@ void init_exception_handler_nothrow()
 
 void init()
 {
-    typedef sinks::synchronous_sink< sinks::text_ostream_backend > text_sink;
+    using text_sink = sinks::synchronous_sink< sinks::text_ostream_backend >;
     boost::shared_ptr< text_sink > sink = boost::make_shared< text_sink >();
 
     sink->locked_backend()->add_stream(

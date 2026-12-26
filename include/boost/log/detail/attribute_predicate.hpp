@@ -45,15 +45,15 @@ class attribute_predicate
 {
 public:
     //! Function result_type
-    typedef bool result_type;
+    using result_type = bool;
     //! Expected attribute value type
-    typedef T value_type;
+    using value_type = T;
     //! Predicate type
-    typedef PredicateT predicate_type;
+    using predicate_type = PredicateT;
     //! Argument type for the predicate
-    typedef ArgT argument_type;
+    using argument_type = ArgT;
     //! Fallback policy
-    typedef FallbackPolicyT fallback_policy;
+    using fallback_policy = FallbackPolicyT;
 
 private:
     //! Argument for the predicate
@@ -95,7 +95,7 @@ public:
     template< typename ArgumentT >
     result_type operator() (ArgumentT const& arg) const
     {
-        typedef binder2nd< predicate_type, argument_type const& > visitor_type;
+        using visitor_type = binder2nd< predicate_type, argument_type const& >;
 
         bool res = false;
         m_visitor_invoker(m_name, arg, boost::log::save_result(visitor_type(predicate_type(), m_arg), res));

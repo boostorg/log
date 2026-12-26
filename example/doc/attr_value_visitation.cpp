@@ -20,7 +20,7 @@ namespace attrs = boost::log::attributes;
 // Our attribute value visitor
 struct print_visitor
 {
-    typedef void result_type;
+    using result_type = void;
 
     result_type operator() (int val) const
     {
@@ -36,7 +36,7 @@ struct print_visitor
 void print_value(logging::attribute_value const& attr)
 {
     // Define the set of expected types of the stored value
-    typedef boost::mpl::vector< int, std::string > types;
+    using types = boost::mpl::vector< int, std::string >;
 
     // Apply our visitor
     logging::visitation_result result = logging::visit< types >(attr, print_visitor());
@@ -52,7 +52,7 @@ void print_value(logging::attribute_value const& attr)
 //[ example_attr_value_visitation_with_retval
 struct hash_visitor
 {
-    typedef std::size_t result_type;
+    using result_type = std::size_t;
 
     result_type operator() (int val) const
     {
@@ -77,7 +77,7 @@ struct hash_visitor
 void hash_value(logging::attribute_value const& attr)
 {
     // Define the set of expected types of the stored value
-    typedef boost::mpl::vector< int, std::string > types;
+    using types = boost::mpl::vector< int, std::string >;
 
     // Apply our visitor
     std::size_t h = 0;
@@ -96,7 +96,7 @@ void hash_value(logging::attribute_value const& attr)
 void hash_value(logging::record_view const& rec, logging::attribute_name name)
 {
     // Define the set of expected types of the stored value
-    typedef boost::mpl::vector< int, std::string > types;
+    using types = boost::mpl::vector< int, std::string >;
 
     // Apply our visitor
     std::size_t h = 0;

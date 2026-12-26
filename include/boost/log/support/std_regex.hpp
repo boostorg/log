@@ -21,15 +21,6 @@
 #pragma once
 #endif
 
-#if defined(BOOST_NO_CXX11_HDR_REGEX)
-
-#if defined(__GNUC__)
-#pragma message "Boost.Log: This header requires support for std::regex in the standard library."
-#elif defined(_MSC_VER)
-#pragma message("Boost.Log: This header requires support for std::regex in the standard library.")
-#endif
-
-#else // defined(BOOST_NO_CXX11_HDR_REGEX)
 
 #include <regex>
 #include <string>
@@ -49,14 +40,14 @@ struct std_regex_expression_tag;
 template< typename CharT, typename ReTraitsT >
 struct matching_expression_kind< std::basic_regex< CharT, ReTraitsT > >
 {
-    typedef std_regex_expression_tag type;
+    using type = std_regex_expression_tag;
 };
 
 //! The matching function implementation
 template< typename ExpressionT >
 struct match_traits< ExpressionT, std_regex_expression_tag >
 {
-    typedef ExpressionT compiled_type;
+    using compiled_type = ExpressionT;
     static compiled_type compile(ExpressionT const& expr) { return expr; }
 
     template< typename StringT, typename CharT, typename ReTraitsT >
@@ -81,6 +72,5 @@ BOOST_LOG_CLOSE_NAMESPACE // namespace log
 
 #include <boost/log/detail/footer.hpp>
 
-#endif // defined(BOOST_NO_CXX11_HDR_REGEX)
 
 #endif // BOOST_LOG_SUPPORT_STD_REGEX_HPP_INCLUDED_

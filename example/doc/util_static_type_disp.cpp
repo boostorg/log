@@ -19,7 +19,7 @@ namespace logging = boost::log;
 // Base interface for the custom opaque value
 struct my_value_base
 {
-    virtual ~my_value_base() {}
+    virtual ~my_value_base() = default;
     virtual bool dispatch(logging::type_dispatcher& dispatcher) const = 0;
 };
 
@@ -49,7 +49,7 @@ struct my_value :
 // Value visitor for the supported types
 struct print_visitor
 {
-    typedef void result_type;
+    using result_type = void;
 
     // Implement visitation logic for all supported types
     void operator() (int const& value) const
@@ -69,7 +69,7 @@ struct print_visitor
 // Prints the supplied value
 bool print(my_value_base const& val)
 {
-    typedef boost::mpl::vector< int, double, std::string > types;
+    using types = boost::mpl::vector< int, double, std::string >;
 
     print_visitor visitor;
     logging::static_type_dispatcher< types > disp(visitor);

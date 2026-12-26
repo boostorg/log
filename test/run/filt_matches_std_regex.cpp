@@ -14,10 +14,6 @@
 
 #define BOOST_TEST_MODULE filt_matches_std_regex
 
-#include <boost/config.hpp>
-
-#if !defined(BOOST_NO_CXX11_HDR_REGEX)
-
 #include <string>
 #include <regex>
 #include <boost/test/unit_test.hpp>
@@ -36,11 +32,11 @@ namespace expr = logging::expressions;
 // The test checks that string matching works
 BOOST_AUTO_TEST_CASE(matching_check)
 {
-    typedef logging::attribute_set attr_set;
-    typedef logging::attribute_value_set attr_values;
-    typedef logging::filter filter;
-    typedef test_data< char > data;
-    typedef std::regex regex_type;
+    using attr_set = logging::attribute_set;
+    using attr_values = logging::attribute_value_set;
+    using filter = logging::filter;
+    using data = test_data< char >;
+    using regex_type = std::regex;
 
     attrs::constant< std::string > attr1("127.0.0.1");
     attrs::constant< logging::string_literal > attr2(logging::str_literal("BIG brown FoX"));
@@ -78,11 +74,11 @@ BOOST_AUTO_TEST_CASE(matching_check)
 // The test checks that the filter composition works
 BOOST_AUTO_TEST_CASE(composition_check)
 {
-    typedef logging::attribute_set attr_set;
-    typedef logging::attribute_value_set attr_values;
-    typedef logging::filter filter;
-    typedef test_data< char > data;
-    typedef std::regex regex_type;
+    using attr_set = logging::attribute_set;
+    using attr_values = logging::attribute_value_set;
+    using filter = logging::filter;
+    using data = test_data< char >;
+    using regex_type = std::regex;
 
     attrs::constant< std::string > attr1("127.0.0.1");
     attrs::constant< logging::string_literal > attr2(logging::str_literal("BIG brown FoX"));
@@ -109,12 +105,3 @@ BOOST_AUTO_TEST_CASE(composition_check)
     BOOST_CHECK(!f(values2));
     BOOST_CHECK(f(values3));
 }
-
-#else // !defined(BOOST_NO_CXX11_HDR_REGEX)
-
-int main(int, char*[])
-{
-    return 0;
-}
-
-#endif // !defined(BOOST_NO_CXX11_HDR_REGEX)

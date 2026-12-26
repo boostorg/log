@@ -39,7 +39,7 @@ void init_logging()
 
     // Wrap it into the frontend and register in the core.
     // The backend requires synchronization in the frontend.
-    typedef sinks::synchronous_sink< sinks::text_multifile_backend > sink_t;
+    using sink_t = sinks::synchronous_sink< sinks::text_multifile_backend >;
     boost::shared_ptr< sink_t > sink(new sink_t(backend));
 
     // Set the formatter

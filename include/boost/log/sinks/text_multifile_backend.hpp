@@ -53,13 +53,13 @@ namespace file {
     {
     public:
         //! Functor result type
-        typedef filesystem::path result_type;
+        using result_type = filesystem::path;
         //! File name character type
-        typedef result_type::string_type::value_type native_char_type;
+        using native_char_type = result_type::string_type::value_type;
         //! The adopted formatter type
-        typedef FormatterT formatter_type;
+        using formatter_type = FormatterT;
         //! Formatting stream type
-        typedef basic_formatting_ostream< native_char_type > stream_type;
+        using stream_type = basic_formatting_ostream< native_char_type >;
 
     private:
         //! The adopted formatter
@@ -141,17 +141,18 @@ namespace file {
 class text_multifile_backend :
     public basic_formatted_sink_backend< char >
 {
+private:
     //! Base type
-    typedef basic_formatted_sink_backend< char > base_type;
+    using base_type = basic_formatted_sink_backend< char >;
 
 public:
     //! Character type
-    typedef base_type::char_type char_type;
+    using char_type = base_type::char_type;
     //! String type to be used as a message text holder
-    typedef base_type::string_type string_type;
+    using string_type = base_type::string_type;
 
     //! File name composer functor type
-    typedef boost::log::aux::light_function< filesystem::path (record_view const&) > file_name_composer_type;
+    using file_name_composer_type = boost::log::aux::light_function< filesystem::path (record_view const&) >;
 
 private:
     //! \cond

@@ -66,9 +66,9 @@ BOOST_LOG_CLOSE_NAMESPACE // namespace log
 #elif defined(BOOST_THREAD_PLATFORM_PTHREAD)
 
 #include <cstddef>
+#include <cstdint>
 #include <cstring>
 #include <pthread.h>
-#include <boost/cstdint.hpp>
 #include <boost/type_traits/conditional.hpp>
 #include <boost/type_traits/is_integral.hpp>
 #include <boost/type_traits/is_signed.hpp>
@@ -80,18 +80,18 @@ BOOST_LOG_OPEN_NAMESPACE
 
 namespace aux {
 
-BOOST_LOG_ANONYMOUS_NAMESPACE {
+namespace {
 
 //! Some portability magic to detect how to store the TLS key
 template< typename KeyT, bool IsStoreableV = sizeof(KeyT) <= sizeof(void*), bool IsIntegralV = boost::is_integral< KeyT >::value >
 struct pthread_key_traits
 {
-    typedef KeyT pthread_key_type;
+    using pthread_key_type = KeyT;
 
     static void allocate(void*& stg)
     {
         pthread_key_type* pkey = new pthread_key_type();
-        const int res = pthread_key_create(pkey, NULL);
+        const int res = pthread_key_create(pkey, nullptr);
         if (BOOST_UNLIKELY(res != 0))
         {
             delete pkey;
@@ -125,26 +125,26 @@ struct pthread_key_traits
 template< typename KeyT >
 struct pthread_key_traits< KeyT, true, true >
 {
-    typedef KeyT pthread_key_type;
+    using pthread_key_type = KeyT;
 
 #if defined(BOOST_HAS_INTPTR_T)
-    typedef typename boost::conditional<
+    using intptr_type = typename boost::conditional<
         boost::is_signed< pthread_key_type >::value,
-        intptr_t,
-        uintptr_t
-    >::type intptr_type;
+        std::intptr_t,
+        std::uintptr_t
+    >::type;
 #else
-    typedef typename boost::conditional<
+    using intptr_type = typename boost::conditional<
         boost::is_signed< pthread_key_type >::value,
         std::ptrdiff_t,
         std::size_t
-    >::type intptr_type;
+    >::type;
 #endif
 
     static void allocate(void*& stg)
     {
         pthread_key_type key;
-        const int res = pthread_key_create(&key, NULL);
+        const int res = pthread_key_create(&key, nullptr);
         if (BOOST_UNLIKELY(res != 0))
         {
             BOOST_LOG_THROW_DESCR_PARAMS(system_error, "TLS capacity depleted", (res));
@@ -175,12 +175,12 @@ struct pthread_key_traits< KeyT, true, true >
 template< typename KeyT >
 struct pthread_key_traits< KeyT, true, false >
 {
-    typedef KeyT pthread_key_type;
+    using pthread_key_type = KeyT;
 
     static void allocate(void*& stg)
     {
         pthread_key_type key;
-        const int res = pthread_key_create(&key, NULL);
+        const int res = pthread_key_create(&key, nullptr);
         if (BOOST_UNLIKELY(res != 0))
         {
             BOOST_LOG_THROW_DESCR_PARAMS(system_error, "TLS capacity depleted", (res));
@@ -218,12 +218,12 @@ struct pthread_key_traits< KeyT, true, false >
 template< typename KeyT >
 struct pthread_key_traits< KeyT*, true, false >
 {
-    typedef KeyT* pthread_key_type;
+    using pthread_key_type = KeyT*;
 
     static void allocate(void*& stg)
     {
-        pthread_key_type key = NULL;
-        const int res = pthread_key_create(&key, NULL);
+        pthread_key_type key = nullptr;
+        const int res = pthread_key_create(&key, nullptr);
         if (BOOST_UNLIKELY(res != 0))
         {
             BOOST_LOG_THROW_DESCR_PARAMS(system_error, "TLS capacity depleted", (res));
@@ -255,25 +255,25 @@ struct pthread_key_traits< KeyT*, true, false >
 
 thread_specific_base::thread_specific_base()
 {
-    typedef pthread_key_traits< pthread_key_t > traits_t;
+    using traits_t = pthread_key_traits< pthread_key_t >;
     traits_t::allocate(m_Key);
 }
 
 thread_specific_base::~thread_specific_base()
 {
-    typedef pthread_key_traits< pthread_key_t > traits_t;
+    using traits_t = pthread_key_traits< pthread_key_t >;
     traits_t::deallocate(m_Key);
 }
 
 void* thread_specific_base::get_content() const
 {
-    typedef pthread_key_traits< pthread_key_t > traits_t;
+    using traits_t = pthread_key_traits< pthread_key_t >;
     return traits_t::get_value(m_Key);
 }
 
 void thread_specific_base::set_content(void* value) const
 {
-    typedef pthread_key_traits< pthread_key_t > traits_t;
+    using traits_t = pthread_key_traits< pthread_key_t >;
     traits_t::set_value(m_Key, value);
 }
 

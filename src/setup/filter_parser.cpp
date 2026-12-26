@@ -16,17 +16,14 @@
 #ifndef BOOST_LOG_WITHOUT_SETTINGS_PARSERS
 
 #include <boost/log/detail/setup_config.hpp>
-#include <cstddef>
 #include <map>
 #include <stack>
 #include <string>
 #include <sstream>
-#include <stdexcept>
 #include <utility>
+#include <stdexcept>
 #include <boost/assert.hpp>
 #include <boost/none.hpp>
-#include <boost/move/core.hpp>
-#include <boost/move/utility_core.hpp>
 #include <boost/optional/optional.hpp>
 #include <boost/utility/in_place_factory.hpp>
 #include <boost/phoenix/core.hpp>
@@ -50,35 +47,30 @@ namespace boost {
 
 BOOST_LOG_OPEN_NAMESPACE
 
-BOOST_LOG_ANONYMOUS_NAMESPACE {
+namespace {
 
 //! Filter factories repository
 template< typename CharT >
 struct filters_repository :
     public log::aux::lazy_singleton< filters_repository< CharT > >
 {
-    typedef CharT char_type;
-    typedef log::aux::lazy_singleton< filters_repository< char_type > > base_type;
-    typedef std::basic_string< char_type > string_type;
-    typedef filter_factory< char_type > filter_factory_type;
+    using char_type = CharT;
+    using base_type = log::aux::lazy_singleton< filters_repository< char_type > >;
+    friend base_type;
+    using string_type = std::basic_string< char_type >;
+    using filter_factory_type = filter_factory< char_type >;
 
     //! Attribute name ordering predicate
     struct attribute_name_order
     {
-        typedef bool result_type;
+        using result_type = bool;
         result_type operator() (attribute_name const& left, attribute_name const& right) const
         {
             return left.id() < right.id();
         }
     };
 
-    typedef std::map< attribute_name, shared_ptr< filter_factory_type >, attribute_name_order > factories_map;
-
-#if !defined(BOOST_LOG_BROKEN_FRIEND_TEMPLATE_SPECIALIZATIONS)
-    friend class log::aux::lazy_singleton< filters_repository< char_type > >;
-#else
-    friend class base_type;
-#endif
+    using factories_map = std::map< attribute_name, shared_ptr< filter_factory_type >, attribute_name_order >;
 
 #if !defined(BOOST_LOG_NO_THREADS)
     //! Synchronization mutex
@@ -110,9 +102,7 @@ struct filters_repository :
     }
 
 private:
-    filters_repository()
-    {
-    }
+    filters_repository() = default;
 };
 
 //! Filter parser
@@ -120,16 +110,16 @@ template< typename CharT >
 class filter_parser
 {
 private:
-    typedef CharT char_type;
-    typedef const char_type* iterator_type;
-    typedef typename log::aux::encoding< char_type >::type encoding;
-    typedef typename encoding::classify_type char_classify_type;
-    typedef log::aux::encoding_specific< encoding > encoding_specific;
-    typedef std::basic_string< char_type > string_type;
-    typedef log::aux::char_constants< char_type > constants;
-    typedef filter_factory< char_type > filter_factory_type;
+    using char_type = CharT;
+    using iterator_type = const char_type*;
+    using encoding = typename log::aux::encoding< char_type >::type;
+    using char_classify_type = typename encoding::classify_type;
+    using encoding_specific = log::aux::encoding_specific< encoding >;
+    using string_type = std::basic_string< char_type >;
+    using constants = log::aux::char_constants< char_type >;
+    using filter_factory_type = filter_factory< char_type >;
 
-    typedef filter (filter_factory_type::*comparison_relation_handler_t)(attribute_name const&, string_type const&);
+    using comparison_relation_handler_t = filter (filter_factory_type::*)(attribute_name const&, string_type const&);
 
 private:
     //! Parsed attribute name
@@ -147,7 +137,7 @@ private:
 public:
     //! Constructor
     filter_parser() :
-        m_ComparisonRelation(NULL)
+        m_ComparisonRelation(nullptr)
     {
     }
 
@@ -156,14 +146,14 @@ public:
     {
         if (m_Subexpressions.empty())
             return filter();
-        return boost::move(m_Subexpressions.top());
+        return std::move(m_Subexpressions.top());
     }
 
     //! The pethod parses filter from the string
     void parse(iterator_type& begin, iterator_type end, unsigned int depth = 0)
     {
-        typedef void (filter_parser::*logical_op_t)();
-        logical_op_t logical_op = NULL;
+        using logical_op_t = void (filter_parser::*)();
+        logical_op_t logical_op = nullptr;
         iterator_type p = constants::trim_spaces_left(begin, end);
         while (p != end)
         {
@@ -173,7 +163,7 @@ public:
             {
                 // This was the right-hand subexpression. Compose the two top subexpressions into a single filter.
                 (this->*logical_op)();
-                logical_op = NULL;
+                logical_op = nullptr;
             }
 
             p = constants::trim_spaces_left(p, end);
@@ -383,7 +373,7 @@ private:
                 if (!!m_ComparisonRelation)
                 {
                     m_Subexpressions.push((factory.*m_ComparisonRelation)(m_AttributeName, m_Operand.get()));
-                    m_ComparisonRelation = NULL;
+                    m_ComparisonRelation = nullptr;
                 }
                 else if (!m_CustomRelation.empty())
                 {
@@ -435,7 +425,7 @@ private:
     {
         if (!m_Subexpressions.empty())
         {
-            filter right = boost::move(m_Subexpressions.top());
+            filter right = std::move(m_Subexpressions.top());
             m_Subexpressions.pop();
             if (!m_Subexpressions.empty())
             {
@@ -454,7 +444,7 @@ private:
     {
         if (!m_Subexpressions.empty())
         {
-            filter right = boost::move(m_Subexpressions.top());
+            filter right = std::move(m_Subexpressions.top());
             m_Subexpressions.pop();
             if (!m_Subexpressions.empty())
             {
@@ -469,8 +459,8 @@ private:
     }
 
     //  Assignment and copying are prohibited
-    BOOST_DELETED_FUNCTION(filter_parser(filter_parser const&))
-    BOOST_DELETED_FUNCTION(filter_parser& operator= (filter_parser const&))
+    filter_parser(filter_parser const&) = delete;
+    filter_parser& operator= (filter_parser const&) = delete;
 };
 
 } // namespace
@@ -492,7 +482,7 @@ BOOST_LOG_SETUP_API void register_filter_factory(attribute_name const& name, sha
 template< typename CharT >
 BOOST_LOG_SETUP_API filter parse_filter(const CharT* begin, const CharT* end)
 {
-    typedef CharT char_type;
+    using char_type = CharT;
 
     filter_parser< char_type > parser;
     const char_type* p = begin;

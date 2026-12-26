@@ -42,9 +42,9 @@ int main()
 {
     try
     {
-        typedef logging::ipc::reliable_message_queue queue_t;
-        typedef sinks::text_ipc_message_queue_backend< queue_t > backend_t;
-        typedef sinks::synchronous_sink< backend_t > sink_t;
+        using queue_t = logging::ipc::reliable_message_queue;
+        using backend_t = sinks::text_ipc_message_queue_backend< queue_t >;
+        using sink_t = sinks::synchronous_sink< backend_t >;
 
         // Create a sink that is associated with the interprocess message queue
         // named "ipc_message_queue".

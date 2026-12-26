@@ -50,7 +50,8 @@ class severity_logger :
         features< severity< LevelT > >
     >
 {
-    typedef typename severity_logger::logger_base base_type;
+private:
+    using base_type = typename severity_logger::logger_base;
 
 public:
     BOOST_LOG_FORWARD_LOGGER_MEMBERS_TEMPLATE(severity_logger)
@@ -72,7 +73,8 @@ class severity_logger_mt :
         features< severity< LevelT > >
     >
 {
-    typedef typename severity_logger_mt::logger_base base_type;
+private:
+    using base_type = typename severity_logger_mt::logger_base;
 
 public:
     BOOST_LOG_FORWARD_LOGGER_MEMBERS_TEMPLATE(severity_logger_mt)
@@ -98,7 +100,8 @@ class wseverity_logger :
         features< severity< LevelT > >
     >
 {
-    typedef typename wseverity_logger::logger_base base_type;
+private:
+    using base_type = typename wseverity_logger::logger_base;
 
 public:
     BOOST_LOG_FORWARD_LOGGER_MEMBERS_TEMPLATE(wseverity_logger)
@@ -120,7 +123,8 @@ class wseverity_logger_mt :
         features< severity< LevelT > >
     >
 {
-    typedef typename wseverity_logger_mt::logger_base base_type;
+private:
+    using base_type = typename wseverity_logger_mt::logger_base;
 
 public:
     BOOST_LOG_FORWARD_LOGGER_MEMBERS_TEMPLATE(wseverity_logger_mt)

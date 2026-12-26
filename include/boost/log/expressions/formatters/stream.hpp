@@ -32,7 +32,7 @@ namespace expressions {
 /*!
  * Stream placeholder type in formatter template expressions.
  */
-typedef phoenix::expression::argument< 2 >::type stream_type;
+using stream_type = phoenix::expression::argument< 2 >::type;
 
 /*!
  * Stream placeholder in formatter template expressions.

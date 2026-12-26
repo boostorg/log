@@ -48,24 +48,12 @@
 #endif
 
 #if defined(BOOST_MSVC)
-    // For some reason MSVC 9.0 fails to link the library if static integral constants are defined in cpp
-#   define BOOST_LOG_BROKEN_STATIC_CONSTANTS_LINKAGE
-#   if _MSC_VER <= 1310
-        // MSVC 7.1 sometimes fails to match out-of-class template function definitions with
-        // their declarations if the return type or arguments of the functions involve typename keyword
-        // and depend on the template parameters.
-#       define BOOST_LOG_BROKEN_TEMPLATE_DEFINITION_MATCHING
-#   endif
-#   if _MSC_VER <= 1400
-        // Older MSVC versions reject friend declarations for class template specializations
-#       define BOOST_LOG_BROKEN_FRIEND_TEMPLATE_SPECIALIZATIONS
-#   endif
 #   if _MSC_VER <= 1600
         // MSVC up to 10.0 attempts to invoke copy constructor when initializing a const reference from rvalue returned from a function.
         // This fails when the returned value cannot be copied (only moved):
         //
         // class base {};
-        // class derived : public base { BOOST_MOVABLE_BUT_NOT_COPYABLE(derived) };
+        // class derived : public base { derived( derived&& ); derived( derived const& ) = delete; derived& operator= ( derived const& ) = delete; };
         // derived foo();
         // base const& var = foo(); // attempts to call copy constructor of derived
 #       define BOOST_LOG_BROKEN_REFERENCE_FROM_RVALUE_INIT
@@ -82,11 +70,6 @@
 #   endif
 #endif
 
-#if defined(BOOST_INTEL) || defined(__SUNPRO_CC)
-    // Intel compiler and Sun Studio 12.3 have problems with friend declarations for nested class templates
-#   define BOOST_LOG_NO_MEMBER_TEMPLATE_FRIENDS
-#endif
-
 #if defined(BOOST_MSVC) && BOOST_MSVC <= 1600
     // MSVC cannot interpret constant expressions in certain contexts, such as non-type template parameters
 #   define BOOST_LOG_BROKEN_CONSTANT_EXPRESSIONS
@@ -94,12 +77,13 @@
 
 #if (defined(BOOST_NO_CXX11_HDR_CODECVT) && BOOST_CXX_VERSION < 201703) || (BOOST_CXX_VERSION >= 202002) || \
     (defined(_MSVC_STL_VERSION) && _MSVC_STL_VERSION < 142)
-    // The compiler does not support std::codecvt<char16_t> and std::codecvt<char32_t> specializations.
-    // The BOOST_NO_CXX11_HDR_CODECVT means there's no usable <codecvt>, which is slightly different from this macro.
+    // The compiler does not support std::codecvt<char16_t> and std::codecvt<char32_t> specializations defined in <locale>.
+    // The BOOST_NO_CXX11_HDR_CODECVT macro means there's no usable <codecvt>, which is slightly different from this macro.
     // But in order for <codecvt> to be implemented the std::codecvt specializations have to be implemented as well.
     // We need to check the C++ version as well, since <codecvt> is deprecated from C++17 onwards which may cause
     // BOOST_NO_CXX11_HDR_CODECVT to be set, even though std::codecvt in <locale> is just fine.
     // The std::codecvt<char16_t> and std::codecvt<char32_t> specializations were eventually deprecated in C++20.
+    // There is also a known issue with MSVC-14.0, where the standard library does not export id symbols for the codecvt facets.
 #   define BOOST_LOG_NO_CXX11_CODECVT_FACETS
 #endif
 
@@ -125,34 +109,6 @@
 #   ifndef BOOST_LOG_WITHOUT_SYSLOG
 #       define BOOST_LOG_WITHOUT_SYSLOG
 #   endif
-#endif
-
-#if defined(__GNUC__) && (__GNUC__ == 4 && __GNUC_MINOR__ <= 2)
-    // GCC 4.1 and 4.2 have buggy anonymous namespaces support, which interferes with symbol linkage
-#   define BOOST_LOG_ANONYMOUS_NAMESPACE namespace anonymous {} using namespace anonymous; namespace anonymous
-#else
-#   define BOOST_LOG_ANONYMOUS_NAMESPACE namespace
-#endif
-
-#if defined(BOOST_NO_CXX11_VARIADIC_TEMPLATES) || (defined(__GNUC__) && (__GNUC__ == 4 && __GNUC_MINOR__ <= 6))
-// GCC up to 4.6 (inclusively) did not support expanding template argument packs into non-variadic template arguments
-#define BOOST_LOG_NO_CXX11_ARG_PACKS_TO_NON_VARIADIC_ARGS_EXPANSION
-#endif
-
-#if defined(BOOST_NO_CXX11_CONSTEXPR) || (defined(BOOST_GCC) && (BOOST_GCC / 100) <= 406)
-// GCC 4.6 does not support in-class brace initializers for static constexpr array members
-#define BOOST_LOG_NO_CXX11_CONSTEXPR_DATA_MEMBER_BRACE_INITIALIZERS
-#endif
-
-#if defined(BOOST_NO_CXX11_DEFAULTED_FUNCTIONS) || (defined(BOOST_GCC) && (BOOST_GCC / 100) <= 406)
-// GCC 4.6 cannot handle defaulted functions with noexcept specifier or virtual functions
-#define BOOST_LOG_NO_CXX11_DEFAULTED_NOEXCEPT_FUNCTIONS
-#define BOOST_LOG_NO_CXX11_DEFAULTED_VIRTUAL_FUNCTIONS
-#endif
-
-#if defined(BOOST_NO_CXX11_DEFAULTED_FUNCTIONS) || (defined(BOOST_CLANG) && ((__clang_major__ == 3) && (__clang_minor__ <= 1)))
-// Clang 3.1 cannot handle a defaulted constexpr constructor in some cases (presumably, if the class contains a member with a constexpr constructor)
-#define BOOST_LOG_NO_CXX11_DEFAULTED_CONSTEXPR_CONSTRUCTORS
 #endif
 
 // The macro indicates that the compiler does not support C++20 pack expansions in lambda init-captures.
@@ -208,14 +164,6 @@
 #   define BOOST_LOG_UNREACHABLE_RETURN(r) return r
 #else
 #   define BOOST_LOG_UNREACHABLE_RETURN(r) BOOST_LOG_UNREACHABLE()
-#endif
-
-// The macro efficiently returns a local lvalue from a function.
-// It employs NRVO, if supported by compiler, or uses a move constructor otherwise.
-#if defined(BOOST_HAS_NRVO)
-#define BOOST_LOG_NRVO_RESULT(x) x
-#else
-#define BOOST_LOG_NRVO_RESULT(x) boost::move(x)
 #endif
 
 // Some compilers support a special attribute that shows that a function won't return
@@ -370,34 +318,10 @@ namespace boost {
 
 namespace log {
 
-#   if !defined(BOOST_NO_CXX11_INLINE_NAMESPACES)
-
 inline namespace BOOST_LOG_VERSION_NAMESPACE {}
 
 #       define BOOST_LOG_OPEN_NAMESPACE namespace log { inline namespace BOOST_LOG_VERSION_NAMESPACE {
 #       define BOOST_LOG_CLOSE_NAMESPACE }}
-
-#   elif defined(BOOST_GCC) && (BOOST_GCC >= 40400)
-
-// GCC 7 deprecated strong using directives but allows inline namespaces in C++03 mode since GCC 4.4.
-__extension__ inline namespace BOOST_LOG_VERSION_NAMESPACE {}
-
-#       define BOOST_LOG_OPEN_NAMESPACE namespace log { __extension__ inline namespace BOOST_LOG_VERSION_NAMESPACE {
-#       define BOOST_LOG_CLOSE_NAMESPACE }}
-
-#   else
-
-namespace BOOST_LOG_VERSION_NAMESPACE {}
-
-using namespace BOOST_LOG_VERSION_NAMESPACE
-#       if defined(__GNUC__) && (__GNUC__ >= 4 || (__GNUC__ == 3 && __GNUC_MINOR__ >= 4)) && !defined(__clang__)
-__attribute__((__strong__))
-#       endif
-;
-
-#       define BOOST_LOG_OPEN_NAMESPACE namespace log { namespace BOOST_LOG_VERSION_NAMESPACE {
-#       define BOOST_LOG_CLOSE_NAMESPACE }}
-#   endif
 
 } // namespace log
 

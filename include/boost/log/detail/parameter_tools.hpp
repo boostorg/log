@@ -90,54 +90,24 @@ namespace aux {
 
 // Yeah, not too cute. The empty_arg_list class should really be public.
 // https://svn.boost.org/trac/boost/ticket/7247
-typedef boost::parameter::aux::empty_arg_list empty_arg_list;
-
-#if !(defined(BOOST_NO_CXX11_VARIADIC_TEMPLATES) || defined(BOOST_LOG_NO_CXX11_ARG_PACKS_TO_NON_VARIADIC_ARGS_EXPANSION))
+using empty_arg_list = boost::parameter::aux::empty_arg_list;
 
 //! The metafunction generates argument pack
 template< typename ArgT0, typename... ArgsT >
 struct make_arg_list
 {
-    typedef boost::parameter::aux::arg_list< ArgT0, typename make_arg_list< ArgsT... >::type > type;
+    using type = boost::parameter::aux::arg_list< ArgT0, typename make_arg_list< ArgsT... >::type >;
 };
 
 template< typename ArgT0 >
 struct make_arg_list< ArgT0 >
 {
-    typedef boost::parameter::aux::arg_list< ArgT0 > type;
+    using type = boost::parameter::aux::arg_list< ArgT0 >;
 };
-
-#else
-
-//! The metafunction generates argument pack
-template< typename ArgT0, BOOST_PP_ENUM_BINARY_PARAMS(BOOST_PP_DEC(BOOST_LOG_MAX_PARAMETER_ARGS), typename T, = void BOOST_PP_INTERCEPT) >
-struct make_arg_list
-{
-    typedef boost::parameter::aux::arg_list< ArgT0, typename make_arg_list< BOOST_PP_ENUM_PARAMS(BOOST_PP_DEC(BOOST_LOG_MAX_PARAMETER_ARGS), T) >::type > type;
-};
-
-template< typename ArgT0 >
-struct make_arg_list< ArgT0, BOOST_PP_ENUM_PARAMS(BOOST_PP_DEC(BOOST_LOG_MAX_PARAMETER_ARGS), void BOOST_PP_INTERCEPT) >
-{
-    typedef boost::parameter::aux::arg_list< ArgT0 > type;
-};
-
-#endif
-
-#if !defined(BOOST_NO_CXX11_TEMPLATE_ALIASES)
 
 template< typename T, typename R >
 using enable_if_named_parameters = boost::enable_if_c< boost::mpl::or_< boost::is_base_of< boost::parameter::aux::tagged_argument_base, T >, boost::is_base_of< empty_arg_list, T > >::value, R >;
 
-#else // !defined(BOOST_NO_CXX11_TEMPLATE_ALIASES)
-
-template< typename T, typename R >
-struct enable_if_named_parameters :
-    public boost::enable_if_c< boost::mpl::or_< boost::is_base_of< boost::parameter::aux::tagged_argument_base, T >, boost::is_base_of< empty_arg_list, T > >::value, R >
-{
-};
-
-#endif // !defined(BOOST_NO_CXX11_TEMPLATE_ALIASES)
 
 } // namespace aux
 

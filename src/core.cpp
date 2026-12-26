@@ -14,14 +14,14 @@
  */
 
 #include <boost/log/detail/config.hpp>
-#include <cstddef>
+#include <cstdint>
 #include <new>
 #include <chrono>
 #include <memory>
 #include <vector>
 #include <random>
+#include <utility>
 #include <algorithm>
-#include <boost/cstdint.hpp>
 #include <boost/assert.hpp>
 #include <boost/core/invoke_swap.hpp>
 #include <boost/filesystem/path.hpp>
@@ -29,8 +29,6 @@
 #include <boost/smart_ptr/shared_ptr.hpp>
 #include <boost/smart_ptr/make_shared_object.hpp>
 #include <boost/range/iterator_range_core.hpp>
-#include <boost/move/core.hpp>
-#include <boost/move/utility_core.hpp>
 #include <boost/log/core/core.hpp>
 #include <boost/log/core/record.hpp>
 #include <boost/log/core/record_view.hpp>
@@ -57,7 +55,7 @@ BOOST_LOG_OPEN_NAMESPACE
 
 namespace aux {
 
-BOOST_LOG_ANONYMOUS_NAMESPACE {
+namespace {
 
 //! Sequence shuffling algorithm. Very similar to std::random_shuffle, used for forward portability with compilers that removed it from the standard library (C++17).
 template< typename Iterator, typename RandomNumberGenerator >
@@ -82,25 +80,26 @@ inline void random_shuffle(Iterator begin, Iterator end, RandomNumberGenerator& 
 struct record_view::private_data :
     public public_data
 {
+public:
     //! Underlying memory allocator
-    typedef boost::log::aux::stateless_allocator< char > stateless_allocator;
+    using stateless_allocator = boost::log::aux::stateless_allocator< char >;
     //! Sink pointer type
-    typedef weak_ptr< sinks::sink > sink_ptr;
+    using sink_ptr = weak_ptr< sinks::sink >;
     //! Iterator range with pointers to the accepting sinks
-    typedef iterator_range< sink_ptr* > sink_list;
+    using sink_list = iterator_range< sink_ptr* >;
 
 private:
     //! Number of sinks accepting the record
-    uint32_t m_accepting_sink_count;
+    std::uint32_t m_accepting_sink_count;
     //! Maximum number of sinks accepting the record
-    const uint32_t m_accepting_sink_capacity;
+    const std::uint32_t m_accepting_sink_capacity;
     //! The flag indicates that the record has to be detached from the current thread
     bool m_detach_from_thread_needed;
 
 private:
     //! Initializing constructor
-    private_data(BOOST_RV_REF(attribute_value_set) values, uint32_t capacity) BOOST_NOEXCEPT :
-        public_data(boost::move(values)),
+    private_data(attribute_value_set&& values, std::uint32_t capacity) noexcept :
+        public_data(std::move(values)),
         m_accepting_sink_count(0),
         m_accepting_sink_capacity(capacity),
         m_detach_from_thread_needed(false)
@@ -108,8 +107,11 @@ private:
     }
 
 public:
+    private_data(private_data const&) = delete;
+    private_data& operator= (private_data const&) = delete;
+
     //! Creates the object with the specified capacity
-    static private_data* create(BOOST_RV_REF(attribute_value_set) values, uint32_t capacity)
+    static private_data* create(attribute_value_set&& values, std::uint32_t capacity)
     {
         private_data* p = reinterpret_cast< private_data* >(stateless_allocator().allocate
         (
@@ -117,20 +119,20 @@ public:
             boost::log::aux::alignment_gap_between< private_data, sink_ptr >::value +
             capacity * sizeof(sink_ptr)
         ));
-        new (p) private_data(boost::move(values), capacity);
+        new (p) private_data(std::move(values), capacity);
         return p;
     }
 
     //! Destroys the object and frees the underlying storage
-    void destroy() BOOST_NOEXCEPT
+    void destroy() noexcept
     {
         sink_ptr* psink = begin();
-        for (uint32_t i = 0u, n = m_accepting_sink_count; i < n; ++i)
+        for (std::uint32_t i = 0u, n = m_accepting_sink_count; i < n; ++i)
         {
             psink[i].~sink_ptr();
         }
 
-        const uint32_t capacity = m_accepting_sink_capacity;
+        const std::uint32_t capacity = m_accepting_sink_capacity;
         this->~private_data();
 
         stateless_allocator().deallocate
@@ -143,7 +145,7 @@ public:
     }
 
     //! Returns iterator range with the pointers to the accepting sinks
-    sink_list get_accepting_sinks() BOOST_NOEXCEPT
+    sink_list get_accepting_sinks() noexcept
     {
         sink_ptr* p = begin();
         return sink_list(p, p + m_accepting_sink_count);
@@ -160,17 +162,14 @@ public:
     }
 
     //! Returns the number of accepting sinks
-    uint32_t accepting_sink_count() const BOOST_NOEXCEPT { return m_accepting_sink_count; }
+    std::uint32_t accepting_sink_count() const noexcept { return m_accepting_sink_count; }
 
     //! Returns the flag indicating whether it is needed to detach the record from the current thread
-    bool is_detach_from_thread_needed() const BOOST_NOEXCEPT { return m_detach_from_thread_needed; }
-
-    BOOST_DELETED_FUNCTION(private_data(private_data const&))
-    BOOST_DELETED_FUNCTION(private_data& operator= (private_data const&))
+    bool is_detach_from_thread_needed() const noexcept { return m_detach_from_thread_needed; }
 
 private:
     //! Returns a pointer to the first accepting sink
-    sink_ptr* begin() BOOST_NOEXCEPT
+    sink_ptr* begin() noexcept
     {
         return reinterpret_cast< sink_ptr* >
         (
@@ -182,7 +181,7 @@ private:
 };
 
 //! Destructor
-BOOST_LOG_API void record_view::public_data::destroy(const public_data* p) BOOST_NOEXCEPT
+BOOST_LOG_API void record_view::public_data::destroy(const public_data* p) noexcept
 {
     const_cast< private_data* >(static_cast< const private_data* >(p))->destroy();
 }
@@ -190,7 +189,7 @@ BOOST_LOG_API void record_view::public_data::destroy(const public_data* p) BOOST
 //! The function ensures that the log record does not depend on any thread-specific data.
 BOOST_LOG_API record_view record::lock()
 {
-    BOOST_ASSERT(m_impl != NULL);
+    BOOST_ASSERT(m_impl != nullptr);
 
     record_view::private_data* const impl = static_cast< record_view::private_data* >(m_impl);
     if (impl->is_detach_from_thread_needed())
@@ -206,7 +205,7 @@ BOOST_LOG_API record_view record::lock()
     }
 
     // Move the implementation to the view
-    m_impl = NULL;
+    m_impl = nullptr;
     return record_view(impl);
 }
 
@@ -219,20 +218,20 @@ struct core::implementation :
 {
 public:
     //! Base type of singleton holder
-    typedef log::aux::lazy_singleton<
+    using base_type = log::aux::lazy_singleton<
         implementation,
         core_ptr
-    > base_type;
+    >;
 
 #if !defined(BOOST_LOG_NO_THREADS)
     //! Read lock type
-    typedef log::aux::shared_lock_guard< log::aux::light_rw_mutex > scoped_read_lock;
+    using scoped_read_lock = log::aux::shared_lock_guard< log::aux::light_rw_mutex >;
     //! Write lock type
-    typedef log::aux::exclusive_lock_guard< log::aux::light_rw_mutex > scoped_write_lock;
+    using scoped_write_lock = log::aux::exclusive_lock_guard< log::aux::light_rw_mutex >;
 #endif
 
     //! Sinks container type
-    typedef std::vector< shared_ptr< sinks::sink > > sink_list;
+    using sink_list = std::vector< shared_ptr< sinks::sink > >;
 
     //! Thread-specific data
     struct thread_data
@@ -248,22 +247,22 @@ public:
 
     private:
         //! Creates a seed for RNG
-        static uint64_t get_random_seed()
+        static std::uint64_t get_random_seed()
         {
             try
             {
                 std::random_device rng;
-                std::uniform_int_distribution< uint64_t > distrib(1u);
+                std::uniform_int_distribution< std::uint64_t > distrib(1u);
                 return distrib(rng);
             }
             catch (...)
             {
-                uint64_t seed;
+                std::uint64_t seed;
                 do
                 {
-                    seed = static_cast< uint64_t >(std::chrono::system_clock::now().time_since_epoch().count());
+                    seed = static_cast< std::uint64_t >(std::chrono::system_clock::now().time_since_epoch().count());
 #if !defined(BOOST_LOG_NO_THREADS)
-                    seed += static_cast< uint64_t >(log::aux::this_thread::get_id().native_id()) * UINT64_C(0x2545F4914F6CDD1D);
+                    seed += static_cast< std::uint64_t >(log::aux::this_thread::get_id().native_id()) * UINT64_C(0x2545F4914F6CDD1D);
 #endif
                 }
                 while (seed == 0u);
@@ -321,9 +320,9 @@ public:
 
     //! Opens a record
     template< typename SourceAttributesT >
-    BOOST_FORCEINLINE record open_record(BOOST_FWD_REF(SourceAttributesT) source_attributes)
+    BOOST_FORCEINLINE record open_record(SourceAttributesT&& source_attributes)
     {
-        record_view::private_data* rec_impl = NULL;
+        record_view::private_data* rec_impl = nullptr;
         bool invoke_exception_handler = true;
 
         // Try a quick win first
@@ -344,7 +343,7 @@ public:
 #endif
             {
                 // Compose a view of attribute values (unfrozen, yet)
-                attribute_value_set attr_values(boost::forward< SourceAttributesT >(source_attributes), tsd->m_thread_attributes, m_global_attributes);
+                attribute_value_set attr_values(std::forward< SourceAttributesT >(source_attributes), tsd->m_thread_attributes, m_global_attributes);
                 if (m_filter(attr_values))
                 {
                     // The global filter passed, trying the sinks
@@ -355,7 +354,7 @@ public:
 
                     if (!m_sinks.empty())
                     {
-                        uint32_t remaining_capacity = static_cast< uint32_t >(m_sinks.size());
+                        std::uint32_t remaining_capacity = static_cast< std::uint32_t >(m_sinks.size());
                         sink_list::iterator it = m_sinks.begin(), end = m_sinks.end();
                         for (; it != end; ++it, --remaining_capacity)
                         {
@@ -374,7 +373,7 @@ public:
                     {
                         // No sinks accepted the record
                         rec_impl->destroy();
-                        rec_impl = NULL;
+                        rec_impl = nullptr;
                         goto done;
                     }
 
@@ -388,7 +387,7 @@ public:
             if (rec_impl)
             {
                 rec_impl->destroy();
-                rec_impl = NULL;
+                rec_impl = nullptr;
             }
 
             if (invoke_exception_handler)
@@ -452,7 +451,7 @@ private:
     }
 
     //! Invokes sink-specific filter and adds the sink to the record if the filter passes the log record
-    void apply_sink_filter(shared_ptr< sinks::sink > const& sink, record_view::private_data*& rec_impl, attribute_value_set*& attr_values, uint32_t remaining_capacity)
+    void apply_sink_filter(shared_ptr< sinks::sink > const& sink, record_view::private_data*& rec_impl, attribute_value_set*& attr_values, std::uint32_t remaining_capacity)
     {
         try
         {
@@ -462,7 +461,7 @@ private:
                 record_view::private_data* impl = rec_impl;
                 if (!impl)
                 {
-                    rec_impl = impl = record_view::private_data::create(boost::move(*attr_values), remaining_capacity);
+                    rec_impl = impl = record_view::private_data::create(std::move(*attr_values), remaining_capacity);
                     attr_values = &impl->m_attribute_values;
                 }
 
@@ -480,7 +479,7 @@ private:
 
 #if defined(BOOST_LOG_USE_COMPILER_TLS)
 //! Cached pointer to the thread-specific data
-BOOST_LOG_TLS core::implementation::thread_data* core::implementation::m_thread_data_cache = NULL;
+BOOST_LOG_TLS core::implementation::thread_data* core::implementation::m_thread_data_cache = nullptr;
 #endif // defined(BOOST_LOG_USE_COMPILER_TLS)
 
 //! Logging system constructor
@@ -493,7 +492,7 @@ core::core() :
 core::~core()
 {
     delete m_impl;
-    m_impl = NULL;
+    m_impl = nullptr;
 }
 
 //! The method returns a pointer to the logging system instance
@@ -680,20 +679,20 @@ BOOST_LOG_API record core::open_record(attribute_value_set const& source_attribu
 }
 
 //! The method attempts to open a new record to be written.
-BOOST_LOG_API record core::open_record_move(attribute_value_set& source_attributes)
+BOOST_LOG_API record core::open_record(attribute_value_set&& source_attributes)
 {
-    return m_impl->open_record(boost::move(source_attributes));
+    return m_impl->open_record(std::move(source_attributes));
 }
 
 //! The method pushes the record
-BOOST_LOG_API void core::push_record_move(record& rec)
+BOOST_LOG_API void core::push_record(record&& rec)
 {
     try
     {
         record_view rec_view(rec.lock());
         record_view::private_data* data = static_cast< record_view::private_data* >(rec_view.m_impl.get());
 
-        typedef std::vector< shared_ptr< sinks::sink > > accepting_sinks_t;
+        using accepting_sinks_t = std::vector< shared_ptr< sinks::sink > >;
         accepting_sinks_t accepting_sinks(data->accepting_sink_count());
         shared_ptr< sinks::sink >* const begin = &*accepting_sinks.begin();
         shared_ptr< sinks::sink >* end = begin;

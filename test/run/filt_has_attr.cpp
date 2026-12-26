@@ -30,10 +30,10 @@ namespace expr = logging::expressions;
 // The test checks that the filter detects the attribute value presence
 BOOST_AUTO_TEST_CASE(presence_check)
 {
-    typedef logging::attribute_set attr_set;
-    typedef logging::attribute_value_set attr_values;
-    typedef logging::filter filter;
-    typedef test_data< char > data;
+    using attr_set = logging::attribute_set;
+    using attr_values = logging::attribute_value_set;
+    using filter = logging::filter;
+    using data = test_data< char >;
 
     attrs::constant< int > attr1(10);
     attrs::constant< double > attr2(5.5);
@@ -59,7 +59,7 @@ BOOST_AUTO_TEST_CASE(presence_check)
     f = expr::has_attr< double >(data::attr3());
     BOOST_CHECK(!f(values1));
 
-    typedef mpl::vector< unsigned int, char, std::string >::type value_types;
+    using value_types = mpl::vector< unsigned int, char, std::string >::type;
     f = expr::has_attr< value_types >(data::attr3());
     BOOST_CHECK(f(values1));
 
@@ -70,10 +70,10 @@ BOOST_AUTO_TEST_CASE(presence_check)
 // The test checks that the filter composition works
 BOOST_AUTO_TEST_CASE(composition_check)
 {
-    typedef logging::attribute_set attr_set;
-    typedef logging::attribute_value_set attr_values;
-    typedef logging::filter filter;
-    typedef test_data< char > data;
+    using attr_set = logging::attribute_set;
+    using attr_values = logging::attribute_value_set;
+    using filter = logging::filter;
+    using data = test_data< char >;
 
     attrs::constant< int > attr1(10);
     attrs::constant< double > attr2(5.5);

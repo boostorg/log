@@ -86,7 +86,7 @@ public:
     /*!
      * Constructs the pseudo-lock. The mutex is not affected during the construction.
      */
-    explicit no_lock(MutexT&) BOOST_NOEXCEPT {}
+    explicit no_lock(MutexT&) noexcept {}
 
 private:
     no_lock(no_lock const&);
@@ -101,35 +101,35 @@ namespace aux {
 template< typename MutexT >
 struct is_exclusively_lockable
 {
-    typedef char true_type;
+    using true_type = char;
     struct false_type { char t[2]; };
 
     template< typename T >
     static true_type check_lockable(T*, void (T::*)() = &T::lock, void (T::*)() = &T::unlock);
     static false_type check_lockable(void*);
 
-    enum value_t { value = sizeof(check_lockable((MutexT*)NULL)) == sizeof(true_type) };
+    enum value_t { value = sizeof(check_lockable((MutexT*)nullptr)) == sizeof(true_type) };
 };
 
 //! A trait to detect if the mutex supports shared locking
 template< typename MutexT >
 struct is_shared_lockable
 {
-    typedef char true_type;
+    using true_type = char;
     struct false_type { char t[2]; };
 
     template< typename T >
     static true_type check_shared_lockable(T*, void (T::*)() = &T::lock_shared, void (T::*)() = &T::unlock_shared);
     static false_type check_shared_lockable(void*);
 
-    enum value_t { value = sizeof(check_shared_lockable((MutexT*)NULL)) == sizeof(true_type) };
+    enum value_t { value = sizeof(check_shared_lockable((MutexT*)nullptr)) == sizeof(true_type) };
 };
 
 //! A scope guard that automatically unlocks the mutex on destruction
 template< typename MutexT >
 struct exclusive_auto_unlocker
 {
-    explicit exclusive_auto_unlocker(MutexT& m) BOOST_NOEXCEPT : m_Mutex(m)
+    explicit exclusive_auto_unlocker(MutexT& m) noexcept : m_Mutex(m)
     {
     }
     ~exclusive_auto_unlocker()
@@ -137,8 +137,8 @@ struct exclusive_auto_unlocker
         m_Mutex.unlock();
     }
 
-    BOOST_DELETED_FUNCTION(exclusive_auto_unlocker(exclusive_auto_unlocker const&))
-    BOOST_DELETED_FUNCTION(exclusive_auto_unlocker& operator= (exclusive_auto_unlocker const&))
+    exclusive_auto_unlocker(exclusive_auto_unlocker const&) = delete;
+    exclusive_auto_unlocker& operator= (exclusive_auto_unlocker const&) = delete;
 
 protected:
     MutexT& m_Mutex;
@@ -148,7 +148,7 @@ protected:
 template< typename MutexT >
 struct exclusive_lock_guard
 {
-    explicit exclusive_lock_guard(MutexT& m) BOOST_NOEXCEPT_IF(BOOST_NOEXCEPT_EXPR(m.lock())) : m_Mutex(m)
+    explicit exclusive_lock_guard(MutexT& m) noexcept(noexcept(m.lock())) : m_Mutex(m)
     {
         m.lock();
     }
@@ -157,8 +157,8 @@ struct exclusive_lock_guard
         m_Mutex.unlock();
     }
 
-    BOOST_DELETED_FUNCTION(exclusive_lock_guard(exclusive_lock_guard const&))
-    BOOST_DELETED_FUNCTION(exclusive_lock_guard& operator= (exclusive_lock_guard const&))
+    exclusive_lock_guard(exclusive_lock_guard const&) = delete;
+    exclusive_lock_guard& operator= (exclusive_lock_guard const&) = delete;
 
 private:
     MutexT& m_Mutex;
@@ -168,7 +168,7 @@ private:
 template< typename MutexT >
 struct shared_lock_guard
 {
-    explicit shared_lock_guard(MutexT& m) BOOST_NOEXCEPT_IF(BOOST_NOEXCEPT_EXPR(m.lock_shared())) : m_Mutex(m)
+    explicit shared_lock_guard(MutexT& m) noexcept(noexcept(m.lock_shared())) : m_Mutex(m)
     {
         m.lock_shared();
     }
@@ -177,8 +177,8 @@ struct shared_lock_guard
         m_Mutex.unlock_shared();
     }
 
-    BOOST_DELETED_FUNCTION(shared_lock_guard(shared_lock_guard const&))
-    BOOST_DELETED_FUNCTION(shared_lock_guard& operator= (shared_lock_guard const&))
+    shared_lock_guard(shared_lock_guard const&) = delete;
+    shared_lock_guard& operator= (shared_lock_guard const&) = delete;
 
 private:
     MutexT& m_Mutex;
@@ -189,7 +189,7 @@ template< typename MutexT1, typename MutexT2 >
 class multiple_unique_lock2
 {
 public:
-    multiple_unique_lock2(MutexT1& m1, MutexT2& m2) BOOST_NOEXCEPT_IF(BOOST_NOEXCEPT_EXPR(m1.lock()) && BOOST_NOEXCEPT_EXPR(m2.lock())) :
+    multiple_unique_lock2(MutexT1& m1, MutexT2& m2) noexcept(noexcept(m1.lock()) && noexcept(m2.lock())) :
         m_p1(&m1),
         m_p2(&m2)
     {

@@ -34,10 +34,10 @@
 #include <cstring>
 #include <string>
 #include <vector>
+#include <utility>
 #include <sstream>
 #include <iostream>
 #include <stdexcept>
-#include <boost/move/utility_core.hpp>
 #if !defined(BOOST_LOG_NO_THREADS)
 #include <chrono>
 #include <thread>
@@ -46,8 +46,8 @@
 #endif
 #include "char_definitions.hpp"
 
-typedef boost::log::ipc::reliable_message_queue queue_t;
-typedef queue_t::size_type size_type;
+using queue_t = boost::log::ipc::reliable_message_queue;
+using size_type = queue_t::size_type;
 
 inline boost::log::ipc::object_name generate_ipc_queue_name()
 {
@@ -162,7 +162,7 @@ BOOST_AUTO_TEST_CASE(basic_functionality)
     // Move constructor.
     {
         queue_t queue_a(boost::log::open_mode::create_only, ipc_queue_name, capacity, block_size);
-        queue_t queue_b(boost::move(queue_a));
+        queue_t queue_b(std::move(queue_a));
         BOOST_CHECK(!queue_a.is_open());
         BOOST_CHECK(equal_strings(queue_b.name().c_str(), ipc_queue_name.c_str()));
         BOOST_CHECK(queue_b.is_open());
@@ -173,7 +173,7 @@ BOOST_AUTO_TEST_CASE(basic_functionality)
     {
         queue_t queue_a(boost::log::open_mode::create_only, ipc_queue_name, capacity, block_size);
         queue_t queue_b;
-        queue_b = boost::move(queue_a);
+        queue_b = std::move(queue_a);
         BOOST_CHECK(!queue_a.is_open());
         BOOST_CHECK(equal_strings(queue_b.name().c_str(), ipc_queue_name.c_str()));
         BOOST_CHECK(queue_b.is_open());

@@ -71,15 +71,15 @@ template< typename SinkBackendT >
 class synchronous_sink :
     public aux::make_sink_frontend_base< SinkBackendT >::type
 {
-    typedef typename aux::make_sink_frontend_base< SinkBackendT >::type base_type;
+    using base_type = typename aux::make_sink_frontend_base< SinkBackendT >::type;
 
 private:
     //! Synchronization mutex type
-    typedef std::recursive_mutex backend_mutex_type;
+    using backend_mutex_type = std::recursive_mutex;
 
 public:
     //! Sink implementation type
-    typedef SinkBackendT sink_backend_type;
+    using sink_backend_type = SinkBackendT;
     //! \cond
     static_assert(has_requirement< typename sink_backend_type::frontend_requirements, synchronized_feeding >::value, "Synchronous sink frontend is incompatible with the specified backend: thread synchronization requirements are not met");
     //! \endcond
@@ -87,12 +87,12 @@ public:
 #ifndef BOOST_LOG_DOXYGEN_PASS
 
     //! A pointer type that locks the backend until it's destroyed
-    typedef boost::log::aux::locking_ptr< sink_backend_type, backend_mutex_type > locked_backend_ptr;
+    using locked_backend_ptr = boost::log::aux::locking_ptr< sink_backend_type, backend_mutex_type >;
 
 #else // BOOST_LOG_DOXYGEN_PASS
 
     //! A pointer type that locks the backend until it's destroyed
-    typedef implementation_defined locked_backend_ptr;
+    using locked_backend_ptr = implementation_defined;
 
 #endif // BOOST_LOG_DOXYGEN_PASS
 
@@ -117,7 +117,7 @@ public:
      *
      * \param backend Pointer to the backend instance
      *
-     * \pre \a backend is not \c NULL.
+     * \pre \a backend is not \c nullptr.
      */
     explicit synchronous_sink(shared_ptr< sink_backend_type > const& backend) :
         base_type(false),
@@ -147,7 +147,7 @@ public:
     /*!
      * Passes the log record to the backend
      */
-    void consume(record_view const& rec) BOOST_OVERRIDE
+    void consume(record_view const& rec) override
     {
         base_type::feed_record(rec, m_BackendMutex, *m_pBackend);
     }
@@ -155,7 +155,7 @@ public:
     /*!
      * The method attempts to pass logging record to the backend
      */
-    bool try_consume(record_view const& rec) BOOST_OVERRIDE
+    bool try_consume(record_view const& rec) override
     {
         return base_type::try_feed_record(rec, m_BackendMutex, *m_pBackend);
     }
@@ -165,7 +165,7 @@ public:
      * may take considerable time to complete and may block both the calling thread and threads
      * attempting to put new records into the sink while this call is in progress.
      */
-    void flush() BOOST_OVERRIDE
+    void flush() override
     {
         base_type::flush_backend(m_BackendMutex, *m_pBackend);
     }

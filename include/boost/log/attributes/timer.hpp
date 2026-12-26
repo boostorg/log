@@ -55,7 +55,7 @@ class BOOST_LOG_API timer :
 {
 public:
     //! Attribute value type
-    typedef utc_time_traits::time_type::time_duration_type value_type;
+    using value_type = utc_time_traits::time_type::time_duration_type;
 
 private:
     //! Factory implementation

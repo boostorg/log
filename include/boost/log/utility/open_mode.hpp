@@ -29,11 +29,11 @@ BOOST_LOG_OPEN_NAMESPACE
 namespace open_mode {
 
 //! Create a new resource; fail if exists already
-struct create_only_tag {} const create_only = create_only_tag();
+struct create_only_tag {} BOOST_INLINE_VARIABLE constexpr create_only{};
 //! Opens an existing resource; fail if not exist
-struct open_only_tag {} const open_only = open_only_tag();
+struct open_only_tag {} BOOST_INLINE_VARIABLE constexpr open_only{};
 //! Creates a new resource or opens an existing one
-struct open_or_create_tag {} const open_or_create = open_or_create_tag();
+struct open_or_create_tag {} BOOST_INLINE_VARIABLE constexpr open_or_create{};
 
 } // namespace open_mode
 

@@ -50,7 +50,7 @@ class basic_clock :
 {
 public:
     //! Generated value type
-    typedef typename TimeTraitsT::time_type value_type;
+    using value_type = typename TimeTraitsT::time_type;
 
 protected:
     //! Attribute factory implementation
@@ -59,7 +59,7 @@ protected:
     {
         attribute_value get_value()
         {
-            typedef attribute_value_impl< value_type > result_value;
+            using result_value = attribute_value_impl< value_type >;
             return attribute_value(new result_value(TimeTraitsT::get_clock()));
         }
     };
@@ -80,9 +80,9 @@ public:
 };
 
 //! Attribute that returns current UTC time
-typedef basic_clock< utc_time_traits > utc_clock;
+using utc_clock = basic_clock< utc_time_traits >;
 //! Attribute that returns current local time
-typedef basic_clock< local_time_traits > local_clock;
+using local_clock = basic_clock< local_time_traits >;
 
 } // namespace attributes
 

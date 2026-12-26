@@ -37,9 +37,9 @@ namespace attrs = logging::attributes;
 namespace expr = logging::expressions;
 namespace keywords = logging::keywords;
 
-typedef boost::posix_time::ptime ptime;
-typedef boost::gregorian::date gdate;
-typedef ptime::time_duration_type duration;
+using ptime = boost::posix_time::ptime;
+using gdate = boost::gregorian::date;
+using duration = ptime::time_duration_type;
 
 namespace {
 
@@ -50,7 +50,7 @@ namespace {
     template< >
     struct date_time_formats< char >
     {
-        typedef logging::basic_string_literal< char > string_literal_type;
+        using string_literal_type = logging::basic_string_literal< char >;
 
         static string_literal_type default_date_format() { return logging::str_literal("%Y-%b-%d"); }
         static string_literal_type default_time_format() { return logging::str_literal("%H:%M:%S.%f"); }
@@ -68,7 +68,7 @@ namespace {
     template< >
     struct date_time_formats< wchar_t >
     {
-        typedef logging::basic_string_literal< wchar_t > string_literal_type;
+        using string_literal_type = logging::basic_string_literal< wchar_t >;
 
         static string_literal_type default_date_format() { return logging::str_literal(L"%Y-%b-%d"); }
         static string_literal_type default_time_format() { return logging::str_literal(L"%H:%M:%S.%f"); }
@@ -87,14 +87,14 @@ namespace {
 // The test checks that date_time formatting work
 BOOST_AUTO_TEST_CASE_TEMPLATE(date_time, CharT, char_types)
 {
-    typedef logging::attribute_set attr_set;
-    typedef std::basic_string< CharT > string;
-    typedef logging::basic_formatting_ostream< CharT > osstream;
-    typedef logging::record_view record_view;
-    typedef logging::basic_formatter< CharT > formatter;
-    typedef test_data< CharT > data;
-    typedef date_time_formats< CharT > formats;
-    typedef boost::date_time::time_facet< ptime, CharT > facet;
+    using attr_set = logging::attribute_set;
+    using string = std::basic_string< CharT >;
+    using osstream = logging::basic_formatting_ostream< CharT >;
+    using record_view = logging::record_view;
+    using formatter = logging::basic_formatter< CharT >;
+    using data = test_data< CharT >;
+    using formats = date_time_formats< CharT >;
+    using facet = boost::date_time::time_facet< ptime, CharT >;
 
     ptime t1(gdate(2009, 2, 7), ptime::time_duration_type(14, 40, 15));
     attrs::constant< ptime > attr1(t1);
@@ -128,14 +128,14 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(date_time, CharT, char_types)
 // The test checks that date formatting work
 BOOST_AUTO_TEST_CASE_TEMPLATE(date, CharT, char_types)
 {
-    typedef logging::attribute_set attr_set;
-    typedef std::basic_string< CharT > string;
-    typedef logging::basic_formatting_ostream< CharT > osstream;
-    typedef logging::record_view record_view;
-    typedef logging::basic_formatter< CharT > formatter;
-    typedef test_data< CharT > data;
-    typedef date_time_formats< CharT > formats;
-    typedef boost::date_time::date_facet< gdate, CharT > facet;
+    using attr_set = logging::attribute_set;
+    using string = std::basic_string< CharT >;
+    using osstream = logging::basic_formatting_ostream< CharT >;
+    using record_view = logging::record_view;
+    using formatter = logging::basic_formatter< CharT >;
+    using data = test_data< CharT >;
+    using formats = date_time_formats< CharT >;
+    using facet = boost::date_time::date_facet< gdate, CharT >;
 
     gdate d1(2009, 2, 7);
     attrs::constant< gdate > attr1(d1);
@@ -169,14 +169,14 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(date, CharT, char_types)
 // The test checks that time_duration formatting work
 BOOST_AUTO_TEST_CASE_TEMPLATE(time_duration, CharT, char_types)
 {
-    typedef logging::attribute_set attr_set;
-    typedef std::basic_string< CharT > string;
-    typedef logging::basic_formatting_ostream< CharT > osstream;
-    typedef logging::record_view record_view;
-    typedef logging::basic_formatter< CharT > formatter;
-    typedef test_data< CharT > data;
-    typedef date_time_formats< CharT > formats;
-    typedef boost::date_time::time_facet< ptime, CharT > facet;
+    using attr_set = logging::attribute_set;
+    using string = std::basic_string< CharT >;
+    using osstream = logging::basic_formatting_ostream< CharT >;
+    using record_view = logging::record_view;
+    using formatter = logging::basic_formatter< CharT >;
+    using data = test_data< CharT >;
+    using formats = date_time_formats< CharT >;
+    using facet = boost::date_time::time_facet< ptime, CharT >;
 
     duration t1(14, 40, 15);
     attrs::constant< duration > attr1(t1);

@@ -16,9 +16,7 @@
 #define BOOST_LOG_ATTRIBUTE_VALUE_HPP_INCLUDED_
 
 #include <boost/type_index.hpp>
-#include <boost/move/core.hpp>
 #include <boost/smart_ptr/intrusive_ptr.hpp>
-#include <boost/core/explicit_operator_bool.hpp>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/utility/type_dispatch/type_dispatcher.hpp>
 #include <boost/log/attributes/attribute.hpp>
@@ -62,7 +60,6 @@ BOOST_LOG_OPEN_NAMESPACE
  */
 class attribute_value
 {
-    BOOST_COPYABLE_AND_MOVABLE(attribute_value)
 
 public:
     /*!
@@ -98,7 +95,7 @@ public:
         /*!
          * \return The attribute value that refers to self implementation.
          */
-        attribute_value get_value() BOOST_OVERRIDE { return attribute_value(this); }
+        attribute_value get_value() override { return attribute_value(this); }
 
         /*!
          * \return The attribute value type
@@ -114,29 +111,29 @@ public:
     /*!
      * Default constructor. Creates an empty (absent) attribute value.
      */
-    BOOST_DEFAULTED_FUNCTION(attribute_value(), BOOST_NOEXCEPT {})
+    attribute_value() = default;
 
     /*!
      * Copy constructor
      */
-    attribute_value(attribute_value const& that) BOOST_NOEXCEPT : m_pImpl(that.m_pImpl) {}
+    attribute_value(attribute_value const& that) noexcept : m_pImpl(that.m_pImpl) {}
 
     /*!
      * Move constructor
      */
-    attribute_value(BOOST_RV_REF(attribute_value) that) BOOST_NOEXCEPT { m_pImpl.swap(that.m_pImpl); }
+    attribute_value(attribute_value&& that) noexcept { m_pImpl.swap(that.m_pImpl); }
 
     /*!
      * Initializing constructor. Creates an attribute value that refers to the specified holder.
      *
      * \param p A pointer to the attribute value holder.
      */
-    explicit attribute_value(intrusive_ptr< impl > p) BOOST_NOEXCEPT { m_pImpl.swap(p); }
+    explicit attribute_value(intrusive_ptr< impl > p) noexcept { m_pImpl.swap(p); }
 
     /*!
      * Copy assignment
      */
-    attribute_value& operator= (BOOST_COPY_ASSIGN_REF(attribute_value) that) BOOST_NOEXCEPT
+    attribute_value& operator= (const attribute_value& that) noexcept
     {
         m_pImpl = that.m_pImpl;
         return *this;
@@ -145,20 +142,20 @@ public:
     /*!
      * Move assignment
      */
-    attribute_value& operator= (BOOST_RV_REF(attribute_value) that) BOOST_NOEXCEPT
+    attribute_value& operator= (attribute_value&& that) noexcept
     {
         m_pImpl.swap(that.m_pImpl);
         return *this;
     }
 
     /*!
-     * The operator checks if the attribute value is empty
+     * The operator checks if the attribute value is not empty
      */
-    BOOST_EXPLICIT_OPERATOR_BOOL_NOEXCEPT()
+    explicit operator bool () const noexcept { return !this->operator! (); }
     /*!
      * The operator checks if the attribute value is empty
      */
-    bool operator! () const BOOST_NOEXCEPT { return !m_pImpl; }
+    bool operator! () const noexcept { return !m_pImpl; }
 
     /*!
      * The method returns the type information of the stored value of the attribute.
@@ -202,14 +199,6 @@ public:
             return false;
     }
 
-#if !defined(BOOST_LOG_DOXYGEN_PASS)
-#if !defined(BOOST_NO_CXX11_FUNCTION_TEMPLATE_DEFAULT_ARGS)
-#define BOOST_LOG_AUX_VOID_DEFAULT = void
-#else
-#define BOOST_LOG_AUX_VOID_DEFAULT
-#endif
-#endif // !defined(BOOST_LOG_DOXYGEN_PASS)
-
     /*!
      * The method attempts to extract the stored value, assuming the value has the specified type.
      * One can specify either a single type or an MPL type sequence, in which case the stored value
@@ -221,7 +210,7 @@ public:
      *         as specified. Otherwise returns an empty value. See description of the \c result_of::extract
      *         metafunction for information on the nature of the result value.
      */
-    template< typename T, typename TagT BOOST_LOG_AUX_VOID_DEFAULT >
+    template< typename T, typename TagT = void >
     typename result_of::extract< T, TagT >::type extract() const;
 
     /*!
@@ -235,7 +224,7 @@ public:
      *         as specified. Otherwise an exception is thrown. See description of the \c result_of::extract_or_throw
      *         metafunction for information on the nature of the result value.
      */
-    template< typename T, typename TagT BOOST_LOG_AUX_VOID_DEFAULT >
+    template< typename T, typename TagT = void >
     typename result_of::extract_or_throw< T, TagT >::type extract_or_throw() const;
 
     /*!
@@ -251,7 +240,7 @@ public:
      *         as specified. Otherwise returns the default value. See description of the \c result_of::extract_or_default
      *         metafunction for information on the nature of the result value.
      */
-    template< typename T, typename TagT BOOST_LOG_AUX_VOID_DEFAULT >
+    template< typename T, typename TagT = void >
     typename result_of::extract_or_default< T, T, TagT >::type extract_or_default(T const& def_value) const;
 
     /*!
@@ -267,72 +256,8 @@ public:
      *         as specified. Otherwise returns the default value. See description of the \c result_of::extract_or_default
      *         metafunction for information on the nature of the result value.
      */
-    template< typename T, typename TagT BOOST_LOG_AUX_VOID_DEFAULT, typename DefaultT >
+    template< typename T, typename TagT = void, typename DefaultT >
     typename result_of::extract_or_default< T, DefaultT, TagT >::type extract_or_default(DefaultT const& def_value) const;
-
-#if defined(BOOST_NO_CXX11_FUNCTION_TEMPLATE_DEFAULT_ARGS)
-    /*!
-     * The method attempts to extract the stored value, assuming the value has the specified type.
-     * One can specify either a single type or an MPL type sequence, in which case the stored value
-     * is checked against every type in the sequence.
-     *
-     * \note Include <tt>value_extraction.hpp</tt> prior to using this method.
-     *
-     * \return The extracted value, if the attribute value is not empty and the value is the same
-     *         as specified. Otherwise returns an empty value. See description of the \c result_of::extract
-     *         metafunction for information on the nature of the result value.
-     */
-    template< typename T >
-    typename result_of::extract< T >::type extract() const;
-
-    /*!
-     * The method attempts to extract the stored value, assuming the value has the specified type.
-     * One can specify either a single type or an MPL type sequence, in which case the stored value
-     * is checked against every type in the sequence.
-     *
-     * \note Include <tt>value_extraction.hpp</tt> prior to using this method.
-     *
-     * \return The extracted value, if the attribute value is not empty and the value is the same
-     *         as specified. Otherwise an exception is thrown. See description of the \c result_of::extract_or_throw
-     *         metafunction for information on the nature of the result value.
-     */
-    template< typename T >
-    typename result_of::extract_or_throw< T >::type extract_or_throw() const;
-
-    /*!
-     * The method attempts to extract the stored value, assuming the value has the specified type.
-     * One can specify either a single type or an MPL type sequence, in which case the stored value
-     * is checked against every type in the sequence. If extraction fails, the default value is returned.
-     *
-     * \note Include <tt>value_extraction.hpp</tt> prior to using this method.
-     *
-     * \param def_value Default value.
-     *
-     * \return The extracted value, if the attribute value is not empty and the value is the same
-     *         as specified. Otherwise returns the default value. See description of the \c result_of::extract_or_default
-     *         metafunction for information on the nature of the result value.
-     */
-    template< typename T >
-    typename result_of::extract_or_default< T, T >::type extract_or_default(T const& def_value) const;
-
-    /*!
-     * The method attempts to extract the stored value, assuming the value has the specified type.
-     * One can specify either a single type or an MPL type sequence, in which case the stored value
-     * is checked against every type in the sequence. If extraction fails, the default value is returned.
-     *
-     * \note Include <tt>value_extraction.hpp</tt> prior to using this method.
-     *
-     * \param def_value Default value.
-     *
-     * \return The extracted value, if the attribute value is not empty and the value is the same
-     *         as specified. Otherwise returns the default value. See description of the \c result_of::extract_or_default
-     *         metafunction for information on the nature of the result value.
-     */
-    template< typename T, typename DefaultT >
-    typename result_of::extract_or_default< T, DefaultT >::type extract_or_default(DefaultT const& def_value) const;
-#endif // defined(BOOST_NO_CXX11_FUNCTION_TEMPLATE_DEFAULT_ARGS)
-
-#undef BOOST_LOG_AUX_VOID_DEFAULT
 
     /*!
      * The method attempts to extract the stored value, assuming the value has the specified type,
@@ -354,7 +279,7 @@ public:
     /*!
      * The method swaps two attribute values
      */
-    void swap(attribute_value& that) BOOST_NOEXCEPT
+    void swap(attribute_value& that) noexcept
     {
         m_pImpl.swap(that.m_pImpl);
     }
@@ -363,7 +288,7 @@ public:
 /*!
  * The function swaps two attribute values
  */
-inline void swap(attribute_value& left, attribute_value& right) BOOST_NOEXCEPT
+inline void swap(attribute_value& left, attribute_value& right) noexcept
 {
     left.swap(right);
 }

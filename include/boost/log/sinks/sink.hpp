@@ -38,7 +38,7 @@ class BOOST_LOG_NO_VTABLE sink
 {
 public:
     //! An exception handler type
-    typedef boost::log::aux::light_function< void () > exception_handler_type;
+    using exception_handler_type = boost::log::aux::light_function< void () >;
 
 private:
     //! The flag indicates that the sink passes log records across thread boundaries
@@ -55,7 +55,10 @@ public:
     /*!
      * Virtual destructor
      */
-    virtual ~sink() {}
+    virtual ~sink() = default;
+
+    sink(sink const&) = delete;
+    sink& operator= (sink const&) = delete;
 
     /*!
      * The method returns \c true if no filter is set or the attribute values pass the filter
@@ -98,10 +101,7 @@ public:
      * needed by the logging core to detach log records from all thread-specific resources before passing it
      * to the sink.
      */
-    bool is_cross_thread() const BOOST_NOEXCEPT { return m_cross_thread; }
-
-    BOOST_DELETED_FUNCTION(sink(sink const&))
-    BOOST_DELETED_FUNCTION(sink& operator= (sink const&))
+    bool is_cross_thread() const noexcept { return m_cross_thread; }
 };
 
 } // namespace sinks

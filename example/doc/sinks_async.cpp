@@ -32,7 +32,7 @@ enum severity_level
 };
 
 // Complete sink type
-typedef sinks::asynchronous_sink< sinks::text_ostream_backend > sink_t;
+using sink_t = sinks::asynchronous_sink< sinks::text_ostream_backend >;
 
 boost::shared_ptr< sink_t > init_logging()
 {

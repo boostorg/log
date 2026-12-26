@@ -17,9 +17,10 @@
 //       is compiled with special compiler options, and any included header may result in generation of
 //       unintended code with these options and violation of ODR.
 #include <boost/log/detail/config.hpp>
+#include <cstddef>
+#include <cstdint>
 #include <ostream>
 #include <tmmintrin.h>
-#include <boost/cstdint.hpp>
 #include <boost/log/detail/header.hpp>
 
 #if defined(__x86_64) || defined(__x86_64__) || \
@@ -39,7 +40,7 @@ extern const char g_hex_char_table[2][16];
 template< typename CharT >
 extern void dump_data_generic(const void* data, std::size_t size, std::basic_ostream< CharT >& strm);
 
-BOOST_LOG_ANONYMOUS_NAMESPACE {
+namespace {
 
 enum
 {
@@ -80,7 +81,7 @@ BOOST_FORCEINLINE void store_characters(__m128i mm_chars, CharT* buf)
 
 union xmm_constant
 {
-    uint8_t as_bytes[16];
+    std::uint8_t as_bytes[16];
     __m128i as_mm;
 
     BOOST_FORCEINLINE operator __m128i () const { return as_mm; }
@@ -145,11 +146,11 @@ static BOOST_FORCEINLINE void dump_pack
 template< typename CharT >
 BOOST_FORCEINLINE void dump_data_ssse3(const void* data, std::size_t size, std::basic_ostream< CharT >& strm)
 {
-    typedef CharT char_type;
+    using char_type = CharT;
 
     char_type buf_storage[stride * 3u + 16u];
     // Align the temporary buffer at 16 bytes
-    char_type* const buf = reinterpret_cast< char_type* >((uint8_t*)buf_storage + (16u - (((uintptr_t)(char_type*)buf_storage) & 15u)));
+    char_type* const buf = reinterpret_cast< char_type* >((std::uint8_t*)buf_storage + (16u - (((std::uintptr_t)(char_type*)buf_storage) & 15u)));
     char_type* buf_begin = buf + 1u; // skip the first space of the first chunk
     char_type* buf_end = buf + stride * 3u;
 
@@ -162,8 +163,8 @@ BOOST_FORCEINLINE void dump_data_ssse3(const void* data, std::size_t size, std::
 #endif
 
     // First, check the input alignment
-    const uint8_t* p = static_cast< const uint8_t* >(data);
-    const std::size_t prealign_size = ((16u - ((uintptr_t)p & 15u)) & 15u);
+    const std::uint8_t* p = static_cast< const std::uint8_t* >(data);
+    const std::size_t prealign_size = ((16u - ((std::uintptr_t)p & 15u)) & 15u);
     if (BOOST_UNLIKELY(prealign_size > 0))
     {
         __m128i mm_input = _mm_lddqu_si128(reinterpret_cast< const __m128i* >(p));
@@ -227,7 +228,7 @@ BOOST_FORCEINLINE void dump_data_ssse3(const void* data, std::size_t size, std::
 
         for (unsigned int i = 0; i < tail_size; ++i, ++p, b += 3u)
         {
-            uint32_t n = *p;
+            std::uint32_t n = *p;
             b[0] = static_cast< char_type >(' ');
             b[1] = static_cast< char_type >(char_table[n >> 4]);
             b[2] = static_cast< char_type >(char_table[n & 0x0F]);
@@ -307,11 +308,11 @@ static BOOST_FORCEINLINE void dump_pack_slow_pshufb
 template< typename CharT >
 BOOST_FORCEINLINE void dump_data_ssse3_slow_pshufb(const void* data, std::size_t size, std::basic_ostream< CharT >& strm)
 {
-    typedef CharT char_type;
+    using char_type = CharT;
 
     char_type buf_storage[stride * 3u + 16u];
     // Align the temporary buffer at 16 bytes
-    char_type* const buf = reinterpret_cast< char_type* >((uint8_t*)buf_storage + (16u - (((uintptr_t)(char_type*)buf_storage) & 15u)));
+    char_type* const buf = reinterpret_cast< char_type* >((std::uint8_t*)buf_storage + (16u - (((std::uintptr_t)(char_type*)buf_storage) & 15u)));
     char_type* buf_begin = buf + 1u; // skip the first space of the first chunk
     char_type* buf_end = buf + stride * 3u;
 
@@ -322,8 +323,8 @@ BOOST_FORCEINLINE void dump_data_ssse3_slow_pshufb(const void* data, std::size_t
         mm_char_10_to_a = _mm_set1_epi32(0x27272727); // ...and 'a' is 0x61, which means we have to add 0x27 to 0x3A to get lowercase letters
 
     // First, check the input alignment
-    const uint8_t* p = static_cast< const uint8_t* >(data);
-    const std::size_t prealign_size = ((16u - ((uintptr_t)p & 15u)) & 15u);
+    const std::uint8_t* p = static_cast< const std::uint8_t* >(data);
+    const std::size_t prealign_size = ((16u - ((std::uintptr_t)p & 15u)) & 15u);
     if (BOOST_UNLIKELY(prealign_size > 0))
     {
         __m128i mm_input = _mm_lddqu_si128(reinterpret_cast< const __m128i* >(p));
@@ -388,7 +389,7 @@ BOOST_FORCEINLINE void dump_data_ssse3_slow_pshufb(const void* data, std::size_t
         const char* const char_table = g_hex_char_table[(strm.flags() & std::ios_base::uppercase) != 0];
         for (unsigned int i = 0; i < tail_size; ++i, ++p, b += 3u)
         {
-            uint32_t n = *p;
+            std::uint32_t n = *p;
             b[0] = static_cast< char_type >(' ');
             b[1] = static_cast< char_type >(char_table[n >> 4]);
             b[2] = static_cast< char_type >(char_table[n & 0x0F]);
@@ -428,7 +429,6 @@ void dump_data_wchar_ssse3(const void* data, std::size_t size, std::basic_ostrea
     }
 }
 
-#if !defined(BOOST_NO_CXX11_CHAR16_T)
 void dump_data_char16_ssse3(const void* data, std::size_t size, std::basic_ostream< char16_t >& strm)
 {
     if (size >= 16)
@@ -440,9 +440,7 @@ void dump_data_char16_ssse3(const void* data, std::size_t size, std::basic_ostre
         dump_data_generic(data, size, strm);
     }
 }
-#endif
 
-#if !defined(BOOST_NO_CXX11_CHAR32_T)
 void dump_data_char32_ssse3(const void* data, std::size_t size, std::basic_ostream< char32_t >& strm)
 {
     if (size >= 16)
@@ -454,7 +452,6 @@ void dump_data_char32_ssse3(const void* data, std::size_t size, std::basic_ostre
         dump_data_generic(data, size, strm);
     }
 }
-#endif
 
 void dump_data_char_ssse3_slow_pshufb(const void* data, std::size_t size, std::basic_ostream< char >& strm)
 {
@@ -480,7 +477,6 @@ void dump_data_wchar_ssse3_slow_pshufb(const void* data, std::size_t size, std::
     }
 }
 
-#if !defined(BOOST_NO_CXX11_CHAR16_T)
 void dump_data_char16_ssse3_slow_pshufb(const void* data, std::size_t size, std::basic_ostream< char16_t >& strm)
 {
     if (size >= 16)
@@ -492,9 +488,7 @@ void dump_data_char16_ssse3_slow_pshufb(const void* data, std::size_t size, std:
         dump_data_generic(data, size, strm);
     }
 }
-#endif
 
-#if !defined(BOOST_NO_CXX11_CHAR32_T)
 void dump_data_char32_ssse3_slow_pshufb(const void* data, std::size_t size, std::basic_ostream< char32_t >& strm)
 {
     if (size >= 16)
@@ -506,7 +500,6 @@ void dump_data_char32_ssse3_slow_pshufb(const void* data, std::size_t size, std:
         dump_data_generic(data, size, strm);
     }
 }
-#endif
 
 } // namespace aux
 

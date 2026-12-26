@@ -38,10 +38,10 @@ template< typename CharT >
 struct date_format_parser_callback
 {
     //! Character type used by the parser
-    typedef CharT char_type;
+    using char_type = CharT;
 
     //! Destructor
-    virtual ~date_format_parser_callback() {}
+    virtual ~date_format_parser_callback() = default;
 
     /*!
      * \brief The function is called when the parser discovers a string literal in the format string
@@ -175,10 +175,10 @@ template< typename CharT >
 struct time_format_parser_callback
 {
     //! Character type used by the parser
-    typedef CharT char_type;
+    using char_type = CharT;
 
     //! Destructor
-    virtual ~time_format_parser_callback() {}
+    virtual ~time_format_parser_callback() = default;
 
     /*!
      * \brief The function is called when the parser discovers a string literal in the format string
@@ -340,24 +340,24 @@ struct date_time_format_parser_callback :
     public time_format_parser_callback< CharT >
 {
     //! Character type used by the parser
-    typedef CharT char_type;
+    using char_type = CharT;
 
     //! Destructor
-    ~date_time_format_parser_callback() BOOST_OVERRIDE {}
+    ~date_time_format_parser_callback() override {}
 
     /*!
      * \brief The function is called when the parser discovers a string literal in the format string
      *
      * \param lit The string of characters not interpreted as a placeholder
      */
-    void on_literal(iterator_range< const char_type* > const& lit) BOOST_OVERRIDE = 0;
+    void on_literal(iterator_range< const char_type* > const& lit) override = 0;
 
     /*!
      * \brief The method is called when an unknown placeholder is found in the format string
      *
      * \param ph The placeholder with the leading percent sign
      */
-    void on_placeholder(iterator_range< const char_type* > const& ph) BOOST_OVERRIDE
+    void on_placeholder(iterator_range< const char_type* > const& ph) override
     {
         // By default interpret all unrecognized placeholders as literals
         on_literal(ph);
@@ -367,7 +367,7 @@ struct date_time_format_parser_callback :
 /*!
  * \brief Parses the date format string and invokes the callback object
  *
- * \pre <tt>begin <= end</tt>, both pointers must not be \c NULL
+ * \pre <tt>begin <= end</tt>, both pointers must not be \c nullptr
  * \param begin Pointer to the first character of the sequence
  * \param end Pointer to the after-the-last character of the sequence
  * \param callback Reference to the callback object that will be invoked by the parser as it processes the input
@@ -391,7 +391,7 @@ inline void parse_date_format(std::basic_string< CharT, TraitsT, AllocatorT > co
 /*!
  * \brief Parses the date format string and invokes the callback object
  *
- * \pre <tt>str != NULL</tt>, <tt>str</tt> points to a zero-terminated string.
+ * \pre <tt>str != nullptr</tt>, <tt>str</tt> points to a zero-terminated string.
  * \param str The format string to parse
  * \param callback Reference to the callback object that will be invoked by the parser as it processes the input
  */
@@ -404,7 +404,7 @@ inline void parse_date_format(const CharT* str, date_format_parser_callback< Cha
 /*!
  * \brief Parses the time format string and invokes the callback object
  *
- * \pre <tt>begin <= end</tt>, both pointers must not be \c NULL
+ * \pre <tt>begin <= end</tt>, both pointers must not be \c nullptr
  * \param begin Pointer to the first character of the sequence
  * \param end Pointer to the after-the-last character of the sequence
  * \param callback Reference to the callback object that will be invoked by the parser as it processes the input
@@ -428,7 +428,7 @@ inline void parse_time_format(std::basic_string< CharT, TraitsT, AllocatorT > co
 /*!
  * \brief Parses the time format string and invokes the callback object
  *
- * \pre <tt>str != NULL</tt>, <tt>str</tt> points to a zero-terminated string.
+ * \pre <tt>str != nullptr</tt>, <tt>str</tt> points to a zero-terminated string.
  * \param str The format string to parse
  * \param callback Reference to the callback object that will be invoked by the parser as it processes the input
  */
@@ -441,7 +441,7 @@ inline void parse_time_format(const CharT* str, time_format_parser_callback< Cha
 /*!
  * \brief Parses the date and time format string and invokes the callback object
  *
- * \pre <tt>begin <= end</tt>, both pointers must not be \c NULL
+ * \pre <tt>begin <= end</tt>, both pointers must not be \c nullptr
  * \param begin Pointer to the first character of the sequence
  * \param end Pointer to the after-the-last character of the sequence
  * \param callback Reference to the callback object that will be invoked by the parser as it processes the input
@@ -465,7 +465,7 @@ inline void parse_date_time_format(std::basic_string< CharT, TraitsT, AllocatorT
 /*!
  * \brief Parses the date and time format string and invokes the callback object
  *
- * \pre <tt>str != NULL</tt>, <tt>str</tt> points to a zero-terminated string.
+ * \pre <tt>str != nullptr</tt>, <tt>str</tt> points to a zero-terminated string.
  * \param str The format string to parse
  * \param callback Reference to the callback object that will be invoked by the parser as it processes the input
  */

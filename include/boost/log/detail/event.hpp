@@ -24,16 +24,16 @@
 #include <boost/atomic/capabilities.hpp>
 
 #if BOOST_ATOMIC_HAS_NATIVE_INT32_WAIT_NOTIFY == 2
-#include <boost/cstdint.hpp>
+#include <cstdint>
 #include <boost/atomic/atomic.hpp>
 #define BOOST_LOG_EVENT_USE_ATOMIC
 #elif defined(BOOST_THREAD_PLATFORM_PTHREAD) && defined(_POSIX_SEMAPHORES) && _POSIX_SEMAPHORES > 0 && BOOST_ATOMIC_FLAG_LOCK_FREE == 2
 #include <semaphore.h>
-#include <boost/cstdint.hpp>
+#include <cstdint>
 #include <boost/atomic/atomic_flag.hpp>
 #define BOOST_LOG_EVENT_USE_POSIX_SEMAPHORE
 #elif defined(BOOST_THREAD_PLATFORM_WIN32)
-#include <boost/cstdint.hpp>
+#include <cstdint>
 #include <boost/atomic/atomic.hpp>
 #define BOOST_LOG_EVENT_USE_WINAPI
 #else
@@ -55,23 +55,23 @@ namespace aux {
 class atomic_based_event
 {
 private:
-    boost::atomic< boost::uint32_t > m_state;
+    boost::atomic< std::uint32_t > m_state;
 
 public:
     //! Default constructor
     atomic_based_event() : m_state(0u) {}
 
+    //  Copying prohibited
+    atomic_based_event(atomic_based_event const&) = delete;
+    atomic_based_event& operator= (atomic_based_event const&) = delete;
+
     //! Waits for the object to become signalled
     BOOST_LOG_API void wait();
     //! Sets the object to a signalled state
     BOOST_LOG_API void set_signalled();
-
-    //  Copying prohibited
-    BOOST_DELETED_FUNCTION(atomic_based_event(atomic_based_event const&))
-    BOOST_DELETED_FUNCTION(atomic_based_event& operator= (atomic_based_event const&))
 };
 
-typedef atomic_based_event event;
+using event = atomic_based_event;
 
 #elif defined(BOOST_LOG_EVENT_USE_POSIX_SEMAPHORE)
 
@@ -87,24 +87,24 @@ public:
     //! Destructor
     BOOST_LOG_API ~sem_based_event();
 
+    //  Copying prohibited
+    sem_based_event(sem_based_event const&) = delete;
+    sem_based_event& operator= (sem_based_event const&) = delete;
+
     //! Waits for the object to become signalled
     BOOST_LOG_API void wait();
     //! Sets the object to a signalled state
     BOOST_LOG_API void set_signalled();
-
-    //  Copying prohibited
-    BOOST_DELETED_FUNCTION(sem_based_event(sem_based_event const&))
-    BOOST_DELETED_FUNCTION(sem_based_event& operator= (sem_based_event const&))
 };
 
-typedef sem_based_event event;
+using event = sem_based_event;
 
 #elif defined(BOOST_LOG_EVENT_USE_WINAPI)
 
 class winapi_based_event
 {
 private:
-    boost::atomic< boost::uint32_t > m_state;
+    boost::atomic< std::uint32_t > m_state;
     void* m_event;
 
 public:
@@ -113,17 +113,17 @@ public:
     //! Destructor
     BOOST_LOG_API ~winapi_based_event();
 
+    //  Copying prohibited
+    winapi_based_event(winapi_based_event const&) = delete;
+    winapi_based_event& operator= (winapi_based_event const&) = delete;
+
     //! Waits for the object to become signalled
     BOOST_LOG_API void wait();
     //! Sets the object to a signalled state
     BOOST_LOG_API void set_signalled();
-
-    //  Copying prohibited
-    BOOST_DELETED_FUNCTION(winapi_based_event(winapi_based_event const&))
-    BOOST_DELETED_FUNCTION(winapi_based_event& operator= (winapi_based_event const&))
 };
 
-typedef winapi_based_event event;
+using event = winapi_based_event;
 
 #else
 
@@ -140,17 +140,17 @@ public:
     //! Destructor
     BOOST_LOG_API ~generic_event();
 
+    //  Copying prohibited
+    generic_event(generic_event const&) = delete;
+    generic_event& operator= (generic_event const&) = delete;
+
     //! Waits for the object to become signalled
     BOOST_LOG_API void wait();
     //! Sets the object to a signalled state
     BOOST_LOG_API void set_signalled();
-
-    //  Copying prohibited
-    BOOST_DELETED_FUNCTION(generic_event(generic_event const&))
-    BOOST_DELETED_FUNCTION(generic_event& operator= (generic_event const&))
 };
 
-typedef generic_event event;
+using event = generic_event;
 
 #endif
 

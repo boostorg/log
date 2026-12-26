@@ -54,7 +54,7 @@ std::ostream& operator<< (std::ostream& strm, severity_level level)
 
 struct print_visitor
 {
-    typedef void result_type;
+    using result_type = void;
     result_type operator() (severity_level level) const
     {
         std::cout << level << std::endl;

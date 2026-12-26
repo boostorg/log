@@ -19,9 +19,7 @@
 #include <boost/core/enable_if.hpp>
 #include <boost/log/detail/config.hpp>
 #include <boost/type_traits/remove_cv.hpp>
-#if !defined(BOOST_NO_CXX11_RVALUE_REFERENCES)
 #include <boost/type_traits/remove_reference.hpp>
-#endif
 #include <boost/log/detail/is_ostream.hpp>
 #include <boost/log/detail/header.hpp>
 
@@ -49,13 +47,11 @@ public:
     {
     }
 
-#if !defined(BOOST_NO_CXX11_RVALUE_REFERENCES)
     //! Initializing constructor
     explicit invoke_manipulator(FunctionT&& func) :
         m_function(static_cast< FunctionT&& >(func))
     {
     }
-#endif
 
     //! The method invokes the saved function with the output stream
     template< typename StreamT >
@@ -77,7 +73,6 @@ inline typename boost::enable_if_c< log::aux::is_ostream< StreamT >::value, Stre
 
 #if !defined(BOOST_LOG_DOXYGEN_PASS)
 
-#if !defined(BOOST_NO_CXX11_RVALUE_REFERENCES)
 
 //! Invoke manipulator generator function
 template< typename FunctionT >
@@ -95,9 +90,7 @@ invoke_manip(FunctionT&& func)
     >(static_cast< FunctionT&& >(func));
 }
 
-#if !defined(BOOST_NO_CXX11_VARIADIC_TEMPLATES) && \
-    !defined(BOOST_NO_CXX14_GENERIC_LAMBDAS) && \
-    !defined(BOOST_NO_CXX14_RETURN_TYPE_DEDUCTION)
+#if !defined(BOOST_NO_CXX14_GENERIC_LAMBDAS) && !defined(BOOST_NO_CXX14_RETURN_TYPE_DEDUCTION)
 
 //! Invoke manipulator generator function
 template< typename FunctionT, typename Arg0, typename... Args >
@@ -121,19 +114,8 @@ inline auto invoke_manip(FunctionT&& func, Arg0&& arg0, Args&&... args)
     );
 }
 
-#endif // !defined(BOOST_NO_CXX11_VARIADIC_TEMPLATES) ...
+#endif // !defined(BOOST_NO_CXX14_GENERIC_LAMBDAS) && !defined(BOOST_NO_CXX14_RETURN_TYPE_DEDUCTION)
 
-#else // !defined(BOOST_NO_CXX11_RVALUE_REFERENCES)
-
-//! Invoke manipulator generator function
-template< typename FunctionT >
-inline invoke_manipulator< typename boost::remove_cv< FunctionT >::type >
-invoke_manip(FunctionT const& func)
-{
-    return invoke_manipulator< typename boost::remove_cv< FunctionT >::type >(func);
-}
-
-#endif // !defined(BOOST_NO_CXX11_RVALUE_REFERENCES)
 
 #else // !defined(BOOST_LOG_DOXYGEN_PASS)
 

@@ -54,7 +54,7 @@ namespace aux {
 
     namespace has_arity_no_adl {
 
-        typedef char yes_type;
+        using yes_type = char;
         struct no_type
         {
             char dummy[2];
@@ -79,7 +79,7 @@ namespace aux {
         static FunT const& get_FunT();
 
         enum value_t { value = (sizeof(has_arity_no_adl::has_arity_impl(get_FunT(), 0)) == sizeof(has_arity_no_adl::yes_type)) };
-        typedef mpl::bool_< value > type;
+        using type = mpl::bool_< value >;
     };
 
     //! The metafunction results in an unqualified type with removed reference
@@ -106,32 +106,32 @@ namespace aux {
     template< typename FunT >
     struct first_argument_type_of_impl< FunT, true, false, false, false >
     {
-        typedef typename root_type<
+        using type = typename root_type<
             typename mpl::front<
                 typename function_types::parameter_types< FunT >::type
             >::type
-        >::type type;
+        >::type;
     };
     template< typename FunT, bool HasFirstArgumentV, bool HasArg1V >
     struct first_argument_type_of_impl< FunT, false, true, HasFirstArgumentV, HasArg1V >
     {
-        typedef typename root_type<
+        using type = typename root_type<
             typename FunT::argument_type
-        >::type type;
+        >::type;
     };
     template< typename FunT, bool HasArg1V >
     struct first_argument_type_of_impl< FunT, false, false, true, HasArg1V >
     {
-        typedef typename root_type<
+        using type = typename root_type<
             typename FunT::first_argument_type
-        >::type type;
+        >::type;
     };
     template< typename FunT >
     struct first_argument_type_of_impl< FunT, false, false, false, true >
     {
-        typedef typename root_type<
+        using type = typename root_type<
             typename FunT::arg1_type
-        >::type type;
+        >::type;
     };
 
     //! The metafunction returns the first argument type of a function
@@ -154,27 +154,27 @@ namespace aux {
     template< typename FunT >
     struct second_argument_type_of_impl< FunT, true, false, false >
     {
-        typedef typename root_type<
+        using type = typename root_type<
             typename mpl::front<
                 typename mpl::pop_front<
                     typename function_types::parameter_types< FunT >::type
                 >::type
             >::type
-        >::type type;
+        >::type;
     };
     template< typename FunT, bool HasArg2V >
     struct second_argument_type_of_impl< FunT, false, true, HasArg2V >
     {
-        typedef typename root_type<
+        using type = typename root_type<
             typename FunT::second_argument_type
-        >::type type;
+        >::type;
     };
     template< typename FunT >
     struct second_argument_type_of_impl< FunT, false, false, true >
     {
-        typedef typename root_type<
+        using type = typename root_type<
             typename FunT::arg2_type
-        >::type type;
+        >::type;
     };
 
     //! The metafunction returns the second argument type of a function

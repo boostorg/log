@@ -21,7 +21,6 @@
 #include <algorithm>
 #include <boost/memory_order.hpp>
 #include <boost/atomic/atomic.hpp>
-#include <boost/move/utility_core.hpp>
 #include <boost/log/exceptions.hpp>
 #include <boost/log/utility/ipc/object_name.hpp>
 #include <boost/winapi/get_last_error.hpp>
@@ -38,7 +37,7 @@ BOOST_LOG_OPEN_NAMESPACE
 
 namespace ipc {
 
-BOOST_LOG_ANONYMOUS_NAMESPACE {
+namespace {
 
 #if BOOST_USE_WINAPI_VERSION >= BOOST_WINAPI_VERSION_WIN6
 
@@ -48,38 +47,38 @@ private:
     HANDLE m_handle;
 
 public:
-    explicit auto_boundary_descriptor(HANDLE h = NULL) BOOST_NOEXCEPT : m_handle(h)
+    explicit auto_boundary_descriptor(HANDLE h = nullptr) noexcept : m_handle(h)
     {
     }
 
-    ~auto_boundary_descriptor() BOOST_NOEXCEPT
+    ~auto_boundary_descriptor() noexcept
     {
         if (m_handle)
             DeleteBoundaryDescriptor(m_handle);
     }
 
-    void init(HANDLE h) BOOST_NOEXCEPT
+    auto_boundary_descriptor(auto_boundary_descriptor const&) = delete;
+    auto_boundary_descriptor& operator=(auto_boundary_descriptor const&) = delete;
+
+    void init(HANDLE h) noexcept
     {
-        BOOST_ASSERT(m_handle == NULL);
+        BOOST_ASSERT(m_handle == nullptr);
         m_handle = h;
     }
 
-    HANDLE get() const BOOST_NOEXCEPT { return m_handle; }
-    HANDLE* get_ptr() BOOST_NOEXCEPT { return &m_handle; }
+    HANDLE get() const noexcept { return m_handle; }
+    HANDLE* get_ptr() noexcept { return &m_handle; }
 
-    void swap(auto_boundary_descriptor& that) BOOST_NOEXCEPT
+    void swap(auto_boundary_descriptor& that) noexcept
     {
         HANDLE h = m_handle;
         m_handle = that.m_handle;
         that.m_handle = h;
     }
-
-    BOOST_DELETED_FUNCTION(auto_boundary_descriptor(auto_boundary_descriptor const&))
-    BOOST_DELETED_FUNCTION(auto_boundary_descriptor& operator=(auto_boundary_descriptor const&))
 };
 
 //! Handle for the private namespace for \c user scope
-static boost::atomic< HANDLE > g_user_private_namespace;
+boost::atomic< HANDLE > g_user_private_namespace{};
 
 //! Closes the private namespace on process exit
 void close_user_namespace()
@@ -88,7 +87,7 @@ void close_user_namespace()
     if (h)
     {
         ClosePrivateNamespace(h, 0);
-        g_user_private_namespace.store((HANDLE)NULL, boost::memory_order_release);
+        g_user_private_namespace.store((HANDLE)nullptr, boost::memory_order_release);
     }
 }
 
@@ -104,7 +103,7 @@ bool init_user_namespace()
             return false;
 
         DWORD token_user_size = 0;
-        GetTokenInformation(h_process_token.get(), TokenUser, NULL, 0u, &token_user_size);
+        GetTokenInformation(h_process_token.get(), TokenUser, nullptr, 0u, &token_user_size);
         if (GetLastError() != ERROR_INSUFFICIENT_BUFFER || token_user_size < sizeof(TOKEN_USER))
             return false;
         std::vector< unsigned char > token_user_storage(static_cast< std::size_t >(token_user_size), static_cast< unsigned char >(0u));
@@ -124,13 +123,13 @@ bool init_user_namespace()
             return false;
 
         // Create or open a namespace for kernel objects
-        h = CreatePrivateNamespaceW(NULL, h_boundary.get(), L"User");
+        h = CreatePrivateNamespaceW(nullptr, h_boundary.get(), L"User");
         if (!h)
             h = OpenPrivateNamespaceW(h_boundary.get(), L"User");
 
         if (h)
         {
-            HANDLE expected = NULL;
+            HANDLE expected = nullptr;
             if (g_user_private_namespace.compare_exchange_strong(expected, h, boost::memory_order_acq_rel, boost::memory_order_acquire))
             {
                 std::atexit(&close_user_namespace);
@@ -201,7 +200,7 @@ std::string get_scope_prefix(object_name::scope ns)
 
     prefix.push_back('.');
 
-    return BOOST_LOG_NRVO_RESULT(prefix);
+    return prefix;
 }
 
 } // namespace

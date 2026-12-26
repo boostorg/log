@@ -51,22 +51,22 @@ class attribute_terminal
 {
 private:
     //! Value extractor type
-    typedef value_extractor< T, FallbackPolicyT, TagT > value_extractor_type;
+    using value_extractor_type = value_extractor< T, FallbackPolicyT, TagT >;
     //! Self type
-    typedef attribute_terminal< T, FallbackPolicyT, TagT > this_type;
+    using this_type = attribute_terminal< T, FallbackPolicyT, TagT >;
 
 public:
 #ifndef BOOST_LOG_DOXYGEN_PASS
     //! Internal typedef for type categorization
-    typedef void _is_boost_log_terminal;
+    using _is_boost_log_terminal = void;
 #endif
 
     //! Attribute tag type
-    typedef TagT tag_type;
+    using tag_type = TagT;
     //! Attribute value type
-    typedef typename value_extractor_type::value_type value_type;
+    using value_type = typename value_extractor_type::value_type;
     //! Fallback policy type
-    typedef typename value_extractor_type::fallback_policy fallback_policy;
+    using fallback_policy = typename value_extractor_type::fallback_policy;
 
     //! Function result type
     template< typename >
@@ -75,13 +75,13 @@ public:
     template< typename ThisT, typename ContextT >
     struct result< ThisT(ContextT) >
     {
-        typedef typename remove_cv<
+        using env_type = typename remove_cv<
             typename remove_reference< typename phoenix::result_of::env< ContextT >::type >::type
-        >::type env_type;
-        typedef typename env_type::args_type args_type;
-        typedef typename boost::log::aux::copy_cv< ThisT, value_extractor_type >::type cv_value_extractor_type;
+        >::type;
+        using args_type = typename env_type::args_type;
+        using cv_value_extractor_type = typename boost::log::aux::copy_cv< ThisT, value_extractor_type >::type;
 
-        typedef typename boost::result_of< cv_value_extractor_type(attribute_name const&, typename fusion::result_of::at_c< args_type, 0 >::type) >::type type;
+        using type = typename boost::result_of< cv_value_extractor_type(attribute_name const&, typename fusion::result_of::at_c< args_type, 0 >::type) >::type;
     };
 
 private:
@@ -141,8 +141,6 @@ public:
     {
         return m_value_extractor(m_name, fusion::at_c< 0 >(phoenix::env(ctx).args()));
     }
-
-    BOOST_DELETED_FUNCTION(attribute_terminal())
 };
 
 /*!
@@ -154,16 +152,16 @@ class attribute_actor :
 {
 public:
     //! Attribute tag type
-    typedef TagT tag_type;
+    using tag_type = TagT;
     //! Fallback policy
-    typedef FallbackPolicyT fallback_policy;
+    using fallback_policy = FallbackPolicyT;
     //! Base terminal type
-    typedef attribute_terminal< T, fallback_policy, tag_type > terminal_type;
+    using terminal_type = attribute_terminal< T, fallback_policy, tag_type >;
     //! Attribute value type
-    typedef typename terminal_type::value_type value_type;
+    using value_type = typename terminal_type::value_type;
 
     //! Base actor type
-    typedef ActorT< terminal_type > base_type;
+    using base_type = ActorT< terminal_type >;
 
 public:
     //! Initializing constructor
@@ -188,23 +186,23 @@ public:
     }
 
     //! Expression with cached attribute name
-    typedef attribute_actor< value_type, fallback_to_none, tag_type, ActorT > or_none_result_type;
+    using or_none_result_type = attribute_actor< value_type, fallback_to_none, tag_type, ActorT >;
 
     //! Generates an expression that extracts the attribute value or a default value
     or_none_result_type or_none() const
     {
-        typedef typename or_none_result_type::terminal_type result_terminal;
+        using result_terminal = typename or_none_result_type::terminal_type;
         typename or_none_result_type::base_type act = {{ result_terminal(get_name()) }};
         return or_none_result_type(act);
     }
 
     //! Expression with cached attribute name
-    typedef attribute_actor< value_type, fallback_to_throw, tag_type, ActorT > or_throw_result_type;
+    using or_throw_result_type = attribute_actor< value_type, fallback_to_throw, tag_type, ActorT >;
 
     //! Generates an expression that extracts the attribute value or throws an exception
     or_throw_result_type or_throw() const
     {
-        typedef typename or_throw_result_type::terminal_type result_terminal;
+        using result_terminal = typename or_throw_result_type::terminal_type;
         typename or_throw_result_type::base_type act = {{ result_terminal(get_name()) }};
         return or_throw_result_type(act);
     }
@@ -213,8 +211,8 @@ public:
     template< typename DefaultT >
     attribute_actor< value_type, fallback_to_default< DefaultT >, tag_type, ActorT > or_default(DefaultT const& def_val) const
     {
-        typedef attribute_actor< value_type, fallback_to_default< DefaultT >, tag_type, ActorT > or_default_result_type;
-        typedef typename or_default_result_type::terminal_type result_terminal;
+        using or_default_result_type = attribute_actor< value_type, fallback_to_default< DefaultT >, tag_type, ActorT >;
+        using result_terminal = typename or_default_result_type::terminal_type;
         typename or_default_result_type::base_type act = {{ result_terminal(get_name(), def_val) }};
         return or_default_result_type(act);
     }
@@ -227,8 +225,8 @@ public:
 template< typename AttributeValueT >
 BOOST_FORCEINLINE attribute_actor< AttributeValueT > attr(attribute_name const& name)
 {
-    typedef attribute_actor< AttributeValueT > result_type;
-    typedef typename result_type::terminal_type result_terminal;
+    using result_type = attribute_actor< AttributeValueT >;
+    using result_terminal = typename result_type::terminal_type;
     typename result_type::base_type act = {{ result_terminal(name) }};
     return result_type(act);
 }
@@ -240,8 +238,8 @@ BOOST_FORCEINLINE attribute_actor< AttributeValueT > attr(attribute_name const& 
 template< typename AttributeValueT, typename TagT >
 BOOST_FORCEINLINE attribute_actor< AttributeValueT, fallback_to_none, TagT > attr(attribute_name const& name)
 {
-    typedef attribute_actor< AttributeValueT, fallback_to_none, TagT > result_type;
-    typedef typename result_type::terminal_type result_terminal;
+    using result_type = attribute_actor< AttributeValueT, fallback_to_none, TagT >;
+    using result_terminal = typename result_type::terminal_type;
     typename result_type::base_type act = {{ result_terminal(name) }};
     return result_type(act);
 }

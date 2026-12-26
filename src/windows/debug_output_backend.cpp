@@ -27,19 +27,19 @@ BOOST_LOG_OPEN_NAMESPACE
 
 namespace sinks {
 
-BOOST_LOG_ANONYMOUS_NAMESPACE {
+namespace {
 
 #if defined(BOOST_LOG_USE_CHAR)
-    inline void output_debug_string(const char* str)
-    {
-        OutputDebugStringA(str);
-    }
+inline void output_debug_string(const char* str)
+{
+    OutputDebugStringA(str);
+}
 #endif // defined(BOOST_LOG_USE_CHAR)
 #if defined(BOOST_LOG_USE_WCHAR_T)
-    inline void output_debug_string(const wchar_t* str)
-    {
-        OutputDebugStringW(str);
-    }
+inline void output_debug_string(const wchar_t* str)
+{
+    OutputDebugStringW(str);
+}
 #endif // defined(BOOST_LOG_USE_WCHAR_T)
 
 } // namespace

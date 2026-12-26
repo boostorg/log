@@ -66,10 +66,10 @@ operator<< (StreamT& strm, logging::to_log_manip< my_class, tag::a_my_class > co
 template< typename CharT, typename StreamT >
 struct tests
 {
-    typedef CharT char_type;
-    typedef StreamT stream_type;
-    typedef std::basic_string< char_type > string;
-    typedef std::basic_ostringstream< char_type > std_stream;
+    using char_type = CharT;
+    using stream_type = StreamT;
+    using string = std::basic_string< char_type >;
+    using std_stream = std::basic_ostringstream< char_type >;
 
     //! The test verifies that the default behavior of the manipulator is equivalent to the standard operator<<
     static void default_operator()

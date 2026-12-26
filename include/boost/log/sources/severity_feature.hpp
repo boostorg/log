@@ -15,11 +15,10 @@
 #ifndef BOOST_LOG_SOURCES_SEVERITY_FEATURE_HPP_INCLUDED_
 #define BOOST_LOG_SOURCES_SEVERITY_FEATURE_HPP_INCLUDED_
 
-#include <boost/cstdint.hpp>
+#include <cstdint>
+#include <utility>
 #include <boost/core/invoke_swap.hpp>
 #include <boost/smart_ptr/intrusive_ptr.hpp>
-#include <boost/move/core.hpp>
-#include <boost/move/utility_core.hpp>
 #include <boost/type_traits/is_nothrow_move_constructible.hpp>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/detail/locks.hpp>
@@ -45,97 +44,97 @@ namespace sources {
 
 namespace aux {
 
-    //! The method returns the storage for severity level for the current thread
-    BOOST_LOG_API uintmax_t& get_severity_level();
+//! The method returns the storage for severity level for the current thread
+BOOST_LOG_API std::uintmax_t& get_severity_level();
 
-    //! Severity level attribute implementation
-    template< typename LevelT >
-    class severity_level :
-        public attribute
+//! Severity level attribute implementation
+template< typename LevelT >
+class severity_level :
+    public attribute
+{
+private:
+    using this_type = severity_level;
+
+public:
+    //! Stored level type
+    using value_type = LevelT;
+    static_assert(sizeof(value_type) <= sizeof(std::uintmax_t), "Boost.Log: Unsupported severity level type, the severity level must fit into uintmax_t");
+
+protected:
+    //! Factory implementation
+    class BOOST_SYMBOL_VISIBLE impl :
+        public attribute_value::impl
     {
-        typedef severity_level this_type;
-        BOOST_COPYABLE_AND_MOVABLE(this_type)
-
     public:
-        //! Stored level type
-        typedef LevelT value_type;
-        static_assert(sizeof(value_type) <= sizeof(uintmax_t), "Boost.Log: Unsupported severity level type, the severity level must fit into uintmax_t");
-
-    protected:
-        //! Factory implementation
-        class BOOST_SYMBOL_VISIBLE impl :
-            public attribute_value::impl
+        //! The method dispatches the value to the given object
+        bool dispatch(type_dispatcher& dispatcher) override
         {
-        public:
-            //! The method dispatches the value to the given object
-            bool dispatch(type_dispatcher& dispatcher) BOOST_OVERRIDE
+            type_dispatcher::callback< value_type > callback = dispatcher.get_callback< value_type >();
+            if (callback)
             {
-                type_dispatcher::callback< value_type > callback = dispatcher.get_callback< value_type >();
-                if (callback)
-                {
-                    callback(reinterpret_cast< value_type const& >(get_severity_level()));
-                    return true;
-                }
-                else
-                    return false;
+                callback(reinterpret_cast< value_type const& >(get_severity_level()));
+                return true;
             }
-
-            //! The method is called when the attribute value is passed to another thread
-            intrusive_ptr< attribute_value::impl > detach_from_thread() BOOST_OVERRIDE
-            {
-    #if !defined(BOOST_LOG_NO_THREADS)
-                return new attributes::attribute_value_impl< value_type >(
-                    reinterpret_cast< value_type const& >(get_severity_level()));
-    #else
-                // With multithreading disabled we may safely return this here. This method will not be called anyway.
-                return this;
-    #endif
-            }
-        };
-
-    public:
-        //! Default constructor
-        severity_level() : attribute(new impl())
-        {
-        }
-        //! Copy constructor
-        severity_level(severity_level const& that) BOOST_NOEXCEPT : attribute(static_cast< attribute const& >(that))
-        {
-        }
-        //! Move constructor
-        severity_level(BOOST_RV_REF(severity_level) that) BOOST_NOEXCEPT : attribute(boost::move(static_cast< attribute& >(that)))
-        {
-        }
-        //! Constructor for casting support
-        explicit severity_level(attributes::cast_source const& source) :
-            attribute(source.as< impl >())
-        {
+            else
+                return false;
         }
 
-        /*!
-         * Copy assignment
-         */
-        severity_level& operator= (BOOST_COPY_ASSIGN_REF(severity_level) that) BOOST_NOEXCEPT
+        //! The method is called when the attribute value is passed to another thread
+        intrusive_ptr< attribute_value::impl > detach_from_thread() override
         {
-            attribute::operator= (static_cast< attribute const& >(that));
-            return *this;
-        }
-
-        /*!
-         * Move assignment
-         */
-        severity_level& operator= (BOOST_RV_REF(severity_level) that) BOOST_NOEXCEPT
-        {
-            this->swap(that);
-            return *this;
-        }
-
-        //! The method sets the actual level
-        void set_value(value_type level)
-        {
-            reinterpret_cast< value_type& >(get_severity_level()) = level;
+#if !defined(BOOST_LOG_NO_THREADS)
+            return new attributes::attribute_value_impl< value_type >(
+                reinterpret_cast< value_type const& >(get_severity_level()));
+#else
+            // With multithreading disabled we may safely return this here. This method will not be called anyway.
+            return this;
+#endif
         }
     };
+
+public:
+    //! Default constructor
+    severity_level() : attribute(new impl())
+    {
+    }
+    //! Copy constructor
+    severity_level(severity_level const& that) noexcept : attribute(static_cast< attribute const& >(that))
+    {
+    }
+    //! Move constructor
+    severity_level(severity_level&& that) noexcept : attribute(std::move(static_cast< attribute& >(that)))
+    {
+    }
+    //! Constructor for casting support
+    explicit severity_level(attributes::cast_source const& source) :
+        attribute(source.as< impl >())
+    {
+    }
+
+    /*!
+     * Copy assignment
+     */
+    severity_level& operator= (const severity_level& that) noexcept
+    {
+        attribute::operator= (static_cast< attribute const& >(that));
+        return *this;
+    }
+
+    /*!
+     * Move assignment
+     */
+    severity_level& operator= (severity_level&& that) noexcept
+    {
+        this->swap(that);
+        return *this;
+    }
+
+    //! The method sets the actual level
+    void set_value(value_type level)
+    {
+        reinterpret_cast< value_type& >(get_severity_level()) = level;
+    }
+};
 
 } // namespace aux
 
@@ -146,41 +145,41 @@ template< typename BaseT, typename LevelT = int >
 class basic_severity_logger :
     public BaseT
 {
+private:
     //! Base type
-    typedef BaseT base_type;
-    typedef basic_severity_logger this_type;
-    BOOST_COPYABLE_AND_MOVABLE_ALT(this_type)
+    using base_type = BaseT;
+    using this_type = basic_severity_logger;
 
 public:
     //! Character type
-    typedef typename base_type::char_type char_type;
+    using char_type = typename base_type::char_type;
     //! Final type
-    typedef typename base_type::final_type final_type;
+    using final_type = typename base_type::final_type;
     //! Threading model being used
-    typedef typename base_type::threading_model threading_model;
+    using threading_model = typename base_type::threading_model;
 
     //! Severity level type
-    typedef LevelT severity_level;
+    using severity_level = LevelT;
     //! Severity attribute type
-    typedef aux::severity_level< severity_level > severity_attribute;
+    using severity_attribute = aux::severity_level< severity_level >;
 
 #if defined(BOOST_LOG_DOXYGEN_PASS)
     //! Lock requirement for the \c open_record_unlocked method
-    typedef typename strictest_lock<
+    using open_record_lock = typename strictest_lock<
         typename base_type::open_record_lock,
         no_lock< threading_model >
-    >::type open_record_lock;
+    >::type;
 #endif // defined(BOOST_LOG_DOXYGEN_PASS)
 
     //! Lock requirement for the \c swap_unlocked method
-    typedef typename strictest_lock<
+    using swap_lock = typename strictest_lock<
         typename base_type::swap_lock,
 #ifndef BOOST_LOG_NO_THREADS
         boost::log::aux::multiple_unique_lock2< threading_model, threading_model >
 #else
         no_lock< threading_model >
 #endif // !defined(BOOST_LOG_NO_THREADS)
-    >::type swap_lock;
+    >::type;
 
 private:
     //! Default severity
@@ -213,12 +212,12 @@ public:
     /*!
      * Move constructor
      */
-    basic_severity_logger(BOOST_RV_REF(basic_severity_logger) that) BOOST_NOEXCEPT_IF(boost::is_nothrow_move_constructible< base_type >::value &&
+    basic_severity_logger(basic_severity_logger&& that) noexcept(boost::is_nothrow_move_constructible< base_type >::value &&
                                                                                       boost::is_nothrow_move_constructible< severity_level >::value &&
                                                                                       boost::is_nothrow_move_constructible< severity_attribute >::value) :
-        base_type(boost::move(static_cast< base_type& >(that))),
-        m_DefaultSeverity(boost::move(that.m_DefaultSeverity)),
-        m_SeverityAttr(boost::move(that.m_SeverityAttr))
+        base_type(std::move(static_cast< base_type& >(that))),
+        m_DefaultSeverity(std::move(that.m_DefaultSeverity)),
+        m_SeverityAttr(std::move(that.m_SeverityAttr))
     {
     }
     /*!
@@ -282,10 +281,10 @@ struct severity
     template< typename BaseT >
     struct apply
     {
-        typedef basic_severity_logger<
+        using type = basic_severity_logger<
             BaseT,
             LevelT
-        > type;
+        >;
     };
 };
 

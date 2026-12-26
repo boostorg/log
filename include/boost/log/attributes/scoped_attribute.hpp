@@ -17,8 +17,6 @@
 
 #include <cstddef>
 #include <utility>
-#include <boost/move/core.hpp>
-#include <boost/move/utility_core.hpp>
 #include <boost/core/addressof.hpp>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/core/core.hpp>
@@ -49,7 +47,7 @@ class attribute_scope_guard
 } // namespace aux
 
 //! Scoped attribute guard type
-typedef aux::attribute_scope_guard const& scoped_attribute;
+using scoped_attribute = aux::attribute_scope_guard const&;
 
 namespace aux {
 
@@ -58,11 +56,9 @@ template< typename LoggerT >
 class scoped_logger_attribute :
     public attribute_scope_guard
 {
-    BOOST_COPYABLE_AND_MOVABLE_ALT(scoped_logger_attribute)
-
 private:
     //! Logger type
-    typedef LoggerT logger_type;
+    using logger_type = LoggerT;
 
 private:
     //! A reference to the logger
@@ -82,14 +78,14 @@ public:
         if (res.second)
             m_itAttribute = res.first;
         else
-            m_pLogger = NULL; // if there already is a same-named attribute, don't register anything
+            m_pLogger = nullptr; // if there already is a same-named attribute, don't register anything
     }
     //! Move constructor
-    scoped_logger_attribute(BOOST_RV_REF(scoped_logger_attribute) that) BOOST_NOEXCEPT :
+    scoped_logger_attribute(scoped_logger_attribute&& that) noexcept :
         m_pLogger(that.m_pLogger),
         m_itAttribute(that.m_itAttribute)
     {
-        that.m_pLogger = NULL;
+        that.m_pLogger = nullptr;
     }
 
     //! Destructor
@@ -100,15 +96,15 @@ public:
     }
 
 #ifndef BOOST_LOG_BROKEN_REFERENCE_FROM_RVALUE_INIT
-    BOOST_DELETED_FUNCTION(scoped_logger_attribute(scoped_logger_attribute const&))
+    scoped_logger_attribute(scoped_logger_attribute const&) = delete;
 #else // BOOST_LOG_BROKEN_REFERENCE_FROM_RVALUE_INIT
-    scoped_logger_attribute(scoped_logger_attribute const& that) BOOST_NOEXCEPT : m_pLogger(that.m_pLogger), m_itAttribute(that.m_itAttribute)
+    scoped_logger_attribute(scoped_logger_attribute const& that) noexcept : m_pLogger(that.m_pLogger), m_itAttribute(that.m_itAttribute)
     {
-        const_cast< scoped_logger_attribute& >(that).m_pLogger = NULL;
+        const_cast< scoped_logger_attribute& >(that).m_pLogger = nullptr;
     }
 #endif // BOOST_LOG_BROKEN_REFERENCE_FROM_RVALUE_INIT
 
-    BOOST_DELETED_FUNCTION(scoped_logger_attribute& operator= (scoped_logger_attribute const&))
+    scoped_logger_attribute& operator= (scoped_logger_attribute const&) = delete;
 };
 
 } // namespace aux
@@ -119,18 +115,13 @@ public:
  *
  * \param l Logger to register the attribute in
  * \param name Attribute name
- * \param attr The attribute. Must not be NULL.
+ * \param attr The attribute. Must not be in an empty state.
  * \return An unspecified guard object which may be used to initialize a \c scoped_attribute variable.
  */
 template< typename LoggerT >
 BOOST_FORCEINLINE aux::scoped_logger_attribute< LoggerT > add_scoped_logger_attribute(LoggerT& l, attribute_name const& name, attribute const& attr)
 {
-#if !defined(BOOST_NO_CXX11_RVALUE_REFERENCES)
     return aux::scoped_logger_attribute< LoggerT >(l, name, attr);
-#else
-    aux::scoped_logger_attribute< LoggerT > guard(l, name, attr);
-    return boost::move(guard);
-#endif
 }
 
 #ifndef BOOST_LOG_DOXYGEN_PASS
@@ -159,8 +150,6 @@ namespace aux {
 class scoped_thread_attribute :
     public attribute_scope_guard
 {
-    BOOST_COPYABLE_AND_MOVABLE_ALT(scoped_thread_attribute)
-
 private:
     //! A pointer to the logging core
     core_ptr m_pCore;
@@ -182,7 +171,7 @@ public:
             m_pCore.reset(); // if there already is a same-named attribute, don't register anything
     }
     //! Move constructor
-    scoped_thread_attribute(BOOST_RV_REF(scoped_thread_attribute) that) : m_itAttribute(that.m_itAttribute)
+    scoped_thread_attribute(scoped_thread_attribute&& that) : m_itAttribute(that.m_itAttribute)
     {
         m_pCore.swap(that.m_pCore);
     }
@@ -195,7 +184,7 @@ public:
     }
 
 #ifndef BOOST_LOG_BROKEN_REFERENCE_FROM_RVALUE_INIT
-    BOOST_DELETED_FUNCTION(scoped_thread_attribute(scoped_thread_attribute const&))
+    scoped_thread_attribute(scoped_thread_attribute const&) = delete;
 #else // BOOST_LOG_BROKEN_REFERENCE_FROM_RVALUE_INIT
     scoped_thread_attribute(scoped_thread_attribute const& that) : m_itAttribute(that.m_itAttribute)
     {
@@ -203,7 +192,7 @@ public:
     }
 #endif // BOOST_LOG_BROKEN_REFERENCE_FROM_RVALUE_INIT
 
-    BOOST_DELETED_FUNCTION(scoped_thread_attribute& operator= (scoped_thread_attribute const&))
+    scoped_thread_attribute& operator= (scoped_thread_attribute const&) = delete;
 };
 
 } // namespace aux
@@ -213,17 +202,12 @@ public:
  * Registers a thread-specific attribute
  *
  * \param name Attribute name
- * \param attr The attribute. Must not be NULL.
+ * \param attr The attribute. Must not be in an empty state.
  * \return An unspecified guard object which may be used to initialize a \c scoped_attribute variable.
  */
 BOOST_FORCEINLINE aux::scoped_thread_attribute add_scoped_thread_attribute(attribute_name const& name, attribute const& attr)
 {
-#if !defined(BOOST_NO_CXX11_RVALUE_REFERENCES)
     return aux::scoped_thread_attribute(name, attr);
-#else
-    aux::scoped_thread_attribute guard(name, attr);
-    return boost::move(guard);
-#endif
 }
 
 #ifndef BOOST_LOG_DOXYGEN_PASS

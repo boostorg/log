@@ -22,7 +22,7 @@ namespace sinks = boost::log::sinks;
 
 //[ example_sinks_debugger
 // Complete sink type
-typedef sinks::synchronous_sink< sinks::debug_output_backend > sink_t;
+using sink_t = sinks::synchronous_sink< sinks::debug_output_backend >;
 
 void init_logging()
 {

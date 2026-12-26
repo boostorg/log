@@ -40,7 +40,7 @@ template< typename LeftT, typename T, typename FallbackPolicyT, typename TagT >
 struct make_output_expression
 {
     //! Resulting expression
-    typedef attribute_output_terminal< LeftT, T, FallbackPolicyT, to_log_fun< TagT > > type;
+    using type = attribute_output_terminal< LeftT, T, FallbackPolicyT, to_log_fun< TagT > >;
 
     //! Creates the output expression
     template< typename RightT >
@@ -56,14 +56,14 @@ struct make_output_actor;
 template< template< typename > class ActorT, typename LeftExprT, typename RightT, typename ValueT >
 struct make_output_actor< ActorT< LeftExprT >, RightT, ValueT, false >
 {
-    typedef make_output_expression<
+    using make_expression = make_output_expression<
         ActorT< LeftExprT >,
         ValueT,
         typename RightT::fallback_policy,
         typename RightT::tag_type
-    > make_expression;
+    >;
 
-    typedef ActorT< typename make_expression::type > type;
+    using type = ActorT< typename make_expression::type >;
 
     static BOOST_FORCEINLINE type make(ActorT< LeftExprT > const& left, RightT const& right)
     {
@@ -75,9 +75,9 @@ struct make_output_actor< ActorT< LeftExprT >, RightT, ValueT, false >
 template< template< typename > class ActorT, typename LeftExprT, typename RightT, typename ValueT >
 struct make_output_actor< ActorT< LeftExprT >, RightT, ValueT, true >
 {
-    typedef attribute_output_terminal< ActorT< LeftExprT >, ValueT, typename RightT::fallback_policy, to_log_fun< typename RightT::tag_type > > expression_type;
+    using expression_type = attribute_output_terminal< ActorT< LeftExprT >, ValueT, typename RightT::fallback_policy, to_log_fun< typename RightT::tag_type > >;
 
-    typedef ActorT< expression_type > type;
+    using type = ActorT< expression_type >;
 
     static BOOST_FORCEINLINE type make(ActorT< LeftExprT > const& left, RightT const& right)
     {

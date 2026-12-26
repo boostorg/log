@@ -51,9 +51,9 @@ class block_on_overflow
 {
 #ifndef BOOST_LOG_DOXYGEN_PASS
 private:
-    typedef intrusive::list_base_hook<
+    using thread_context_hook_t = intrusive::list_base_hook<
         intrusive::link_mode< intrusive::auto_unlink >
-    > thread_context_hook_t;
+    >;
 
     struct thread_context :
         public thread_context_hook_t
@@ -64,11 +64,11 @@ private:
         thread_context() : result(true) {}
     };
 
-    typedef intrusive::list<
+    using thread_contexts = intrusive::list<
         thread_context,
         intrusive::base_hook< thread_context_hook_t >,
         intrusive::constant_time_size< false >
-    > thread_contexts;
+    >;
 
 private:
     //! Blocked threads
@@ -78,7 +78,11 @@ public:
     /*!
      * Default constructor.
      */
-    BOOST_DEFAULTED_FUNCTION(block_on_overflow(), {})
+    block_on_overflow() = default;
+
+    //  Copying prohibited
+    block_on_overflow(block_on_overflow const&) = delete;
+    block_on_overflow& operator= (block_on_overflow const&) = delete;
 
     /*!
      * This method is called by the queue when overflow is detected.
@@ -129,10 +133,6 @@ public:
             m_thread_contexts.pop_front();
         }
     }
-
-    //  Copying prohibited
-    BOOST_DELETED_FUNCTION(block_on_overflow(block_on_overflow const&))
-    BOOST_DELETED_FUNCTION(block_on_overflow& operator= (block_on_overflow const&))
 #endif // BOOST_LOG_DOXYGEN_PASS
 };
 

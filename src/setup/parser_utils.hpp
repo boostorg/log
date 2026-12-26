@@ -40,27 +40,27 @@ template< typename > struct char_constants;
 template< >
 struct char_constants< char >
 {
-    typedef char char_type;
-    typedef std::basic_string< char_type > string_type;
-    typedef boost::log::basic_string_literal< char_type > literal_type;
+    using char_type = char;
+    using string_type = std::basic_string< char_type >;
+    using literal_type = boost::log::basic_string_literal< char_type >;
 
-    static const char_type char_comment = '#';
-    static const char_type char_comma = ',';
-    static const char_type char_dot = '.';
-    static const char_type char_quote = '"';
-    static const char_type char_percent = '%';
-    static const char_type char_exclamation = '!';
-    static const char_type char_and = '&';
-    static const char_type char_or = '|';
-    static const char_type char_equal = '=';
-    static const char_type char_greater = '>';
-    static const char_type char_less = '<';
-    static const char_type char_underline = '_';
-    static const char_type char_backslash = '\\';
-    static const char_type char_section_bracket_left = '[';
-    static const char_type char_section_bracket_right = ']';
-    static const char_type char_paren_bracket_left = '(';
-    static const char_type char_paren_bracket_right = ')';
+    static constexpr char_type char_comment = '#';
+    static constexpr char_type char_comma = ',';
+    static constexpr char_type char_dot = '.';
+    static constexpr char_type char_quote = '"';
+    static constexpr char_type char_percent = '%';
+    static constexpr char_type char_exclamation = '!';
+    static constexpr char_type char_and = '&';
+    static constexpr char_type char_or = '|';
+    static constexpr char_type char_equal = '=';
+    static constexpr char_type char_greater = '>';
+    static constexpr char_type char_less = '<';
+    static constexpr char_type char_underline = '_';
+    static constexpr char_type char_backslash = '\\';
+    static constexpr char_type char_section_bracket_left = '[';
+    static constexpr char_type char_section_bracket_right = ']';
+    static constexpr char_type char_paren_bracket_left = '(';
+    static constexpr char_type char_paren_bracket_right = ')';
 
     static const char_type* not_keyword() { return "not"; }
     static const char_type* and_keyword() { return "and"; }
@@ -176,27 +176,27 @@ struct char_constants< char >
 template< >
 struct char_constants< wchar_t >
 {
-    typedef wchar_t char_type;
-    typedef std::basic_string< char_type > string_type;
-    typedef boost::log::basic_string_literal< char_type > literal_type;
+    using char_type = wchar_t;
+    using string_type = std::basic_string< char_type >;
+    using literal_type = boost::log::basic_string_literal< char_type >;
 
-    static const char_type char_comment = L'#';
-    static const char_type char_comma = L',';
-    static const char_type char_dot = L'.';
-    static const char_type char_quote = L'"';
-    static const char_type char_percent = L'%';
-    static const char_type char_exclamation = L'!';
-    static const char_type char_and = L'&';
-    static const char_type char_or = L'|';
-    static const char_type char_equal = L'=';
-    static const char_type char_greater = L'>';
-    static const char_type char_less = L'<';
-    static const char_type char_underline = L'_';
-    static const char_type char_backslash = L'\\';
-    static const char_type char_section_bracket_left = L'[';
-    static const char_type char_section_bracket_right = L']';
-    static const char_type char_paren_bracket_left = L'(';
-    static const char_type char_paren_bracket_right = L')';
+    static constexpr char_type char_comment = L'#';
+    static constexpr char_type char_comma = L',';
+    static constexpr char_type char_dot = L'.';
+    static constexpr char_type char_quote = L'"';
+    static constexpr char_type char_percent = L'%';
+    static constexpr char_type char_exclamation = L'!';
+    static constexpr char_type char_and = L'&';
+    static constexpr char_type char_or = L'|';
+    static constexpr char_type char_equal = L'=';
+    static constexpr char_type char_greater = L'>';
+    static constexpr char_type char_less = L'<';
+    static constexpr char_type char_underline = L'_';
+    static constexpr char_type char_backslash = L'\\';
+    static constexpr char_type char_section_bracket_left = L'[';
+    static constexpr char_type char_section_bracket_right = L']';
+    static constexpr char_type char_paren_bracket_left = L'(';
+    static constexpr char_type char_paren_bracket_right = L')';
 
     static const char_type* not_keyword() { return L"not"; }
     static const char_type* and_keyword() { return L"and"; }

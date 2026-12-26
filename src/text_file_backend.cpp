@@ -14,14 +14,18 @@
  */
 
 #include <boost/log/detail/config.hpp>
+#include <cstddef>
+#include <cstdint>
 #include <ctime>
 #include <cctype>
 #include <cwctype>
 #include <ctime>
 #include <cstdio>
 #include <cstdlib>
-#include <cstddef>
 #include <limits>
+#if !defined(BOOST_LOG_NO_THREADS)
+#include <mutex>
+#endif // !defined(BOOST_LOG_NO_THREADS)
 #include <list>
 #include <string>
 #include <locale>
@@ -31,7 +35,6 @@
 #include <algorithm>
 #include <stdexcept>
 #include <boost/core/ref.hpp>
-#include <boost/cstdint.hpp>
 #include <boost/optional/optional.hpp>
 #include <boost/smart_ptr/make_shared_object.hpp>
 #include <boost/enable_shared_from_this.hpp>
@@ -57,10 +60,6 @@
 #include <boost/log/sinks/auto_newline_mode.hpp>
 #include <boost/log/sinks/text_file_backend.hpp>
 
-#if !defined(BOOST_LOG_NO_THREADS)
-#include <mutex>
-#endif // !defined(BOOST_LOG_NO_THREADS)
-
 #include <boost/log/detail/header.hpp>
 
 namespace qi = boost::spirit::qi;
@@ -71,1055 +70,1051 @@ BOOST_LOG_OPEN_NAMESPACE
 
 namespace sinks {
 
-BOOST_LOG_ANONYMOUS_NAMESPACE {
+namespace {
 
-    typedef filesystem::filesystem_error filesystem_error;
+using filesystem_error = filesystem::filesystem_error;
 
-    //! A possible Boost.Filesystem extension - renames or moves the file to the target storage
-    inline void move_file(filesystem::path const& from, filesystem::path const& to)
-    {
+//! A possible Boost.Filesystem extension - renames or moves the file to the target storage
+inline void move_file(filesystem::path const& from, filesystem::path const& to)
+{
 #if defined(BOOST_FILESYSTEM_WINDOWS_API)
-        // On Windows MoveFile already does what we need
-        filesystem::rename(from, to);
+    // On Windows MoveFile already does what we need
+    filesystem::rename(from, to);
 #else
-        // On POSIX rename fails if the target points to a different device
-        system::error_code ec;
-        filesystem::rename(from, to, ec);
-        if (ec)
+    // On POSIX rename fails if the target points to a different device
+    system::error_code ec;
+    filesystem::rename(from, to, ec);
+    if (ec)
+    {
+        if (BOOST_LIKELY(ec.value() == system::errc::cross_device_link))
         {
-            if (BOOST_LIKELY(ec.value() == system::errc::cross_device_link))
-            {
-                // Attempt to manually move the file instead
-                filesystem::copy_file(from, to);
-                filesystem::remove(from);
-            }
-            else
-            {
-                BOOST_THROW_EXCEPTION(filesystem_error("failed to move file to another location", from, to, ec));
-            }
+            // Attempt to manually move the file instead
+            filesystem::copy_file(from, to);
+            filesystem::remove(from);
         }
+        else
+        {
+            BOOST_THROW_EXCEPTION(filesystem_error("failed to move file to another location", from, to, ec));
+        }
+    }
 #endif
+}
+
+using path_string_type = filesystem::path::string_type;
+using path_char_type = path_string_type::value_type;
+
+//! An auxiliary traits that contain various constants and functions regarding string and character operations
+template< typename CharT >
+struct file_char_traits;
+
+template< >
+struct file_char_traits< char >
+{
+    using char_type = char;
+
+    static constexpr char_type percent = '%';
+    static constexpr char_type number_placeholder = 'N';
+    static constexpr char_type day_placeholder = 'd';
+    static constexpr char_type month_placeholder = 'm';
+    static constexpr char_type year_placeholder = 'y';
+    static constexpr char_type full_year_placeholder = 'Y';
+    static constexpr char_type frac_sec_placeholder = 'f';
+    static constexpr char_type seconds_placeholder = 'S';
+    static constexpr char_type minutes_placeholder = 'M';
+    static constexpr char_type hours_placeholder = 'H';
+    static constexpr char_type space = ' ';
+    static constexpr char_type plus = '+';
+    static constexpr char_type minus = '-';
+    static constexpr char_type zero = '0';
+    static constexpr char_type dot = '.';
+    static constexpr char_type newline = '\n';
+
+    static bool is_digit(char c)
+    {
+        using namespace std;
+        return (isdigit(static_cast< unsigned char >(c)) != 0);
+    }
+    static std::string default_file_name_pattern() { return "%5N.log"; }
+};
+
+#if defined(BOOST_NO_CXX17_INLINE_VARIABLES)
+constexpr file_char_traits< char >::char_type file_char_traits< char >::percent;
+constexpr file_char_traits< char >::char_type file_char_traits< char >::number_placeholder;
+constexpr file_char_traits< char >::char_type file_char_traits< char >::day_placeholder;
+constexpr file_char_traits< char >::char_type file_char_traits< char >::month_placeholder;
+constexpr file_char_traits< char >::char_type file_char_traits< char >::year_placeholder;
+constexpr file_char_traits< char >::char_type file_char_traits< char >::full_year_placeholder;
+constexpr file_char_traits< char >::char_type file_char_traits< char >::frac_sec_placeholder;
+constexpr file_char_traits< char >::char_type file_char_traits< char >::seconds_placeholder;
+constexpr file_char_traits< char >::char_type file_char_traits< char >::minutes_placeholder;
+constexpr file_char_traits< char >::char_type file_char_traits< char >::hours_placeholder;
+constexpr file_char_traits< char >::char_type file_char_traits< char >::space;
+constexpr file_char_traits< char >::char_type file_char_traits< char >::plus;
+constexpr file_char_traits< char >::char_type file_char_traits< char >::minus;
+constexpr file_char_traits< char >::char_type file_char_traits< char >::zero;
+constexpr file_char_traits< char >::char_type file_char_traits< char >::dot;
+constexpr file_char_traits< char >::char_type file_char_traits< char >::newline;
+#endif // defined(BOOST_NO_CXX17_INLINE_VARIABLES)
+
+template< >
+struct file_char_traits< wchar_t >
+{
+    using char_type = wchar_t;
+
+    static constexpr char_type percent = L'%';
+    static constexpr char_type number_placeholder = L'N';
+    static constexpr char_type day_placeholder = L'd';
+    static constexpr char_type month_placeholder = L'm';
+    static constexpr char_type year_placeholder = L'y';
+    static constexpr char_type full_year_placeholder = L'Y';
+    static constexpr char_type frac_sec_placeholder = L'f';
+    static constexpr char_type seconds_placeholder = L'S';
+    static constexpr char_type minutes_placeholder = L'M';
+    static constexpr char_type hours_placeholder = L'H';
+    static constexpr char_type space = L' ';
+    static constexpr char_type plus = L'+';
+    static constexpr char_type minus = L'-';
+    static constexpr char_type zero = L'0';
+    static constexpr char_type dot = L'.';
+    static constexpr char_type newline = L'\n';
+
+    static bool is_digit(wchar_t c)
+    {
+        using namespace std;
+        return (iswdigit(c) != 0);
+    }
+    static std::wstring default_file_name_pattern() { return L"%5N.log"; }
+};
+
+#if defined(BOOST_NO_CXX17_INLINE_VARIABLES)
+constexpr file_char_traits< wchar_t >::char_type file_char_traits< wchar_t >::percent;
+constexpr file_char_traits< wchar_t >::char_type file_char_traits< wchar_t >::number_placeholder;
+constexpr file_char_traits< wchar_t >::char_type file_char_traits< wchar_t >::day_placeholder;
+constexpr file_char_traits< wchar_t >::char_type file_char_traits< wchar_t >::month_placeholder;
+constexpr file_char_traits< wchar_t >::char_type file_char_traits< wchar_t >::year_placeholder;
+constexpr file_char_traits< wchar_t >::char_type file_char_traits< wchar_t >::full_year_placeholder;
+constexpr file_char_traits< wchar_t >::char_type file_char_traits< wchar_t >::frac_sec_placeholder;
+constexpr file_char_traits< wchar_t >::char_type file_char_traits< wchar_t >::seconds_placeholder;
+constexpr file_char_traits< wchar_t >::char_type file_char_traits< wchar_t >::minutes_placeholder;
+constexpr file_char_traits< wchar_t >::char_type file_char_traits< wchar_t >::hours_placeholder;
+constexpr file_char_traits< wchar_t >::char_type file_char_traits< wchar_t >::space;
+constexpr file_char_traits< wchar_t >::char_type file_char_traits< wchar_t >::plus;
+constexpr file_char_traits< wchar_t >::char_type file_char_traits< wchar_t >::minus;
+constexpr file_char_traits< wchar_t >::char_type file_char_traits< wchar_t >::zero;
+constexpr file_char_traits< wchar_t >::char_type file_char_traits< wchar_t >::dot;
+constexpr file_char_traits< wchar_t >::char_type file_char_traits< wchar_t >::newline;
+#endif // defined(BOOST_NO_CXX17_INLINE_VARIABLES)
+
+//! Date and time formatter
+class date_and_time_formatter
+{
+public:
+    using result_type = path_string_type;
+
+private:
+    using time_facet_type = date_time::time_facet< posix_time::ptime, path_char_type >;
+
+private:
+    mutable time_facet_type m_Facet;
+    mutable std::basic_ostringstream< path_char_type > m_Stream;
+
+public:
+    //! Constructor
+    date_and_time_formatter() : m_Facet(1u)
+    {
+    }
+    //! Copy constructor
+    date_and_time_formatter(date_and_time_formatter const& that) : m_Facet(1u)
+    {
     }
 
-    typedef filesystem::path::string_type path_string_type;
-    typedef path_string_type::value_type path_char_type;
+    date_and_time_formatter& operator= (date_and_time_formatter const&) = delete;
 
-    //! An auxiliary traits that contain various constants and functions regarding string and character operations
-    template< typename CharT >
-    struct file_char_traits;
-
-    template< >
-    struct file_char_traits< char >
+    //! The method formats the current date and time according to the format string str and writes the result into it
+    path_string_type operator()(path_string_type const& pattern, unsigned int counter) const
     {
-        typedef char char_type;
-
-        static const char_type percent = '%';
-        static const char_type number_placeholder = 'N';
-        static const char_type day_placeholder = 'd';
-        static const char_type month_placeholder = 'm';
-        static const char_type year_placeholder = 'y';
-        static const char_type full_year_placeholder = 'Y';
-        static const char_type frac_sec_placeholder = 'f';
-        static const char_type seconds_placeholder = 'S';
-        static const char_type minutes_placeholder = 'M';
-        static const char_type hours_placeholder = 'H';
-        static const char_type space = ' ';
-        static const char_type plus = '+';
-        static const char_type minus = '-';
-        static const char_type zero = '0';
-        static const char_type dot = '.';
-        static const char_type newline = '\n';
-
-        static bool is_digit(char c)
+        m_Facet.format(pattern.c_str());
+        m_Stream.str(path_string_type());
+        // Note: the regular operator<< fails because std::use_facet fails to find the facet in the locale because
+        // the facet type in Boost.DateTime has hidden visibility. See this ticket:
+        // https://svn.boost.org/trac/boost/ticket/11707
+        std::ostreambuf_iterator< path_char_type > sbuf_it(m_Stream);
+        m_Facet.put(sbuf_it, m_Stream, m_Stream.fill(), boost::log::attributes::local_time_traits::get_clock());
+        if (m_Stream.good())
         {
-            using namespace std;
-            return (isdigit(static_cast< unsigned char >(c)) != 0);
+            return m_Stream.str();
         }
-        static std::string default_file_name_pattern() { return "%5N.log"; }
-    };
+        else
+        {
+            m_Stream.clear();
+            return pattern;
+        }
+    }
+};
 
-#ifndef BOOST_LOG_BROKEN_STATIC_CONSTANTS_LINKAGE
-    const file_char_traits< char >::char_type file_char_traits< char >::percent;
-    const file_char_traits< char >::char_type file_char_traits< char >::number_placeholder;
-    const file_char_traits< char >::char_type file_char_traits< char >::day_placeholder;
-    const file_char_traits< char >::char_type file_char_traits< char >::month_placeholder;
-    const file_char_traits< char >::char_type file_char_traits< char >::year_placeholder;
-    const file_char_traits< char >::char_type file_char_traits< char >::full_year_placeholder;
-    const file_char_traits< char >::char_type file_char_traits< char >::frac_sec_placeholder;
-    const file_char_traits< char >::char_type file_char_traits< char >::seconds_placeholder;
-    const file_char_traits< char >::char_type file_char_traits< char >::minutes_placeholder;
-    const file_char_traits< char >::char_type file_char_traits< char >::hours_placeholder;
-    const file_char_traits< char >::char_type file_char_traits< char >::space;
-    const file_char_traits< char >::char_type file_char_traits< char >::plus;
-    const file_char_traits< char >::char_type file_char_traits< char >::minus;
-    const file_char_traits< char >::char_type file_char_traits< char >::zero;
-    const file_char_traits< char >::char_type file_char_traits< char >::dot;
-    const file_char_traits< char >::char_type file_char_traits< char >::newline;
-#endif // BOOST_LOG_BROKEN_STATIC_CONSTANTS_LINKAGE
+//! The functor formats the file counter into the file name
+class file_counter_formatter
+{
+public:
+    using result_type = path_string_type;
 
-    template< >
-    struct file_char_traits< wchar_t >
+private:
+    //! The position in the pattern where the file counter placeholder is
+    path_string_type::size_type m_FileCounterPosition;
+    //! File counter width
+    unsigned int m_Width;
+
+public:
+    //! Initializing constructor
+    file_counter_formatter(path_string_type::size_type pos, unsigned int width) :
+        m_FileCounterPosition(pos),
+        m_Width(width)
     {
-        typedef wchar_t char_type;
-
-        static const char_type percent = L'%';
-        static const char_type number_placeholder = L'N';
-        static const char_type day_placeholder = L'd';
-        static const char_type month_placeholder = L'm';
-        static const char_type year_placeholder = L'y';
-        static const char_type full_year_placeholder = L'Y';
-        static const char_type frac_sec_placeholder = L'f';
-        static const char_type seconds_placeholder = L'S';
-        static const char_type minutes_placeholder = L'M';
-        static const char_type hours_placeholder = L'H';
-        static const char_type space = L' ';
-        static const char_type plus = L'+';
-        static const char_type minus = L'-';
-        static const char_type zero = L'0';
-        static const char_type dot = L'.';
-        static const char_type newline = L'\n';
-
-        static bool is_digit(wchar_t c)
-        {
-            using namespace std;
-            return (iswdigit(c) != 0);
-        }
-        static std::wstring default_file_name_pattern() { return L"%5N.log"; }
-    };
-
-#ifndef BOOST_LOG_BROKEN_STATIC_CONSTANTS_LINKAGE
-    const file_char_traits< wchar_t >::char_type file_char_traits< wchar_t >::percent;
-    const file_char_traits< wchar_t >::char_type file_char_traits< wchar_t >::number_placeholder;
-    const file_char_traits< wchar_t >::char_type file_char_traits< wchar_t >::day_placeholder;
-    const file_char_traits< wchar_t >::char_type file_char_traits< wchar_t >::month_placeholder;
-    const file_char_traits< wchar_t >::char_type file_char_traits< wchar_t >::year_placeholder;
-    const file_char_traits< wchar_t >::char_type file_char_traits< wchar_t >::full_year_placeholder;
-    const file_char_traits< wchar_t >::char_type file_char_traits< wchar_t >::frac_sec_placeholder;
-    const file_char_traits< wchar_t >::char_type file_char_traits< wchar_t >::seconds_placeholder;
-    const file_char_traits< wchar_t >::char_type file_char_traits< wchar_t >::minutes_placeholder;
-    const file_char_traits< wchar_t >::char_type file_char_traits< wchar_t >::hours_placeholder;
-    const file_char_traits< wchar_t >::char_type file_char_traits< wchar_t >::space;
-    const file_char_traits< wchar_t >::char_type file_char_traits< wchar_t >::plus;
-    const file_char_traits< wchar_t >::char_type file_char_traits< wchar_t >::minus;
-    const file_char_traits< wchar_t >::char_type file_char_traits< wchar_t >::zero;
-    const file_char_traits< wchar_t >::char_type file_char_traits< wchar_t >::dot;
-    const file_char_traits< wchar_t >::char_type file_char_traits< wchar_t >::newline;
-#endif // BOOST_LOG_BROKEN_STATIC_CONSTANTS_LINKAGE
-
-    //! Date and time formatter
-    class date_and_time_formatter
+    }
+    //! Copy constructor
+    file_counter_formatter(file_counter_formatter const& that) :
+        m_FileCounterPosition(that.m_FileCounterPosition),
+        m_Width(that.m_Width)
     {
-    public:
-        typedef path_string_type result_type;
+    }
 
-    private:
-        typedef date_time::time_facet< posix_time::ptime, path_char_type > time_facet_type;
+    file_counter_formatter& operator= (file_counter_formatter const&) = delete;
 
-    private:
-        mutable time_facet_type m_Facet;
-        mutable std::basic_ostringstream< path_char_type > m_Stream;
-
-    public:
-        //! Constructor
-        date_and_time_formatter() : m_Facet(1u)
-        {
-        }
-        //! Copy constructor
-        date_and_time_formatter(date_and_time_formatter const& that) : m_Facet(1u)
-        {
-        }
-        //! The method formats the current date and time according to the format string str and writes the result into it
-        path_string_type operator()(path_string_type const& pattern, unsigned int counter) const
-        {
-            m_Facet.format(pattern.c_str());
-            m_Stream.str(path_string_type());
-            // Note: the regular operator<< fails because std::use_facet fails to find the facet in the locale because
-            // the facet type in Boost.DateTime has hidden visibility. See this ticket:
-            // https://svn.boost.org/trac/boost/ticket/11707
-            std::ostreambuf_iterator< path_char_type > sbuf_it(m_Stream);
-            m_Facet.put(sbuf_it, m_Stream, m_Stream.fill(), boost::log::attributes::local_time_traits::get_clock());
-            if (m_Stream.good())
-            {
-                return m_Stream.str();
-            }
-            else
-            {
-                m_Stream.clear();
-                return pattern;
-            }
-        }
-
-        BOOST_DELETED_FUNCTION(date_and_time_formatter& operator= (date_and_time_formatter const&))
-    };
-
-    //! The functor formats the file counter into the file name
-    class file_counter_formatter
+    //! The function formats the file counter into the file name
+    path_string_type operator()(path_string_type const& pattern, unsigned int counter) const
     {
-    public:
-        typedef path_string_type result_type;
+        using traits_t = file_char_traits< path_char_type >;
 
-    private:
-        //! The position in the pattern where the file counter placeholder is
-        path_string_type::size_type m_FileCounterPosition;
-        //! File counter width
-        unsigned int m_Width;
-
-    public:
-        //! Initializing constructor
-        file_counter_formatter(path_string_type::size_type pos, unsigned int width) :
-            m_FileCounterPosition(pos),
-            m_Width(width)
+        // Perform formatting that does not depend on the locale. This is important to be able to parse the counter match_pattern.
+        path_char_type buf[(std::numeric_limits< unsigned int >::digits10 + 1u) < 64u ? 64u : (std::numeric_limits< unsigned int >::digits10 + 1u)];
+        path_char_type* e = buf + sizeof(buf) / sizeof(*buf);
+        path_char_type* p = e;
+        do
         {
+            --p;
+            *p = traits_t::zero + (counter % 10u);
+            counter /= 10u;
         }
-        //! Copy constructor
-        file_counter_formatter(file_counter_formatter const& that) :
-            m_FileCounterPosition(that.m_FileCounterPosition),
-            m_Width(that.m_Width)
+        while (counter > 0u);
+
+        while (static_cast< std::size_t >(e - p) < m_Width && p > buf)
         {
+            --p;
+            *p = traits_t::zero;
         }
 
-        //! The function formats the file counter into the file name
-        path_string_type operator()(path_string_type const& pattern, unsigned int counter) const
-        {
-            typedef file_char_traits< path_char_type > traits_t;
+        path_string_type file_name = pattern;
 
-            // Perform formatting that does not depend on the locale. This is important to be able to parse the counter match_pattern.
-            path_char_type buf[(std::numeric_limits< unsigned int >::digits10 + 1u) < 64u ? 64u : (std::numeric_limits< unsigned int >::digits10 + 1u)];
-            path_char_type* e = buf + sizeof(buf) / sizeof(*buf);
-            path_char_type* p = e;
-            do
-            {
-                --p;
-                *p = traits_t::zero + (counter % 10u);
-                counter /= 10u;
-            }
-            while (counter > 0u);
+        typename path_string_type::size_type const size = static_cast< typename path_string_type::size_type >(e - p);
+        file_name.insert(m_FileCounterPosition, p, size);
 
-            while (static_cast< std::size_t >(e - p) < m_Width && p > buf)
-            {
-                --p;
-                *p = traits_t::zero;
-            }
+        if (size < m_Width)
+            file_name.insert(m_FileCounterPosition, static_cast< typename path_string_type::size_type >(m_Width - size), traits_t::zero);
 
-            path_string_type file_name = pattern;
+        return file_name;
+    }
+};
 
-            typename path_string_type::size_type const size = static_cast< typename path_string_type::size_type >(e - p);
-            file_name.insert(m_FileCounterPosition, p, size);
+//! The function returns the pattern as the file name
+class empty_formatter
+{
+public:
+    using result_type = path_string_type;
 
-            if (size < m_Width)
-                file_name.insert(m_FileCounterPosition, static_cast< typename path_string_type::size_type >(m_Width - size), traits_t::zero);
+private:
+    path_string_type m_Pattern;
 
-            return file_name;
-        }
+public:
+    //! Initializing constructor
+    explicit empty_formatter(path_string_type const& pattern) : m_Pattern(pattern)
+    {
+    }
+    //! Copy constructor
+    empty_formatter(empty_formatter const& that) : m_Pattern(that.m_Pattern)
+    {
+    }
 
-        BOOST_DELETED_FUNCTION(file_counter_formatter& operator= (file_counter_formatter const&))
-    };
+    empty_formatter& operator= (empty_formatter const&) = delete;
 
     //! The function returns the pattern as the file name
-    class empty_formatter
+    path_string_type const& operator() (unsigned int) const
     {
-    public:
-        typedef path_string_type result_type;
+        return m_Pattern;
+    }
+};
 
-    private:
-        path_string_type m_Pattern;
+//! The function parses the format placeholder for file counter
+bool parse_counter_placeholder(path_string_type::const_iterator& it, path_string_type::const_iterator end, unsigned int& width)
+{
+    using width_extract = qi::extract_uint< unsigned int, 10, 1, -1 >;
+    using traits_t = file_char_traits< path_char_type >;
+    if (it == end)
+        return false;
 
-    public:
-        //! Initializing constructor
-        explicit empty_formatter(path_string_type const& pattern) : m_Pattern(pattern)
-        {
-        }
-        //! Copy constructor
-        empty_formatter(empty_formatter const& that) : m_Pattern(that.m_Pattern)
-        {
-        }
-
-        //! The function returns the pattern as the file name
-        path_string_type const& operator() (unsigned int) const
-        {
-            return m_Pattern;
-        }
-
-        BOOST_DELETED_FUNCTION(empty_formatter& operator= (empty_formatter const&))
-    };
-
-    //! The function parses the format placeholder for file counter
-    bool parse_counter_placeholder(path_string_type::const_iterator& it, path_string_type::const_iterator end, unsigned int& width)
+    path_char_type c = *it;
+    if (c == traits_t::zero || c == traits_t::space || c == traits_t::plus || c == traits_t::minus)
     {
-        typedef qi::extract_uint< unsigned int, 10, 1, -1 > width_extract;
-        typedef file_char_traits< path_char_type > traits_t;
+        // Skip filler and alignment specification
+        ++it;
         if (it == end)
             return false;
-
-        path_char_type c = *it;
-        if (c == traits_t::zero || c == traits_t::space || c == traits_t::plus || c == traits_t::minus)
-        {
-            // Skip filler and alignment specification
-            ++it;
-            if (it == end)
-                return false;
-            c = *it;
-        }
-
-        if (traits_t::is_digit(c))
-        {
-            // Parse width
-            if (!width_extract::call(it, end, width))
-                return false;
-            if (it == end)
-                return false;
-            c = *it;
-        }
-
-        if (c == traits_t::dot)
-        {
-            // Skip precision
-            ++it;
-            while (it != end && traits_t::is_digit(*it))
-                ++it;
-            if (it == end)
-                return false;
-            c = *it;
-        }
-
-        if (c == traits_t::number_placeholder)
-        {
-            ++it;
-            return true;
-        }
-
-        return false;
+        c = *it;
     }
 
-    //! The function matches the file name and the pattern
-    bool match_pattern(path_string_type const& file_name, path_string_type const& pattern, unsigned int& file_counter, bool& file_counter_parsed)
+    if (traits_t::is_digit(c))
     {
-        typedef qi::extract_uint< unsigned int, 10, 1, -1 > file_counter_extract;
-        typedef file_char_traits< path_char_type > traits_t;
+        // Parse width
+        if (!width_extract::call(it, end, width))
+            return false;
+        if (it == end)
+            return false;
+        c = *it;
+    }
 
-        struct local
+    if (c == traits_t::dot)
+    {
+        // Skip precision
+        ++it;
+        while (it != end && traits_t::is_digit(*it))
+            ++it;
+        if (it == end)
+            return false;
+        c = *it;
+    }
+
+    if (c == traits_t::number_placeholder)
+    {
+        ++it;
+        return true;
+    }
+
+    return false;
+}
+
+//! The function matches the file name and the pattern
+bool match_pattern(path_string_type const& file_name, path_string_type const& pattern, unsigned int& file_counter, bool& file_counter_parsed)
+{
+    using file_counter_extract = qi::extract_uint< unsigned int, 10, 1, -1 >;
+    using traits_t = file_char_traits< path_char_type >;
+
+    struct local
+    {
+        // Verifies that the string contains exactly n digits
+        static bool scan_digits(path_string_type::const_iterator& it, path_string_type::const_iterator end, std::ptrdiff_t n)
         {
-            // Verifies that the string contains exactly n digits
-            static bool scan_digits(path_string_type::const_iterator& it, path_string_type::const_iterator end, std::ptrdiff_t n)
+            for (; n > 0; --n)
             {
-                for (; n > 0; --n)
-                {
-                    if (it == end)
-                        return false;
-                    path_char_type c = *it++;
-                    if (!traits_t::is_digit(c))
-                        return false;
-                }
-                return true;
+                if (it == end)
+                    return false;
+                path_char_type c = *it++;
+                if (!traits_t::is_digit(c))
+                    return false;
             }
-        };
+            return true;
+        }
+    };
 
-        path_string_type::const_iterator
-            f_it = file_name.begin(),
-            f_end = file_name.end(),
-            p_it = pattern.begin(),
-            p_end = pattern.end();
-        bool placeholder_expected = false;
-        while (f_it != f_end && p_it != p_end)
+    path_string_type::const_iterator
+        f_it = file_name.begin(),
+        f_end = file_name.end(),
+        p_it = pattern.begin(),
+        p_end = pattern.end();
+    bool placeholder_expected = false;
+    while (f_it != f_end && p_it != p_end)
+    {
+        path_char_type p_c = *p_it, f_c = *f_it;
+        if (!placeholder_expected)
         {
-            path_char_type p_c = *p_it, f_c = *f_it;
-            if (!placeholder_expected)
+            if (p_c == traits_t::percent)
             {
-                if (p_c == traits_t::percent)
-                {
-                    placeholder_expected = true;
-                    ++p_it;
-                }
-                else if (p_c == f_c)
+                placeholder_expected = true;
+                ++p_it;
+            }
+            else if (p_c == f_c)
+            {
+                ++p_it;
+                ++f_it;
+            }
+            else
+                return false;
+        }
+        else
+        {
+            switch (p_c)
+            {
+            case traits_t::percent: // An escaped '%'
+                if (p_c == f_c)
                 {
                     ++p_it;
                     ++f_it;
+                    break;
                 }
                 else
                     return false;
-            }
-            else
-            {
-                switch (p_c)
+
+            case traits_t::seconds_placeholder: // Date/time components with 2-digits width
+            case traits_t::minutes_placeholder:
+            case traits_t::hours_placeholder:
+            case traits_t::day_placeholder:
+            case traits_t::month_placeholder:
+            case traits_t::year_placeholder:
+                if (!local::scan_digits(f_it, f_end, 2))
+                    return false;
+                ++p_it;
+                break;
+
+            case traits_t::full_year_placeholder: // Date/time components with 4-digits width
+                if (!local::scan_digits(f_it, f_end, 4))
+                    return false;
+                ++p_it;
+                break;
+
+            case traits_t::frac_sec_placeholder: // Fraction seconds width is configuration-dependent
+                using posix_resolution_traits = posix_time::time_res_traits;
+                if (!local::scan_digits(f_it, f_end, posix_resolution_traits::num_fractional_digits()))
                 {
-                case traits_t::percent: // An escaped '%'
-                    if (p_c == f_c)
-                    {
-                        ++p_it;
-                        ++f_it;
-                        break;
-                    }
-                    else
-                        return false;
-
-                case traits_t::seconds_placeholder: // Date/time components with 2-digits width
-                case traits_t::minutes_placeholder:
-                case traits_t::hours_placeholder:
-                case traits_t::day_placeholder:
-                case traits_t::month_placeholder:
-                case traits_t::year_placeholder:
-                    if (!local::scan_digits(f_it, f_end, 2))
-                        return false;
-                    ++p_it;
-                    break;
-
-                case traits_t::full_year_placeholder: // Date/time components with 4-digits width
-                    if (!local::scan_digits(f_it, f_end, 4))
-                        return false;
-                    ++p_it;
-                    break;
-
-                case traits_t::frac_sec_placeholder: // Fraction seconds width is configuration-dependent
-                    typedef posix_time::time_res_traits posix_resolution_traits;
-                    if (!local::scan_digits(f_it, f_end, posix_resolution_traits::num_fractional_digits()))
-                    {
-                        return false;
-                    }
-                    ++p_it;
-                    break;
-
-                default: // This should be the file counter placeholder or some unsupported placeholder
-                    {
-                        path_string_type::const_iterator p = p_it;
-                        unsigned int width = 0;
-                        if (!parse_counter_placeholder(p, p_end, width))
-                        {
-                            BOOST_THROW_EXCEPTION(std::invalid_argument("Unsupported placeholder used in pattern for file scanning"));
-                        }
-
-                        // Find where the file number ends
-                        path_string_type::const_iterator f = f_it;
-                        if (!local::scan_digits(f, f_end, width))
-                            return false;
-                        while (f != f_end && traits_t::is_digit(*f))
-                            ++f;
-
-                        if (!file_counter_extract::call(f_it, f, file_counter))
-                            return false;
-
-                        file_counter_parsed = true;
-                        p_it = p;
-                    }
-                    break;
+                    return false;
                 }
+                ++p_it;
+                break;
 
-                placeholder_expected = false;
-            }
-        }
+            default: // This should be the file counter placeholder or some unsupported placeholder
+                {
+                    path_string_type::const_iterator p = p_it;
+                    unsigned int width = 0;
+                    if (!parse_counter_placeholder(p, p_end, width))
+                    {
+                        BOOST_THROW_EXCEPTION(std::invalid_argument("Unsupported placeholder used in pattern for file scanning"));
+                    }
 
-        if (p_it == p_end)
-        {
-            if (f_it != f_end)
-            {
-                // The actual file name may end with an additional counter
-                // that is added by the collector in case if file name clash
-                return local::scan_digits(f_it, f_end, std::distance(f_it, f_end));
+                    // Find where the file number ends
+                    path_string_type::const_iterator f = f_it;
+                    if (!local::scan_digits(f, f_end, width))
+                        return false;
+                    while (f != f_end && traits_t::is_digit(*f))
+                        ++f;
+
+                    if (!file_counter_extract::call(f_it, f, file_counter))
+                        return false;
+
+                    file_counter_parsed = true;
+                    p_it = p;
+                }
+                break;
             }
-            else
-                return true;
+
+            placeholder_expected = false;
         }
-        else
-            return false;
     }
 
-    //! The function parses file name pattern and splits it into path and filename and creates a function object that will generate the actual filename from the pattern
-    void parse_file_name_pattern
-    (
-        filesystem::path const& pattern,
-        filesystem::path& storage_dir,
-        filesystem::path& file_name_pattern,
-        boost::log::aux::light_function< path_string_type (unsigned int) >& file_name_generator,
-        bool& has_file_counter
-    )
+    if (p_it == p_end)
     {
-        // Note: avoid calling Boost.Filesystem functions that involve path::codecvt()
-        // https://svn.boost.org/trac/boost/ticket/9119
-
-        typedef file_char_traits< path_char_type > traits_t;
-
-        file_name_pattern = pattern.filename();
-        path_string_type name_pattern = file_name_pattern.native();
-        storage_dir = filesystem::absolute(pattern.parent_path());
-
-        // Let's try to find the file counter placeholder
-        unsigned int placeholder_count = 0;
-        unsigned int width = 0;
-        bool counter_found = false;
-        path_string_type::size_type counter_pos = 0;
-        path_string_type::const_iterator end = name_pattern.end();
-        path_string_type::const_iterator it = name_pattern.begin();
-
-        do
+        if (f_it != f_end)
         {
-            it = std::find(it, end, traits_t::percent);
-            if (it == end)
-                break;
-            path_string_type::const_iterator placeholder_begin = it++;
-            if (it == end)
-                break;
-            if (*it == traits_t::percent)
-            {
-                // An escaped percent detected
-                ++it;
-                continue;
-            }
+            // The actual file name may end with an additional counter
+            // that is added by the collector in case if file name clash
+            return local::scan_digits(f_it, f_end, std::distance(f_it, f_end));
+        }
+        else
+            return true;
+    }
+    else
+        return false;
+}
 
-            ++placeholder_count;
+//! The function parses file name pattern and splits it into path and filename and creates a function object that will generate the actual filename from the pattern
+void parse_file_name_pattern
+(
+    filesystem::path const& pattern,
+    filesystem::path& storage_dir,
+    filesystem::path& file_name_pattern,
+    boost::log::aux::light_function< path_string_type (unsigned int) >& file_name_generator,
+    bool& has_file_counter
+)
+{
+    // Note: avoid calling Boost.Filesystem functions that involve path::codecvt()
+    // https://svn.boost.org/trac/boost/ticket/9119
 
-            if (!counter_found)
+    using traits_t = file_char_traits< path_char_type >;
+
+    file_name_pattern = pattern.filename();
+    path_string_type name_pattern = file_name_pattern.native();
+    storage_dir = filesystem::absolute(pattern.parent_path());
+
+    // Let's try to find the file counter placeholder
+    unsigned int placeholder_count = 0;
+    unsigned int width = 0;
+    bool counter_found = false;
+    path_string_type::size_type counter_pos = 0;
+    path_string_type::const_iterator end = name_pattern.end();
+    path_string_type::const_iterator it = name_pattern.begin();
+
+    do
+    {
+        it = std::find(it, end, traits_t::percent);
+        if (it == end)
+            break;
+        path_string_type::const_iterator placeholder_begin = it++;
+        if (it == end)
+            break;
+        if (*it == traits_t::percent)
+        {
+            // An escaped percent detected
+            ++it;
+            continue;
+        }
+
+        ++placeholder_count;
+
+        if (!counter_found)
+        {
+            path_string_type::const_iterator it2 = it;
+            if (parse_counter_placeholder(it2, end, width))
             {
-                path_string_type::const_iterator it2 = it;
-                if (parse_counter_placeholder(it2, end, width))
-                {
-                    // We've found the file counter placeholder in the pattern
-                    counter_found = true;
-                    counter_pos = placeholder_begin - name_pattern.begin();
-                    name_pattern.erase(counter_pos, it2 - placeholder_begin);
-                    --placeholder_count;
-                    it = name_pattern.begin() + counter_pos;
-                    end = name_pattern.end();
-                }
+                // We've found the file counter placeholder in the pattern
+                counter_found = true;
+                counter_pos = placeholder_begin - name_pattern.begin();
+                name_pattern.erase(counter_pos, it2 - placeholder_begin);
+                --placeholder_count;
+                it = name_pattern.begin() + counter_pos;
+                end = name_pattern.end();
             }
         }
-        while (it != end);
+    }
+    while (it != end);
 
-        // Construct the formatter functor
-        if (placeholder_count > 0)
+    // Construct the formatter functor
+    if (placeholder_count > 0)
+    {
+        if (counter_found)
         {
-            if (counter_found)
-            {
-                // Both counter and date/time placeholder in the pattern
+            // Both counter and date/time placeholder in the pattern
 #if !defined(BOOST_NO_CXX14_INITIALIZED_LAMBDA_CAPTURES)
-                file_name_generator = [date_and_time_fmt = date_and_time_formatter(), file_counter_fmt = file_counter_formatter(counter_pos, width), name_pattern](unsigned int counter)
-                    { return date_and_time_fmt(file_counter_fmt(name_pattern, counter), counter); };
+            file_name_generator = [date_and_time_fmt = date_and_time_formatter(), file_counter_fmt = file_counter_formatter(counter_pos, width), name_pattern](unsigned int counter)
+                { return date_and_time_fmt(file_counter_fmt(name_pattern, counter), counter); };
 #else
-                date_and_time_formatter date_and_time_fmt;
-                file_counter_formatter file_counter_fmt(counter_pos, width);
-                file_name_generator = [date_and_time_fmt, file_counter_fmt, name_pattern](unsigned int counter)
-                    { return date_and_time_fmt(file_counter_fmt(name_pattern, counter), counter); };
-#endif
-            }
-            else
-            {
-                // Only date/time placeholders in the pattern
-#if !defined(BOOST_NO_CXX14_INITIALIZED_LAMBDA_CAPTURES)
-                file_name_generator = [date_and_time_fmt = date_and_time_formatter(), name_pattern](unsigned int counter)
-                    { return date_and_time_fmt(name_pattern, counter); };
-#else
-                date_and_time_formatter date_and_time_fmt;
-                file_name_generator = [date_and_time_fmt, name_pattern](unsigned int counter)
-                    { return date_and_time_fmt(name_pattern, counter); };
-#endif
-            }
-        }
-        else if (counter_found)
-        {
-            // Only counter placeholder in the pattern
-#if !defined(BOOST_NO_CXX14_INITIALIZED_LAMBDA_CAPTURES)
-            file_name_generator = [file_counter_fmt = file_counter_formatter(counter_pos, width), name_pattern](unsigned int counter)
-                { return file_counter_fmt(name_pattern, counter); };
-#else
+            date_and_time_formatter date_and_time_fmt;
             file_counter_formatter file_counter_fmt(counter_pos, width);
-            file_name_generator = [file_counter_fmt, name_pattern](unsigned int counter)
-                { return file_counter_fmt(name_pattern, counter); };
+            file_name_generator = [date_and_time_fmt, file_counter_fmt, name_pattern](unsigned int counter)
+                { return date_and_time_fmt(file_counter_fmt(name_pattern, counter), counter); };
 #endif
         }
         else
         {
-            // No placeholders detected
-            file_name_generator = empty_formatter(name_pattern);
+            // Only date/time placeholders in the pattern
+#if !defined(BOOST_NO_CXX14_INITIALIZED_LAMBDA_CAPTURES)
+            file_name_generator = [date_and_time_fmt = date_and_time_formatter(), name_pattern](unsigned int counter)
+                { return date_and_time_fmt(name_pattern, counter); };
+#else
+            date_and_time_formatter date_and_time_fmt;
+            file_name_generator = [date_and_time_fmt, name_pattern](unsigned int counter)
+                { return date_and_time_fmt(name_pattern, counter); };
+#endif
         }
-
-        has_file_counter = counter_found;
+    }
+    else if (counter_found)
+    {
+        // Only counter placeholder in the pattern
+#if !defined(BOOST_NO_CXX14_INITIALIZED_LAMBDA_CAPTURES)
+        file_name_generator = [file_counter_fmt = file_counter_formatter(counter_pos, width), name_pattern](unsigned int counter)
+            { return file_counter_fmt(name_pattern, counter); };
+#else
+        file_counter_formatter file_counter_fmt(counter_pos, width);
+        file_name_generator = [file_counter_fmt, name_pattern](unsigned int counter)
+            { return file_counter_fmt(name_pattern, counter); };
+#endif
+    }
+    else
+    {
+        // No placeholders detected
+        file_name_generator = empty_formatter(name_pattern);
     }
 
+    has_file_counter = counter_found;
+}
 
-    class file_collector_repository;
 
-    //! Type of the hook used for sequencing file collectors
-    typedef intrusive::list_base_hook<
-        intrusive::link_mode< intrusive::safe_link >
-    > file_collector_hook;
+class file_collector_repository;
 
-    //! Log file collector implementation
-    class file_collector :
-        public file::collector,
-        public file_collector_hook,
-        public enable_shared_from_this< file_collector >
+//! Type of the hook used for sequencing file collectors
+using file_collector_hook = intrusive::list_base_hook<
+    intrusive::link_mode< intrusive::safe_link >
+>;
+
+//! Log file collector implementation
+class file_collector :
+    public file::collector,
+    public file_collector_hook,
+    public enable_shared_from_this< file_collector >
+{
+private:
+    //! Information about a single stored file
+    struct file_info
     {
-    private:
-        //! Information about a single stored file
-        struct file_info
+        //! Ordering predicate by timestamp
+        struct order_by_timestamp
         {
-            //! Ordering predicate by timestamp
-            struct order_by_timestamp
+            using result_type = bool;
+
+            result_type operator()(file_info const& left, file_info const& right) const noexcept
             {
-                typedef bool result_type;
-
-                result_type operator()(file_info const& left, file_info const& right) const BOOST_NOEXCEPT
-                {
-                    return left.m_TimeStamp < right.m_TimeStamp;
-                }
-            };
-
-            //! Predicate for testing if a file_info refers to a file equivalent to another path
-            class equivalent_file
-            {
-            public:
-                typedef bool result_type;
-
-            private:
-                filesystem::path const& m_Path;
-
-            public:
-                explicit equivalent_file(filesystem::path const& path) BOOST_NOEXCEPT :
-                    m_Path(path)
-                {
-                }
-
-                result_type operator()(file_info const& info) const
-                {
-                    return filesystem::equivalent(info.m_Path, m_Path);
-                }
-            };
-
-            uintmax_t m_Size;
-            std::time_t m_TimeStamp;
-            filesystem::path m_Path;
+                return left.m_TimeStamp < right.m_TimeStamp;
+            }
         };
-        //! A list of the stored files
-        typedef std::list< file_info > file_list;
-        //! The string type compatible with the universal path type
-        typedef filesystem::path::string_type path_string_type;
 
-    private:
-        //! A reference to the repository this collector belongs to
-        shared_ptr< file_collector_repository > m_pRepository;
+        //! Predicate for testing if a file_info refers to a file equivalent to another path
+        class equivalent_file
+        {
+        public:
+            using result_type = bool;
+
+        private:
+            filesystem::path const& m_Path;
+
+        public:
+            explicit equivalent_file(filesystem::path const& path) noexcept :
+                m_Path(path)
+            {
+            }
+
+            result_type operator()(file_info const& info) const
+            {
+                return filesystem::equivalent(info.m_Path, m_Path);
+            }
+        };
+
+        std::uintmax_t m_Size;
+        std::time_t m_TimeStamp;
+        filesystem::path m_Path;
+    };
+    //! A list of the stored files
+    using file_list = std::list< file_info >;
+    //! The string type compatible with the universal path type
+    using path_string_type = filesystem::path::string_type;
+
+private:
+    //! A reference to the repository this collector belongs to
+    shared_ptr< file_collector_repository > m_pRepository;
 
 #if !defined(BOOST_LOG_NO_THREADS)
-        //! Synchronization mutex
-        std::mutex m_Mutex;
+    //! Synchronization mutex
+    std::mutex m_Mutex;
 #endif // !defined(BOOST_LOG_NO_THREADS)
 
-        //! Total file size upper limit
-        uintmax_t m_MaxSize;
-        //! Free space lower limit
-        uintmax_t m_MinFreeSpace;
-        //! File count upper limit
-        uintmax_t m_MaxFiles;
+    //! Total file size upper limit
+    std::uintmax_t m_MaxSize;
+    //! Free space lower limit
+    std::uintmax_t m_MinFreeSpace;
+    //! File count upper limit
+    std::uintmax_t m_MaxFiles;
 
-        //! The current path at the point when the collector is created
-        /*
-         * The special member is required to calculate absolute paths with no
-         * dependency on the current path for the application, which may change
-         */
-        const filesystem::path m_BasePath;
-        //! Target directory to store files to
-        filesystem::path m_StorageDir;
+    //! The current path at the point when the collector is created
+    /*
+     * The special member is required to calculate absolute paths with no
+     * dependency on the current path for the application, which may change
+     */
+    const filesystem::path m_BasePath;
+    //! Target directory to store files to
+    filesystem::path m_StorageDir;
 
-        //! The list of stored files
-        file_list m_Files;
-        //! Total size of the stored files
-        uintmax_t m_TotalSize;
+    //! The list of stored files
+    file_list m_Files;
+    //! Total size of the stored files
+    std::uintmax_t m_TotalSize;
 
-    public:
-        //! Constructor
-        file_collector(
-            shared_ptr< file_collector_repository > const& repo,
-            filesystem::path const& target_dir,
-            uintmax_t max_size,
-            uintmax_t min_free_space,
-            uintmax_t max_files);
-
-        //! Destructor
-        ~file_collector() BOOST_OVERRIDE;
-
-        //! The function stores the specified file in the storage
-        void store_file(filesystem::path const& file_name) BOOST_OVERRIDE;
-
-        //! The function checks if the specified path refers to an existing file in the storage
-        bool is_in_storage(filesystem::path const& src_path) const BOOST_OVERRIDE;
-
-        //! Scans the target directory for the files that have already been stored
-        file::scan_result scan_for_files(file::scan_method method, filesystem::path const& pattern) BOOST_OVERRIDE;
-
-        //! The function updates storage restrictions
-        void update(uintmax_t max_size, uintmax_t min_free_space, uintmax_t max_files);
-
-        //! The function checks if the directory is governed by this collector
-        bool is_governed(filesystem::path const& dir) const
-        {
-            return filesystem::equivalent(m_StorageDir, dir);
-        }
-
-    private:
-        //! Makes relative path absolute with respect to the base path
-        filesystem::path make_absolute(filesystem::path const& p) const
-        {
-            return filesystem::absolute(p, m_BasePath);
-        }
-        //! Acquires file name string from the path
-        static path_string_type filename_string(filesystem::path const& p)
-        {
-            return p.filename().string< path_string_type >();
-        }
-    };
-
-
-    //! The singleton of the list of file collectors
-    class file_collector_repository :
-        public log::aux::lazy_singleton< file_collector_repository, shared_ptr< file_collector_repository > >
-    {
-    private:
-        //! Base type
-        typedef log::aux::lazy_singleton< file_collector_repository, shared_ptr< file_collector_repository > > base_type;
-
-#if !defined(BOOST_LOG_BROKEN_FRIEND_TEMPLATE_SPECIALIZATIONS)
-        friend class log::aux::lazy_singleton< file_collector_repository, shared_ptr< file_collector_repository > >;
-#else
-        friend class base_type;
-#endif
-
-        //! The type of the list of collectors
-        typedef intrusive::list<
-            file_collector,
-            intrusive::base_hook< file_collector_hook >
-        > file_collectors;
-
-    private:
-#if !defined(BOOST_LOG_NO_THREADS)
-        //! Synchronization mutex
-        std::mutex m_Mutex;
-#endif // !defined(BOOST_LOG_NO_THREADS)
-        //! The list of file collectors
-        file_collectors m_Collectors;
-
-    public:
-        //! Finds or creates a file collector
-        shared_ptr< file::collector > get_collector(
-            filesystem::path const& target_dir, uintmax_t max_size, uintmax_t min_free_space, uintmax_t max_files);
-
-        //! Removes the file collector from the list
-        void remove_collector(file_collector* p);
-
-    private:
-        //! Initializes the singleton instance
-        static void init_instance()
-        {
-            base_type::get_instance() = boost::make_shared< file_collector_repository >();
-        }
-    };
-
+public:
     //! Constructor
-    file_collector::file_collector(
+    file_collector(
         shared_ptr< file_collector_repository > const& repo,
         filesystem::path const& target_dir,
-        uintmax_t max_size,
-        uintmax_t min_free_space,
-        uintmax_t max_files
-    ) :
-        m_pRepository(repo),
-        m_MaxSize(max_size),
-        m_MinFreeSpace(min_free_space),
-        m_MaxFiles(max_files),
-        m_BasePath(filesystem::current_path()),
-        m_TotalSize(0)
+        std::uintmax_t max_size,
+        std::uintmax_t min_free_space,
+        std::uintmax_t max_files);
+
+    //! Destructor
+    ~file_collector() override;
+
+    //! The function stores the specified file in the storage
+    void store_file(filesystem::path const& file_name) override;
+
+    //! The function checks if the specified path refers to an existing file in the storage
+    bool is_in_storage(filesystem::path const& src_path) const override;
+
+    //! Scans the target directory for the files that have already been stored
+    file::scan_result scan_for_files(file::scan_method method, filesystem::path const& pattern) override;
+
+    //! The function updates storage restrictions
+    void update(std::uintmax_t max_size, std::uintmax_t min_free_space, std::uintmax_t max_files);
+
+    //! The function checks if the directory is governed by this collector
+    bool is_governed(filesystem::path const& dir) const
     {
-        m_StorageDir = make_absolute(target_dir);
+        return filesystem::equivalent(m_StorageDir, dir);
+    }
+
+private:
+    //! Makes relative path absolute with respect to the base path
+    filesystem::path make_absolute(filesystem::path const& p) const
+    {
+        return filesystem::absolute(p, m_BasePath);
+    }
+    //! Acquires file name string from the path
+    static path_string_type filename_string(filesystem::path const& p)
+    {
+        return p.filename().string< path_string_type >();
+    }
+};
+
+
+//! The singleton of the list of file collectors
+class file_collector_repository :
+    public log::aux::lazy_singleton< file_collector_repository, shared_ptr< file_collector_repository > >
+{
+private:
+    //! Base type
+    using base_type = log::aux::lazy_singleton< file_collector_repository, shared_ptr< file_collector_repository > >;
+    friend base_type;
+
+    //! The type of the list of collectors
+    using file_collectors = intrusive::list<
+        file_collector,
+        intrusive::base_hook< file_collector_hook >
+    >;
+
+private:
+#if !defined(BOOST_LOG_NO_THREADS)
+    //! Synchronization mutex
+    std::mutex m_Mutex;
+#endif // !defined(BOOST_LOG_NO_THREADS)
+    //! The list of file collectors
+    file_collectors m_Collectors;
+
+public:
+    //! Finds or creates a file collector
+    shared_ptr< file::collector > get_collector(
+        filesystem::path const& target_dir, std::uintmax_t max_size, std::uintmax_t min_free_space, std::uintmax_t max_files);
+
+    //! Removes the file collector from the list
+    void remove_collector(file_collector* p);
+
+private:
+    //! Initializes the singleton instance
+    static void init_instance()
+    {
+        base_type::get_instance() = boost::make_shared< file_collector_repository >();
+    }
+};
+
+//! Constructor
+file_collector::file_collector(
+    shared_ptr< file_collector_repository > const& repo,
+    filesystem::path const& target_dir,
+    std::uintmax_t max_size,
+    std::uintmax_t min_free_space,
+    std::uintmax_t max_files
+) :
+    m_pRepository(repo),
+    m_MaxSize(max_size),
+    m_MinFreeSpace(min_free_space),
+    m_MaxFiles(max_files),
+    m_BasePath(filesystem::current_path()),
+    m_TotalSize(0)
+{
+    m_StorageDir = make_absolute(target_dir);
+    filesystem::create_directories(m_StorageDir);
+}
+
+//! Destructor
+file_collector::~file_collector()
+{
+    m_pRepository->remove_collector(this);
+}
+
+//! The function stores the specified file in the storage
+void file_collector::store_file(filesystem::path const& src_path)
+{
+    // NOTE FOR THE FOLLOWING CODE:
+    // Avoid using Boost.Filesystem functions that would call path::codecvt(). store_file() can be called
+    // at process termination, and the global codecvt facet can already be destroyed at this point.
+    // https://svn.boost.org/trac/boost/ticket/8642
+
+    // Let's construct the new file name
+    file_info info;
+    info.m_TimeStamp = filesystem::last_write_time(src_path);
+    info.m_Size = filesystem::file_size(src_path);
+
+    const filesystem::path file_name_path = src_path.filename();
+    path_string_type const& file_name = file_name_path.native();
+    info.m_Path = m_StorageDir / file_name_path;
+
+    // Check if the file is already in the target directory
+    filesystem::path src_dir = src_path.has_parent_path() ?
+        filesystem::system_complete(src_path.parent_path()) :
+        m_BasePath;
+    const bool is_in_target_dir = filesystem::equivalent(src_dir, m_StorageDir);
+    if (!is_in_target_dir)
+    {
+        if (filesystem::exists(info.m_Path))
+        {
+            // If the file already exists, try to mangle the file name
+            // to ensure there's no conflict. I'll need to make this customizable some day.
+            file_counter_formatter formatter(file_name.size(), 5);
+            unsigned int n = 0;
+            while (true)
+            {
+                path_string_type alt_file_name = formatter(file_name, n);
+                info.m_Path = m_StorageDir / filesystem::path(alt_file_name);
+                if (!filesystem::exists(info.m_Path))
+                    break;
+
+                if (BOOST_UNLIKELY(n == (std::numeric_limits< unsigned int >::max)()))
+                {
+                    BOOST_THROW_EXCEPTION(filesystem_error(
+                        "Target file exists and an unused fallback file name could not be found",
+                        info.m_Path,
+                        system::error_code(system::errc::io_error, system::generic_category())));
+                }
+
+                ++n;
+            }
+        }
+
+        // The directory should have been created in constructor, but just in case it got deleted since then...
         filesystem::create_directories(m_StorageDir);
     }
 
-    //! Destructor
-    file_collector::~file_collector()
+    BOOST_LOG_EXPR_IF_MT(std::lock_guard< std::mutex > lock(m_Mutex);)
+
+    file_list::iterator it = m_Files.begin();
+    const file_list::iterator end = m_Files.end();
+    if (is_in_target_dir)
     {
-        m_pRepository->remove_collector(this);
-    }
-
-    //! The function stores the specified file in the storage
-    void file_collector::store_file(filesystem::path const& src_path)
-    {
-        // NOTE FOR THE FOLLOWING CODE:
-        // Avoid using Boost.Filesystem functions that would call path::codecvt(). store_file() can be called
-        // at process termination, and the global codecvt facet can already be destroyed at this point.
-        // https://svn.boost.org/trac/boost/ticket/8642
-
-        // Let's construct the new file name
-        file_info info;
-        info.m_TimeStamp = filesystem::last_write_time(src_path);
-        info.m_Size = filesystem::file_size(src_path);
-
-        const filesystem::path file_name_path = src_path.filename();
-        path_string_type const& file_name = file_name_path.native();
-        info.m_Path = m_StorageDir / file_name_path;
-
-        // Check if the file is already in the target directory
-        filesystem::path src_dir = src_path.has_parent_path() ?
-            filesystem::system_complete(src_path.parent_path()) :
-            m_BasePath;
-        const bool is_in_target_dir = filesystem::equivalent(src_dir, m_StorageDir);
-        if (!is_in_target_dir)
+        // If the sink writes log file into the target dir (is_in_target_dir == true), it is possible that after scanning
+        // an old file entry refers to the file that is picked up by the sink for writing. Later on, the sink attempts
+        // to store the file in the storage. At best, this would result in duplicate file entries. At worst, if the storage
+        // limits trigger a deletion and this file get deleted, we may have an entry that refers to no actual file. In any case,
+        // the total size of files in the storage will be incorrect. Here we work around this problem and simply remove
+        // the old file entry without removing the file. The entry will be re-added to the list later.
+        while (it != end)
         {
-            if (filesystem::exists(info.m_Path))
-            {
-                // If the file already exists, try to mangle the file name
-                // to ensure there's no conflict. I'll need to make this customizable some day.
-                file_counter_formatter formatter(file_name.size(), 5);
-                unsigned int n = 0;
-                while (true)
-                {
-                    path_string_type alt_file_name = formatter(file_name, n);
-                    info.m_Path = m_StorageDir / filesystem::path(alt_file_name);
-                    if (!filesystem::exists(info.m_Path))
-                        break;
-
-                    if (BOOST_UNLIKELY(n == (std::numeric_limits< unsigned int >::max)()))
-                    {
-                        BOOST_THROW_EXCEPTION(filesystem_error(
-                            "Target file exists and an unused fallback file name could not be found",
-                            info.m_Path,
-                            system::error_code(system::errc::io_error, system::generic_category())));
-                    }
-
-                    ++n;
-                }
-            }
-
-            // The directory should have been created in constructor, but just in case it got deleted since then...
-            filesystem::create_directories(m_StorageDir);
-        }
-
-        BOOST_LOG_EXPR_IF_MT(std::lock_guard< std::mutex > lock(m_Mutex);)
-
-        file_list::iterator it = m_Files.begin();
-        const file_list::iterator end = m_Files.end();
-        if (is_in_target_dir)
-        {
-            // If the sink writes log file into the target dir (is_in_target_dir == true), it is possible that after scanning
-            // an old file entry refers to the file that is picked up by the sink for writing. Later on, the sink attempts
-            // to store the file in the storage. At best, this would result in duplicate file entries. At worst, if the storage
-            // limits trigger a deletion and this file get deleted, we may have an entry that refers to no actual file. In any case,
-            // the total size of files in the storage will be incorrect. Here we work around this problem and simply remove
-            // the old file entry without removing the file. The entry will be re-added to the list later.
-            while (it != end)
-            {
-                system::error_code ec;
-                if (filesystem::equivalent(it->m_Path, info.m_Path, ec))
-                {
-                    m_TotalSize -= it->m_Size;
-                    m_Files.erase(it);
-                    break;
-                }
-                else
-                {
-                    ++it;
-                }
-            }
-
-            it = m_Files.begin();
-        }
-
-        // Check if an old file should be erased
-        uintmax_t free_space = m_MinFreeSpace ? filesystem::space(m_StorageDir).available : static_cast< uintmax_t >(0);
-        while (it != end &&
-            (m_TotalSize + info.m_Size > m_MaxSize || (m_MinFreeSpace && m_MinFreeSpace > free_space) || m_MaxFiles <= m_Files.size()))
-        {
-            file_info& old_info = *it;
             system::error_code ec;
-            filesystem::file_status status = filesystem::status(old_info.m_Path, ec);
-
-            if (status.type() == filesystem::regular_file)
+            if (filesystem::equivalent(it->m_Path, info.m_Path, ec))
             {
-                try
-                {
-                    filesystem::remove(old_info.m_Path);
-                    // Free space has to be queried as it may not increase equally
-                    // to the erased file size on compressed filesystems
-                    if (m_MinFreeSpace)
-                        free_space = filesystem::space(m_StorageDir).available;
-                    m_TotalSize -= old_info.m_Size;
-                    it = m_Files.erase(it);
-                }
-                catch (system::system_error&)
-                {
-                    // Can't erase the file. Maybe it's locked? Never mind...
-                    ++it;
-                }
+                m_TotalSize -= it->m_Size;
+                m_Files.erase(it);
+                break;
             }
             else
             {
-                // If it's not a file or is absent, just remove it from the list
+                ++it;
+            }
+        }
+
+        it = m_Files.begin();
+    }
+
+    // Check if an old file should be erased
+    std::uintmax_t free_space = m_MinFreeSpace ? filesystem::space(m_StorageDir).available : static_cast< std::uintmax_t >(0);
+    while (it != end &&
+        (m_TotalSize + info.m_Size > m_MaxSize || (m_MinFreeSpace && m_MinFreeSpace > free_space) || m_MaxFiles <= m_Files.size()))
+    {
+        file_info& old_info = *it;
+        system::error_code ec;
+        filesystem::file_status status = filesystem::status(old_info.m_Path, ec);
+
+        if (status.type() == filesystem::regular_file)
+        {
+            try
+            {
+                filesystem::remove(old_info.m_Path);
+                // Free space has to be queried as it may not increase equally
+                // to the erased file size on compressed filesystems
+                if (m_MinFreeSpace)
+                    free_space = filesystem::space(m_StorageDir).available;
                 m_TotalSize -= old_info.m_Size;
                 it = m_Files.erase(it);
             }
-        }
-
-        if (!is_in_target_dir)
-        {
-            // Move/rename the file to the target storage
-            move_file(src_path, info.m_Path);
-        }
-
-        m_Files.push_back(info);
-        m_TotalSize += info.m_Size;
-    }
-
-    //! The function checks if the specified path refers to an existing file in the storage
-    bool file_collector::is_in_storage(filesystem::path const& src_path) const
-    {
-        const filesystem::path file_name_path = src_path.filename();
-        const filesystem::path trg_path = m_StorageDir / file_name_path;
-
-        // Check if the file is already in the target directory
-        system::error_code ec;
-        filesystem::path src_dir = src_path.has_parent_path() ?
-            filesystem::system_complete(src_path.parent_path(), ec) :
-            m_BasePath;
-        if (ec)
-            return false;
-
-        filesystem::file_status status = filesystem::status(trg_path, ec);
-        if (ec || status.type() != filesystem::regular_file)
-            return false;
-        bool equiv = filesystem::equivalent(src_dir / file_name_path, trg_path, ec);
-        if (ec)
-            return false;
-
-        return equiv;
-    }
-
-    //! Scans the target directory for the files that have already been stored
-    file::scan_result file_collector::scan_for_files(file::scan_method method, filesystem::path const& pattern)
-    {
-        file::scan_result result;
-        if (method != file::no_scan)
-        {
-            filesystem::path dir = m_StorageDir;
-            path_string_type mask;
-            if (method == file::scan_matching)
+            catch (system::system_error&)
             {
-                mask = filename_string(pattern);
-                if (pattern.has_parent_path())
-                    dir = make_absolute(pattern.parent_path());
+                // Can't erase the file. Maybe it's locked? Never mind...
+                ++it;
             }
+        }
+        else
+        {
+            // If it's not a file or is absent, just remove it from the list
+            m_TotalSize -= old_info.m_Size;
+            it = m_Files.erase(it);
+        }
+    }
 
-            system::error_code ec;
-            filesystem::file_status status = filesystem::status(dir, ec);
-            if (status.type() == filesystem::directory_file)
+    if (!is_in_target_dir)
+    {
+        // Move/rename the file to the target storage
+        move_file(src_path, info.m_Path);
+    }
+
+    m_Files.push_back(info);
+    m_TotalSize += info.m_Size;
+}
+
+//! The function checks if the specified path refers to an existing file in the storage
+bool file_collector::is_in_storage(filesystem::path const& src_path) const
+{
+    const filesystem::path file_name_path = src_path.filename();
+    const filesystem::path trg_path = m_StorageDir / file_name_path;
+
+    // Check if the file is already in the target directory
+    system::error_code ec;
+    filesystem::path src_dir = src_path.has_parent_path() ?
+        filesystem::system_complete(src_path.parent_path(), ec) :
+        m_BasePath;
+    if (ec)
+        return false;
+
+    filesystem::file_status status = filesystem::status(trg_path, ec);
+    if (ec || status.type() != filesystem::regular_file)
+        return false;
+    bool equiv = filesystem::equivalent(src_dir / file_name_path, trg_path, ec);
+    if (ec)
+        return false;
+
+    return equiv;
+}
+
+//! Scans the target directory for the files that have already been stored
+file::scan_result file_collector::scan_for_files(file::scan_method method, filesystem::path const& pattern)
+{
+    file::scan_result result;
+    if (method != file::no_scan)
+    {
+        filesystem::path dir = m_StorageDir;
+        path_string_type mask;
+        if (method == file::scan_matching)
+        {
+            mask = filename_string(pattern);
+            if (pattern.has_parent_path())
+                dir = make_absolute(pattern.parent_path());
+        }
+
+        system::error_code ec;
+        filesystem::file_status status = filesystem::status(dir, ec);
+        if (status.type() == filesystem::directory_file)
+        {
+            BOOST_LOG_EXPR_IF_MT(std::lock_guard< std::mutex > lock(m_Mutex);)
+
+            file_list files;
+            filesystem::directory_iterator it(dir), end;
+            std::uintmax_t total_size = 0u;
+            for (; it != end; ++it)
             {
-                BOOST_LOG_EXPR_IF_MT(std::lock_guard< std::mutex > lock(m_Mutex);)
-
-                file_list files;
-                filesystem::directory_iterator it(dir), end;
-                uintmax_t total_size = 0u;
-                for (; it != end; ++it)
+                filesystem::directory_entry const& dir_entry = *it;
+                file_info info;
+                info.m_Path = dir_entry.path();
+                if (dir_entry.is_regular_file(ec))
                 {
-                    filesystem::directory_entry const& dir_entry = *it;
-                    file_info info;
-                    info.m_Path = dir_entry.path();
-                    if (dir_entry.is_regular_file(ec))
+                    // Check that the file name matches the pattern
+                    unsigned int file_number = 0u;
+                    bool file_number_parsed = false;
+                    if (method != file::scan_matching ||
+                        match_pattern(filename_string(info.m_Path), mask, file_number, file_number_parsed))
                     {
-                        // Check that the file name matches the pattern
-                        unsigned int file_number = 0u;
-                        bool file_number_parsed = false;
-                        if (method != file::scan_matching ||
-                            match_pattern(filename_string(info.m_Path), mask, file_number, file_number_parsed))
+                        // Check that there are no duplicates in the resulting list
+                        if (std::find_if(m_Files.begin(), m_Files.end(), file_info::equivalent_file(info.m_Path)) == m_Files.end())
                         {
-                            // Check that there are no duplicates in the resulting list
-                            if (std::find_if(m_Files.begin(), m_Files.end(), file_info::equivalent_file(info.m_Path)) == m_Files.end())
-                            {
-                                info.m_Size = filesystem::file_size(info.m_Path);
-                                total_size += info.m_Size;
-                                info.m_TimeStamp = filesystem::last_write_time(info.m_Path);
-                                files.push_back(info);
-                                ++result.found_count;
+                            info.m_Size = filesystem::file_size(info.m_Path);
+                            total_size += info.m_Size;
+                            info.m_TimeStamp = filesystem::last_write_time(info.m_Path);
+                            files.push_back(info);
+                            ++result.found_count;
 
-                                // Test that the file_number >= result.last_file_counter accounting for the integer overflow
-                                if (file_number_parsed && (!result.last_file_counter || (file_number - *result.last_file_counter) < ((~0u) ^ ((~0u) >> 1u))))
-                                    result.last_file_counter = file_number;
-                            }
+                            // Test that the file_number >= result.last_file_counter accounting for the integer overflow
+                            if (file_number_parsed && (!result.last_file_counter || (file_number - *result.last_file_counter) < ((~0u) ^ ((~0u) >> 1u))))
+                                result.last_file_counter = file_number;
                         }
                     }
                 }
-
-                // Sort files chronologically
-                m_Files.splice(m_Files.end(), files);
-                m_TotalSize += total_size;
-                m_Files.sort(file_info::order_by_timestamp());
             }
-        }
 
-        return result;
+            // Sort files chronologically
+            m_Files.splice(m_Files.end(), files);
+            m_TotalSize += total_size;
+            m_Files.sort(file_info::order_by_timestamp());
+        }
     }
 
-    //! The function updates storage restrictions
-    void file_collector::update(uintmax_t max_size, uintmax_t min_free_space, uintmax_t max_files)
+    return result;
+}
+
+//! The function updates storage restrictions
+void file_collector::update(std::uintmax_t max_size, std::uintmax_t min_free_space, std::uintmax_t max_files)
+{
+    BOOST_LOG_EXPR_IF_MT(std::lock_guard< std::mutex > lock(m_Mutex);)
+
+    m_MaxSize = (std::min)(m_MaxSize, max_size);
+    m_MinFreeSpace = (std::max)(m_MinFreeSpace, min_free_space);
+    m_MaxFiles = (std::min)(m_MaxFiles, max_files);
+}
+
+
+//! Finds or creates a file collector
+shared_ptr< file::collector > file_collector_repository::get_collector(
+    filesystem::path const& target_dir, std::uintmax_t max_size, std::uintmax_t min_free_space, std::uintmax_t max_files)
+{
+    BOOST_LOG_EXPR_IF_MT(std::lock_guard< std::mutex > lock(m_Mutex);)
+
+    file_collectors::iterator it = std::find_if(m_Collectors.begin(), m_Collectors.end(),
+        [&target_dir](file_collector const& collector) { return collector.is_governed(target_dir); });
+    shared_ptr< file_collector > p;
+    if (it != m_Collectors.end()) try
     {
-        BOOST_LOG_EXPR_IF_MT(std::lock_guard< std::mutex > lock(m_Mutex);)
-
-        m_MaxSize = (std::min)(m_MaxSize, max_size);
-        m_MinFreeSpace = (std::max)(m_MinFreeSpace, min_free_space);
-        m_MaxFiles = (std::min)(m_MaxFiles, max_files);
+        // This may throw if the collector is being currently destroyed
+        p = it->shared_from_this();
+        p->update(max_size, min_free_space, max_files);
     }
-
-
-    //! Finds or creates a file collector
-    shared_ptr< file::collector > file_collector_repository::get_collector(
-        filesystem::path const& target_dir, uintmax_t max_size, uintmax_t min_free_space, uintmax_t max_files)
+    catch (bad_weak_ptr&)
     {
-        BOOST_LOG_EXPR_IF_MT(std::lock_guard< std::mutex > lock(m_Mutex);)
-
-        file_collectors::iterator it = std::find_if(m_Collectors.begin(), m_Collectors.end(),
-            [&target_dir](file_collector const& collector) { return collector.is_governed(target_dir); });
-        shared_ptr< file_collector > p;
-        if (it != m_Collectors.end()) try
-        {
-            // This may throw if the collector is being currently destroyed
-            p = it->shared_from_this();
-            p->update(max_size, min_free_space, max_files);
-        }
-        catch (bad_weak_ptr&)
-        {
-        }
-
-        if (!p)
-        {
-            p = boost::make_shared< file_collector >(
-                file_collector_repository::get(), target_dir, max_size, min_free_space, max_files);
-            m_Collectors.push_back(*p);
-        }
-
-        return p;
     }
 
-    //! Removes the file collector from the list
-    void file_collector_repository::remove_collector(file_collector* p)
+    if (!p)
     {
-        BOOST_LOG_EXPR_IF_MT(std::lock_guard< std::mutex > lock(m_Mutex);)
-        m_Collectors.erase(m_Collectors.iterator_to(*p));
+        p = boost::make_shared< file_collector >(
+            file_collector_repository::get(), target_dir, max_size, min_free_space, max_files);
+        m_Collectors.push_back(*p);
     }
 
-    //! Checks if the time point is valid
-    void check_time_point_validity(unsigned char hour, unsigned char minute, unsigned char second)
+    return p;
+}
+
+//! Removes the file collector from the list
+void file_collector_repository::remove_collector(file_collector* p)
+{
+    BOOST_LOG_EXPR_IF_MT(std::lock_guard< std::mutex > lock(m_Mutex);)
+    m_Collectors.erase(m_Collectors.iterator_to(*p));
+}
+
+//! Checks if the time point is valid
+void check_time_point_validity(unsigned char hour, unsigned char minute, unsigned char second)
+{
+    if (BOOST_UNLIKELY(hour >= 24))
     {
-        if (BOOST_UNLIKELY(hour >= 24))
-        {
-            std::ostringstream strm;
-            strm << "Time point hours value is out of range: " << static_cast< unsigned int >(hour);
-            BOOST_THROW_EXCEPTION(std::out_of_range(strm.str()));
-        }
-        if (BOOST_UNLIKELY(minute >= 60))
-        {
-            std::ostringstream strm;
-            strm << "Time point minutes value is out of range: " << static_cast< unsigned int >(minute);
-            BOOST_THROW_EXCEPTION(std::out_of_range(strm.str()));
-        }
-        if (BOOST_UNLIKELY(second >= 60))
-        {
-            std::ostringstream strm;
-            strm << "Time point seconds value is out of range: " << static_cast< unsigned int >(second);
-            BOOST_THROW_EXCEPTION(std::out_of_range(strm.str()));
-        }
+        std::ostringstream strm;
+        strm << "Time point hours value is out of range: " << static_cast< unsigned int >(hour);
+        BOOST_THROW_EXCEPTION(std::out_of_range(strm.str()));
     }
+    if (BOOST_UNLIKELY(minute >= 60))
+    {
+        std::ostringstream strm;
+        strm << "Time point minutes value is out of range: " << static_cast< unsigned int >(minute);
+        BOOST_THROW_EXCEPTION(std::out_of_range(strm.str()));
+    }
+    if (BOOST_UNLIKELY(second >= 60))
+    {
+        std::ostringstream strm;
+        strm << "Time point seconds value is out of range: " << static_cast< unsigned int >(second);
+        BOOST_THROW_EXCEPTION(std::out_of_range(strm.str()));
+    }
+}
 
 } // namespace
 
@@ -1130,9 +1125,9 @@ namespace aux {
     //! Creates and returns a file collector with the specified parameters
     BOOST_LOG_API shared_ptr< collector > make_collector(
         filesystem::path const& target_dir,
-        uintmax_t max_size,
-        uintmax_t min_free_space,
-        uintmax_t max_files)
+        std::uintmax_t max_size,
+        std::uintmax_t min_free_space,
+        std::uintmax_t max_files)
     {
         return file_collector_repository::get()->get_collector(target_dir, max_size, min_free_space, max_files);
     }
@@ -1316,7 +1311,7 @@ struct text_file_backend::implementation
     //! File stream
     filesystem::ofstream m_File;
     //! Characters written
-    uintmax_t m_CharactersWritten;
+    std::uintmax_t m_CharactersWritten;
 
     //! File collector functional object
     shared_ptr< file::collector > m_pFileCollector;
@@ -1326,7 +1321,7 @@ struct text_file_backend::implementation
     close_handler_type m_CloseHandler;
 
     //! The maximum temp file size, in characters written to the stream
-    uintmax_t m_FileRotationSize;
+    std::uintmax_t m_FileRotationSize;
     //! Time-based rotation predicate
     time_based_rotation_predicate m_TimeBasedRotation;
     //! Indicates whether to append a trailing newline after every log record
@@ -1341,7 +1336,7 @@ struct text_file_backend::implementation
     //! The flag indicates whether the next opened file will be the first file opened by this backend
     bool m_IsFirstFile;
 
-    implementation(uintmax_t rotation_size, auto_newline_mode auto_newline, bool auto_flush, bool enable_final_rotation) :
+    implementation(std::uintmax_t rotation_size, auto_newline_mode auto_newline, bool auto_flush, bool enable_final_rotation) :
         m_FileNamePatternHasCounter(false),
         m_FileCounter(0u),
         m_FileOpenMode(std::ios_base::trunc | std::ios_base::out),
@@ -1383,7 +1378,7 @@ BOOST_LOG_API void text_file_backend::construct(
     filesystem::path const& pattern,
     filesystem::path const& target_file_name,
     std::ios_base::openmode mode,
-    uintmax_t rotation_size,
+    std::uintmax_t rotation_size,
     time_based_rotation_predicate const& time_based_rotation,
     auto_newline_mode auto_newline,
     bool auto_flush,
@@ -1397,7 +1392,7 @@ BOOST_LOG_API void text_file_backend::construct(
 }
 
 //! The method sets maximum file size.
-BOOST_LOG_API void text_file_backend::set_rotation_size(uintmax_t size)
+BOOST_LOG_API void text_file_backend::set_rotation_size(std::uintmax_t size)
 {
     m_pImpl->m_FileRotationSize = size;
 }
@@ -1429,7 +1424,7 @@ BOOST_LOG_API void text_file_backend::set_auto_newline_mode(auto_newline_mode mo
 //! The method writes the message to the sink
 BOOST_LOG_API void text_file_backend::consume(record_view const& rec, string_type const& formatted_message)
 {
-    typedef file_char_traits< string_type::value_type > traits_t;
+    using traits_t = file_char_traits< string_type::value_type >;
 
     filesystem::path prev_file_name;
     bool use_prev_file_name = false;
@@ -1443,7 +1438,7 @@ BOOST_LOG_API void text_file_backend::consume(record_view const& rec, string_typ
         close_file();
 
         system::error_code ec;
-        uintmax_t size = filesystem::file_size(prev_file_name, ec);
+        std::uintmax_t size = filesystem::file_size(prev_file_name, ec);
         if (!!ec || size == 0)
         {
             // To reuse the empty file avoid re-generating the new file name later
@@ -1535,12 +1530,12 @@ BOOST_LOG_API void text_file_backend::consume(record_view const& rec, string_typ
             // Avoid running the close handler, as we haven't run the open handler yet
             struct close_handler_backup_guard
             {
-                explicit close_handler_backup_guard(close_handler_type& orig_close_handler) BOOST_NOEXCEPT :
+                explicit close_handler_backup_guard(close_handler_type& orig_close_handler) noexcept :
                     m_orig_close_handler(orig_close_handler)
                 {
                     orig_close_handler.swap(m_backup_close_handler);
                 }
-                ~close_handler_backup_guard() BOOST_NOEXCEPT
+                ~close_handler_backup_guard() noexcept
                 {
                     m_orig_close_handler.swap(m_backup_close_handler);
                 }
@@ -1595,7 +1590,7 @@ BOOST_LOG_API void text_file_backend::flush()
 //! The method sets file name pattern
 BOOST_LOG_API void text_file_backend::set_file_name_pattern_internal(filesystem::path const& pattern)
 {
-    typedef file_char_traits< path_char_type > traits_t;
+    using traits_t = file_char_traits< path_char_type >;
 
     parse_file_name_pattern
     (
@@ -1714,7 +1709,7 @@ BOOST_LOG_API filesystem::path text_file_backend::get_current_file_name() const
 }
 
 //! Performs scanning of the target directory for log files
-BOOST_LOG_API uintmax_t text_file_backend::scan_for_files(file::scan_method method, bool update_counter)
+BOOST_LOG_API std::uintmax_t text_file_backend::scan_for_files(file::scan_method method, bool update_counter)
 {
     if (BOOST_UNLIKELY(!m_pImpl->m_pFileCollector))
     {

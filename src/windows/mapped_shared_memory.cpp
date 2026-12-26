@@ -22,11 +22,11 @@
 #include <boost/winapi/get_last_error.hpp>
 #include <windows.h> // for error codes
 #include <cstddef>
+#include <cstdint>
 #include <limits>
 #include <string>
 #include <sstream>
 #include <boost/assert.hpp>
-#include <boost/cstdint.hpp>
 #include <boost/memory_order.hpp>
 #include <boost/atomic/atomic.hpp>
 #include <boost/throw_exception.hpp>
@@ -43,7 +43,7 @@ namespace ipc {
 
 namespace aux {
 
-boost::atomic< mapped_shared_memory::nt_query_section_t > mapped_shared_memory::nt_query_section(static_cast< mapped_shared_memory::nt_query_section_t >(NULL));
+boost::atomic< mapped_shared_memory::nt_query_section_t > mapped_shared_memory::nt_query_section(static_cast< mapped_shared_memory::nt_query_section_t >(nullptr));
 
 mapped_shared_memory::~mapped_shared_memory()
 {
@@ -53,16 +53,16 @@ mapped_shared_memory::~mapped_shared_memory()
     if (m_handle)
     {
         BOOST_VERIFY(boost::winapi::CloseHandle(m_handle) != 0);
-        m_handle = NULL;
+        m_handle = nullptr;
     }
 }
 
 //! Creates a new file mapping for the shared memory segment or opens the existing one
 void mapped_shared_memory::create(const wchar_t* name, std::size_t size, permissions const& perms)
 {
-    BOOST_ASSERT(m_handle == NULL);
+    BOOST_ASSERT(m_handle == nullptr);
 
-    const uint64_t size64 = static_cast< uint64_t >(size);
+    const std::uint64_t size64 = static_cast< std::uint64_t >(size);
 
     // Unlike other create functions, this function opens the existing mapping, if one already exists
     boost::winapi::HANDLE_ h = boost::winapi::CreateFileMappingW
@@ -76,9 +76,9 @@ void mapped_shared_memory::create(const wchar_t* name, std::size_t size, permiss
     );
 
     boost::winapi::DWORD_ err = boost::winapi::GetLastError();
-    if (BOOST_UNLIKELY(h == NULL || err != ERROR_SUCCESS))
+    if (BOOST_UNLIKELY(h == nullptr || err != ERROR_SUCCESS))
     {
-        if (h != NULL)
+        if (h != nullptr)
             boost::winapi::CloseHandle(h);
         std::ostringstream strm;
         strm << "Failed to create a shared memory segment of " << size << " bytes";
@@ -92,9 +92,9 @@ void mapped_shared_memory::create(const wchar_t* name, std::size_t size, permiss
 //! Creates a new file mapping for the shared memory segment or opens the existing one. Returns \c true if the region was created and \c false if an existing one was opened.
 bool mapped_shared_memory::create_or_open(const wchar_t* name, std::size_t size, permissions const& perms)
 {
-    BOOST_ASSERT(m_handle == NULL);
+    BOOST_ASSERT(m_handle == nullptr);
 
-    const uint64_t size64 = static_cast< uint64_t >(size);
+    const std::uint64_t size64 = static_cast< std::uint64_t >(size);
 
     // Unlike other create functions, this function opens the existing mapping, if one already exists
     boost::winapi::HANDLE_ h = boost::winapi::CreateFileMappingW
@@ -108,7 +108,7 @@ bool mapped_shared_memory::create_or_open(const wchar_t* name, std::size_t size,
     );
 
     boost::winapi::DWORD_ err = boost::winapi::GetLastError();
-    if (BOOST_UNLIKELY(h == NULL))
+    if (BOOST_UNLIKELY(h == nullptr))
     {
         std::ostringstream strm;
         strm << "Failed to create or open a shared memory segment of " << size << " bytes";
@@ -142,12 +142,12 @@ bool mapped_shared_memory::create_or_open(const wchar_t* name, std::size_t size,
 //! Opens the existing file mapping for the shared memory segment
 void mapped_shared_memory::open(const wchar_t* name)
 {
-    BOOST_ASSERT(m_handle == NULL);
+    BOOST_ASSERT(m_handle == nullptr);
 
     // Note: FILE_MAP_WRITE implies reading permission as well
     boost::winapi::HANDLE_ h = boost::winapi::OpenFileMappingW(boost::winapi::FILE_MAP_WRITE_ | boost::winapi::SECTION_QUERY_, false, name);
 
-    if (BOOST_UNLIKELY(h == NULL))
+    if (BOOST_UNLIKELY(h == nullptr))
     {
         const boost::winapi::DWORD_ err = boost::winapi::GetLastError();
         BOOST_LOG_THROW_DESCR_PARAMS(boost::log::system_error, "Failed to create a shared memory segment", (err));
@@ -169,8 +169,8 @@ void mapped_shared_memory::open(const wchar_t* name)
 //! Maps the file mapping into the current process memory
 void mapped_shared_memory::map()
 {
-    BOOST_ASSERT(m_handle != NULL);
-    BOOST_ASSERT(m_mapped_address == NULL);
+    BOOST_ASSERT(m_handle != nullptr);
+    BOOST_ASSERT(m_mapped_address == nullptr);
 
     // Note: FILE_MAP_WRITE implies reading permission as well
     m_mapped_address = boost::winapi::MapViewOfFile
@@ -182,7 +182,7 @@ void mapped_shared_memory::map()
         m_size
     );
 
-    if (BOOST_UNLIKELY(m_mapped_address == NULL))
+    if (BOOST_UNLIKELY(m_mapped_address == nullptr))
     {
         const boost::winapi::DWORD_ err = boost::winapi::GetLastError();
         BOOST_LOG_THROW_DESCR_PARAMS(boost::log::system_error, "Failed to map the shared memory segment into the process address space", (err));
@@ -192,10 +192,10 @@ void mapped_shared_memory::map()
 //! Unmaps the file mapping
 void mapped_shared_memory::unmap()
 {
-    BOOST_ASSERT(m_mapped_address != NULL);
+    BOOST_ASSERT(m_mapped_address != nullptr);
 
     BOOST_VERIFY(boost::winapi::UnmapViewOfFile(m_mapped_address) != 0);
-    m_mapped_address = NULL;
+    m_mapped_address = nullptr;
 }
 
 //! Returns the size of the file mapping identified by the handle
@@ -203,18 +203,18 @@ std::size_t mapped_shared_memory::obtain_size(boost::winapi::HANDLE_ h)
 {
     nt_query_section_t query_section = nt_query_section.load(boost::memory_order_acquire);
 
-    if (BOOST_UNLIKELY(query_section == NULL))
+    if (BOOST_UNLIKELY(query_section == nullptr))
     {
         // Check if ntdll.dll provides NtQuerySection, see: http://undocumented.ntinternals.net/index.html?page=UserMode%2FUndocumented%20Functions%2FNT%20Objects%2FSection%2FNtQuerySection.html
         boost::winapi::HMODULE_ ntdll = boost::winapi::GetModuleHandleW(L"ntdll.dll");
-        if (BOOST_UNLIKELY(ntdll == NULL))
+        if (BOOST_UNLIKELY(ntdll == nullptr))
         {
             const boost::winapi::DWORD_ err = boost::winapi::GetLastError();
             BOOST_LOG_THROW_DESCR_PARAMS(boost::log::system_error, "Failed to obtain a handle to ntdll.dll", (err));
         }
 
         query_section = (nt_query_section_t)boost::winapi::get_proc_address(ntdll, "NtQuerySection");
-        if (BOOST_UNLIKELY(query_section == NULL))
+        if (BOOST_UNLIKELY(query_section == nullptr))
         {
             const boost::winapi::DWORD_ err = boost::winapi::GetLastError();
             BOOST_LOG_THROW_DESCR_PARAMS(boost::log::system_error, "Failed to obtain the NtQuerySection function", (err));
@@ -230,7 +230,7 @@ std::size_t mapped_shared_memory::obtain_size(boost::winapi::HANDLE_ h)
         0u, // SectionBasicInformation
         &info,
         sizeof(info),
-        NULL
+        nullptr
     );
     if (BOOST_UNLIKELY(err != 0u))
     {

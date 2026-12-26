@@ -14,13 +14,13 @@
 
 #define BOOST_TEST_MODULE sink_text_file_collector_scan
 
+#include <cstdint>
 #include <ctime>
 #include <cstdio>
 #include <ios>
 #include <limits>
 #include <string>
 #include <boost/test/unit_test.hpp>
-#include <boost/cstdint.hpp>
 #include <boost/smart_ptr/shared_ptr.hpp>
 #include <boost/smart_ptr/make_shared_object.hpp>
 #include <boost/filesystem/path.hpp>
@@ -40,7 +40,7 @@ namespace keywords = boost::log::keywords;
 
 namespace {
 
-typedef boost::shared_ptr< sinks::text_file_backend > backend_ptr;
+using backend_ptr = boost::shared_ptr< sinks::text_file_backend >;
 
 //! Creates a unique temporary directory and removes it with all its contents on destruction
 struct temp_dir_fixture
@@ -76,7 +76,7 @@ struct temp_dir_fixture
     }
 
     backend_ptr make_backend(const char* pattern, std::ios_base::openmode mode = std::ios_base::out | std::ios_base::trunc,
-        boost::uintmax_t max_files = (std::numeric_limits< boost::uintmax_t >::max)()) const
+        std::uintmax_t max_files = (std::numeric_limits< std::uintmax_t >::max)()) const
     {
         backend_ptr backend = boost::make_shared< sinks::text_file_backend >(
             keywords::file_name = dir / pattern,
@@ -181,7 +181,7 @@ BOOST_FIXTURE_TEST_CASE(scan_differently_spelled_directory, temp_dir_fixture)
 // Rotating a file found by a scan must not track it twice, which would count it twice towards max_files
 BOOST_FIXTURE_TEST_CASE(rotation_of_scanned_file_does_not_duplicate, temp_dir_fixture)
 {
-    const std::time_t now = std::time(NULL);
+    const std::time_t now = std::time(nullptr);
     create_file("app_00000.log", now - 300);
     create_file("app_00001.log", now - 200);
     create_file("app_00002.log", now - 100);

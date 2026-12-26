@@ -39,13 +39,13 @@ BOOST_LOG_OPEN_NAMESPACE
 #define BOOST_LOG_AUX_STANDARD_TYPE_WCHAR_T()
 #endif
 
-#if !defined(BOOST_NO_CXX11_CHAR16_T) && !defined(BOOST_LOG_NO_CXX11_CODECVT_FACETS)
+#if !defined(BOOST_LOG_NO_CXX11_CODECVT_FACETS)
 #define BOOST_LOG_AUX_STANDARD_TYPE_CHAR16_T() (char16_t)
 #else
 #define BOOST_LOG_AUX_STANDARD_TYPE_CHAR16_T()
 #endif
 
-#if !defined(BOOST_NO_CXX11_CHAR32_T) && !defined(BOOST_LOG_NO_CXX11_CODECVT_FACETS)
+#if !defined(BOOST_LOG_NO_CXX11_CODECVT_FACETS)
 #define BOOST_LOG_AUX_STANDARD_TYPE_CHAR32_T() (char32_t)
 #else
 #define BOOST_LOG_AUX_STANDARD_TYPE_CHAR32_T()
@@ -98,43 +98,43 @@ BOOST_LOG_OPEN_NAMESPACE
 /*!
  * An MPL-sequence of integral types of attributes, supported by default
  */
-typedef mpl::vector<
+using integral_types = mpl::vector<
     BOOST_PP_SEQ_ENUM(BOOST_LOG_STANDARD_INTEGRAL_TYPES())
-> integral_types;
+>;
 
 /*!
  * An MPL-sequence of FP types of attributes, supported by default
  */
-typedef mpl::vector<
+using floating_point_types = mpl::vector<
     BOOST_PP_SEQ_ENUM(BOOST_LOG_STANDARD_FLOATING_POINT_TYPES())
-> floating_point_types;
+>;
 
 /*!
  * An MPL-sequence of all numeric types of attributes, supported by default
  */
-typedef mpl::vector<
+using arithmetic_types = mpl::vector<
     BOOST_PP_SEQ_ENUM(BOOST_LOG_STANDARD_ARITHMETIC_TYPES())
-> arithmetic_types;
+>;
 
 //! Deprecated alias
-typedef arithmetic_types numeric_types;
+using numeric_types = arithmetic_types;
 
 /*!
  * An MPL-sequence of string types of attributes, supported by default
  */
-typedef mpl::vector<
+using string_types = mpl::vector<
     BOOST_PP_SEQ_ENUM(BOOST_LOG_STANDARD_STRING_TYPES())
-> string_types;
+>;
 
 /*!
  * An MPL-sequence of all attribute value types that are supported by the library by default.
  */
-typedef BOOST_PP_CAT(mpl::vector, BOOST_PP_SEQ_SIZE(BOOST_LOG_DEFAULT_ATTRIBUTE_VALUE_TYPES()))<
+using default_attribute_value_types = BOOST_PP_CAT(mpl::vector, BOOST_PP_SEQ_SIZE(BOOST_LOG_DEFAULT_ATTRIBUTE_VALUE_TYPES()))<
     BOOST_PP_SEQ_ENUM(BOOST_LOG_DEFAULT_ATTRIBUTE_VALUE_TYPES())
-> default_attribute_value_types;
+>;
 
 //! Deprecated alias
-typedef default_attribute_value_types default_attribute_types;
+using default_attribute_types = default_attribute_value_types;
 
 BOOST_LOG_CLOSE_NAMESPACE // namespace log
 

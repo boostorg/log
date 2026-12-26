@@ -48,7 +48,7 @@ BOOST_LOG_OPEN_NAMESPACE
 
 namespace aux {
 
-BOOST_LOG_ANONYMOUS_NAMESPACE {
+namespace {
 
 #if defined(BOOST_LOG_USE_CHAR) && defined(BOOST_LOG_USE_WCHAR_T)
 
@@ -61,7 +61,7 @@ private:
     template< typename StringT >
     struct initializer
     {
-        typedef void result_type;
+        using result_type = void;
 
         explicit initializer(StringT const& val) : m_initializer(val)
         {
@@ -85,8 +85,8 @@ private:
     };
 
 public:
-    typedef RelationT relation_type;
-    typedef typename relation_type::result_type result_type;
+    using relation_type = RelationT;
+    using result_type = typename relation_type::result_type;
 
     template< typename StringT >
     string_predicate(relation_type const& rel, StringT const& operand) : relation_type(rel)
@@ -97,7 +97,7 @@ public:
     template< typename T >
     result_type operator() (T const& val) const
     {
-        typedef std::basic_string< typename T::value_type > operand_type;
+        using operand_type = std::basic_string< typename T::value_type >;
         return relation_type::operator() (val, fusion::at_key< operand_type >(m_operands));
     }
 
@@ -114,16 +114,16 @@ class string_predicate :
 {
 private:
 #if defined(BOOST_LOG_USE_CHAR)
-    typedef std::basic_string< char > string_type;
+    using string_type = std::basic_string< char >;
 #elif defined(BOOST_LOG_USE_WCHAR_T)
-    typedef std::basic_string< wchar_t > string_type;
+    using string_type = std::basic_string< wchar_t >;
 #else
 #error Boost.Log: Inconsistent character configuration
 #endif
 
 public:
-    typedef RelationT relation_type;
-    typedef typename relation_type::result_type result_type;
+    using relation_type = RelationT;
+    using result_type = typename relation_type::result_type;
 
 public:
     string_predicate(relation_type const& rel, string_type const& operand) : relation_type(rel), m_operand(operand)
@@ -148,11 +148,11 @@ class severity_or_string_predicate :
     public string_predicate< RelationT >
 {
 private:
-    typedef string_predicate< RelationT > base_type;
+    using base_type = string_predicate< RelationT >;
 
 public:
-    typedef typename base_type::relation_type relation_type;
-    typedef typename base_type::result_type result_type;
+    using relation_type = typename base_type::relation_type;
+    using result_type = typename base_type::result_type;
 
 public:
     template< typename StringT >
@@ -178,12 +178,12 @@ template< typename NumericT, typename RelationT >
 class numeric_predicate :
     public string_predicate< RelationT >
 {
-    typedef string_predicate< RelationT > base_type;
+    using base_type = string_predicate< RelationT >;
 
 public:
-    typedef NumericT numeric_type;
-    typedef typename base_type::relation_type relation_type;
-    typedef typename base_type::result_type result_type;
+    using numeric_type = NumericT;
+    using relation_type = typename base_type::relation_type;
+    using result_type = typename base_type::result_type;
 
 public:
     template< typename StringT >
@@ -215,9 +215,9 @@ private:
     const numeric_type m_numeric_operand;
 };
 
-typedef mpl::vector<
+using floating_point_and_string_types = mpl::vector<
     BOOST_PP_SEQ_ENUM(BOOST_LOG_STANDARD_FLOATING_POINT_TYPES()BOOST_LOG_STANDARD_STRING_TYPES())
-> floating_point_and_string_types;
+>;
 
 } // namespace
 
@@ -267,21 +267,21 @@ filter default_filter_factory< CharT >::on_greater_or_equal_relation(attribute_n
 template< typename CharT >
 filter default_filter_factory< CharT >::on_custom_relation(attribute_name const& name, string_type const& rel, string_type const& arg)
 {
-    typedef log::aux::char_constants< char_type > constants;
+    using constants = log::aux::char_constants< char_type >;
 
     if (rel == constants::begins_with_keyword())
     {
-        typedef string_predicate< begins_with_fun > predicate;
+        using predicate = string_predicate< begins_with_fun >;
         return predicate_wrapper< log::string_types, predicate >(name, predicate(begins_with_fun(), arg));
     }
     else if (rel == constants::ends_with_keyword())
     {
-        typedef string_predicate< ends_with_fun > predicate;
+        using predicate = string_predicate< ends_with_fun >;
         return predicate_wrapper< log::string_types, predicate >(name, predicate(ends_with_fun(), arg));
     }
     else if (rel == constants::contains_keyword())
     {
-        typedef string_predicate< contains_fun > predicate;
+        using predicate = string_predicate< contains_fun >;
         return predicate_wrapper< log::string_types, predicate >(name, predicate(contains_fun(), arg));
     }
     else if (rel != constants::matches_keyword())
@@ -305,8 +305,8 @@ filter default_filter_factory< CharT >::parse_argument(attribute_name const& nam
     const qi::real_parser< double, qi::strict_real_policies< double > > real_;
     if (qi::parse(begin, end, real_, real_val) && begin == end)
     {
-        typedef numeric_predicate< double, RelationT > predicate;
-        typedef floating_point_and_string_types value_types;
+        using predicate = numeric_predicate< double, RelationT >;
+        using value_types = floating_point_and_string_types;
         return predicate_wrapper< value_types, predicate >(name, predicate(RelationT(), arg, real_val));
     }
     else
@@ -315,8 +315,8 @@ filter default_filter_factory< CharT >::parse_argument(attribute_name const& nam
         long int_val = 0;
         if (qi::parse(begin, end, qi::long_, int_val) && begin == end)
         {
-            typedef numeric_predicate< long, RelationT > predicate;
-            typedef default_attribute_value_types value_types;
+            using predicate = numeric_predicate< long, RelationT >;
+            using value_types = default_attribute_value_types;
             return predicate_wrapper< value_types, predicate >(name, predicate(RelationT(), arg, int_val));
         }
         else
@@ -324,13 +324,13 @@ filter default_filter_factory< CharT >::parse_argument(attribute_name const& nam
             boost::log::trivial::severity_level lvl;
             if (name == boost::log::aux::default_attribute_names::severity() && boost::log::trivial::from_string(arg.data(), arg.size(), lvl))
             {
-                typedef severity_or_string_predicate< RelationT > predicate;
-                typedef mpl::vector< boost::log::trivial::severity_level, BOOST_PP_SEQ_ENUM(BOOST_LOG_STANDARD_STRING_TYPES()) > value_types;
+                using predicate = severity_or_string_predicate< RelationT >;
+                using value_types = mpl::vector< boost::log::trivial::severity_level, BOOST_PP_SEQ_ENUM(BOOST_LOG_STANDARD_STRING_TYPES()) >;
                 return predicate_wrapper< value_types, predicate >(name, predicate(RelationT(), arg, lvl));
             }
             else
             {
-                typedef string_predicate< RelationT > predicate;
+                using predicate = string_predicate< RelationT >;
                 return predicate_wrapper< log::string_types, predicate >(name, predicate(RelationT(), arg));
             }
         }

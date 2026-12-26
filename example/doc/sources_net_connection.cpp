@@ -8,9 +8,9 @@
 #include <cstddef>
 #include <string>
 #include <fstream>
+#include <utility>
 #include <boost/smart_ptr/shared_ptr.hpp>
 #include <boost/smart_ptr/make_shared_object.hpp>
-#include <boost/move/utility_core.hpp>
 #include <boost/log/core.hpp>
 #include <boost/log/expressions.hpp>
 #include <boost/log/attributes/constant.hpp>
@@ -37,6 +37,7 @@ BOOST_LOG_ATTRIBUTE_KEYWORD(sent_size, "SentSize", std::size_t)
 //[ example_sources_network_connection
 class network_connection
 {
+private:
     src::logger m_logger;
     logging::attribute_set::iterator m_remote_addr;
 
@@ -53,7 +54,7 @@ public:
         {
             rec.attribute_values().insert("Message",
                 attrs::make_attribute_value(std::string("Connection established")));
-            m_logger.push_record(boost::move(rec));
+            m_logger.push_record(std::move(rec));
         }
     }
     void on_disconnected()
@@ -81,7 +82,7 @@ public:
 int main(int, char*[])
 {
     // Construct the sink
-    typedef sinks::synchronous_sink< sinks::text_ostream_backend > text_sink;
+    using text_sink = sinks::synchronous_sink< sinks::text_ostream_backend >;
     boost::shared_ptr< text_sink > sink = boost::make_shared< text_sink >();
 
     // Add a stream to write log to

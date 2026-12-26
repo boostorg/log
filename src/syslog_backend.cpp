@@ -17,6 +17,7 @@
 
 #ifndef BOOST_LOG_WITHOUT_SYSLOG
 
+#include <cstddef>
 #include <ctime>
 #include <memory>
 #include <algorithm>
@@ -61,24 +62,24 @@ namespace sinks {
 
 namespace syslog {
 
-    //! The function constructs log record level from an integer
-    BOOST_LOG_API level make_level(int lev)
-    {
-        if (BOOST_UNLIKELY(static_cast< unsigned int >(lev) >= 8u))
-            BOOST_THROW_EXCEPTION(std::out_of_range("syslog level value is out of range"));
-        return static_cast< level >(lev);
-    }
+//! The function constructs log record level from an integer
+BOOST_LOG_API level make_level(int lev)
+{
+    if (BOOST_UNLIKELY(static_cast< unsigned int >(lev) >= 8u))
+        BOOST_THROW_EXCEPTION(std::out_of_range("syslog level value is out of range"));
+    return static_cast< level >(lev);
+}
 
-    //! The function constructs log source facility from an integer
-    BOOST_LOG_API facility make_facility(int fac)
+//! The function constructs log source facility from an integer
+BOOST_LOG_API facility make_facility(int fac)
+{
+    if (BOOST_UNLIKELY((static_cast< unsigned int >(fac) & 7u) != 0u
+        || static_cast< unsigned int >(fac) > (23u * 8u)))
     {
-        if (BOOST_UNLIKELY((static_cast< unsigned int >(fac) & 7u) != 0u
-            || static_cast< unsigned int >(fac) > (23u * 8u)))
-        {
-            BOOST_THROW_EXCEPTION(std::out_of_range("syslog facility code value is out of range"));
-        }
-        return static_cast< facility >(fac);
+        BOOST_THROW_EXCEPTION(std::out_of_range("syslog facility code value is out of range"));
     }
+    return static_cast< facility >(fac);
+}
 
 } // namespace syslog
 
@@ -106,7 +107,7 @@ struct syslog_backend::implementation
     {
     }
     //! Virtual destructor
-    virtual ~implementation() {}
+    virtual ~implementation() = default;
 
     //! The method sends the formatted message to the syslog host
     virtual void send(syslog::level lev, string_type const& formatted_message) = 0;
@@ -119,64 +120,64 @@ struct syslog_backend::implementation
 
 #ifdef BOOST_LOG_USE_NATIVE_SYSLOG
 
-BOOST_LOG_ANONYMOUS_NAMESPACE {
+namespace {
 
-    //! Syslog service initializer (implemented as a weak singleton)
+//! Syslog service initializer (implemented as a weak singleton)
 #if !defined(BOOST_LOG_NO_THREADS)
-    class native_syslog_initializer :
-        private log::aux::lazy_singleton< native_syslog_initializer, std::mutex >
+class native_syslog_initializer :
+    private log::aux::lazy_singleton< native_syslog_initializer, std::mutex >
 #else
-    class native_syslog_initializer
+class native_syslog_initializer
 #endif
+{
+#if !defined(BOOST_LOG_NO_THREADS)
+    friend class log::aux::lazy_singleton< native_syslog_initializer, std::mutex >;
+    using mutex_holder = log::aux::lazy_singleton< native_syslog_initializer, std::mutex >;
+#endif
+
+private:
+    /*!
+     * \brief Application identification string
+     *
+     * \note We have to keep it as an immutable member because some syslog implementations (e.g. glibc)
+     *       do not deep-copy the ident string to internal storage when \c openlog is called
+     *       and instead save a pointer to the user-provided string. This means the user-provided
+     *       string needs to remain accessible for the whole duration of logging.
+     *
+     *       https://github.com/boostorg/log/issues/97
+     *       https://sourceware.org/bugzilla/show_bug.cgi?id=25442
+     */
+    const std::string m_Ident;
+
+public:
+    native_syslog_initializer(std::string const& ident, int facility) :
+        m_Ident(ident)
+    {
+        ::openlog((m_Ident.empty() ? static_cast< const char* >(nullptr) : m_Ident.c_str()), 0, facility);
+    }
+    ~native_syslog_initializer()
+    {
+        ::closelog();
+    }
+
+    native_syslog_initializer(native_syslog_initializer const&) = delete;
+    native_syslog_initializer& operator= (native_syslog_initializer const&) = delete;
+
+    static shared_ptr< native_syslog_initializer > get_instance(std::string const& ident, int facility)
     {
 #if !defined(BOOST_LOG_NO_THREADS)
-        friend class log::aux::lazy_singleton< native_syslog_initializer, std::mutex >;
-        typedef log::aux::lazy_singleton< native_syslog_initializer, std::mutex > mutex_holder;
+        std::lock_guard< std::mutex > lock(mutex_holder::get());
 #endif
-
-    private:
-        /*!
-         * \brief Application identification string
-         *
-         * \note We have to keep it as an immutable member because some syslog implementations (e.g. glibc)
-         *       do not deep-copy the ident string to internal storage when \c openlog is called
-         *       and instead save a pointer to the user-provided string. This means the user-provided
-         *       string needs to remain accessible for the whole duration of logging.
-         *
-         *       https://github.com/boostorg/log/issues/97
-         *       https://sourceware.org/bugzilla/show_bug.cgi?id=25442
-         */
-        const std::string m_Ident;
-
-    public:
-        native_syslog_initializer(std::string const& ident, int facility) :
-            m_Ident(ident)
+        static weak_ptr< native_syslog_initializer > instance;
+        shared_ptr< native_syslog_initializer > p(instance.lock());
+        if (!p)
         {
-            ::openlog((m_Ident.empty() ? static_cast< const char* >(NULL) : m_Ident.c_str()), 0, facility);
+            p = boost::make_shared< native_syslog_initializer >(ident, facility);
+            instance = p;
         }
-        ~native_syslog_initializer()
-        {
-            ::closelog();
-        }
-
-        static shared_ptr< native_syslog_initializer > get_instance(std::string const& ident, int facility)
-        {
-#if !defined(BOOST_LOG_NO_THREADS)
-            std::lock_guard< std::mutex > lock(mutex_holder::get());
-#endif
-            static weak_ptr< native_syslog_initializer > instance;
-            shared_ptr< native_syslog_initializer > p(instance.lock());
-            if (!p)
-            {
-                p = boost::make_shared< native_syslog_initializer >(ident, facility);
-                instance = p;
-            }
-            return p;
-        }
-
-        BOOST_DELETED_FUNCTION(native_syslog_initializer(native_syslog_initializer const&))
-        BOOST_DELETED_FUNCTION(native_syslog_initializer& operator= (native_syslog_initializer const&))
-    };
+        return p;
+    }
+};
 
 } // namespace
 
@@ -194,7 +195,7 @@ struct syslog_backend::implementation::native :
     }
 
     //! The method sends the formatted message to the syslog host
-    void send(syslog::level lev, string_type const& formatted_message) BOOST_OVERRIDE
+    void send(syslog::level lev, string_type const& formatted_message) override
     {
         int native_level;
         switch (lev)
@@ -305,112 +306,112 @@ private:
 
 #if !defined(BOOST_LOG_WITHOUT_ASIO)
 
-BOOST_LOG_ANONYMOUS_NAMESPACE {
+namespace {
 
-    //! The shared UDP socket
-    struct syslog_udp_socket
+//! The shared UDP socket
+struct syslog_udp_socket
+{
+private:
+    //! The socket primitive
+    asio::ip::udp::socket m_Socket;
+
+public:
+    //! The constructor creates a socket bound to the specified local address and port
+    explicit syslog_udp_socket(asio::io_context& io_ctx, asio::ip::udp const& protocol, asio::ip::udp::endpoint const& local_address) :
+        m_Socket(io_ctx)
     {
-    private:
-        //! The socket primitive
-        asio::ip::udp::socket m_Socket;
-
-    public:
-        //! The constructor creates a socket bound to the specified local address and port
-        explicit syslog_udp_socket(asio::io_context& io_ctx, asio::ip::udp const& protocol, asio::ip::udp::endpoint const& local_address) :
-            m_Socket(io_ctx)
-        {
-            m_Socket.open(protocol);
-            m_Socket.set_option(asio::socket_base::reuse_address(true));
-            m_Socket.bind(local_address);
-        }
-        //! The destructor closes the socket
-        ~syslog_udp_socket()
-        {
-            boost::system::error_code ec;
-            m_Socket.shutdown(asio::socket_base::shutdown_both, ec);
-            m_Socket.close(ec);
-        }
-
-        //! The method sends the syslog message to the specified endpoint
-        void send_message(int pri, const char* local_host_name, asio::ip::udp::endpoint const& target, const char* message);
-
-        BOOST_DELETED_FUNCTION(syslog_udp_socket(syslog_udp_socket const&))
-        BOOST_DELETED_FUNCTION(syslog_udp_socket& operator= (syslog_udp_socket const&))
-    };
-
-    //! The class contains the UDP service for syslog sockets to function
-    class syslog_udp_service :
-        public log::aux::lazy_singleton< syslog_udp_service, shared_ptr< syslog_udp_service > >
+        m_Socket.open(protocol);
+        m_Socket.set_option(asio::socket_base::reuse_address(true));
+        m_Socket.bind(local_address);
+    }
+    //! The destructor closes the socket
+    ~syslog_udp_socket()
     {
-        friend class log::aux::lazy_singleton< syslog_udp_service, shared_ptr< syslog_udp_service > >;
-        typedef log::aux::lazy_singleton< syslog_udp_service, shared_ptr< syslog_udp_service > > base_type;
+        boost::system::error_code ec;
+        m_Socket.shutdown(asio::socket_base::shutdown_both, ec);
+        m_Socket.close(ec);
+    }
 
-    public:
-        //! The IO context instance
-        asio::io_context m_IOContext;
-        //! The local host name to put into log message
-        std::string m_LocalHostName;
-
-#if !defined(BOOST_LOG_NO_THREADS)
-        //! A synchronization primitive to protect the host name resolver
-        std::mutex m_Mutex;
-        //! The resolver is used to acquire connection endpoints
-        asio::ip::udp::resolver m_HostNameResolver;
-#endif // !defined(BOOST_LOG_NO_THREADS)
-
-    private:
-        //! Default constructor
-        syslog_udp_service()
-#if !defined(BOOST_LOG_NO_THREADS)
-            : m_HostNameResolver(m_IOContext)
-#endif // !defined(BOOST_LOG_NO_THREADS)
-        {
-            boost::system::error_code err;
-            m_LocalHostName = asio::ip::host_name(err);
-        }
-        //! Initializes the singleton instance
-        static void init_instance()
-        {
-            base_type::get_instance().reset(new syslog_udp_service());
-        }
-    };
+    syslog_udp_socket(syslog_udp_socket const&) = delete;
+    syslog_udp_socket& operator= (syslog_udp_socket const&) = delete;
 
     //! The method sends the syslog message to the specified endpoint
-    void syslog_udp_socket::send_message(
-        int pri, const char* local_host_name, asio::ip::udp::endpoint const& target, const char* message)
+    void send_message(int pri, const char* local_host_name, asio::ip::udp::endpoint const& target, const char* message);
+};
+
+//! The class contains the UDP service for syslog sockets to function
+class syslog_udp_service :
+    public log::aux::lazy_singleton< syslog_udp_service, shared_ptr< syslog_udp_service > >
+{
+    friend class log::aux::lazy_singleton< syslog_udp_service, shared_ptr< syslog_udp_service > >;
+    using base_type = log::aux::lazy_singleton< syslog_udp_service, shared_ptr< syslog_udp_service > >;
+
+public:
+    //! The IO context instance
+    asio::io_context m_IOContext;
+    //! The local host name to put into log message
+    std::string m_LocalHostName;
+
+#if !defined(BOOST_LOG_NO_THREADS)
+    //! A synchronization primitive to protect the host name resolver
+    std::mutex m_Mutex;
+    //! The resolver is used to acquire connection endpoints
+    asio::ip::udp::resolver m_HostNameResolver;
+#endif // !defined(BOOST_LOG_NO_THREADS)
+
+private:
+    //! Default constructor
+    syslog_udp_service()
+#if !defined(BOOST_LOG_NO_THREADS)
+        : m_HostNameResolver(m_IOContext)
+#endif // !defined(BOOST_LOG_NO_THREADS)
     {
-        std::time_t t = std::time(NULL);
-        std::tm ts;
-        std::tm* time_stamp = boost::date_time::c_time::localtime(&t, &ts);
-
-        // Month will have to be injected separately, as involving locale won't do here
-        static const char months[12][4] =
-        {
-            "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
-        };
-
-        // The packet size is mandated in RFC3164, plus one for the terminating zero
-        char packet[1025];
-        int n = boost::core::snprintf
-        (
-            packet,
-            sizeof(packet),
-            "<%d>%s %2d %02d:%02d:%02d %s %s",
-            pri,
-            months[time_stamp->tm_mon],
-            time_stamp->tm_mday,
-            time_stamp->tm_hour,
-            time_stamp->tm_min,
-            time_stamp->tm_sec,
-            local_host_name,
-            message
-        );
-        if (BOOST_LIKELY(n > 0))
-        {
-            std::size_t packet_size = static_cast< std::size_t >(n) >= sizeof(packet) ? sizeof(packet) - 1u : static_cast< std::size_t >(n);
-            m_Socket.send_to(asio::buffer(packet, packet_size), target);
-        }
+        boost::system::error_code err;
+        m_LocalHostName = asio::ip::host_name(err);
     }
+    //! Initializes the singleton instance
+    static void init_instance()
+    {
+        base_type::get_instance().reset(new syslog_udp_service());
+    }
+};
+
+//! The method sends the syslog message to the specified endpoint
+void syslog_udp_socket::send_message(
+    int pri, const char* local_host_name, asio::ip::udp::endpoint const& target, const char* message)
+{
+    std::time_t t = std::time(nullptr);
+    std::tm ts;
+    std::tm* time_stamp = boost::date_time::c_time::localtime(&t, &ts);
+
+    // Month will have to be injected separately, as involving locale won't do here
+    static const char months[12][4] =
+    {
+        "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+    };
+
+    // The packet size is mandated in RFC3164, plus one for the terminating zero
+    char packet[1025];
+    int n = boost::core::snprintf
+    (
+        packet,
+        sizeof(packet),
+        "<%d>%s %2d %02d:%02d:%02d %s %s",
+        pri,
+        months[time_stamp->tm_mon],
+        time_stamp->tm_mday,
+        time_stamp->tm_hour,
+        time_stamp->tm_min,
+        time_stamp->tm_sec,
+        local_host_name,
+        message
+    );
+    if (BOOST_LIKELY(n > 0))
+    {
+        std::size_t packet_size = static_cast< std::size_t >(n) >= sizeof(packet) ? sizeof(packet) - 1u : static_cast< std::size_t >(n);
+        m_Socket.send_to(asio::buffer(packet, packet_size), target);
+    }
+}
 
 } // namespace
 
@@ -447,7 +448,7 @@ struct syslog_backend::implementation::udp_socket_based :
     }
 
     //! The method sends the formatted message to the syslog host
-    void send(syslog::level lev, string_type const& formatted_message) BOOST_OVERRIDE
+    void send(syslog::level lev, string_type const& formatted_message) override
     {
         if (!m_pSocket.get())
         {
@@ -500,14 +501,14 @@ BOOST_LOG_API void syslog_backend::construct(syslog::facility fac, syslog::impl_
 #ifdef BOOST_LOG_USE_NATIVE_SYSLOG
     if (use_impl == syslog::native)
     {
-        typedef implementation::native native_impl;
+        using native_impl = implementation::native;
         m_pImpl = new native_impl(fac, ident);
         return;
     }
 #endif // BOOST_LOG_USE_NATIVE_SYSLOG
 
 #if !defined(BOOST_LOG_WITHOUT_ASIO)
-    typedef implementation::udp_socket_based udp_socket_based_impl;
+    using udp_socket_based_impl = implementation::udp_socket_based;
     asio::ip::udp protocol = asio::ip::udp::v4();
     switch (ip_version)
     {
@@ -530,7 +531,7 @@ BOOST_LOG_API void syslog_backend::construct(syslog::facility fac, syslog::impl_
 BOOST_LOG_API void syslog_backend::set_local_address(std::string const& addr, unsigned short port)
 {
 #if !defined(BOOST_LOG_NO_THREADS)
-    typedef implementation::udp_socket_based udp_socket_based_impl;
+    using udp_socket_based_impl = implementation::udp_socket_based;
     if (udp_socket_based_impl* impl = dynamic_cast< udp_socket_based_impl* >(m_pImpl))
     {
         char service_name[std::numeric_limits< unsigned int >::digits10 + 3];
@@ -561,7 +562,7 @@ BOOST_LOG_API void syslog_backend::set_local_address(std::string const& addr, un
 //! The method sets the local address which log records will be sent from.
 BOOST_LOG_API void syslog_backend::set_local_address(boost::asio::ip::address const& addr, unsigned short port)
 {
-    typedef implementation::udp_socket_based udp_socket_based_impl;
+    using udp_socket_based_impl = implementation::udp_socket_based;
     if (udp_socket_based_impl* impl = dynamic_cast< udp_socket_based_impl* >(m_pImpl))
     {
         if ((impl->m_Protocol == asio::ip::udp::v4() && !addr.is_v4()) || (impl->m_Protocol == asio::ip::udp::v6() && !addr.is_v6()))
@@ -576,7 +577,7 @@ BOOST_LOG_API void syslog_backend::set_local_address(boost::asio::ip::address co
 BOOST_LOG_API void syslog_backend::set_target_address(std::string const& addr, unsigned short port)
 {
 #if !defined(BOOST_LOG_NO_THREADS)
-    typedef implementation::udp_socket_based udp_socket_based_impl;
+    using udp_socket_based_impl = implementation::udp_socket_based;
     if (udp_socket_based_impl* impl = dynamic_cast< udp_socket_based_impl* >(m_pImpl))
     {
         char service_name[std::numeric_limits< unsigned int >::digits10 + 3];
@@ -607,7 +608,7 @@ BOOST_LOG_API void syslog_backend::set_target_address(std::string const& addr, u
 //! The method sets the address of the remote host where log records will be sent to.
 BOOST_LOG_API void syslog_backend::set_target_address(boost::asio::ip::address const& addr, unsigned short port)
 {
-    typedef implementation::udp_socket_based udp_socket_based_impl;
+    using udp_socket_based_impl = implementation::udp_socket_based;
     if (udp_socket_based_impl* impl = dynamic_cast< udp_socket_based_impl* >(m_pImpl))
     {
         if ((impl->m_Protocol == asio::ip::udp::v4() && !addr.is_v4()) || (impl->m_Protocol == asio::ip::udp::v6() && !addr.is_v6()))

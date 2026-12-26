@@ -16,8 +16,8 @@
 #ifndef BOOST_LOG_DETAIL_THREAD_ID_HPP_INCLUDED_
 #define BOOST_LOG_DETAIL_THREAD_ID_HPP_INCLUDED_
 
+#include <cstdint>
 #include <iosfwd>
-#include <boost/cstdint.hpp>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/detail/id.hpp>
 #include <boost/log/detail/header.hpp>
@@ -36,11 +36,11 @@ namespace aux {
 struct thread
 {
 #if defined(BOOST_WINDOWS)
-    typedef uint32_t native_type;
+    using native_type = std::uint32_t;
 #else
-    typedef uintmax_t native_type;
+    using native_type = std::uintmax_t;
 #endif
-    typedef boost::log::aux::id< thread > id;
+    using id = boost::log::aux::id< thread >;
 };
 
 namespace this_thread {

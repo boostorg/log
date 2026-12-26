@@ -19,12 +19,12 @@
 
 #if defined(BOOST_WINDOWS) && !defined(BOOST_LOG_NO_QUERY_PERFORMANCE_COUNTER)
 
-#include <boost/assert.hpp>
-#include <boost/cstdint.hpp>
+#include <cstdint>
 #if !defined(BOOST_LOG_NO_THREADS)
 #include <mutex>
 #endif
 #include <windows.h>
+#include <boost/assert.hpp>
 #include <boost/log/detail/header.hpp>
 
 namespace boost {
@@ -40,16 +40,16 @@ class BOOST_SYMBOL_VISIBLE timer::impl :
 private:
 #if !defined(BOOST_LOG_NO_THREADS)
     //! Synchronization mutex type
-    typedef std::mutex mutex_type;
+    using mutex_type = std::mutex;
     //! Synchronization mutex
     mutex_type m_Mutex;
 #endif
     //! Frequency factor for calculating duration
     double m_FrequencyFactor;
     //! Last value of the performance counter
-    uint64_t m_LastCounter;
+    std::uint64_t m_LastCounter;
     //! Elapsed time duration, in microseconds
-    uint64_t m_Duration;
+    std::uint64_t m_Duration;
 
 public:
     //! Constructor
@@ -61,22 +61,22 @@ public:
         m_FrequencyFactor = 1000000.0 / static_cast< double >(li.QuadPart);
 
         QueryPerformanceCounter(&li);
-        m_LastCounter = static_cast< uint64_t >(li.QuadPart);
+        m_LastCounter = static_cast< std::uint64_t >(li.QuadPart);
     }
 
-    //! The method returns the actual attribute value. It must not return NULL.
+    //! The method returns the actual attribute value. It must not return nullptr.
     attribute_value get_value()
     {
-        uint64_t duration;
+        std::uint64_t duration;
         {
             BOOST_LOG_EXPR_IF_MT(std::lock_guard< mutex_type > lock(m_Mutex);)
 
             LARGE_INTEGER li;
             QueryPerformanceCounter(&li);
-            const uint64_t counter = static_cast< uint64_t >(li.QuadPart);
-            const uint64_t counts = counter - m_LastCounter;
+            const std::uint64_t counter = static_cast< std::uint64_t >(li.QuadPart);
+            const std::uint64_t counts = counter - m_LastCounter;
             m_LastCounter = counter;
-            duration = m_Duration + static_cast< uint64_t >(counts * m_FrequencyFactor);
+            duration = m_Duration + static_cast< std::uint64_t >(counts * m_FrequencyFactor);
             m_Duration = duration;
         }
 
@@ -118,7 +118,7 @@ class BOOST_SYMBOL_VISIBLE timer::impl :
 {
 public:
     //! Time type
-    typedef utc_time_traits::time_type time_type;
+    using time_type = utc_time_traits::time_type;
 
 private:
     //! Base time point
@@ -130,7 +130,7 @@ public:
      */
     impl() : m_BaseTimePoint(utc_time_traits::get_clock()) {}
 
-    attribute_value get_value() BOOST_OVERRIDE
+    attribute_value get_value() override
     {
         return attribute_value(new attribute_value_impl< value_type >(
             utc_time_traits::get_clock() - m_BaseTimePoint));

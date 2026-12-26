@@ -64,6 +64,7 @@ constexpr auto wait_timeout = std::chrono::seconds(5);
 class test_checking_backend :
     public sinks::basic_sink_backend< sinks::synchronized_feeding >
 {
+private:
     //! Base type
     using base_type = sinks::basic_sink_backend< sinks::synchronized_feeding >;
 

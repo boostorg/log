@@ -46,7 +46,7 @@ BOOST_FORCEINLINE phoenix::actor<
     aux::unary_function_terminal< typename std::remove_cv< typename std::remove_reference< FunT >::type >::type >
 > wrap_filter(FunT&& fun)
 {
-    typedef aux::unary_function_terminal< typename std::remove_cv< typename std::remove_reference< FunT >::type >::type > terminal_type;
+    using terminal_type = aux::unary_function_terminal< typename std::remove_cv< typename std::remove_reference< FunT >::type >::type >;
     phoenix::actor< terminal_type > act = {{ terminal_type(static_cast< FunT&& >(fun)) }};
     return act;
 }

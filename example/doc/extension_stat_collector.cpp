@@ -145,7 +145,7 @@ void stat_collector::flush()
 //]
 
 // Complete sink type
-typedef sinks::synchronous_sink< stat_collector > sink_t;
+using sink_t = sinks::synchronous_sink< stat_collector >;
 
 void init_logging()
 {

@@ -48,19 +48,20 @@ class basic_text_ostream_backend :
         combine_requirements< synchronized_feeding, flushing >::type
     >
 {
+private:
     //! Base type
-    typedef basic_formatted_sink_backend<
+    using base_type = basic_formatted_sink_backend<
         CharT,
         combine_requirements< synchronized_feeding, flushing >::type
-    > base_type;
+    >;
 
 public:
     //! Character type
-    typedef typename base_type::char_type char_type;
+    using char_type = typename base_type::char_type;
     //! String type to be used as a message text holder
-    typedef typename base_type::string_type string_type;
+    using string_type = typename base_type::string_type;
     //! Output stream type
-    typedef std::basic_ostream< char_type > stream_type;
+    using stream_type = std::basic_ostream< char_type >;
 
 private:
     //! \cond
@@ -100,14 +101,14 @@ public:
     /*!
      * The method adds a new stream to the sink.
      *
-     * \param strm Pointer to the stream. Must not be NULL.
+     * \param strm Pointer to the stream. Must not be nullptr.
      */
     BOOST_LOG_API void add_stream(shared_ptr< stream_type > const& strm);
     /*!
      * The method removes a stream from the sink. If the stream is not attached to the sink,
      * the method has no effect.
      *
-     * \param strm Pointer to the stream. Must not be NULL.
+     * \param strm Pointer to the stream. Must not be nullptr.
      */
     BOOST_LOG_API void remove_stream(shared_ptr< stream_type > const& strm);
 
@@ -152,10 +153,10 @@ private:
 };
 
 #ifdef BOOST_LOG_USE_CHAR
-typedef basic_text_ostream_backend< char > text_ostream_backend;        //!< Convenience typedef for narrow-character logging
+using text_ostream_backend = basic_text_ostream_backend< char >;        //!< Convenience typedef for narrow-character logging
 #endif
 #ifdef BOOST_LOG_USE_WCHAR_T
-typedef basic_text_ostream_backend< wchar_t > wtext_ostream_backend;    //!< Convenience typedef for wide-character logging
+using wtext_ostream_backend = basic_text_ostream_backend< wchar_t >;    //!< Convenience typedef for wide-character logging
 #endif
 
 } // namespace sinks

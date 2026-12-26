@@ -42,7 +42,7 @@ struct is_custom_terminal< T, typename T::_is_boost_log_terminal > :
 template< typename T >
 struct custom_terminal< T, typename T::_is_boost_log_terminal >
 {
-    typedef custom_terminal< T, typename T::_is_boost_log_terminal > this_type;
+    using this_type = custom_terminal< T, typename T::_is_boost_log_terminal >;
 
     template< typename >
     struct result;
@@ -50,8 +50,8 @@ struct custom_terminal< T, typename T::_is_boost_log_terminal >
     template< typename ThisT, typename TermT, typename ContextT >
     struct result< ThisT(TermT, ContextT) >
     {
-        typedef typename remove_cv< typename remove_reference< TermT >::type >::type term;
-        typedef typename boost::result_of< const term(ContextT) >::type type;
+        using term = typename remove_cv< typename remove_reference< TermT >::type >::type;
+        using type = typename boost::result_of< const term(ContextT) >::type;
     };
 
     template< typename ContextT >

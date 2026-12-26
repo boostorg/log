@@ -33,7 +33,7 @@ BOOST_LOG_OPEN_NAMESPACE
 //! The in_range functor
 struct in_range_fun
 {
-    typedef bool result_type;
+    using result_type = bool;
 
     template< typename T, typename U >
     bool operator() (T const& value, std::pair< U, U > const& rng) const
@@ -50,7 +50,7 @@ private:
     template< typename T, typename U >
     static bool op(T const& value, std::pair< U, U > const& rng, true_type)
     {
-        typedef typename aux::make_common_integral_type< T, U >::type common_integral_type;
+        using common_integral_type = typename aux::make_common_integral_type< T, U >::type;
         return (static_cast< common_integral_type >(value) >= static_cast< common_integral_type >(rng.first))
             && (static_cast< common_integral_type >(value) < static_cast< common_integral_type >(rng.second));
     }

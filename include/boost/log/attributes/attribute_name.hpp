@@ -15,11 +15,10 @@
 #ifndef BOOST_LOG_ATTRIBUTE_NAME_HPP_INCLUDED_
 #define BOOST_LOG_ATTRIBUTE_NAME_HPP_INCLUDED_
 
+#include <cstdint>
 #include <iosfwd>
 #include <string>
 #include <boost/assert.hpp>
-#include <boost/cstdint.hpp>
-#include <boost/core/explicit_operator_bool.hpp>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/detail/header.hpp>
 
@@ -45,12 +44,12 @@ class attribute_name
 {
 public:
     //! String type
-    typedef std::string string_type;
+    using string_type = std::string;
 #ifdef BOOST_LOG_DOXYGEN_PASS
     //! Associated identifier
-    typedef unspecified id_type;
+    using id_type = unspecified;
 #else
-    typedef uint32_t id_type;
+    using id_type = std::uint32_t;
 
 private:
     class repository;
@@ -60,21 +59,21 @@ private:
     //! Associated identifier
     id_type m_id;
     //! A special identifier value indicating unassigned attribute name
-    static BOOST_CONSTEXPR_OR_CONST id_type uninitialized = ~static_cast< id_type >(0u);
+    static constexpr id_type uninitialized = ~static_cast< id_type >(0u);
 #endif
 
 public:
     /*!
      * Default constructor. Creates an object that does not refer to any attribute name.
      */
-    BOOST_CONSTEXPR attribute_name() BOOST_NOEXCEPT : m_id(uninitialized)
+    constexpr attribute_name() noexcept : m_id(uninitialized)
     {
     }
     /*!
      * Constructs an attribute name from the specified string
      *
      * \param name An attribute name
-     * \pre \a name is not NULL and points to a zero-terminated string
+     * \pre \a name is not nullptr and points to a zero-terminated string
      */
     attribute_name(const char* name) :
         m_id(get_id_from_string(name))
@@ -96,14 +95,14 @@ public:
      * \return \c true if <tt>*this</tt> and \c that refer to the same attribute name,
      *         and \c false otherwise.
      */
-    bool operator== (attribute_name const& that) const BOOST_NOEXCEPT { return m_id == that.m_id; }
+    bool operator== (attribute_name const& that) const noexcept { return m_id == that.m_id; }
     /*!
      * Compares the attribute names
      *
      * \return \c true if <tt>*this</tt> and \c that refer to different attribute names,
      *         and \c false otherwise.
      */
-    bool operator!= (attribute_name const& that) const BOOST_NOEXCEPT { return m_id != that.m_id; }
+    bool operator!= (attribute_name const& that) const noexcept { return m_id != that.m_id; }
 
     /*!
      * Compares the attribute names
@@ -140,20 +139,20 @@ public:
      *
      * \return \c true if <tt>*this</tt> was constructed with an attribute name, \c false otherwise
      */
-    BOOST_EXPLICIT_OPERATOR_BOOL_NOEXCEPT()
+    explicit operator bool () const noexcept { return !this->operator! (); }
     /*!
      * Checks if the object was default-constructed
      *
      * \return \c true if <tt>*this</tt> was default-constructed and does not refer to any attribute name,
      *         \c false otherwise
      */
-    bool operator! () const BOOST_NOEXCEPT { return (m_id == uninitialized); }
+    bool operator! () const noexcept { return (m_id == uninitialized); }
 
     /*!
      * \return The associated id value
      * \pre <tt>(!*this) == false</tt>
      */
-    id_type id() const BOOST_NOEXCEPT
+    id_type id() const noexcept
     {
         BOOST_ASSERT(m_id != uninitialized);
         return m_id;

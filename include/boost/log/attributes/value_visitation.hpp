@@ -16,7 +16,6 @@
 #ifndef BOOST_LOG_ATTRIBUTES_VALUE_VISITATION_HPP_INCLUDED_
 #define BOOST_LOG_ATTRIBUTES_VALUE_VISITATION_HPP_INCLUDED_
 
-#include <boost/core/explicit_operator_bool.hpp>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/exceptions.hpp>
 #include <boost/log/core/record.hpp>
@@ -64,25 +63,25 @@ public:
      * Initializing constructor. Creates the result that is equivalent to the
      * specified error code.
      */
-    BOOST_CONSTEXPR visitation_result(error_code code = ok) BOOST_NOEXCEPT : m_code(code) {}
+    constexpr visitation_result(error_code code = ok) noexcept : m_code(code) {}
 
     /*!
      * Checks if the visitation was successful.
      *
      * \return \c true if the value was visited successfully, \c false otherwise.
      */
-    BOOST_EXPLICIT_OPERATOR_BOOL_NOEXCEPT()
+    explicit operator bool () const noexcept { return !this->operator! (); }
     /*!
      * Checks if the visitation was unsuccessful.
      *
      * \return \c false if the value was visited successfully, \c true otherwise.
      */
-    bool operator! () const BOOST_NOEXCEPT { return (m_code != ok); }
+    bool operator! () const noexcept { return (m_code != ok); }
 
     /*!
      * \return The actual result code of value visitation
      */
-    error_code code() const BOOST_NOEXCEPT { return m_code; }
+    error_code code() const noexcept { return m_code; }
 };
 
 /*!
@@ -99,23 +98,23 @@ template< typename T, typename FallbackPolicyT >
 class value_visitor_invoker :
     private FallbackPolicyT
 {
-    typedef value_visitor_invoker< T, FallbackPolicyT > this_type;
+    using this_type = value_visitor_invoker< T, FallbackPolicyT >;
 
 public:
     //! Attribute value types
-    typedef T value_type;
+    using value_type = T;
 
     //! Fallback policy
-    typedef FallbackPolicyT fallback_policy;
+    using fallback_policy = FallbackPolicyT;
 
     //! Function object result type
-    typedef visitation_result result_type;
+    using result_type = visitation_result;
 
 public:
     /*!
      * Default constructor
      */
-    BOOST_DEFAULTED_FUNCTION(value_visitor_invoker(), {})
+    value_visitor_invoker() = default;
 
     /*!
      * Copy constructor

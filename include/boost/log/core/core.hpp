@@ -17,7 +17,6 @@
 
 #include <utility>
 #include <boost/smart_ptr/shared_ptr.hpp>
-#include <boost/move/core.hpp>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/detail/light_function.hpp>
 #include <boost/log/core/record.hpp>
@@ -48,7 +47,7 @@ class sink;
 
 class core;
 
-typedef shared_ptr< core > core_ptr;
+using core_ptr = shared_ptr< core >;
 
 /*!
  * \brief Logging library core class
@@ -62,7 +61,7 @@ class core
 {
 public:
     //! Exception handler function type
-    typedef boost::log::aux::light_function< void () > exception_handler_type;
+    using exception_handler_type = boost::log::aux::light_function< void () >;
 
 private:
     //! Implementation type
@@ -83,6 +82,9 @@ public:
      * Destructor. Destroys the core, releases any sinks and attributes that were registered.
      */
     ~core();
+
+    core(core const&) = delete;
+    core& operator= (core const&) = delete;
 
     /*!
      * \return The method returns a pointer to the logging core singleton instance.
@@ -288,10 +290,7 @@ public:
      * \b Throws: If an exception handler is installed, only throws if the handler throws. Otherwise may
      *            throw if one of the sinks throws, or some system resource limitation is reached.
      */
-    BOOST_FORCEINLINE record open_record(BOOST_RV_REF(attribute_value_set) source_attributes)
-    {
-        return open_record_move(static_cast< attribute_value_set& >(source_attributes));
-    }
+    BOOST_LOG_API record open_record(attribute_value_set&& source_attributes);
 
     /*!
      * The method pushes the record to sinks. The record is moved from in the process.
@@ -303,21 +302,7 @@ public:
      * \b Throws: If an exception handler is installed, only throws if the handler throws. Otherwise may
      *            throw if one of the sinks throws.
      */
-    BOOST_FORCEINLINE void push_record(BOOST_RV_REF(record) rec)
-    {
-        push_record_move(static_cast< record& >(rec));
-    }
-
-    BOOST_DELETED_FUNCTION(core(core const&))
-    BOOST_DELETED_FUNCTION(core& operator= (core const&))
-
-#ifndef BOOST_LOG_DOXYGEN_PASS
-private:
-    //! Opens log record. This function is mostly needed to maintain ABI stable between C++03 and C++11.
-    BOOST_LOG_API record open_record_move(attribute_value_set& source_attributes);
-    //! The method pushes the record to sinks.
-    BOOST_LOG_API void push_record_move(record& rec);
-#endif // BOOST_LOG_DOXYGEN_PASS
+    BOOST_LOG_API void push_record(record&& rec);
 };
 
 BOOST_LOG_CLOSE_NAMESPACE // namespace log

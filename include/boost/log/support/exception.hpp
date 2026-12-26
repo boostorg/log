@@ -34,22 +34,22 @@ BOOST_LOG_OPEN_NAMESPACE
 /*!
  * Attribute name exception information
  */
-typedef error_info< struct attribute_name_info_tag, attribute_name > attribute_name_info;
+using attribute_name_info = error_info< struct attribute_name_info_tag, attribute_name >;
 
 /*!
  * Type info exception information
  */
-typedef error_info< struct type_info_info_tag, typeindex::type_index > type_info_info;
+using type_info_info = error_info< struct type_info_info_tag, typeindex::type_index >;
 
 /*!
  * Parse position exception information
  */
-typedef error_info< struct position_info_tag, unsigned int > position_info;
+using position_info = error_info< struct position_info_tag, unsigned int >;
 
 /*!
  * Current scope exception information
  */
-typedef error_info< struct current_scope_info_tag, attributes::named_scope_list > current_scope_info;
+using current_scope_info = error_info< struct current_scope_info_tag, attributes::named_scope_list >;
 
 /*!
  * The function returns an error information object that contains current stack of scopes.
@@ -71,7 +71,7 @@ class object_name;
 /*!
  * System resource name
  */
-typedef error_info< struct object_name_tag, object_name > object_name_info;
+using object_name_info = error_info< struct object_name_tag, object_name >;
 
 } // namespace ipc
 

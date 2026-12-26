@@ -35,7 +35,7 @@ enum config
 };
 
 std::mutex m;
-typedef std::lock_guard< std::mutex > scoped_lock;
+using scoped_lock = std::lock_guard< std::mutex >;
 
 logging::once_block_flag flag = BOOST_LOG_ONCE_BLOCK_INIT;
 int var_to_init_once_flag = 0;

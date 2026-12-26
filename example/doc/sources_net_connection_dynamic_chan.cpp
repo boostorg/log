@@ -41,6 +41,7 @@ BOOST_LOG_INLINE_GLOBAL_LOGGER_CTOR_ARGS(my_logger, src::channel_logger_mt< >, (
 
 class network_connection
 {
+private:
     std::string m_remote_addr;
 
 public:
@@ -85,7 +86,7 @@ public:
 int main(int, char*[])
 {
     // Construct the sink for the "net" channel
-    typedef sinks::synchronous_sink< sinks::text_ostream_backend > text_sink;
+    using text_sink = sinks::synchronous_sink< sinks::text_ostream_backend >;
     boost::shared_ptr< text_sink > sink = boost::make_shared< text_sink >();
 
     sink->locked_backend()->add_stream(

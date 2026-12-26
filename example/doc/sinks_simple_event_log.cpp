@@ -29,7 +29,7 @@ namespace keywords = boost::log::keywords;
 
 //[ example_sinks_simple_event_log
 // Complete sink type
-typedef sinks::synchronous_sink< sinks::simple_event_log_backend > sink_t;
+using sink_t = sinks::synchronous_sink< sinks::simple_event_log_backend >;
 
 // Define application-specific severity levels
 enum severity_level

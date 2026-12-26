@@ -44,7 +44,8 @@ namespace attributes {
 class current_process_name :
     public constant< std::string >
 {
-    typedef constant< std::string > base_type;
+private:
+    using base_type = constant< std::string >;
 
 public:
     /*!

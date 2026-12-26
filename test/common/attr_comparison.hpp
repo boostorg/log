@@ -21,7 +21,7 @@
 class attribute_factory_helper :
     public boost::log::attribute
 {
-    typedef boost::log::attribute base_type;
+    using base_type = boost::log::attribute;
 
 public:
     attribute_factory_helper(base_type const& that) : base_type(that)

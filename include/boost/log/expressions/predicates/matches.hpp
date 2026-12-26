@@ -43,7 +43,8 @@ template< typename T, typename RegexT, typename FallbackPolicyT = fallback_to_no
 class attribute_matches :
     public aux::attribute_predicate< T, typename boost::log::aux::match_traits< RegexT >::compiled_type, matches_fun, FallbackPolicyT >
 {
-    typedef aux::attribute_predicate< T, typename boost::log::aux::match_traits< RegexT >::compiled_type, matches_fun, FallbackPolicyT > base_type;
+private:
+    using base_type = aux::attribute_predicate< T, typename boost::log::aux::match_traits< RegexT >::compiled_type, matches_fun, FallbackPolicyT >;
 
 public:
     /*!
@@ -85,7 +86,7 @@ template< typename T, typename FallbackPolicyT, typename TagT, template< typenam
 BOOST_LOG_AUX_FORCEINLINE_MSVC_BUG982738 ActorT< aux::unary_function_terminal< attribute_matches< T, RegexT, FallbackPolicyT > > >
 matches(attribute_actor< T, FallbackPolicyT, TagT, ActorT > const& attr, RegexT const& rex)
 {
-    typedef aux::unary_function_terminal< attribute_matches< T, RegexT, FallbackPolicyT > > terminal_type;
+    using terminal_type = aux::unary_function_terminal< attribute_matches< T, RegexT, FallbackPolicyT > >;
     ActorT< terminal_type > act = {{ terminal_type(attr.get_name(), rex, attr.get_fallback_policy()) }};
     return act;
 }
@@ -98,7 +99,7 @@ template< typename DescriptorT, template< typename > class ActorT, typename Rege
 BOOST_LOG_AUX_FORCEINLINE_MSVC_BUG982738 ActorT< aux::unary_function_terminal< attribute_matches< typename DescriptorT::value_type, RegexT > > >
 matches(attribute_keyword< DescriptorT, ActorT > const&, RegexT const& rex)
 {
-    typedef aux::unary_function_terminal< attribute_matches< typename DescriptorT::value_type, RegexT > > terminal_type;
+    using terminal_type = aux::unary_function_terminal< attribute_matches< typename DescriptorT::value_type, RegexT > >;
     ActorT< terminal_type > act = {{ terminal_type(DescriptorT::get_name(), rex) }};
     return act;
 }
@@ -111,7 +112,7 @@ template< typename T, typename RegexT >
 BOOST_LOG_AUX_FORCEINLINE_MSVC_BUG982738 phoenix::actor< aux::unary_function_terminal< attribute_matches< T, RegexT > > >
 matches(attribute_name const& name, RegexT const& rex)
 {
-    typedef aux::unary_function_terminal< attribute_matches< T, RegexT > > terminal_type;
+    using terminal_type = aux::unary_function_terminal< attribute_matches< T, RegexT > >;
     phoenix::actor< terminal_type > act = {{ terminal_type(name, rex) }};
     return act;
 }

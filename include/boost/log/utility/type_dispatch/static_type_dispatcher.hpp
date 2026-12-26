@@ -46,8 +46,9 @@ namespace aux {
 //! Ordering predicate for type dispatching map
 struct dispatching_map_order
 {
-    typedef bool result_type;
-    typedef std::pair< typeindex::type_index, void* > first_argument_type, second_argument_type;
+    using result_type = bool;
+    using first_argument_type = std::pair< typeindex::type_index, void* >;
+    using second_argument_type = std::pair< typeindex::type_index, void* >;
     result_type operator() (first_argument_type const& left, second_argument_type const& right) const
     {
         return (left.first < right.first);
@@ -66,10 +67,10 @@ struct dispatching_map_initializer
     template< typename BeginIteratorT, typename EndIteratorT >
     static BOOST_FORCEINLINE void init(BeginIteratorT*, EndIteratorT* end, std::pair< typeindex::type_index, void* >* p)
     {
-        typedef typename mpl::deref< BeginIteratorT >::type type;
+        using type = typename mpl::deref< BeginIteratorT >::type;
         do_init(static_cast< type* >(0), p);
 
-        typedef typename mpl::next< BeginIteratorT >::type next_iterator_type;
+        using next_iterator_type = typename mpl::next< BeginIteratorT >::type;
         init(static_cast< next_iterator_type* >(0), end, p + 1);
     }
 
@@ -79,7 +80,7 @@ private:
     {
         p->first = typeindex::type_id< T >();
 
-        typedef void (*trampoline_t)(void*, T const&);
+        using trampoline_t = void (*)(void*, T const&);
         static_assert(sizeof(trampoline_t) == sizeof(void*), "Boost.Log: Unsupported platform, the size of a function pointer differs from the size of a pointer");
         union
         {
@@ -98,7 +99,7 @@ class type_sequence_dispatcher_base :
 {
 protected:
     //! Dispatching map element type
-    typedef std::pair< typeindex::type_index, void* > dispatching_map_element_type;
+    using dispatching_map_element_type = std::pair< typeindex::type_index, void* >;
 
 private:
     //! Dispatching map
@@ -110,13 +111,17 @@ private:
 
 protected:
     //! Initializing constructor
-    type_sequence_dispatcher_base(const dispatching_map_element_type* disp_map, std::size_t disp_map_size, void* visitor) BOOST_NOEXCEPT :
+    type_sequence_dispatcher_base(const dispatching_map_element_type* disp_map, std::size_t disp_map_size, void* visitor) noexcept :
         type_dispatcher(&type_sequence_dispatcher_base::get_callback),
         m_dispatching_map_begin(disp_map),
         m_dispatching_map_size(disp_map_size),
         m_visitor(visitor)
     {
     }
+
+    //  Copying and assignment closed
+    type_sequence_dispatcher_base(type_sequence_dispatcher_base const&) = delete;
+    type_sequence_dispatcher_base& operator= (type_sequence_dispatcher_base const&) = delete;
 
 private:
     //! The get_callback method implementation
@@ -138,10 +143,6 @@ private:
         else
             return callback_base();
     }
-
-    //  Copying and assignment closed
-    BOOST_DELETED_FUNCTION(type_sequence_dispatcher_base(type_sequence_dispatcher_base const&))
-    BOOST_DELETED_FUNCTION(type_sequence_dispatcher_base& operator= (type_sequence_dispatcher_base const&))
 };
 
 //! A dispatcher that supports a sequence of types
@@ -151,11 +152,11 @@ class type_sequence_dispatcher :
 {
 public:
     //! Type sequence of the supported types
-    typedef TypeSequenceT supported_types;
+    using supported_types = TypeSequenceT;
 
 private:
     //! Number of entries in the dispatching map
-    static BOOST_CONSTEXPR_OR_CONST std::size_t dispatching_map_size = mpl::size< supported_types >::value;
+    static constexpr std::size_t dispatching_map_size = mpl::size< supported_types >::value;
 
 public:
     /*!
@@ -167,21 +168,25 @@ public:
     {
     }
 
+    //  Copying and assignment closed
+    type_sequence_dispatcher(type_sequence_dispatcher const&) = delete;
+    type_sequence_dispatcher& operator= (type_sequence_dispatcher const&) = delete;
+
 private:
     //! The method returns the dispatching map instance
     template< typename VisitorT >
     static const dispatching_map_element_type* get_dispatching_map()
     {
-        static const dispatching_map_element_type* pinstance = NULL;
+        static const dispatching_map_element_type* pinstance = nullptr;
 
         BOOST_LOG_ONCE_BLOCK()
         {
             static dispatching_map_element_type instance[dispatching_map_size];
             dispatching_map_element_type* p = instance;
 
-            typedef typename mpl::begin< supported_types >::type begin_iterator_type;
-            typedef typename mpl::end< supported_types >::type end_iterator_type;
-            typedef dispatching_map_initializer< VisitorT > initializer;
+            using begin_iterator_type = typename mpl::begin< supported_types >::type;
+            using end_iterator_type = typename mpl::end< supported_types >::type;
+            using initializer = dispatching_map_initializer< VisitorT >;
             initializer::init(static_cast< begin_iterator_type* >(0), static_cast< end_iterator_type* >(0), p);
 
             std::sort(instance, instance + dispatching_map_size, dispatching_map_order());
@@ -191,10 +196,6 @@ private:
 
         return pinstance;
     }
-
-    //  Copying and assignment closed
-    BOOST_DELETED_FUNCTION(type_sequence_dispatcher(type_sequence_dispatcher const&))
-    BOOST_DELETED_FUNCTION(type_sequence_dispatcher& operator= (type_sequence_dispatcher const&))
 };
 
 //! A base class for a single-type dispatcher
@@ -209,12 +210,16 @@ private:
 
 protected:
     //! Initializing constructor
-    single_type_dispatcher_base(typeindex::type_index type, callback_base const& cb) BOOST_NOEXCEPT :
+    single_type_dispatcher_base(typeindex::type_index type, callback_base const& cb) noexcept :
         type_dispatcher(&single_type_dispatcher_base::get_callback),
         m_type(type),
         m_callback(cb)
     {
     }
+
+    //  Copying and assignment closed
+    single_type_dispatcher_base(single_type_dispatcher_base const&) = delete;
+    single_type_dispatcher_base& operator= (single_type_dispatcher_base const&) = delete;
 
 private:
     //! The get_callback method implementation
@@ -226,10 +231,6 @@ private:
         else
             return callback_base();
     }
-
-    //  Copying and assignment closed
-    BOOST_DELETED_FUNCTION(single_type_dispatcher_base(single_type_dispatcher_base const&))
-    BOOST_DELETED_FUNCTION(single_type_dispatcher_base& operator= (single_type_dispatcher_base const&))
 };
 
 //! A simple dispatcher that only supports one type
@@ -238,19 +239,19 @@ class single_type_dispatcher :
     public single_type_dispatcher_base
 {
 private:
-    typedef void (*trampoline_t)(void*, T const&);
+    using trampoline_t = void (*)(void*, T const&);
 
 public:
     //! Constructor
     template< typename VisitorT >
-    explicit single_type_dispatcher(VisitorT& visitor) BOOST_NOEXCEPT :
+    explicit single_type_dispatcher(VisitorT& visitor) noexcept :
         single_type_dispatcher_base(typeindex::type_id< T >(), callback_base((void*)boost::addressof(visitor), (trampoline_t)&callback_base::trampoline< VisitorT, T >))
     {
     }
 
     //  Copying and assignment closed
-    BOOST_DELETED_FUNCTION(single_type_dispatcher(single_type_dispatcher const&))
-    BOOST_DELETED_FUNCTION(single_type_dispatcher& operator= (single_type_dispatcher const&))
+    single_type_dispatcher(single_type_dispatcher const&) = delete;
+    single_type_dispatcher& operator= (single_type_dispatcher const&) = delete;
 };
 
 } // namespace aux
@@ -268,8 +269,7 @@ public:
 template< typename T >
 class static_type_dispatcher
 #ifndef BOOST_LOG_DOXYGEN_PASS
-    :
-    public mpl::if_<
+    : public mpl::if_<
         mpl::is_sequence< T >,
         boost::log::aux::type_sequence_dispatcher< T >,
         boost::log::aux::single_type_dispatcher< T >
@@ -278,11 +278,11 @@ class static_type_dispatcher
 {
 private:
     //! Base type
-    typedef typename mpl::if_<
+    using base_type = typename mpl::if_<
         mpl::is_sequence< T >,
         boost::log::aux::type_sequence_dispatcher< T >,
         boost::log::aux::single_type_dispatcher< T >
-    >::type base_type;
+    >::type;
 
 public:
     /*!
@@ -302,8 +302,8 @@ public:
     }
 
     //  Copying and assignment prohibited
-    BOOST_DELETED_FUNCTION(static_type_dispatcher(static_type_dispatcher const&))
-    BOOST_DELETED_FUNCTION(static_type_dispatcher& operator= (static_type_dispatcher const&))
+    static_type_dispatcher(static_type_dispatcher const&) = delete;
+    static_type_dispatcher& operator= (static_type_dispatcher const&) = delete;
 };
 
 BOOST_LOG_CLOSE_NAMESPACE // namespace log

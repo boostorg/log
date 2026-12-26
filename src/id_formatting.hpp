@@ -30,7 +30,7 @@ namespace aux {
 extern const char g_hex_char_table[2][16];
 
 template< std::size_t IdSize, typename CharT, typename IdT >
-inline void format_id(CharT* buf, std::size_t size, IdT id, bool uppercase) BOOST_NOEXCEPT
+inline void format_id(CharT* buf, std::size_t size, IdT id, bool uppercase) noexcept
 {
     const char* const char_table = g_hex_char_table[uppercase];
 

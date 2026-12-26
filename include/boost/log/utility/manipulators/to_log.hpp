@@ -38,19 +38,19 @@ class to_log_manip
 {
 public:
     //! Output value type
-    typedef T value_type;
+    using value_type = T;
     //! Value tag type
-    typedef TagT tag_type;
+    using tag_type = TagT;
 
 private:
     //! Reference to the value
     value_type const& m_value;
 
 public:
-    explicit to_log_manip(value_type const& value) BOOST_NOEXCEPT : m_value(value) {}
-    to_log_manip(to_log_manip const& that) BOOST_NOEXCEPT : m_value(that.m_value) {}
+    explicit to_log_manip(value_type const& value) noexcept : m_value(value) {}
+    to_log_manip(to_log_manip const& that) noexcept : m_value(that.m_value) {}
 
-    value_type const& get() const BOOST_NOEXCEPT { return m_value; }
+    value_type const& get() const noexcept { return m_value; }
 };
 
 template< typename StreamT, typename T, typename TagT >
@@ -61,13 +61,13 @@ inline typename enable_if_c< log::aux::is_ostream< StreamT >::value, StreamT& >:
 }
 
 template< typename T >
-inline to_log_manip< T > to_log(T const& value) BOOST_NOEXCEPT
+inline to_log_manip< T > to_log(T const& value) noexcept
 {
     return to_log_manip< T >(value);
 }
 
 template< typename TagT, typename T >
-inline to_log_manip< T, TagT > to_log(T const& value) BOOST_NOEXCEPT
+inline to_log_manip< T, TagT > to_log(T const& value) noexcept
 {
     return to_log_manip< T, TagT >(value);
 }

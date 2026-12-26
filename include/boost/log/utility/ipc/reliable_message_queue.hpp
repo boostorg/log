@@ -17,10 +17,9 @@
 #ifndef BOOST_LOG_UTILITY_IPC_RELIABLE_MESSAGE_QUEUE_HPP_INCLUDED_
 #define BOOST_LOG_UTILITY_IPC_RELIABLE_MESSAGE_QUEUE_HPP_INCLUDED_
 
-#include <boost/log/detail/config.hpp>
 #include <cstddef>
-#include <boost/cstdint.hpp>
-#include <boost/move/core.hpp>
+#include <cstdint>
+#include <boost/log/detail/config.hpp>
 #include <boost/log/keywords/open_mode.hpp>
 #include <boost/log/keywords/name.hpp>
 #include <boost/log/keywords/capacity.hpp>
@@ -48,14 +47,14 @@ namespace aux {
 template< typename T, typename R >
 struct enable_if_byte {};
 template< typename R >
-struct enable_if_byte< char, R > { typedef R type; };
+struct enable_if_byte< char, R > { using type = R; };
 template< typename R >
-struct enable_if_byte< signed char, R > { typedef R type; };
+struct enable_if_byte< signed char, R > { using type = R; };
 template< typename R >
-struct enable_if_byte< unsigned char, R > { typedef R type; };
+struct enable_if_byte< unsigned char, R > { using type = R; };
 #if defined(__cpp_lib_byte) && __cpp_lib_byte >= 201603
 template< typename R >
-struct enable_if_byte< std::byte, R > { typedef R type; };
+struct enable_if_byte< std::byte, R > { using type = R; };
 #endif
 
 } // namespace aux
@@ -119,18 +118,19 @@ public:
     };
 
     //! Queue message size type
-    typedef uint32_t size_type;
+    using size_type = std::uint32_t;
 
 #if !defined(BOOST_LOG_DOXYGEN_PASS)
 
-    BOOST_MOVABLE_BUT_NOT_COPYABLE(reliable_message_queue)
+    reliable_message_queue(reliable_message_queue const&) = delete;
+    reliable_message_queue& operator= (reliable_message_queue const&) = delete;
 
 private:
-    typedef void (*receive_handler)(void* state, const void* data, size_type size);
+    using receive_handler = void (*)(void* state, const void* data, size_type size);
 
     struct fixed_buffer_state
     {
-        uint8_t* data;
+        std::uint8_t* data;
         size_type size;
     };
 
@@ -146,7 +146,7 @@ public:
      *
      * \post <tt>is_open() == false</tt>
      */
-    BOOST_CONSTEXPR reliable_message_queue() BOOST_NOEXCEPT : m_impl(NULL)
+    constexpr reliable_message_queue() noexcept : m_impl(nullptr)
     {
     }
 
@@ -167,12 +167,12 @@ public:
     (
         open_mode::create_only_tag,
         object_name const& name,
-        uint32_t capacity,
+        std::uint32_t capacity,
         size_type block_size,
         overflow_policy oflow_policy = block_on_overflow,
         permissions const& perms = permissions()
     ) :
-        m_impl(NULL)
+        m_impl(nullptr)
     {
         this->create(name, capacity, block_size, oflow_policy, perms);
     }
@@ -196,12 +196,12 @@ public:
     (
         open_mode::open_or_create_tag,
         object_name const& name,
-        uint32_t capacity,
+        std::uint32_t capacity,
         size_type block_size,
         overflow_policy oflow_policy = block_on_overflow,
         permissions const& perms = permissions()
     ) :
-        m_impl(NULL)
+        m_impl(nullptr)
     {
         this->open_or_create(name, capacity, block_size, oflow_policy, perms);
     }
@@ -226,7 +226,7 @@ public:
         overflow_policy oflow_policy = block_on_overflow,
         permissions const& perms = permissions()
     ) :
-        m_impl(NULL)
+        m_impl(nullptr)
     {
         this->open(name, oflow_policy, perms);
     }
@@ -258,7 +258,7 @@ public:
     /*!
      * Destructor. Calls <tt>close()</tt>.
      */
-    ~reliable_message_queue() BOOST_NOEXCEPT
+    ~reliable_message_queue() noexcept
     {
         this->close();
     }
@@ -270,10 +270,10 @@ public:
      *
      * \param that The object to be moved.
      */
-    reliable_message_queue(BOOST_RV_REF(reliable_message_queue) that) BOOST_NOEXCEPT :
+    reliable_message_queue(reliable_message_queue&& that) noexcept :
         m_impl(that.m_impl)
     {
-        that.m_impl = NULL;
+        that.m_impl = nullptr;
     }
 
     /*!
@@ -286,9 +286,9 @@ public:
      *
      * \return A reference to the assigned object.
      */
-    reliable_message_queue& operator= (BOOST_RV_REF(reliable_message_queue) that) BOOST_NOEXCEPT
+    reliable_message_queue& operator= (reliable_message_queue&& that) noexcept
     {
-        reliable_message_queue other(static_cast< BOOST_RV_REF(reliable_message_queue) >(that));
+        reliable_message_queue other(static_cast< reliable_message_queue&& >(that));
         this->swap(other);
         return *this;
     }
@@ -298,7 +298,7 @@ public:
      *
      * \param that The other object to swap with.
      */
-    void swap(reliable_message_queue& that) BOOST_NOEXCEPT
+    void swap(reliable_message_queue& that) noexcept
     {
         implementation* p = m_impl;
         m_impl = that.m_impl;
@@ -306,7 +306,7 @@ public:
     }
 
     //! Swaps the two \c reliable_message_queue objects.
-    friend void swap(reliable_message_queue& a, reliable_message_queue& b) BOOST_NOEXCEPT
+    friend void swap(reliable_message_queue& a, reliable_message_queue& b) noexcept
     {
         a.swap(b);
     }
@@ -327,7 +327,7 @@ public:
     BOOST_LOG_API void create
     (
         object_name const& name,
-        uint32_t capacity,
+        std::uint32_t capacity,
         size_type block_size,
         overflow_policy oflow_policy = block_on_overflow,
         permissions const& perms = permissions()
@@ -352,7 +352,7 @@ public:
     BOOST_LOG_API void open_or_create
     (
         object_name const& name,
-        uint32_t capacity,
+        std::uint32_t capacity,
         size_type block_size,
         overflow_policy oflow_policy = block_on_overflow,
         permissions const& perms = permissions()
@@ -384,9 +384,9 @@ public:
      *
      * \return \c true if the object is associated with a message queue, and \c false otherwise.
      */
-    bool is_open() const BOOST_NOEXCEPT
+    bool is_open() const noexcept
     {
-        return m_impl != NULL;
+        return m_impl != nullptr;
     }
 
     /*!
@@ -416,7 +416,7 @@ public:
      *
      * \return Maximum number of allocation blocks the associated message queue can hold.
      */
-    BOOST_LOG_API uint32_t capacity() const;
+    BOOST_LOG_API std::uint32_t capacity() const;
 
     /*!
      * The method returns the allocation block size, in bytes. Each message in the
@@ -470,7 +470,7 @@ public:
      *
      * \post <tt>is_open() == false</tt>
      */
-    void close() BOOST_NOEXCEPT
+    void close() noexcept
     {
         if (is_open())
             do_close();
@@ -550,7 +550,7 @@ public:
      */
     operation_result receive(void* buffer, size_type buffer_size, size_type& message_size)
     {
-        fixed_buffer_state state = { static_cast< uint8_t* >(buffer), buffer_size };
+        fixed_buffer_state state = { static_cast< std::uint8_t* >(buffer), buffer_size };
         operation_result result = do_receive(&reliable_message_queue::fixed_buffer_receive_handler, &state);
         message_size = buffer_size - state.size;
         return result;
@@ -633,7 +633,7 @@ public:
      */
     bool try_receive(void* buffer, size_type buffer_size, size_type& message_size)
     {
-        fixed_buffer_state state = { static_cast< uint8_t* >(buffer), buffer_size };
+        fixed_buffer_state state = { static_cast< std::uint8_t* >(buffer), buffer_size };
         bool result = do_try_receive(&reliable_message_queue::fixed_buffer_receive_handler, &state);
         message_size = buffer_size - state.size;
         return result;
@@ -719,7 +719,7 @@ private:
     template< typename ArgsT >
     void construct(ArgsT const& args)
     {
-        m_impl = NULL;
+        m_impl = nullptr;
         construct_dispatch(args[keywords::open_mode], args);
     }
 
@@ -745,7 +745,7 @@ private:
     }
 
     //! Closes the message queue, if it's open
-    BOOST_LOG_API void do_close() BOOST_NOEXCEPT;
+    BOOST_LOG_API void do_close() noexcept;
 
     //! Receives the message from the queue and calls the handler to place the data in the user's storage
     BOOST_LOG_API operation_result do_receive(receive_handler handler, void* state);

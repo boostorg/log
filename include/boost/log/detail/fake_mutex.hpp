@@ -33,16 +33,17 @@ namespace aux {
 class fake_mutex
 {
 public:
-    BOOST_DEFAULTED_FUNCTION(fake_mutex(), {})
+    fake_mutex() = default;
+
+    // Copying prohibited
+    fake_mutex(fake_mutex const&) = delete;
+    fake_mutex& operator=(fake_mutex const&) = delete;
+
     void lock() {}
     bool try_lock() { return true; }
     template< typename T >
     bool timed_lock(T const&) { return true; }
     void unlock() {}
-
-    // Copying prohibited
-    BOOST_DELETED_FUNCTION(fake_mutex(fake_mutex const&))
-    BOOST_DELETED_FUNCTION(fake_mutex& operator=(fake_mutex const&))
 };
 
 } // namespace aux

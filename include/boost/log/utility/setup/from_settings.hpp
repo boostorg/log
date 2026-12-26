@@ -51,16 +51,16 @@ template< typename CharT >
 struct sink_factory
 {
     //! Character type
-    typedef CharT char_type;
+    using char_type = CharT;
     //! String type
-    typedef std::basic_string< char_type > string_type;
+    using string_type = std::basic_string< char_type >;
     //! Settings section type
-    typedef basic_settings_section< char_type > settings_section;
+    using settings_section = basic_settings_section< char_type >;
 
     /*!
      * Default constructor
      */
-    BOOST_DEFAULTED_FUNCTION(sink_factory(), {})
+    sink_factory() = default;
 
     /*!
      * Virtual destructor
@@ -74,8 +74,8 @@ struct sink_factory
      */
     virtual shared_ptr< sinks::sink > create_sink(settings_section const& settings) = 0;
 
-    BOOST_DELETED_FUNCTION(sink_factory(sink_factory const&))
-    BOOST_DELETED_FUNCTION(sink_factory& operator= (sink_factory const&))
+    sink_factory(sink_factory const&) = delete;
+    sink_factory& operator= (sink_factory const&) = delete;
 };
 
 /*!
@@ -84,12 +84,12 @@ struct sink_factory
  * The function registers a factory for a sink. The factory will be called to create sink
  * instance when the parser discovers the specified sink type in the settings file. The
  * factory must accept a map of parameters [parameter name -> parameter value] that it
- * may use to initialize the sink. The factory must return a non-NULL pointer to the
+ * may use to initialize the sink. The factory must return a non-nullptr pointer to the
  * constructed sink instance.
  *
  * \param sink_name The custom sink name. Must point to a zero-terminated sequence of characters,
- *                  must not be NULL.
- * \param factory Pointer to the custom sink factory. Must not be NULL.
+ *                  must not be nullptr.
+ * \param factory Pointer to the custom sink factory. Must not be nullptr.
  */
 template< typename CharT >
 BOOST_LOG_SETUP_API void register_sink_factory(const char* sink_name, shared_ptr< sink_factory< CharT > > const& factory);
@@ -100,11 +100,11 @@ BOOST_LOG_SETUP_API void register_sink_factory(const char* sink_name, shared_ptr
  * The function registers a factory for a sink. The factory will be called to create sink
  * instance when the parser discovers the specified sink type in the settings file. The
  * factory must accept a map of parameters [parameter name -> parameter value] that it
- * may use to initialize the sink. The factory must return a non-NULL pointer to the
+ * may use to initialize the sink. The factory must return a non-nullptr pointer to the
  * constructed sink instance.
  *
  * \param sink_name The custom sink name
- * \param factory Pointer to the custom sink factory. Must not be NULL.
+ * \param factory Pointer to the custom sink factory. Must not be nullptr.
  */
 template< typename CharT >
 inline void register_sink_factory(std::string const& sink_name, shared_ptr< sink_factory< CharT > > const& factory)
@@ -118,19 +118,19 @@ inline void register_sink_factory(std::string const& sink_name, shared_ptr< sink
  * The function registers a factory for a sink. The factory will be called to create sink
  * instance when the parser discovers the specified sink type in the settings file. The
  * factory must accept a map of parameters [parameter name -> parameter value] that it
- * may use to initialize the sink. The factory must return a non-NULL pointer to the
+ * may use to initialize the sink. The factory must return a non-nullptr pointer to the
  * constructed sink instance.
  *
  * \param sink_name The custom sink name. Must point to a zero-terminated sequence of characters,
- *                  must not be NULL.
- * \param factory Pointer to the custom sink factory. Must not be NULL.
+ *                  must not be nullptr.
+ * \param factory Pointer to the custom sink factory. Must not be nullptr.
  */
 template< typename FactoryT >
 inline typename boost::enable_if_c<
     is_base_and_derived< sink_factory< typename FactoryT::char_type >, FactoryT >::value
 >::type register_sink_factory(const char* sink_name, shared_ptr< FactoryT > const& factory)
 {
-    typedef sink_factory< typename FactoryT::char_type > factory_base;
+    using factory_base = sink_factory< typename FactoryT::char_type >;
     register_sink_factory(sink_name, boost::static_pointer_cast< factory_base >(factory));
 }
 
@@ -140,18 +140,18 @@ inline typename boost::enable_if_c<
  * The function registers a factory for a sink. The factory will be called to create sink
  * instance when the parser discovers the specified sink type in the settings file. The
  * factory must accept a map of parameters [parameter name -> parameter value] that it
- * may use to initialize the sink. The factory must return a non-NULL pointer to the
+ * may use to initialize the sink. The factory must return a non-nullptr pointer to the
  * constructed sink instance.
  *
  * \param sink_name The custom sink name
- * \param factory Pointer to the custom sink factory. Must not be NULL.
+ * \param factory Pointer to the custom sink factory. Must not be nullptr.
  */
 template< typename FactoryT >
 inline typename boost::enable_if_c<
     is_base_and_derived< sink_factory< typename FactoryT::char_type >, FactoryT >::value
 >::type register_sink_factory(std::string const& sink_name, shared_ptr< FactoryT > const& factory)
 {
-    typedef sink_factory< typename FactoryT::char_type > factory_base;
+    using factory_base = sink_factory< typename FactoryT::char_type >;
     register_sink_factory(sink_name.c_str(), boost::static_pointer_cast< factory_base >(factory));
 }
 

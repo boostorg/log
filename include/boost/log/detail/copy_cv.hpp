@@ -32,25 +32,25 @@ namespace aux {
 template< typename FromT, typename ToT >
 struct copy_cv
 {
-    typedef ToT type;
+    using type = ToT;
 };
 
 template< typename FromT, typename ToT >
 struct copy_cv< const FromT, ToT >
 {
-    typedef const ToT type;
+    using type = const ToT;
 };
 
 template< typename FromT, typename ToT >
 struct copy_cv< volatile FromT, ToT >
 {
-    typedef volatile ToT type;
+    using type = volatile ToT;
 };
 
 template< typename FromT, typename ToT >
 struct copy_cv< const volatile FromT, ToT >
 {
-    typedef const volatile ToT type;
+    using type = const volatile ToT;
 };
 
 } // namespace aux

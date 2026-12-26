@@ -26,6 +26,7 @@
 #include <boost/winapi/time.hpp>
 #include <boost/winapi/get_last_error.hpp>
 #include <cstddef>
+#include <cstdint>
 #include <limits>
 #include <string>
 #include <utility>
@@ -63,7 +64,7 @@ public:
     void create_or_open(const wchar_t* name, bool manual_reset, permissions const& perms = permissions());
     void open(const wchar_t* name);
 
-    boost::winapi::HANDLE_ get_handle() const BOOST_NOEXCEPT { return m_event.get(); }
+    boost::winapi::HANDLE_ get_handle() const noexcept { return m_event.get(); }
 
     void set()
     {
@@ -74,7 +75,7 @@ public:
         }
     }
 
-    void set_noexcept() BOOST_NOEXCEPT
+    void set_noexcept() noexcept
     {
         BOOST_VERIFY(!!boost::winapi::SetEvent(m_event.get()));
     }
@@ -116,7 +117,7 @@ public:
         return true;
     }
 
-    void swap(interprocess_event& that) BOOST_NOEXCEPT
+    void swap(interprocess_event& that) noexcept
     {
         m_event.swap(that.m_event);
     }
@@ -152,13 +153,13 @@ public:
     void create_or_open(const wchar_t* name, permissions const& perms = permissions());
     void open(const wchar_t* name);
 
-    boost::winapi::HANDLE_ get_handle() const BOOST_NOEXCEPT { return m_sem.get(); }
+    boost::winapi::HANDLE_ get_handle() const noexcept { return m_sem.get(); }
 
-    void post(uint32_t count)
+    void post(std::uint32_t count)
     {
-        BOOST_ASSERT(count <= static_cast< uint32_t >((std::numeric_limits< boost::winapi::LONG_ >::max)()));
+        BOOST_ASSERT(count <= static_cast< std::uint32_t >((std::numeric_limits< boost::winapi::LONG_ >::max)()));
 
-        if (BOOST_UNLIKELY(!boost::winapi::ReleaseSemaphore(m_sem.get(), static_cast< boost::winapi::LONG_ >(count), NULL)))
+        if (BOOST_UNLIKELY(!boost::winapi::ReleaseSemaphore(m_sem.get(), static_cast< boost::winapi::LONG_ >(count), nullptr)))
         {
             const boost::winapi::DWORD_ err = boost::winapi::GetLastError();
             BOOST_LOG_THROW_DESCR_PARAMS(boost::log::system_error, "Failed to post on an interprocess semaphore object", (err));
@@ -198,7 +199,7 @@ public:
         return true;
     }
 
-    void swap(interprocess_semaphore& that) BOOST_NOEXCEPT
+    void swap(interprocess_semaphore& that) noexcept
     {
         m_sem.swap(that.m_sem);
     }
@@ -216,20 +217,20 @@ public:
     //! Shared state that should be visible to all processes using the mutex
     struct shared_state
     {
-        boost::atomic< uint32_t > m_lock_state;
+        boost::atomic< std::uint32_t > m_lock_state;
 
-        shared_state() BOOST_NOEXCEPT : m_lock_state(0u)
+        shared_state() noexcept : m_lock_state(0u)
         {
         }
     };
 
     struct auto_unlock
     {
-        explicit auto_unlock(interprocess_mutex& mutex) BOOST_NOEXCEPT : m_mutex(mutex) {}
+        explicit auto_unlock(interprocess_mutex& mutex) noexcept : m_mutex(mutex) {}
         ~auto_unlock() { m_mutex.unlock(); }
 
-        BOOST_DELETED_FUNCTION(auto_unlock(auto_unlock const&))
-        BOOST_DELETED_FUNCTION(auto_unlock& operator=(auto_unlock const&))
+        auto_unlock(auto_unlock const&) = delete;
+        auto_unlock& operator=(auto_unlock const&) = delete;
 
     private:
         interprocess_mutex& m_mutex;
@@ -237,25 +238,25 @@ public:
 
     struct optional_unlock
     {
-        optional_unlock() BOOST_NOEXCEPT : m_mutex(NULL) {}
-        explicit optional_unlock(interprocess_mutex& mutex) BOOST_NOEXCEPT : m_mutex(&mutex) {}
+        optional_unlock() noexcept : m_mutex(nullptr) {}
+        explicit optional_unlock(interprocess_mutex& mutex) noexcept : m_mutex(&mutex) {}
         ~optional_unlock() { if (m_mutex) m_mutex->unlock(); }
 
-        interprocess_mutex* disengage() BOOST_NOEXCEPT
+        optional_unlock(optional_unlock const&) = delete;
+        optional_unlock& operator=(optional_unlock const&) = delete;
+
+        interprocess_mutex* disengage() noexcept
         {
             interprocess_mutex* p = m_mutex;
-            m_mutex = NULL;
+            m_mutex = nullptr;
             return p;
         }
 
-        void engage(interprocess_mutex& mutex) BOOST_NOEXCEPT
+        void engage(interprocess_mutex& mutex) noexcept
         {
             BOOST_ASSERT(!m_mutex);
             m_mutex = &mutex;
         }
-
-        BOOST_DELETED_FUNCTION(optional_unlock(optional_unlock const&))
-        BOOST_DELETED_FUNCTION(optional_unlock& operator=(optional_unlock const&))
 
     private:
         interprocess_mutex* m_mutex;
@@ -266,11 +267,11 @@ private:
     shared_state* m_shared_state;
 
 #if !defined(BOOST_MSVC) || _MSC_VER >= 1800
-    static BOOST_CONSTEXPR_OR_CONST uint32_t lock_flag_bit = 31u;
-    static BOOST_CONSTEXPR_OR_CONST uint32_t event_set_flag_bit = 30u;
-    static BOOST_CONSTEXPR_OR_CONST uint32_t lock_flag_value = 1u << lock_flag_bit;
-    static BOOST_CONSTEXPR_OR_CONST uint32_t event_set_flag_value = 1u << event_set_flag_bit;
-    static BOOST_CONSTEXPR_OR_CONST uint32_t waiter_count_mask = event_set_flag_value - 1u;
+    static constexpr std::uint32_t lock_flag_bit = 31u;
+    static constexpr std::uint32_t event_set_flag_bit = 30u;
+    static constexpr std::uint32_t lock_flag_value = 1u << lock_flag_bit;
+    static constexpr std::uint32_t event_set_flag_value = 1u << event_set_flag_bit;
+    static constexpr std::uint32_t waiter_count_mask = event_set_flag_value - 1u;
 #else
     // MSVC 8-11, inclusively, fail to link if these constants are declared as static constants instead of an enum
     enum
@@ -284,9 +285,12 @@ private:
 #endif
 
 public:
-    interprocess_mutex() BOOST_NOEXCEPT : m_shared_state(NULL)
+    interprocess_mutex() noexcept : m_shared_state(nullptr)
     {
     }
+
+    interprocess_mutex(interprocess_mutex const&) = delete;
+    interprocess_mutex& operator=(interprocess_mutex const&) = delete;
 
     void create(const wchar_t* name, shared_state* shared, permissions const& perms = permissions())
     {
@@ -318,9 +322,9 @@ public:
         return lock_slow(abort_handle);
     }
 
-    void unlock() BOOST_NOEXCEPT
+    void unlock() noexcept
     {
-        const uint32_t old_count = m_shared_state->m_lock_state.fetch_add(lock_flag_value, boost::memory_order_release);
+        const std::uint32_t old_count = m_shared_state->m_lock_state.fetch_add(lock_flag_value, boost::memory_order_release);
         if ((old_count & event_set_flag_value) == 0u && (old_count > lock_flag_value))
         {
             if (!m_shared_state->m_lock_state.bit_test_and_set(event_set_flag_bit, boost::memory_order_relaxed))
@@ -330,26 +334,23 @@ public:
         }
     }
 
-    BOOST_DELETED_FUNCTION(interprocess_mutex(interprocess_mutex const&))
-    BOOST_DELETED_FUNCTION(interprocess_mutex& operator=(interprocess_mutex const&))
-
 private:
     void lock_slow();
     bool lock_slow(boost::winapi::HANDLE_ abort_handle);
-    void mark_waiting_and_try_lock(uint32_t& old_state);
-    void clear_waiting_and_try_lock(uint32_t& old_state);
+    void mark_waiting_and_try_lock(std::uint32_t& old_state);
+    void clear_waiting_and_try_lock(std::uint32_t& old_state);
 };
 
 //! A simple clock that corresponds to GetTickCount/GetTickCount64 timeline
 struct tick_count_clock
 {
 #if BOOST_USE_WINAPI_VERSION >= BOOST_WINAPI_VERSION_WIN6
-    typedef boost::winapi::ULONGLONG_ time_point;
+    using time_point = boost::winapi::ULONGLONG_;
 #else
-    typedef boost::winapi::DWORD_ time_point;
+    using time_point = boost::winapi::DWORD_;
 #endif
 
-    static time_point now() BOOST_NOEXCEPT
+    static time_point now() noexcept
     {
 #if BOOST_USE_WINAPI_VERSION >= BOOST_WINAPI_VERSION_WIN6
         return boost::winapi::GetTickCount64();
@@ -363,16 +364,16 @@ struct tick_count_clock
 class interprocess_condition_variable
 {
 private:
-    typedef boost::intrusive::list_base_hook<
+    using semaphore_info_list_hook_t = boost::intrusive::list_base_hook<
         boost::intrusive::tag< struct for_sem_order_by_usage >,
         boost::intrusive::link_mode< boost::intrusive::safe_link >
-    > semaphore_info_list_hook_t;
+    >;
 
-    typedef boost::intrusive::set_base_hook<
+    using semaphore_info_set_hook_t = boost::intrusive::set_base_hook<
         boost::intrusive::tag< struct for_sem_lookup_by_id >,
         boost::intrusive::link_mode< boost::intrusive::safe_link >,
         boost::intrusive::optimize_size< true >
-    > semaphore_info_set_hook_t;
+    >;
 
     //! Information about a semaphore object
     struct semaphore_info :
@@ -381,17 +382,17 @@ private:
     {
         struct order_by_id
         {
-            typedef bool result_type;
+            using result_type = bool;
 
-            result_type operator() (semaphore_info const& left, semaphore_info const& right) const BOOST_NOEXCEPT
+            result_type operator() (semaphore_info const& left, semaphore_info const& right) const noexcept
             {
                 return left.m_id < right.m_id;
             }
-            result_type operator() (semaphore_info const& left, uint32_t right) const BOOST_NOEXCEPT
+            result_type operator() (semaphore_info const& left, std::uint32_t right) const noexcept
             {
                 return left.m_id < right;
             }
-            result_type operator() (uint32_t left, semaphore_info const& right) const BOOST_NOEXCEPT
+            result_type operator() (std::uint32_t left, semaphore_info const& right) const noexcept
             {
                 return left < right.m_id;
             }
@@ -404,13 +405,13 @@ private:
         //! The flag indicates that the semaphore has been checked for zero count and it was not zero
         bool m_checked_for_zero;
         //! The semaphore id
-        const uint32_t m_id;
+        const std::uint32_t m_id;
         //! Number of threads in the current process blocked on the semaphore
-        uint32_t m_local_waiters;
+        std::uint32_t m_local_waiters;
         //! Number of threads in the current process that failed to re-lock the mutex after blocking on the semaphore. Must not be greater than `m_local_waiters`.
-        boost::atomic< uint32_t > m_local_failed_waiters;
+        boost::atomic< std::uint32_t > m_local_failed_waiters;
 
-        explicit semaphore_info(uint32_t id) BOOST_NOEXCEPT :
+        explicit semaphore_info(std::uint32_t id) noexcept :
             m_last_check_for_zero(0u),
             m_checked_for_zero(false),
             m_id(id),
@@ -419,8 +420,11 @@ private:
         {
         }
 
+        semaphore_info(semaphore_info const&) = delete;
+        semaphore_info& operator=(semaphore_info const&) = delete;
+
         //! Checks if the semaphore is in 'non-zero' state for too long
-        bool check_non_zero_timeout(tick_count_clock::time_point now) BOOST_NOEXCEPT
+        bool check_non_zero_timeout(tick_count_clock::time_point now) noexcept
         {
             if (!m_checked_for_zero)
             {
@@ -433,41 +437,38 @@ private:
         }
 
         //! Recovers the actual number of local waiters after a failed wait
-        void recover_local_waiters() BOOST_NOEXCEPT
+        void recover_local_waiters() noexcept
         {
             // Do a fast load first for the fast path
             if (BOOST_UNLIKELY(m_local_failed_waiters.load(boost::memory_order_relaxed) > 0u))
                 m_local_waiters -= m_local_failed_waiters.exchange(0u, boost::memory_order_relaxed);
         }
-
-        BOOST_DELETED_FUNCTION(semaphore_info(semaphore_info const&))
-        BOOST_DELETED_FUNCTION(semaphore_info& operator=(semaphore_info const&))
     };
 
-    typedef boost::intrusive::list<
+    using semaphore_info_list = boost::intrusive::list<
         semaphore_info,
         boost::intrusive::base_hook< semaphore_info_list_hook_t >,
         boost::intrusive::constant_time_size< false >
-    > semaphore_info_list;
+    >;
 
-    typedef boost::intrusive::set<
+    using semaphore_info_set = boost::intrusive::set<
         semaphore_info,
         boost::intrusive::base_hook< semaphore_info_set_hook_t >,
         boost::intrusive::compare< semaphore_info::order_by_id >,
         boost::intrusive::constant_time_size< false >
-    > semaphore_info_set;
+    >;
 
 public:
     struct shared_state
     {
         //! Number of waiters blocked on the semaphore if >0, 0 if no threads are blocked, <0 when the blocked threads were signalled
-        int32_t m_waiters;
+        std::int32_t m_waiters;
         //! The semaphore generation
-        uint32_t m_generation;
+        std::uint32_t m_generation;
         //! Id of the semaphore which is used to block threads on
-        uint32_t m_semaphore_id;
+        std::uint32_t m_semaphore_id;
 
-        shared_state() BOOST_NOEXCEPT :
+        shared_state() noexcept :
             m_waiters(0),
             m_generation(0u),
             m_semaphore_id(0u)
@@ -489,12 +490,12 @@ private:
     //! Process-shared state
     shared_state* m_shared_state;
     //! The next id for creating a new semaphore
-    uint32_t m_next_semaphore_id;
+    std::uint32_t m_next_semaphore_id;
 
 public:
-    interprocess_condition_variable() BOOST_NOEXCEPT :
-        m_current_semaphore(NULL),
-        m_shared_state(NULL),
+    interprocess_condition_variable() noexcept :
+        m_current_semaphore(nullptr),
+        m_shared_state(nullptr),
         m_next_semaphore_id(0u)
     {
     }
@@ -504,6 +505,9 @@ public:
         m_semaphore_info_set.clear();
         m_semaphore_info_list.clear_and_dispose(boost::checked_deleter< semaphore_info >());
     }
+
+    interprocess_condition_variable(interprocess_condition_variable const&) = delete;
+    interprocess_condition_variable& operator=(interprocess_condition_variable const&) = delete;
 
     void init(const wchar_t* name, shared_state* shared, permissions const& perms = permissions())
     {
@@ -519,10 +523,10 @@ public:
 
     void notify_all()
     {
-        const int32_t waiters = m_shared_state->m_waiters;
+        const std::int32_t waiters = m_shared_state->m_waiters;
         if (waiters > 0)
         {
-            const uint32_t id = m_shared_state->m_semaphore_id;
+            const std::uint32_t id = m_shared_state->m_semaphore_id;
             if (m_current_semaphore->m_id != id)
                 m_current_semaphore = get_semaphore(id);
 
@@ -533,23 +537,20 @@ public:
 
     bool wait(interprocess_mutex::optional_unlock& lock, boost::winapi::HANDLE_ abort_handle);
 
-    BOOST_DELETED_FUNCTION(interprocess_condition_variable(interprocess_condition_variable const&))
-    BOOST_DELETED_FUNCTION(interprocess_condition_variable& operator=(interprocess_condition_variable const&))
-
 private:
     //! Finds or opens a semaphore with the specified id
-    semaphore_info* get_semaphore(uint32_t id);
+    semaphore_info* get_semaphore(std::uint32_t id);
     //! Finds or creates a semaphore with zero counter
     semaphore_info* get_unused_semaphore();
 
     //! Marks the semaphore info as unused and moves to the end of list
-    void mark_unused(semaphore_info& info) BOOST_NOEXCEPT;
+    void mark_unused(semaphore_info& info) noexcept;
 
     //! Generates semaphore name according to id
-    void generate_semaphore_name(uint32_t id) BOOST_NOEXCEPT;
+    void generate_semaphore_name(std::uint32_t id) noexcept;
 
     //! Returns \c true if \a left is less than \a right considering possible integer overflow
-    static bool is_overflow_less(uint32_t left, uint32_t right) BOOST_NOEXCEPT
+    static bool is_overflow_less(std::uint32_t left, std::uint32_t right) noexcept
     {
         return ((left - right) & 0x80000000u) != 0u;
     }

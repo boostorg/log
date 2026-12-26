@@ -41,18 +41,18 @@ struct match_traits;
 //! The regex matching functor
 struct matches_fun
 {
-    typedef bool result_type;
+    using result_type = bool;
 
     template< typename StringT, typename ExpressionT >
     bool operator() (StringT const& str, ExpressionT const& expr) const
     {
-        typedef aux::match_traits< ExpressionT > impl;
+        using impl = aux::match_traits< ExpressionT >;
         return impl::matches(str, expr);
     }
     template< typename StringT, typename ExpressionT, typename ArgT >
     bool operator() (StringT const& str, ExpressionT const& expr, ArgT const& arg) const
     {
-        typedef aux::match_traits< ExpressionT > impl;
+        using impl = aux::match_traits< ExpressionT >;
         return impl::matches(str, expr, arg);
     }
 };

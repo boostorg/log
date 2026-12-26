@@ -25,6 +25,7 @@
 
 #include <boost/log/detail/setup_config.hpp>
 #include <cstddef>
+#include <cstdint>
 #include <ios>
 #include <map>
 #include <vector>
@@ -36,7 +37,6 @@
 #include <algorithm>
 #include <boost/type.hpp>
 #include <boost/limits.hpp>
-#include <boost/cstdint.hpp>
 #include <boost/smart_ptr/make_shared_object.hpp>
 #include <boost/core/null_deleter.hpp>
 #include <boost/optional/optional.hpp>
@@ -79,7 +79,7 @@ namespace boost {
 
 BOOST_LOG_OPEN_NAMESPACE
 
-BOOST_LOG_ANONYMOUS_NAMESPACE {
+namespace {
 
 //! Throws an exception when a parameter value is not valid
 BOOST_LOG_NORETURN void throw_invalid_value(const char* param_name)
@@ -95,11 +95,11 @@ template< typename IntT, typename CharT >
 inline IntT param_cast_to_int(const char* param_name, std::basic_string< CharT > const& value)
 {
     IntT res = 0;
-    typedef typename conditional<
+    using extract = typename conditional<
         is_unsigned< IntT >::value,
         qi::extract_uint< IntT, 10, 1, -1 >,
         qi::extract_int< IntT, 10, 1, -1 >
-    >::type extract;
+    >::type;
     const CharT* begin = value.c_str(), *end = begin + value.size();
     if (extract::call(begin, end, res) && begin == end)
         return res;
@@ -110,13 +110,13 @@ inline IntT param_cast_to_int(const char* param_name, std::basic_string< CharT >
 //! Case-insensitive character comparison predicate
 struct is_case_insensitive_equal
 {
-    typedef bool result_type;
+    using result_type = bool;
 
     template< typename CharT >
-    result_type operator() (CharT left, CharT right) const BOOST_NOEXCEPT
+    result_type operator() (CharT left, CharT right) const noexcept
     {
-        typedef typename boost::log::aux::encoding< CharT >::type encoding;
-        typedef typename encoding::classify_type char_classify_type;
+        using encoding = typename boost::log::aux::encoding< CharT >::type;
+        using char_classify_type = typename encoding::classify_type;
         return encoding::tolower(static_cast< char_classify_type >(left)) == encoding::tolower(static_cast< char_classify_type >(right));
     }
 };
@@ -125,9 +125,9 @@ struct is_case_insensitive_equal
 template< typename CharT >
 inline bool param_cast_to_bool(const char* param_name, std::basic_string< CharT > const& value)
 {
-    typedef CharT char_type;
-    typedef boost::log::aux::char_constants< char_type > constants;
-    typedef boost::log::basic_string_literal< char_type > literal_type;
+    using char_type = CharT;
+    using constants = boost::log::aux::char_constants< char_type >;
+    using literal_type = boost::log::basic_string_literal< char_type >;
 
     const char_type* begin = value.c_str(), *end = begin + value.size();
     std::size_t len = end - begin;
@@ -155,8 +155,8 @@ inline bool param_cast_to_bool(const char* param_name, std::basic_string< CharT 
 template< typename CharT >
 inline sinks::auto_newline_mode param_cast_to_auto_newline_mode(const char* param_name, std::basic_string< CharT > const& value)
 {
-    typedef CharT char_type;
-    typedef boost::log::aux::char_constants< char_type > constants;
+    using char_type = CharT;
+    using constants = boost::log::aux::char_constants< char_type >;
 
     if (value == constants::auto_newline_mode_disabled())
         return sinks::disabled_auto_newline;
@@ -191,12 +191,12 @@ inline bool is_weekday(const CharT* str, std::size_t len, boost::log::basic_stri
 template< typename CharT >
 sinks::file::rotation_at_time_point param_cast_to_rotation_time_point(const char* param_name, std::basic_string< CharT > const& value)
 {
-    typedef CharT char_type;
-    typedef boost::log::aux::char_constants< char_type > constants;
-    typedef typename boost::log::aux::encoding< char_type >::type encoding;
-    typedef typename encoding::classify_type char_classify_type;
-    typedef qi::extract_uint< unsigned short, 10, 1, 2 > day_extract;
-    typedef qi::extract_uint< unsigned char, 10, 2, 2 > time_component_extract;
+    using char_type = CharT;
+    using constants = boost::log::aux::char_constants< char_type >;
+    using encoding = typename boost::log::aux::encoding< char_type >::type;
+    using char_classify_type = typename encoding::classify_type;
+    using day_extract = qi::extract_uint< unsigned short, 10, 1, 2 >;
+    using time_component_extract = qi::extract_uint< unsigned char, 10, 2, 2 >;
 
     const char_type colon = static_cast< char_type >(':');
     optional< date_time::weekdays > weekday;
@@ -290,11 +290,11 @@ class basic_default_sink_factory :
     public sink_factory< CharT >
 {
 public:
-    typedef sink_factory< CharT > base_type;
-    typedef typename base_type::char_type char_type;
-    typedef typename base_type::string_type string_type;
-    typedef typename base_type::settings_section settings_section;
-    typedef boost::log::aux::char_constants< char_type > constants;
+    using base_type = sink_factory< CharT >;
+    using char_type = typename base_type::char_type;
+    using string_type = typename base_type::string_type;
+    using settings_section = typename base_type::settings_section;
+    using constants = boost::log::aux::char_constants< char_type >;
 
 protected:
     //! Sink backend character selection function
@@ -320,11 +320,11 @@ protected:
     template< typename BackendT >
     static shared_ptr< sinks::sink > init_sink(shared_ptr< BackendT > const& backend, settings_section const& params)
     {
-        typedef BackendT backend_t;
-        typedef typename sinks::has_requirement<
+        using backend_t = BackendT;
+        using is_formatting_t = typename sinks::has_requirement<
             typename backend_t::frontend_requirements,
             sinks::formatted_records
-        >::type is_formatting_t;
+        >::type;
 
         // Filter
         filter filt;
@@ -375,7 +375,7 @@ private:
         // Formatter
         if (optional< string_type > format_param = params["Format"])
         {
-            typedef typename SinkT::char_type sink_char_type;
+            using sink_char_type = typename SinkT::char_type;
             std::basic_string< sink_char_type > format_str;
             log::aux::code_convert(format_param.get(), format_str);
             sink->set_formatter(parse_formatter(format_str));
@@ -395,25 +395,25 @@ class default_console_sink_factory :
     public basic_default_sink_factory< CharT >
 {
 public:
-    typedef basic_default_sink_factory< CharT > base_type;
-    typedef typename base_type::char_type char_type;
-    typedef typename base_type::string_type string_type;
-    typedef typename base_type::settings_section settings_section;
-    typedef typename base_type::constants constants;
+    using base_type = basic_default_sink_factory< CharT >;
+    using char_type = typename base_type::char_type;
+    using string_type = typename base_type::string_type;
+    using settings_section = typename base_type::settings_section;
+    using constants = typename base_type::constants;
 
 private:
     struct impl;
     friend struct impl;
     struct impl
     {
-        typedef shared_ptr< sinks::sink > result_type;
+        using result_type = shared_ptr< sinks::sink >;
 
         template< typename BackendCharT >
         result_type operator() (settings_section const& params, type< BackendCharT >) const
         {
             // Construct the backend
-            typedef boost::log::aux::char_constants< BackendCharT > constants;
-            typedef sinks::basic_text_ostream_backend< BackendCharT > backend_t;
+            using constants = boost::log::aux::char_constants< BackendCharT >;
+            using backend_t = sinks::basic_text_ostream_backend< BackendCharT >;
             shared_ptr< backend_t > backend = boost::make_shared< backend_t >();
             backend->add_stream(shared_ptr< typename backend_t::stream_type >(&constants::get_console_log_stream(), boost::null_deleter()));
 
@@ -435,7 +435,7 @@ private:
 
 public:
     //! The function constructs a sink that writes log records to the console
-    shared_ptr< sinks::sink > create_sink(settings_section const& params) BOOST_OVERRIDE
+    shared_ptr< sinks::sink > create_sink(settings_section const& params) override
     {
         return base_type::select_backend_character_type(params, impl());
     }
@@ -447,17 +447,17 @@ class default_text_file_sink_factory :
     public basic_default_sink_factory< CharT >
 {
 public:
-    typedef basic_default_sink_factory< CharT > base_type;
-    typedef typename base_type::char_type char_type;
-    typedef typename base_type::string_type string_type;
-    typedef typename base_type::settings_section settings_section;
-    typedef typename base_type::constants constants;
+    using base_type = basic_default_sink_factory< CharT >;
+    using char_type = typename base_type::char_type;
+    using string_type = typename base_type::string_type;
+    using settings_section = typename base_type::settings_section;
+    using constants = typename base_type::constants;
 
 public:
     //! The function constructs a sink that writes log records to a text file
-    shared_ptr< sinks::sink > create_sink(settings_section const& params) BOOST_OVERRIDE
+    shared_ptr< sinks::sink > create_sink(settings_section const& params) override
     {
-        typedef sinks::text_file_backend backend_t;
+        using backend_t = sinks::text_file_backend;
         shared_ptr< backend_t > backend = boost::make_shared< backend_t >();
 
         // FileName
@@ -477,7 +477,7 @@ public:
         // File rotation size
         if (optional< string_type > rotation_size_param = params["RotationSize"])
         {
-            backend->set_rotation_size(param_cast_to_int< uintmax_t >("RotationSize", rotation_size_param.get()));
+            backend->set_rotation_size(param_cast_to_int< std::uintmax_t >("RotationSize", rotation_size_param.get()));
         }
 
         // File rotation interval
@@ -524,19 +524,19 @@ public:
             filesystem::path target_dir(target_param.get());
 
             // Max total size
-            uintmax_t max_size = (std::numeric_limits< uintmax_t >::max)();
+            std::uintmax_t max_size = (std::numeric_limits< std::uintmax_t >::max)();
             if (optional< string_type > max_size_param = params["MaxSize"])
-                max_size = param_cast_to_int< uintmax_t >("MaxSize", max_size_param.get());
+                max_size = param_cast_to_int< std::uintmax_t >("MaxSize", max_size_param.get());
 
             // Min free space
-            uintmax_t space = 0;
+            std::uintmax_t space = 0;
             if (optional< string_type > min_space_param = params["MinFreeSpace"])
-                space = param_cast_to_int< uintmax_t >("MinFreeSpace", min_space_param.get());
+                space = param_cast_to_int< std::uintmax_t >("MinFreeSpace", min_space_param.get());
 
             // Max number of files
-            uintmax_t max_files = (std::numeric_limits< uintmax_t >::max)();
+            std::uintmax_t max_files = (std::numeric_limits< std::uintmax_t >::max)();
             if (optional< string_type > max_files_param = params["MaxFiles"])
-                max_files = param_cast_to_int< uintmax_t >("MaxFiles", max_files_param.get());
+                max_files = param_cast_to_int< std::uintmax_t >("MaxFiles", max_files_param.get());
 
             backend->set_file_collector(sinks::file::make_collector(
                 keywords::target = target_dir,
@@ -572,18 +572,18 @@ class default_syslog_sink_factory :
     public basic_default_sink_factory< CharT >
 {
 public:
-    typedef basic_default_sink_factory< CharT > base_type;
-    typedef typename base_type::char_type char_type;
-    typedef typename base_type::string_type string_type;
-    typedef typename base_type::settings_section settings_section;
-    typedef typename base_type::constants constants;
+    using base_type = basic_default_sink_factory< CharT >;
+    using char_type = typename base_type::char_type;
+    using string_type = typename base_type::string_type;
+    using settings_section = typename base_type::settings_section;
+    using constants = typename base_type::constants;
 
 public:
     //! The function constructs a sink that writes log records to syslog
-    shared_ptr< sinks::sink > create_sink(settings_section const& params) BOOST_OVERRIDE
+    shared_ptr< sinks::sink > create_sink(settings_section const& params) override
     {
         // Construct the backend
-        typedef sinks::syslog_backend backend_t;
+        using backend_t = sinks::syslog_backend;
         shared_ptr< backend_t > backend = boost::make_shared< backend_t >();
 
         // For now we use only the default level mapping. Will add support for configuration later.
@@ -612,24 +612,24 @@ class default_debugger_sink_factory :
     public basic_default_sink_factory< CharT >
 {
 public:
-    typedef basic_default_sink_factory< CharT > base_type;
-    typedef typename base_type::char_type char_type;
-    typedef typename base_type::string_type string_type;
-    typedef typename base_type::settings_section settings_section;
-    typedef typename base_type::constants constants;
+    using base_type = basic_default_sink_factory< CharT >;
+    using char_type = typename base_type::char_type;
+    using string_type = typename base_type::string_type;
+    using settings_section = typename base_type::settings_section;
+    using constants = typename base_type::constants;
 
 private:
     struct impl;
     friend struct impl;
     struct impl
     {
-        typedef shared_ptr< sinks::sink > result_type;
+        using result_type = shared_ptr< sinks::sink >;
 
         template< typename BackendCharT >
         result_type operator() (settings_section const& params, type< BackendCharT >) const
         {
             // Construct the backend
-            typedef sinks::basic_debug_output_backend< BackendCharT > backend_t;
+            using backend_t = sinks::basic_debug_output_backend< BackendCharT >;
             shared_ptr< backend_t > backend = boost::make_shared< backend_t >();
 
             return base_type::init_sink(backend, params);
@@ -654,24 +654,24 @@ class default_simple_event_log_sink_factory :
     public basic_default_sink_factory< CharT >
 {
 public:
-    typedef basic_default_sink_factory< CharT > base_type;
-    typedef typename base_type::char_type char_type;
-    typedef typename base_type::string_type string_type;
-    typedef typename base_type::settings_section settings_section;
-    typedef typename base_type::constants constants;
+    using base_type = basic_default_sink_factory< CharT >;
+    using char_type = typename base_type::char_type;
+    using string_type = typename base_type::string_type;
+    using settings_section = typename base_type::settings_section;
+    using constants = typename base_type::constants;
 
 private:
     struct impl;
     friend struct impl;
     struct impl
     {
-        typedef shared_ptr< sinks::sink > result_type;
+        using result_type = shared_ptr< sinks::sink >;
 
         template< typename BackendCharT >
         result_type operator() (settings_section const& params, type< BackendCharT >) const
         {
-            typedef sinks::basic_simple_event_log_backend< BackendCharT > backend_t;
-            typedef typename backend_t::string_type backend_string_type;
+            using backend_t = sinks::basic_simple_event_log_backend< BackendCharT >;
+            using backend_string_type = typename backend_t::string_type;
 
             // Determine the log name
             backend_string_type log_name;
@@ -734,20 +734,15 @@ template< typename CharT >
 struct sinks_repository :
     public log::aux::lazy_singleton< sinks_repository< CharT > >
 {
-    typedef log::aux::lazy_singleton< sinks_repository< CharT > > base_type;
+    using base_type = log::aux::lazy_singleton< sinks_repository< CharT > >;
+    friend base_type;
 
-#if !defined(BOOST_LOG_BROKEN_FRIEND_TEMPLATE_SPECIALIZATIONS)
-    friend class log::aux::lazy_singleton< sinks_repository< CharT > >;
-#else
-    friend class base_type;
-#endif
-
-    typedef CharT char_type;
-    typedef std::basic_string< char_type > string_type;
-    typedef basic_settings_section< char_type > settings_section;
-    typedef boost::log::aux::char_constants< char_type > constants;
-    typedef boost::shared_ptr< sink_factory< char_type > > sink_factory_ptr;
-    typedef std::map< std::string, sink_factory_ptr > sink_factories;
+    using char_type = CharT;
+    using string_type = std::basic_string< char_type >;
+    using settings_section = basic_settings_section< char_type >;
+    using constants = boost::log::aux::char_constants< char_type >;
+    using sink_factory_ptr = boost::shared_ptr< sink_factory< char_type > >;
+    using sink_factories = std::map< std::string, sink_factory_ptr >;
 
 #if !defined(BOOST_LOG_NO_THREADS)
     //! Synchronization mutex
@@ -759,7 +754,7 @@ struct sinks_repository :
     //! The function constructs a sink from the settings
     shared_ptr< sinks::sink > construct_sink_from_settings(settings_section const& params)
     {
-        typedef typename settings_section::const_reference param_const_reference;
+        using param_const_reference = typename settings_section::const_reference;
         if (param_const_reference dest_node = params["Destination"])
         {
             std::string dest = log::aux::to_narrow(dest_node.get().get());
@@ -798,15 +793,15 @@ struct sinks_repository :
     }
 
 private:
-    sinks_repository() {}
+    sinks_repository() = default;
 };
 
 //! The function applies the settings to the logging core
 template< typename CharT >
 void apply_core_settings(basic_settings_section< CharT > const& params)
 {
-    typedef CharT char_type;
-    typedef std::basic_string< char_type > string_type;
+    using char_type = CharT;
+    using string_type = std::basic_string< char_type >;
 
     core_ptr core = boost::log::core::get();
 
@@ -830,9 +825,9 @@ void apply_core_settings(basic_settings_section< CharT > const& params)
 template< typename CharT >
 BOOST_LOG_SETUP_API void init_from_settings(basic_settings_section< CharT > const& setts)
 {
-    typedef basic_settings_section< CharT > section;
-    typedef typename section::char_type char_type;
-    typedef sinks_repository< char_type > sinks_repo_t;
+    using section = basic_settings_section< CharT >;
+    using char_type = typename section::char_type;
+    using sinks_repo_t = sinks_repository< char_type >;
 
     // Apply core settings
     if (section core_params = setts["Core"])
@@ -842,7 +837,7 @@ BOOST_LOG_SETUP_API void init_from_settings(basic_settings_section< CharT > cons
     if (section sink_params = setts["Sinks"])
     {
         sinks_repo_t& sinks_repo = sinks_repo_t::get();
-        typedef std::vector< shared_ptr< sinks::sink > > sink_list_t;
+        using sink_list_t = std::vector< shared_ptr< sinks::sink > >;
         sink_list_t new_sinks;
 
         for (typename section::const_iterator it = sink_params.begin(), end = sink_params.end(); it != end; ++it)

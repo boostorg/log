@@ -45,12 +45,12 @@ class if_output_terminal
 {
 private:
     //! Self type
-    typedef if_output_terminal this_type;
+    using this_type = if_output_terminal;
 
 public:
 #ifndef BOOST_LOG_DOXYGEN_PASS
     //! Internal typedef for type categorization
-    typedef void _is_boost_log_terminal;
+    using _is_boost_log_terminal = void;
 #endif
 
     //! Result type definition
@@ -60,12 +60,12 @@ public:
     template< typename ThisT, typename ContextT >
     struct result< ThisT(ContextT) >
     {
-        typedef typename remove_cv< typename remove_reference< ContextT >::type >::type context_type;
-        typedef typename phoenix::evaluator::impl<
+        using context_type = typename remove_cv< typename remove_reference< ContextT >::type >::type;
+        using type = typename phoenix::evaluator::impl<
             typename LeftT::proto_base_expr&,
             context_type,
             phoenix::unused
-        >::result_type type;
+        >::result_type;
     };
 
 private:
@@ -86,7 +86,7 @@ public:
     template< typename ContextT >
     typename result< this_type(ContextT const&) >::type operator() (ContextT const& ctx)
     {
-        typedef typename result< this_type(ContextT const&) >::type result_type;
+        using result_type = typename result< this_type(ContextT const&) >::type;
         result_type strm = phoenix::eval(m_left, ctx);
         if (phoenix::eval(m_cond, ctx))
             phoenix::eval(m_then, ctx);
@@ -97,14 +97,12 @@ public:
     template< typename ContextT >
     typename result< const this_type(ContextT const&) >::type operator() (ContextT const& ctx) const
     {
-        typedef typename result< const this_type(ContextT const&) >::type result_type;
+        using result_type = typename result< const this_type(ContextT const&) >::type;
         result_type strm = phoenix::eval(m_left, ctx);
         if (phoenix::eval(m_cond, ctx))
             phoenix::eval(m_then, ctx);
         return strm;
     }
-
-    BOOST_DELETED_FUNCTION(if_output_terminal())
 };
 
 template< typename LeftT, typename CondT, typename ThenT, typename ElseT >
@@ -112,12 +110,12 @@ class if_else_output_terminal
 {
 private:
     //! Self type
-    typedef if_else_output_terminal this_type;
+    using this_type = if_else_output_terminal;
 
 public:
 #ifndef BOOST_LOG_DOXYGEN_PASS
     //! Internal typedef for type categorization
-    typedef void _is_boost_log_terminal;
+    using _is_boost_log_terminal = void;
 #endif
 
     //! Result type definition
@@ -127,12 +125,12 @@ public:
     template< typename ThisT, typename ContextT >
     struct result< ThisT(ContextT) >
     {
-        typedef typename remove_cv< typename remove_reference< ContextT >::type >::type context_type;
-        typedef typename phoenix::evaluator::impl<
+        using context_type = typename remove_cv< typename remove_reference< ContextT >::type >::type;
+        using type = typename phoenix::evaluator::impl<
             typename LeftT::proto_base_expr&,
             context_type,
             phoenix::unused
-        >::result_type type;
+        >::result_type;
     };
 
 private:
@@ -155,7 +153,7 @@ public:
     template< typename ContextT >
     typename result< this_type(ContextT const&) >::type operator() (ContextT const& ctx)
     {
-        typedef typename result< this_type(ContextT const&) >::type result_type;
+        using result_type = typename result< this_type(ContextT const&) >::type;
         result_type strm = phoenix::eval(m_left, ctx);
         if (phoenix::eval(m_cond, ctx))
             phoenix::eval(m_then, ctx);
@@ -168,7 +166,7 @@ public:
     template< typename ContextT >
     typename result< const this_type(ContextT const&) >::type operator() (ContextT const& ctx) const
     {
-        typedef typename result< const this_type(ContextT const&) >::type result_type;
+        using result_type = typename result< const this_type(ContextT const&) >::type;
         result_type strm = phoenix::eval(m_left, ctx);
         if (phoenix::eval(m_cond, ctx))
             phoenix::eval(m_then, ctx);
@@ -176,8 +174,6 @@ public:
             phoenix::eval(m_else, ctx);
         return strm;
     }
-
-    BOOST_DELETED_FUNCTION(if_else_output_terminal())
 };
 
 
@@ -200,7 +196,7 @@ struct if_then_else_gen
     BOOST_FORCEINLINE phoenix::actor< if_else_output_terminal< phoenix::actor< LeftExprT >, CondT, ThenT, ElseT > >\
     operator<< (phoenix::actor< LeftExprT > left_ref left, if_then_else_gen< CondT, ThenT, ElseT > right_ref right)\
     {\
-        typedef if_else_output_terminal< phoenix::actor< LeftExprT >, CondT, ThenT, ElseT > terminal_type;\
+        using terminal_type = if_else_output_terminal< phoenix::actor< LeftExprT >, CondT, ThenT, ElseT >;\
         phoenix::actor< terminal_type > actor = {{ terminal_type(left, right.m_cond, right.m_then, right.m_else) }};\
         return actor;\
     }
@@ -241,7 +237,7 @@ struct if_then_gen
     BOOST_FORCEINLINE phoenix::actor< if_output_terminal< phoenix::actor< LeftExprT >, CondT, ThenT > >\
     operator<< (phoenix::actor< LeftExprT > left_ref left, if_then_gen< CondT, ThenT > right_ref right)\
     {\
-        typedef if_output_terminal< phoenix::actor< LeftExprT >, CondT, ThenT > terminal_type;\
+        using terminal_type = if_output_terminal< phoenix::actor< LeftExprT >, CondT, ThenT >;\
         phoenix::actor< terminal_type > actor = {{ terminal_type(left, right.else_.m_cond, right.else_.m_then) }};\
         return actor;\
     }

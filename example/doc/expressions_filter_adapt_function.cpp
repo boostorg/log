@@ -77,7 +77,7 @@ void init()
 //]
 
 // Define our logger type
-typedef src::severity_channel_logger< severity_level, std::string > logger_type;
+using logger_type = src::severity_channel_logger< severity_level, std::string >;
 
 void test_logging(logger_type& lg, std::string const& channel_name)
 {

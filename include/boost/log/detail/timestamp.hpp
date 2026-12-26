@@ -16,7 +16,7 @@
 #ifndef BOOST_LOG_DETAIL_TIMESTAMP_HPP_INCLUDED_
 #define BOOST_LOG_DETAIL_TIMESTAMP_HPP_INCLUDED_
 
-#include <boost/cstdint.hpp>
+#include <cstdint>
 #include <boost/log/detail/config.hpp>
 #if defined(BOOST_WINDOWS)
 #include <boost/winapi/basic_types.hpp>
@@ -38,15 +38,16 @@ namespace aux {
  */
 class duration
 {
-    int64_t m_ticks;
+private:
+    std::int64_t m_ticks;
 
 public:
-    explicit duration(int64_t ticks = 0) BOOST_NOEXCEPT : m_ticks(ticks) {}
+    explicit duration(std::int64_t ticks = 0) noexcept : m_ticks(ticks) {}
 
 #if defined(BOOST_WINDOWS)
-    int64_t milliseconds() const { return m_ticks; }
+    std::int64_t milliseconds() const { return m_ticks; }
 #else
-    BOOST_LOG_API int64_t milliseconds() const;
+    BOOST_LOG_API std::int64_t milliseconds() const;
 #endif
 };
 
@@ -55,10 +56,11 @@ public:
  */
 class timestamp
 {
-    uint64_t m_ticks;
+private:
+    std::uint64_t m_ticks;
 
 public:
-    explicit timestamp(uint64_t ticks = 0) BOOST_NOEXCEPT : m_ticks(ticks) {}
+    explicit timestamp(std::uint64_t ticks = 0) noexcept : m_ticks(ticks) {}
 
     duration operator- (timestamp that) const
     {
@@ -76,7 +78,7 @@ public:
  */
 #if defined(BOOST_WINDOWS)
 
-typedef uint64_t (BOOST_WINAPI_WINAPI_CC* get_tick_count_t)();
+using get_tick_count_t = std::uint64_t (BOOST_WINAPI_WINAPI_CC*)();
 extern BOOST_LOG_API get_tick_count_t get_tick_count;
 
 inline timestamp get_timestamp()
@@ -86,7 +88,7 @@ inline timestamp get_timestamp()
 
 #else
 
-typedef timestamp (*get_timestamp_t)();
+using get_timestamp_t = timestamp (*)();
 extern BOOST_LOG_API get_timestamp_t get_timestamp;
 
 #endif

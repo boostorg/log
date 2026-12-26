@@ -48,17 +48,18 @@ namespace sinks {
 class BOOST_LOG_NO_VTABLE basic_sink_frontend :
     public sink
 {
+private:
     //! Base type
-    typedef sink base_type;
+    using base_type = sink;
 
 public:
     //! An exception handler type
-    typedef base_type::exception_handler_type exception_handler_type;
+    using exception_handler_type = base_type::exception_handler_type;
 
 #if !defined(BOOST_LOG_NO_THREADS)
 protected:
     //! Mutex type
-    typedef boost::log::aux::light_rw_mutex mutex_type;
+    using mutex_type = boost::log::aux::light_rw_mutex;
 
 private:
     //! Synchronization mutex
@@ -123,7 +124,7 @@ public:
      *
      * \param attrs A set of attribute values of a logging record
      */
-    bool will_consume(attribute_value_set const& attrs) BOOST_OVERRIDE
+    bool will_consume(attribute_value_set const& attrs) override
     {
         BOOST_LOG_EXPR_IF_MT(boost::log::aux::shared_lock_guard< mutex_type > lock(m_Mutex);)
         try
@@ -199,7 +200,7 @@ protected:
     template< typename BackendMutexT, typename BackendT >
     void flush_backend(BackendMutexT& backend_mutex, BackendT& backend)
     {
-        typedef typename BackendT::frontend_requirements frontend_requirements;
+        using frontend_requirements = typename BackendT::frontend_requirements;
         flush_backend_impl(backend_mutex, backend,
             typename has_requirement< frontend_requirements, flushing >::type());
     }
@@ -234,23 +235,24 @@ template< typename CharT >
 class BOOST_LOG_NO_VTABLE basic_formatting_sink_frontend :
     public basic_sink_frontend
 {
-    typedef basic_sink_frontend base_type;
+private:
+    using base_type = basic_sink_frontend;
 
 public:
     //! Character type
-    typedef CharT char_type;
+    using char_type = CharT;
     //! Formatted string type
-    typedef std::basic_string< char_type > string_type;
+    using string_type = std::basic_string< char_type >;
 
     //! Formatter function object type
-    typedef basic_formatter< char_type > formatter_type;
+    using formatter_type = basic_formatter< char_type >;
     //! Output stream type
-    typedef typename formatter_type::stream_type stream_type;
+    using stream_type = typename formatter_type::stream_type;
 
 #if !defined(BOOST_LOG_NO_THREADS)
 protected:
     //! Mutex type
-    typedef typename base_type::mutex_type mutex_type;
+    using mutex_type = typename base_type::mutex_type;
 #endif
 
 private:
@@ -262,7 +264,7 @@ private:
             formatting_context& m_context;
 
         public:
-            explicit cleanup_guard(formatting_context& ctx) BOOST_NOEXCEPT : m_context(ctx)
+            explicit cleanup_guard(formatting_context& ctx) noexcept : m_context(ctx)
             {
             }
 
@@ -274,8 +276,8 @@ private:
                 m_context.m_FormattingStream.clear();
             }
 
-            BOOST_DELETED_FUNCTION(cleanup_guard(cleanup_guard const&))
-            BOOST_DELETED_FUNCTION(cleanup_guard& operator=(cleanup_guard const&))
+            cleanup_guard(cleanup_guard const&) = delete;
+            cleanup_guard& operator=(cleanup_guard const&) = delete;
         };
 
 #if !defined(BOOST_LOG_NO_THREADS)
@@ -489,12 +491,12 @@ namespace aux {
     >
     struct make_sink_frontend_base
     {
-        typedef basic_sink_frontend type;
+        using type = basic_sink_frontend;
     };
     template< typename BackendT >
     struct make_sink_frontend_base< BackendT, true >
     {
-        typedef basic_formatting_sink_frontend< typename BackendT::char_type > type;
+        using type = basic_formatting_sink_frontend< typename BackendT::char_type >;
     };
 
 } // namespace aux

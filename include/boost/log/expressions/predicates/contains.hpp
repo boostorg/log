@@ -40,44 +40,10 @@ namespace expressions {
 /*!
  * The predicate checks if the attribute value contains a substring. The attribute value is assumed to be of a string type.
  */
-#if !defined(BOOST_NO_CXX11_TEMPLATE_ALIASES)
 
 template< typename T, typename SubstringT, typename FallbackPolicyT = fallback_to_none >
 using attribute_contains = aux::attribute_predicate< T, SubstringT, contains_fun, FallbackPolicyT >;
 
-#else // !defined(BOOST_NO_CXX11_TEMPLATE_ALIASES)
-
-template< typename T, typename SubstringT, typename FallbackPolicyT = fallback_to_none >
-class attribute_contains :
-    public aux::attribute_predicate< T, SubstringT, contains_fun, FallbackPolicyT >
-{
-    typedef aux::attribute_predicate< T, SubstringT, contains_fun, FallbackPolicyT > base_type;
-
-public:
-    /*!
-     * Initializing constructor
-     *
-     * \param name Attribute name
-     * \param substring The expected attribute value substring
-     */
-    attribute_contains(attribute_name const& name, SubstringT const& substring) : base_type(name, substring)
-    {
-    }
-
-    /*!
-     * Initializing constructor
-     *
-     * \param name Attribute name
-     * \param substring The expected attribute value substring
-     * \param arg Additional parameter for the fallback policy
-     */
-    template< typename U >
-    attribute_contains(attribute_name const& name, SubstringT const& substring, U const& arg) : base_type(name, substring, arg)
-    {
-    }
-};
-
-#endif // !defined(BOOST_NO_CXX11_TEMPLATE_ALIASES)
 
 /*!
  * The function generates a terminal node in a template expression. The node will check if the attribute value,
@@ -87,7 +53,7 @@ template< typename T, typename FallbackPolicyT, typename TagT, template< typenam
 BOOST_FORCEINLINE ActorT< aux::unary_function_terminal< attribute_contains< T, typename boost::log::aux::make_embedded_string_type< SubstringT >::type, FallbackPolicyT > > >
 contains(attribute_actor< T, FallbackPolicyT, TagT, ActorT > const& attr, SubstringT const& substring)
 {
-    typedef aux::unary_function_terminal< attribute_contains< T, typename boost::log::aux::make_embedded_string_type< SubstringT >::type, FallbackPolicyT > > terminal_type;
+    using terminal_type = aux::unary_function_terminal< attribute_contains< T, typename boost::log::aux::make_embedded_string_type< SubstringT >::type, FallbackPolicyT > >;
     ActorT< terminal_type > act = {{ terminal_type(attr.get_name(), substring, attr.get_fallback_policy()) }};
     return act;
 }
@@ -100,7 +66,7 @@ template< typename DescriptorT, template< typename > class ActorT, typename Subs
 BOOST_FORCEINLINE ActorT< aux::unary_function_terminal< attribute_contains< typename DescriptorT::value_type, typename boost::log::aux::make_embedded_string_type< SubstringT >::type > > >
 contains(attribute_keyword< DescriptorT, ActorT > const&, SubstringT const& substring)
 {
-    typedef aux::unary_function_terminal< attribute_contains< typename DescriptorT::value_type, typename boost::log::aux::make_embedded_string_type< SubstringT >::type > > terminal_type;
+    using terminal_type = aux::unary_function_terminal< attribute_contains< typename DescriptorT::value_type, typename boost::log::aux::make_embedded_string_type< SubstringT >::type > >;
     ActorT< terminal_type > act = {{ terminal_type(DescriptorT::get_name(), substring) }};
     return act;
 }
@@ -113,7 +79,7 @@ template< typename T, typename SubstringT >
 BOOST_FORCEINLINE phoenix::actor< aux::unary_function_terminal< attribute_contains< T, typename boost::log::aux::make_embedded_string_type< SubstringT >::type > > >
 contains(attribute_name const& name, SubstringT const& substring)
 {
-    typedef aux::unary_function_terminal< attribute_contains< T, typename boost::log::aux::make_embedded_string_type< SubstringT >::type > > terminal_type;
+    using terminal_type = aux::unary_function_terminal< attribute_contains< T, typename boost::log::aux::make_embedded_string_type< SubstringT >::type > >;
     phoenix::actor< terminal_type > act = {{ terminal_type(name, substring) }};
     return act;
 }

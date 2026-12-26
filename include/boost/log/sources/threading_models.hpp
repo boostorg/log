@@ -39,30 +39,30 @@ namespace sources {
 struct single_thread_model
 {
     // We provide methods for the most advanced locking concept: UpgradeLockable
-    void lock_shared() const BOOST_NOEXCEPT {}
-    bool try_lock_shared() const BOOST_NOEXCEPT { return true; }
+    void lock_shared() const noexcept {}
+    bool try_lock_shared() const noexcept { return true; }
     template< typename TimeT >
-    bool timed_lock_shared(TimeT const&) const BOOST_NOEXCEPT { return true; }
-    void unlock_shared() const BOOST_NOEXCEPT {}
-    void lock() const BOOST_NOEXCEPT {}
-    bool try_lock() const BOOST_NOEXCEPT { return true; }
+    bool timed_lock_shared(TimeT const&) const noexcept { return true; }
+    void unlock_shared() const noexcept {}
+    void lock() const noexcept {}
+    bool try_lock() const noexcept { return true; }
     template< typename TimeT >
-    bool timed_lock(TimeT const&) const BOOST_NOEXCEPT { return true; }
-    void unlock() const BOOST_NOEXCEPT {}
-    void lock_upgrade() const BOOST_NOEXCEPT {}
-    bool try_lock_upgrade() const BOOST_NOEXCEPT { return true; }
+    bool timed_lock(TimeT const&) const noexcept { return true; }
+    void unlock() const noexcept {}
+    void lock_upgrade() const noexcept {}
+    bool try_lock_upgrade() const noexcept { return true; }
     template< typename TimeT >
-    bool timed_lock_upgrade(TimeT const&) const BOOST_NOEXCEPT { return true; }
-    void unlock_upgrade() const BOOST_NOEXCEPT {}
-    void unlock_upgrade_and_lock() const BOOST_NOEXCEPT {}
-    void unlock_and_lock_upgrade() const BOOST_NOEXCEPT {}
-    void unlock_and_lock_shared() const BOOST_NOEXCEPT {}
-    void unlock_upgrade_and_lock_shared() const BOOST_NOEXCEPT {}
+    bool timed_lock_upgrade(TimeT const&) const noexcept { return true; }
+    void unlock_upgrade() const noexcept {}
+    void unlock_upgrade_and_lock() const noexcept {}
+    void unlock_and_lock_upgrade() const noexcept {}
+    void unlock_and_lock_shared() const noexcept {}
+    void unlock_upgrade_and_lock_shared() const noexcept {}
 
-    void swap(single_thread_model&) BOOST_NOEXCEPT {}
+    void swap(single_thread_model&) noexcept {}
 };
 
-inline void swap(single_thread_model&, single_thread_model&) BOOST_NOEXCEPT
+inline void swap(single_thread_model&, single_thread_model&) noexcept
 {
 }
 
@@ -72,35 +72,33 @@ inline void swap(single_thread_model&, single_thread_model&) BOOST_NOEXCEPT
 template< typename MutexT >
 struct multi_thread_model
 {
-    multi_thread_model() BOOST_NOEXCEPT_IF(boost::has_nothrow_constructor< MutexT >::value) {}
-    multi_thread_model(multi_thread_model const&) BOOST_NOEXCEPT_IF(boost::has_nothrow_constructor< MutexT >::value) {}
-    multi_thread_model& operator= (multi_thread_model const&) BOOST_NOEXCEPT { return *this; }
-#if !defined(BOOST_NO_CXX11_RVALUE_REFERENCES)
-    multi_thread_model(multi_thread_model&&) BOOST_NOEXCEPT_IF(boost::has_nothrow_constructor< MutexT >::value) {}
-    multi_thread_model& operator= (multi_thread_model&&) BOOST_NOEXCEPT { return *this; }
-#endif
+    multi_thread_model() noexcept(boost::has_nothrow_constructor< MutexT >::value) {}
+    multi_thread_model(multi_thread_model const&) noexcept(boost::has_nothrow_constructor< MutexT >::value) {}
+    multi_thread_model& operator= (multi_thread_model const&) noexcept { return *this; }
+    multi_thread_model(multi_thread_model&&) noexcept(boost::has_nothrow_constructor< MutexT >::value) {}
+    multi_thread_model& operator= (multi_thread_model&&) noexcept { return *this; }
 
     void lock_shared() const { m_Mutex.lock_shared(); }
     bool try_lock_shared() const { return m_Mutex.try_lock_shared(); }
     template< typename TimeT >
     bool timed_lock_shared(TimeT const& t) const { return m_Mutex.timed_lock_shared(t); }
-    void unlock_shared() const BOOST_NOEXCEPT { m_Mutex.unlock_shared(); }
+    void unlock_shared() const noexcept { m_Mutex.unlock_shared(); }
     void lock() const { m_Mutex.lock(); }
     bool try_lock() const { return m_Mutex.try_lock(); }
     template< typename TimeT >
     bool timed_lock(TimeT const& t) const { return m_Mutex.timed_lock(t); }
-    void unlock() const BOOST_NOEXCEPT { m_Mutex.unlock(); }
+    void unlock() const noexcept { m_Mutex.unlock(); }
     void lock_upgrade() const { m_Mutex.lock_upgrade(); }
     bool try_lock_upgrade() const { return m_Mutex.try_lock_upgrade(); }
     template< typename TimeT >
     bool timed_lock_upgrade(TimeT const& t) const { return m_Mutex.timed_lock_upgrade(t); }
-    void unlock_upgrade() const BOOST_NOEXCEPT { m_Mutex.unlock_upgrade(); }
+    void unlock_upgrade() const noexcept { m_Mutex.unlock_upgrade(); }
     void unlock_upgrade_and_lock() const { m_Mutex.unlock_upgrade_and_lock(); }
     void unlock_and_lock_upgrade() const { m_Mutex.unlock_and_lock_upgrade(); }
     void unlock_and_lock_shared() const { m_Mutex.unlock_and_lock_shared(); }
     void unlock_upgrade_and_lock_shared() const { m_Mutex.unlock_upgrade_and_lock_shared(); }
 
-    void swap(multi_thread_model&) BOOST_NOEXCEPT {}
+    void swap(multi_thread_model&) noexcept {}
 
 private:
     //! Synchronization primitive
@@ -108,7 +106,7 @@ private:
 };
 
 template< typename MutexT >
-inline void swap(multi_thread_model< MutexT >&, multi_thread_model< MutexT >&) BOOST_NOEXCEPT
+inline void swap(multi_thread_model< MutexT >&, multi_thread_model< MutexT >&) noexcept
 {
 }
 

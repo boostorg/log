@@ -29,7 +29,6 @@
 #include <boost/intrusive/link_mode.hpp>
 #include <boost/intrusive/derivation_value_traits.hpp>
 #include <boost/log/attributes/attribute_set.hpp>
-#include <boost/log/detail/allocator_traits.hpp>
 #include <boost/log/detail/header.hpp>
 
 #ifndef BOOST_LOG_HASH_TABLE_SIZE_LOG
@@ -55,20 +54,20 @@ public:
     template< typename U >
     struct rebind
     {
-        typedef pool_allocator< U > other;
+        using other = pool_allocator< U >;
     };
 
-    typedef std::allocator< T > base_type;
+    using base_type = std::allocator< T >;
 
 #if BOOST_LOG_ATTRIBUTE_SET_MAX_POOL_SIZE > 0
 
-    typedef typename log::aux::allocator_traits< base_type >::value_type value_type;
-    typedef typename log::aux::allocator_traits< base_type >::size_type size_type;
-    typedef typename log::aux::allocator_traits< base_type >::difference_type difference_type;
-    typedef typename log::aux::allocator_traits< base_type >::pointer pointer;
-    typedef typename log::aux::allocator_traits< base_type >::const_pointer const_pointer;
-    typedef value_type& reference;
-    typedef value_type const& const_reference;
+    using value_type = typename std::allocator_traits< base_type >::value_type;
+    using size_type = typename std::allocator_traits< base_type >::size_type;
+    using difference_type = typename std::allocator_traits< base_type >::difference_type;
+    using pointer = typename std::allocator_traits< base_type >::pointer;
+    using const_pointer = typename std::allocator_traits< base_type >::const_pointer;
+    using reference = value_type&;
+    using const_reference = value_type const&;
 
 private:
     pointer m_Pool[BOOST_LOG_ATTRIBUTE_SET_MAX_POOL_SIZE];
@@ -96,7 +95,7 @@ public:
     {
         for (size_type i = 0; i < m_PooledCount; ++i)
         {
-            log::aux::allocator_traits< base_type >::deallocate(*static_cast< base_type* >(this), m_Pool[i], 1);
+            std::allocator_traits< base_type >::deallocate(*static_cast< base_type* >(this), m_Pool[i], 1);
         }
     }
 
@@ -114,7 +113,7 @@ public:
         return *this;
     }
 
-    pointer allocate(size_type n, const void* hint = NULL)
+    pointer allocate(size_type n, const void* hint = nullptr)
     {
         if (BOOST_LIKELY(m_PooledCount > 0))
         {
@@ -123,7 +122,7 @@ public:
         }
         else
         {
-            return log::aux::allocator_traits< base_type >::allocate(*static_cast< base_type* >(this), n, hint);
+            return std::allocator_traits< base_type >::allocate(*static_cast< base_type* >(this), n, hint);
         }
     }
 
@@ -136,7 +135,7 @@ public:
         }
         else
         {
-            log::aux::allocator_traits< base_type >::deallocate(*static_cast< base_type* >(this), p, n);
+            std::allocator_traits< base_type >::deallocate(*static_cast< base_type* >(this), p, n);
         }
     }
 
@@ -156,17 +155,17 @@ struct attribute_set::implementation
 {
 public:
     //! Attribute name identifier type
-    typedef key_type::id_type id_type;
+    using id_type = key_type::id_type;
 
     //! Allocator type
-    typedef pool_allocator< node > node_allocator;
+    using node_allocator = pool_allocator< node >;
 
     //! Node base class traits for the intrusive list
     struct node_traits
     {
-        typedef node_base node;
-        typedef node* node_ptr;
-        typedef node const* const_node_ptr;
+        using node = node_base;
+        using node_ptr = node*;
+        using const_node_ptr = node const*;
         static node* get_next(const node* n) { return n->m_pNext; }
         static void set_next(node* n, node* next) { n->m_pNext = next; }
         static node* get_previous(const node* n) { return n->m_pPrev; }
@@ -174,18 +173,18 @@ public:
     };
 
     //! Contained node traits for the intrusive list
-    typedef intrusive::derivation_value_traits<
+    using value_traits = intrusive::derivation_value_traits<
         node,
         node_traits,
         intrusive::normal_link
-    > value_traits;
+    >;
 
     //! The container that allows to iterate through elements
-    typedef intrusive::list<
+    using node_list = intrusive::list<
         node,
         intrusive::value_traits< value_traits >,
         intrusive::constant_time_size< true >
-    > node_list;
+    >;
 
     //! A hash table bucket
     struct bucket
@@ -195,13 +194,13 @@ public:
         //! Points to the last element in the bucket (not the one after the last!)
         node* last;
 
-        bucket() : first(NULL), last(NULL) {}
+        bucket() : first(nullptr), last(nullptr) {}
     };
 
     //! Cleanup function object used to erase elements from the container
     struct disposer
     {
-        typedef void result_type;
+        using result_type = void;
 
         explicit disposer(node_allocator& alloc) : m_Allocator(alloc)
         {
@@ -222,31 +221,31 @@ private:
     //! Node allocator
     node_allocator m_Allocator;
     //! Number of buckets in the hash table
-    static BOOST_CONSTEXPR_OR_CONST std::size_t bucket_count = static_cast< std::size_t >(1u) << BOOST_LOG_HASH_TABLE_SIZE_LOG;
+    static constexpr std::size_t bucket_count = static_cast< std::size_t >(1u) << BOOST_LOG_HASH_TABLE_SIZE_LOG;
     //! Hash table buckets
     bucket m_Buckets[bucket_count];
 
 public:
-    implementation()
-    {
-    }
+    implementation() = default;
 
     implementation(implementation const& that) : m_Allocator(that.m_Allocator)
     {
         node_list::const_iterator it = that.m_Nodes.begin(), end = that.m_Nodes.end();
         for (; it != end; ++it)
         {
-            node* const n = m_Allocator.allocate(1, NULL);
+            node* const n = m_Allocator.allocate(1, nullptr);
             new (n) node(it->m_Value.first, it->m_Value.second);
             m_Nodes.push_back(*n);
 
             bucket& b = get_bucket(it->m_Value.first.id());
-            if (b.first == NULL)
+            if (b.first == nullptr)
                 b.first = b.last = n;
             else
                 b.last = n;
         }
     }
+
+    implementation& operator= (implementation const&) = delete;
 
     ~implementation()
     {
@@ -277,11 +276,11 @@ public:
                 return std::make_pair(iterator(p), false);
         }
 
-        node* const n = m_Allocator.allocate(1, NULL);
+        node* const n = m_Allocator.allocate(1, nullptr);
         new (n) node(key, data);
 
         node_list::iterator it;
-        if (b.first == NULL)
+        if (b.first == nullptr)
         {
             // The bucket is empty
             b.first = b.last = n;
@@ -313,8 +312,8 @@ public:
 
     void erase(iterator it)
     {
-        typedef node_list::node_traits node_traits;
-        typedef node_list::value_traits value_traits;
+        using node_traits = node_list::node_traits;
+        using value_traits = node_list::value_traits;
 
         node* p = static_cast< node* >(it.base());
 
@@ -325,7 +324,7 @@ public:
             if (p == b.last)
             {
                 // The erased element is the only one in the bucket
-                b.first = b.last = NULL;
+                b.first = b.last = nullptr;
             }
             else
             {
@@ -358,8 +357,6 @@ public:
     }
 
 private:
-    implementation& operator= (implementation const&);
-
     //! The function returns a bucket for the specified element
     bucket& get_bucket(id_type id)
     {
@@ -369,8 +366,8 @@ private:
     //! Attempts to find an element with the specified key in the bucket
     node* find_in_bucket(key_type key, bucket const& b)
     {
-        typedef node_list::node_traits node_traits;
-        typedef node_list::value_traits value_traits;
+        using node_traits = node_list::node_traits;
+        using value_traits = node_list::value_traits;
 
         // All elements within the bucket are sorted to speedup the search.
         node* p = b.first;

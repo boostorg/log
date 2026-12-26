@@ -46,7 +46,7 @@ namespace sinks {
 
 namespace aux {
 
-BOOST_LOG_ANONYMOUS_NAMESPACE {
+namespace {
 
 //! A special time point type that contains decomposed date and time to avoid excessive calculations
 struct decomposed_time_point
@@ -63,7 +63,7 @@ struct decomposed_time_point
     struct time_duration_type :
         public date_time::micro_res
     {
-        typedef date_time::micro_res rep_type;
+        using rep_type = date_time::micro_res;
 
         hour_type hours;
         min_type minutes;
@@ -112,7 +112,7 @@ inline const char* severity_level_to_string(boost::log::trivial::severity_level 
 
 struct message_printer
 {
-    typedef void result_type;
+    using result_type = void;
 
     explicit message_printer(boost::log::trivial::severity_level lvl) : m_level(lvl)
     {
@@ -196,9 +196,7 @@ default_sink::default_sink() :
 {
 }
 
-default_sink::~default_sink()
-{
-}
+default_sink::~default_sink() = default;
 
 bool default_sink::will_consume(attribute_value_set const&)
 {

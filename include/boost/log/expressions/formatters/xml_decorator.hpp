@@ -84,15 +84,15 @@ struct xml_decorator_traits< wchar_t >
 template< typename CharT >
 struct xml_decorator_gen
 {
-    typedef CharT char_type;
+    using char_type = CharT;
 
     template< typename SubactorT >
     BOOST_FORCEINLINE char_decorator_actor< SubactorT, pattern_replacer< char_type > > operator[] (SubactorT const& subactor) const
     {
-        typedef xml_decorator_traits< char_type > traits_type;
-        typedef pattern_replacer< char_type > replacer_type;
-        typedef char_decorator_actor< SubactorT, replacer_type > result_type;
-        typedef typename result_type::terminal_type terminal_type;
+        using traits_type = xml_decorator_traits< char_type >;
+        using replacer_type = pattern_replacer< char_type >;
+        using result_type = char_decorator_actor< SubactorT, replacer_type >;
+        using terminal_type = typename result_type::terminal_type;
         typename result_type::base_type act = {{ terminal_type(subactor, replacer_type(traits_type::get_patterns(), traits_type::get_replacements())) }};
         return result_type(act);
     }

@@ -15,11 +15,11 @@
 #ifndef BOOST_LOG_SINKS_TEXT_FILE_BACKEND_HPP_INCLUDED_
 #define BOOST_LOG_SINKS_TEXT_FILE_BACKEND_HPP_INCLUDED_
 
+#include <cstdint>
 #include <ios>
 #include <string>
 #include <ostream>
 #include <boost/limits.hpp>
-#include <boost/cstdint.hpp>
 #include <boost/optional/optional.hpp>
 #include <boost/smart_ptr/shared_ptr.hpp>
 #include <boost/date_time/date_defs.hpp>
@@ -71,11 +71,11 @@ enum scan_method
 struct scan_result
 {
     //! The number of found files
-    uintmax_t found_count;
+    std::uintmax_t found_count;
     //! If populated, the largest file counter that was used in the found file names
     boost::optional< unsigned int > last_file_counter;
 
-    scan_result() BOOST_NOEXCEPT :
+    scan_result() noexcept :
         found_count(0u)
     {
     }
@@ -91,16 +91,15 @@ struct BOOST_LOG_NO_VTABLE collector
     /*!
      * Default constructor
      */
-    BOOST_DEFAULTED_FUNCTION(collector(), {})
+    collector() = default;
 
     /*!
      * Virtual destructor
      */
-#if !defined(BOOST_LOG_NO_CXX11_DEFAULTED_VIRTUAL_FUNCTIONS)
-    BOOST_DEFAULTED_FUNCTION(virtual ~collector(), {})
-#else
-    virtual ~collector() {}
-#endif
+    virtual ~collector() = default;
+
+    collector(collector const&) = delete;
+    collector& operator= (collector const&) = delete;
 
     /*!
      * The function stores the specified file in the storage. May lead to an older file
@@ -147,9 +146,6 @@ struct BOOST_LOG_NO_VTABLE collector
      *       to deletion of an unintended file.
      */
     virtual scan_result scan_for_files(scan_method method, filesystem::path const& pattern = filesystem::path()) = 0;
-
-    BOOST_DELETED_FUNCTION(collector(collector const&))
-    BOOST_DELETED_FUNCTION(collector& operator= (collector const&))
 };
 
 namespace aux {
@@ -157,18 +153,18 @@ namespace aux {
     //! Creates and returns a file collector with the specified parameters
     BOOST_LOG_API shared_ptr< collector > make_collector(
         filesystem::path const& target_dir,
-        uintmax_t max_size,
-        uintmax_t min_free_space,
-        uintmax_t max_files = (std::numeric_limits< uintmax_t >::max)()
+        std::uintmax_t max_size,
+        std::uintmax_t min_free_space,
+        std::uintmax_t max_files = (std::numeric_limits< std::uintmax_t >::max)()
     );
     template< typename ArgsT >
     inline shared_ptr< collector > make_collector(ArgsT const& args)
     {
         return aux::make_collector(
             filesystem::path(args[keywords::target]),
-            args[keywords::max_size | (std::numeric_limits< uintmax_t >::max)()],
-            args[keywords::min_free_space | static_cast< uintmax_t >(0)],
-            args[keywords::max_files | (std::numeric_limits< uintmax_t >::max)()]);
+            args[keywords::max_size | (std::numeric_limits< std::uintmax_t >::max)()],
+            args[keywords::min_free_space | static_cast< std::uintmax_t >(0)],
+            args[keywords::max_files | (std::numeric_limits< std::uintmax_t >::max)()]);
     }
 
 } // namespace aux
@@ -250,7 +246,7 @@ shared_ptr< collector > make_collector(ArgsT... const& args);
 class rotation_at_time_point
 {
 public:
-    typedef bool result_type;
+    using result_type = bool;
 
 private:
     enum day_kind
@@ -317,7 +313,7 @@ public:
 class rotation_at_time_interval
 {
 public:
-    typedef bool result_type;
+    using result_type = bool;
 
 private:
     posix_time::time_duration m_Interval;
@@ -358,27 +354,28 @@ class text_file_backend :
         combine_requirements< synchronized_feeding, flushing >::type
     >
 {
+private:
     //! Base type
-    typedef basic_formatted_sink_backend<
+    using base_type = basic_formatted_sink_backend<
         char,
         combine_requirements< synchronized_feeding, flushing >::type
-    > base_type;
+    >;
 
 public:
     //! Character type
-    typedef base_type::char_type char_type;
+    using char_type = base_type::char_type;
     //! String type to be used as a message text holder
-    typedef base_type::string_type string_type;
+    using string_type = base_type::string_type;
     //! Stream type
-    typedef std::basic_ostream< char_type > stream_type;
+    using stream_type = std::basic_ostream< char_type >;
 
     //! File open handler
-    typedef boost::log::aux::light_function< void (stream_type&) > open_handler_type;
+    using open_handler_type = boost::log::aux::light_function< void (stream_type&) >;
     //! File close handler
-    typedef boost::log::aux::light_function< void (stream_type&) > close_handler_type;
+    using close_handler_type = boost::log::aux::light_function< void (stream_type&) >;
 
     //! Predicate that defines the time-based condition for file rotation
-    typedef boost::log::aux::light_function< bool () > time_based_rotation_predicate;
+    using time_based_rotation_predicate = boost::log::aux::light_function< bool () >;
 
 private:
     //! \cond
@@ -510,7 +507,7 @@ public:
      *
      * \param size The maximum file size, in characters.
      */
-    BOOST_LOG_API void set_rotation_size(uintmax_t size);
+    BOOST_LOG_API void set_rotation_size(std::uintmax_t size);
 
     /*!
      * The method sets the predicate that defines the time-based condition for file rotation.
@@ -572,7 +569,7 @@ public:
      *
      * \note The method essentially delegates to the same-named function of the file collector.
      */
-    BOOST_LOG_API uintmax_t scan_for_files(
+    BOOST_LOG_API std::uintmax_t scan_for_files(
         file::scan_method method = file::scan_matching, bool update_counter = true);
 
     /*!
@@ -600,7 +597,7 @@ private:
             filesystem::path(args[keywords::file_name | filesystem::path()]),
             filesystem::path(args[keywords::target_file_name | filesystem::path()]),
             args[keywords::open_mode | (std::ios_base::trunc | std::ios_base::out)],
-            args[keywords::rotation_size | (std::numeric_limits< uintmax_t >::max)()],
+            args[keywords::rotation_size | (std::numeric_limits< std::uintmax_t >::max)()],
             args[keywords::time_based_rotation | time_based_rotation_predicate()],
             args[keywords::auto_newline_mode | insert_if_missing],
             args[keywords::auto_flush | false],
@@ -611,7 +608,7 @@ private:
         filesystem::path const& pattern,
         filesystem::path const& target_file_name,
         std::ios_base::openmode mode,
-        uintmax_t rotation_size,
+        std::uintmax_t rotation_size,
         time_based_rotation_predicate const& time_based_rotation,
         auto_newline_mode auto_newline,
         bool auto_flush,

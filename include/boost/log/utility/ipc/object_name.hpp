@@ -19,7 +19,6 @@
 #include <cstddef>
 #include <iosfwd>
 #include <string>
-#include <boost/move/core.hpp>
 #include <boost/log/detail/header.hpp>
 
 #ifdef BOOST_HAS_PRAGMA_ONCE
@@ -81,8 +80,6 @@ public:
 
 #if !defined(BOOST_LOG_DOXYGEN_PASS)
 
-    BOOST_COPYABLE_AND_MOVABLE(object_name)
-
 private:
     std::string m_name;
 
@@ -94,14 +91,14 @@ public:
      *
      * \post <tt>empty() == true</tt>
      */
-    object_name() BOOST_NOEXCEPT
+    object_name() noexcept
     {
     }
 
     /*!
      * Move constructor.
      */
-    object_name(BOOST_RV_REF(object_name) that) BOOST_NOEXCEPT
+    object_name(object_name&& that) noexcept
     {
         m_name.swap(that.m_name);
     }
@@ -116,7 +113,7 @@ public:
     /*!
      * Constructor from the native string.
      *
-     * \param str The object name string, must not be \c NULL. The string format is specific to the operating system.
+     * \param str The object name string, must not be \c nullptr. The string format is specific to the operating system.
      */
     static object_name from_native(const char* str)
     {
@@ -140,7 +137,7 @@ public:
     /*!
      * Constructor from the object name
      * \param ns The scope of the object name
-     * \param str The object name, must not be NULL.
+     * \param str The object name, must not be nullptr.
      */
     BOOST_LOG_API object_name(scope ns, const char* str);
 
@@ -154,7 +151,7 @@ public:
     /*!
      * Move assignment
      */
-    object_name& operator= (BOOST_RV_REF(object_name) that) BOOST_NOEXCEPT
+    object_name& operator= (object_name&& that) noexcept
     {
         m_name.clear();
         m_name.swap(that.m_name);
@@ -164,7 +161,7 @@ public:
     /*!
      * Copy assignment
      */
-    object_name& operator= (BOOST_COPY_ASSIGN_REF(object_name) that)
+    object_name& operator= (object_name const& that)
     {
         m_name = that.m_name;
         return *this;
@@ -173,27 +170,27 @@ public:
     /*!
      * Returns \c true if the object name is empty
      */
-    bool empty() const BOOST_NOEXCEPT { return m_name.empty(); }
+    bool empty() const noexcept { return m_name.empty(); }
 
     /*!
      * Returns length of the name, in bytes
      */
-    std::size_t size() const BOOST_NOEXCEPT { return m_name.size(); }
+    std::size_t size() const noexcept { return m_name.size(); }
 
     /*!
      * Returns the name string
      */
-    const char* c_str() const BOOST_NOEXCEPT { return m_name.c_str(); }
+    const char* c_str() const noexcept { return m_name.c_str(); }
 
     /*!
      * Swaps the object name with another object name
      */
-    void swap(object_name& that) BOOST_NOEXCEPT { m_name.swap(that.m_name); }
+    void swap(object_name& that) noexcept { m_name.swap(that.m_name); }
 
     /*!
      * Swaps two object names
      */
-    friend void swap(object_name& left, object_name& right) BOOST_NOEXCEPT
+    friend void swap(object_name& left, object_name& right) noexcept
     {
         left.swap(right);
     }
@@ -209,42 +206,42 @@ public:
     /*!
      * Equality operator
      */
-    friend bool operator== (object_name const& left, object_name const& right) BOOST_NOEXCEPT
+    friend bool operator== (object_name const& left, object_name const& right) noexcept
     {
         return left.m_name == right.m_name;
     }
     /*!
      * Inequality operator
      */
-    friend bool operator!= (object_name const& left, object_name const& right) BOOST_NOEXCEPT
+    friend bool operator!= (object_name const& left, object_name const& right) noexcept
     {
         return left.m_name != right.m_name;
     }
     /*!
      * Less operator
      */
-    friend bool operator< (object_name const& left, object_name const& right) BOOST_NOEXCEPT
+    friend bool operator< (object_name const& left, object_name const& right) noexcept
     {
         return left.m_name < right.m_name;
     }
     /*!
      * Greater operator
      */
-    friend bool operator> (object_name const& left, object_name const& right) BOOST_NOEXCEPT
+    friend bool operator> (object_name const& left, object_name const& right) noexcept
     {
         return left.m_name > right.m_name;
     }
     /*!
      * Less or equal operator
      */
-    friend bool operator<= (object_name const& left, object_name const& right) BOOST_NOEXCEPT
+    friend bool operator<= (object_name const& left, object_name const& right) noexcept
     {
         return left.m_name <= right.m_name;
     }
     /*!
      * Greater or equal operator
      */
-    friend bool operator>= (object_name const& left, object_name const& right) BOOST_NOEXCEPT
+    friend bool operator>= (object_name const& left, object_name const& right) noexcept
     {
         return left.m_name >= right.m_name;
     }

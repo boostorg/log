@@ -31,7 +31,7 @@ BOOST_LOG_OPEN_NAMESPACE
 template< typename FunT >
 struct function_reference_wrapper
 {
-    typedef typename FunT::result_type result_type;
+    using result_type = typename FunT::result_type;
 
     explicit function_reference_wrapper(FunT& fun) : m_Fun(fun) {}
 
@@ -40,25 +40,11 @@ struct function_reference_wrapper
         return m_Fun();
     }
 
-#if !defined(BOOST_NO_CXX11_VARIADIC_TEMPLATES)
     template< typename... ArgsT >
     result_type operator() (ArgsT const&... args) const
     {
         return m_Fun(args...);
     }
-#else
-    template< typename T >
-    result_type operator() (T const& arg) const
-    {
-        return m_Fun(arg);
-    }
-
-    template< typename T1, typename T2 >
-    result_type operator() (T1 const& arg1, T2 const& arg2) const
-    {
-        return m_Fun(arg1, arg2);
-    }
-#endif
 
 private:
     FunT& m_Fun;

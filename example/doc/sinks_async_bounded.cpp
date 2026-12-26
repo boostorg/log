@@ -34,13 +34,13 @@ enum severity_level
 
 //[ example_sinks_bounded_async_init
 // Complete sink type
-typedef sinks::asynchronous_sink<
+using sink_t = sinks::asynchronous_sink<
     sinks::text_ostream_backend,
     sinks::bounded_fifo_queue<                                                   /*< log record queueing strategy >*/
         100,                                                                     /*< record queue capacity >*/
         sinks::drop_on_overflow                                                  /*< overflow handling policy >*/
     >
-> sink_t;
+>;
 
 boost::shared_ptr< sink_t > init_logging()
 {

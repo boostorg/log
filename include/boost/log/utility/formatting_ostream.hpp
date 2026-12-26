@@ -20,7 +20,6 @@
 #include <memory>
 #include <locale>
 #include <boost/core/enable_if.hpp>
-#include <boost/core/explicit_operator_bool.hpp>
 #include <boost/utility/string_ref_fwd.hpp>
 #include <boost/utility/string_view_fwd.hpp>
 #include <boost/type_traits/is_enum.hpp>
@@ -49,28 +48,24 @@ namespace aux {
 template< typename T, typename R >
 struct enable_if_streamable_char_type {};
 template< typename T, typename R >
-struct disable_if_streamable_char_type { typedef R type; };
+struct disable_if_streamable_char_type { using type = R; };
 template< typename R >
-struct enable_if_streamable_char_type< char, R > { typedef R type; };
+struct enable_if_streamable_char_type< char, R > { using type = R; };
 template< typename R >
 struct disable_if_streamable_char_type< char, R > {};
 template< typename R >
-struct enable_if_streamable_char_type< wchar_t, R > { typedef R type; };
+struct enable_if_streamable_char_type< wchar_t, R > { using type = R; };
 template< typename R >
 struct disable_if_streamable_char_type< wchar_t, R > {};
 #if !defined(BOOST_LOG_NO_CXX11_CODECVT_FACETS)
-#if !defined(BOOST_NO_CXX11_CHAR16_T)
 template< typename R >
-struct enable_if_streamable_char_type< char16_t, R > { typedef R type; };
+struct enable_if_streamable_char_type< char16_t, R > { using type = R; };
 template< typename R >
 struct disable_if_streamable_char_type< char16_t, R > {};
-#endif
-#if !defined(BOOST_NO_CXX11_CHAR32_T)
 template< typename R >
-struct enable_if_streamable_char_type< char32_t, R > { typedef R type; };
+struct enable_if_streamable_char_type< char32_t, R > { using type = R; };
 template< typename R >
 struct disable_if_streamable_char_type< char32_t, R > {};
-#endif
 #endif
 
 template< typename StreamT, typename T, bool ByValueV, typename R >
@@ -122,39 +117,39 @@ class basic_formatting_ostream
 {
 public:
     //! Character type
-    typedef CharT char_type;
+    using char_type = CharT;
     //! Character traits
-    typedef TraitsT traits_type;
+    using traits_type = TraitsT;
     //! Memory allocator
-    typedef AllocatorT allocator_type;
+    using allocator_type = AllocatorT;
     //! Stream buffer type
-    typedef boost::log::aux::basic_ostringstreambuf< char_type, traits_type, allocator_type > streambuf_type;
+    using streambuf_type = boost::log::aux::basic_ostringstreambuf< char_type, traits_type, allocator_type >;
     //! Target string type
-    typedef typename streambuf_type::string_type string_type;
+    using string_type = typename streambuf_type::string_type;
 
     //! Stream type
-    typedef std::basic_ostream< char_type, traits_type > ostream_type;
+    using ostream_type = std::basic_ostream< char_type, traits_type >;
     //! Stream position type
-    typedef typename ostream_type::pos_type pos_type;
+    using pos_type = typename ostream_type::pos_type;
     //! Stream offset type
-    typedef typename ostream_type::off_type off_type;
+    using off_type = typename ostream_type::off_type;
     //! Integer type for characters
-    typedef typename ostream_type::int_type int_type;
+    using int_type = typename ostream_type::int_type;
 
-    typedef typename ostream_type::failure failure;
-    typedef typename ostream_type::fmtflags fmtflags;
-    typedef typename ostream_type::iostate iostate;
-    typedef typename ostream_type::openmode openmode;
-    typedef typename ostream_type::seekdir seekdir;
-    typedef typename ostream_type::Init Init;
+    using failure = typename ostream_type::failure;
+    using fmtflags = typename ostream_type::fmtflags;
+    using iostate = typename ostream_type::iostate;
+    using openmode = typename ostream_type::openmode;
+    using seekdir = typename ostream_type::seekdir;
+    using Init = typename ostream_type::Init;
 
-    typedef typename ostream_type::event event;
-    typedef typename ostream_type::event_callback event_callback;
+    using event = typename ostream_type::event;
+    using event_callback = typename ostream_type::event_callback;
 
     class sentry :
         public ostream_type::sentry
     {
-        typedef typename ostream_type::sentry base_type;
+        using base_type = typename ostream_type::sentry;
 
     public:
         explicit sentry(basic_formatting_ostream& strm) : base_type(strm.stream())
@@ -162,57 +157,57 @@ public:
         }
 
         // A workaround for Solaris Studio 12.4 compiler, see: https://svn.boost.org/trac/boost/ticket/11545
-        BOOST_EXPLICIT_OPERATOR_BOOL()
+        explicit operator bool () const { return !this->operator! (); }
         bool operator! () const { return !static_cast< base_type const& >(*this); }
 
-        BOOST_DELETED_FUNCTION(sentry(sentry const&))
-        BOOST_DELETED_FUNCTION(sentry& operator= (sentry const&))
+        sentry(sentry const&) = delete;
+        sentry& operator= (sentry const&) = delete;
     };
 
 protected:
     //  Function types
-    typedef std::ios_base& (*ios_base_manip)(std::ios_base&);
-    typedef std::basic_ios< char_type, traits_type >& (*basic_ios_manip)(std::basic_ios< char_type, traits_type >&);
-    typedef ostream_type& (*stream_manip)(ostream_type&);
+    using ios_base_manip = std::ios_base& (*)(std::ios_base&);
+    using basic_ios_manip = std::basic_ios< char_type, traits_type >& (*)(std::basic_ios< char_type, traits_type >&);
+    using stream_manip = ostream_type& (*)(ostream_type&);
 
 public:
-    static BOOST_CONSTEXPR_OR_CONST fmtflags boolalpha = ostream_type::boolalpha;
-    static BOOST_CONSTEXPR_OR_CONST fmtflags dec = ostream_type::dec;
-    static BOOST_CONSTEXPR_OR_CONST fmtflags fixed = ostream_type::fixed;
-    static BOOST_CONSTEXPR_OR_CONST fmtflags hex = ostream_type::hex;
-    static BOOST_CONSTEXPR_OR_CONST fmtflags internal = ostream_type::internal;
-    static BOOST_CONSTEXPR_OR_CONST fmtflags left = ostream_type::left;
-    static BOOST_CONSTEXPR_OR_CONST fmtflags oct = ostream_type::oct;
-    static BOOST_CONSTEXPR_OR_CONST fmtflags right = ostream_type::right;
-    static BOOST_CONSTEXPR_OR_CONST fmtflags scientific = ostream_type::scientific;
-    static BOOST_CONSTEXPR_OR_CONST fmtflags showbase = ostream_type::showbase;
-    static BOOST_CONSTEXPR_OR_CONST fmtflags showpoint = ostream_type::showpoint;
-    static BOOST_CONSTEXPR_OR_CONST fmtflags skipws = ostream_type::skipws;
-    static BOOST_CONSTEXPR_OR_CONST fmtflags unitbuf = ostream_type::unitbuf;
-    static BOOST_CONSTEXPR_OR_CONST fmtflags uppercase = ostream_type::uppercase;
-    static BOOST_CONSTEXPR_OR_CONST fmtflags adjustfield = ostream_type::adjustfield;
-    static BOOST_CONSTEXPR_OR_CONST fmtflags basefield = ostream_type::basefield;
-    static BOOST_CONSTEXPR_OR_CONST fmtflags floatfield = ostream_type::floatfield;
+    static constexpr fmtflags boolalpha = ostream_type::boolalpha;
+    static constexpr fmtflags dec = ostream_type::dec;
+    static constexpr fmtflags fixed = ostream_type::fixed;
+    static constexpr fmtflags hex = ostream_type::hex;
+    static constexpr fmtflags internal = ostream_type::internal;
+    static constexpr fmtflags left = ostream_type::left;
+    static constexpr fmtflags oct = ostream_type::oct;
+    static constexpr fmtflags right = ostream_type::right;
+    static constexpr fmtflags scientific = ostream_type::scientific;
+    static constexpr fmtflags showbase = ostream_type::showbase;
+    static constexpr fmtflags showpoint = ostream_type::showpoint;
+    static constexpr fmtflags skipws = ostream_type::skipws;
+    static constexpr fmtflags unitbuf = ostream_type::unitbuf;
+    static constexpr fmtflags uppercase = ostream_type::uppercase;
+    static constexpr fmtflags adjustfield = ostream_type::adjustfield;
+    static constexpr fmtflags basefield = ostream_type::basefield;
+    static constexpr fmtflags floatfield = ostream_type::floatfield;
 
-    static BOOST_CONSTEXPR_OR_CONST iostate badbit = ostream_type::badbit;
-    static BOOST_CONSTEXPR_OR_CONST iostate eofbit = ostream_type::eofbit;
-    static BOOST_CONSTEXPR_OR_CONST iostate failbit = ostream_type::failbit;
-    static BOOST_CONSTEXPR_OR_CONST iostate goodbit = ostream_type::goodbit;
+    static constexpr iostate badbit = ostream_type::badbit;
+    static constexpr iostate eofbit = ostream_type::eofbit;
+    static constexpr iostate failbit = ostream_type::failbit;
+    static constexpr iostate goodbit = ostream_type::goodbit;
 
-    static BOOST_CONSTEXPR_OR_CONST openmode app = ostream_type::app;
-    static BOOST_CONSTEXPR_OR_CONST openmode ate = ostream_type::ate;
-    static BOOST_CONSTEXPR_OR_CONST openmode binary = ostream_type::binary;
-    static BOOST_CONSTEXPR_OR_CONST openmode in = ostream_type::in;
-    static BOOST_CONSTEXPR_OR_CONST openmode out = ostream_type::out;
-    static BOOST_CONSTEXPR_OR_CONST openmode trunc = ostream_type::trunc;
+    static constexpr openmode app = ostream_type::app;
+    static constexpr openmode ate = ostream_type::ate;
+    static constexpr openmode binary = ostream_type::binary;
+    static constexpr openmode in = ostream_type::in;
+    static constexpr openmode out = ostream_type::out;
+    static constexpr openmode trunc = ostream_type::trunc;
 
-    static BOOST_CONSTEXPR_OR_CONST seekdir beg = ostream_type::beg;
-    static BOOST_CONSTEXPR_OR_CONST seekdir cur = ostream_type::cur;
-    static BOOST_CONSTEXPR_OR_CONST seekdir end = ostream_type::end;
+    static constexpr seekdir beg = ostream_type::beg;
+    static constexpr seekdir cur = ostream_type::cur;
+    static constexpr seekdir end = ostream_type::end;
 
-    static BOOST_CONSTEXPR_OR_CONST event erase_event = ostream_type::erase_event;
-    static BOOST_CONSTEXPR_OR_CONST event imbue_event = ostream_type::imbue_event;
-    static BOOST_CONSTEXPR_OR_CONST event copyfmt_event = ostream_type::copyfmt_event;
+    static constexpr event erase_event = ostream_type::erase_event;
+    static constexpr event imbue_event = ostream_type::imbue_event;
+    static constexpr event copyfmt_event = ostream_type::copyfmt_event;
 
 private:
     mutable streambuf_type m_streambuf;
@@ -278,7 +273,7 @@ public:
     string_type const& str() const
     {
         string_type* const storage = m_streambuf.storage();
-        BOOST_ASSERT(storage != NULL);
+        BOOST_ASSERT(storage != nullptr);
 
         m_streambuf.pubsync();
 
@@ -320,7 +315,7 @@ public:
     static bool sync_with_stdio(bool sync = true) { return ostream_type::sync_with_stdio(sync); }
 
     // std::basic_ios method forwarders
-    BOOST_EXPLICIT_OPERATOR_BOOL()
+    explicit operator bool () const { return !this->operator! (); }
     bool operator! () const { return !m_stream; }
 
     iostate rdstate() const { return m_stream.rdstate(); }
@@ -453,7 +448,6 @@ public:
     }
 #endif
 #if !defined(BOOST_LOG_NO_CXX11_CODECVT_FACETS)
-#if !defined(BOOST_NO_CXX11_CHAR16_T)
     basic_formatting_ostream& operator<< (char16_t c)
     {
         return this->formatted_write(&c, 1);
@@ -462,8 +456,6 @@ public:
     {
         return this->formatted_write(p, static_cast< std::streamsize >(std::char_traits< char16_t >::length(p)));
     }
-#endif
-#if !defined(BOOST_NO_CXX11_CHAR32_T)
     basic_formatting_ostream& operator<< (char32_t c)
     {
         return this->formatted_write(&c, 1);
@@ -472,7 +464,6 @@ public:
     {
         return this->formatted_write(p, static_cast< std::streamsize >(std::char_traits< char32_t >::length(p)));
     }
-#endif
 #endif
 
     basic_formatting_ostream& operator<< (bool value)
@@ -520,7 +511,6 @@ public:
         m_stream << value;
         return *this;
     }
-#if !defined(BOOST_NO_LONG_LONG)
     basic_formatting_ostream& operator<< (long long value)
     {
         m_stream << value;
@@ -531,7 +521,6 @@ public:
         m_stream << value;
         return *this;
     }
-#endif
 
     basic_formatting_ostream& operator<< (float value)
     {
@@ -631,7 +620,6 @@ public:
         return strm.formatted_write(str.data(), static_cast< std::streamsize >(str.size()));
     }
 
-#if !defined(BOOST_NO_CXX11_RVALUE_REFERENCES)
     template< typename OtherCharT, typename OtherTraitsT, typename OtherAllocatorT >
     friend typename aux::enable_if_streamable_char_type< OtherCharT, basic_formatting_ostream& >::type
     operator<< (basic_formatting_ostream&& strm, std::basic_string< OtherCharT, OtherTraitsT, OtherAllocatorT > const& str)
@@ -707,7 +695,6 @@ public:
     {
         return strm.formatted_write(str.data(), static_cast< std::streamsize >(str.size()));
     }
-#endif // !defined(BOOST_NO_CXX11_RVALUE_REFERENCES)
 
 protected:
     void init_stream()
@@ -775,81 +762,83 @@ private:
     void aligned_write(const OtherCharT* p, std::streamsize size);
 
     //! Copy constructor (closed)
-    BOOST_DELETED_FUNCTION(basic_formatting_ostream(basic_formatting_ostream const& that))
+    basic_formatting_ostream(basic_formatting_ostream const& that) = delete;
     //! Assignment (closed)
-    BOOST_DELETED_FUNCTION(basic_formatting_ostream& operator= (basic_formatting_ostream const& that))
+    basic_formatting_ostream& operator= (basic_formatting_ostream const& that) = delete;
 };
 
+#if defined(BOOST_NO_CXX17_INLINE_VARIABLES)
 template< typename CharT, typename TraitsT, typename AllocatorT >
-BOOST_CONSTEXPR_OR_CONST typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::fmtflags basic_formatting_ostream< CharT, TraitsT, AllocatorT >::boolalpha;
+constexpr typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::fmtflags basic_formatting_ostream< CharT, TraitsT, AllocatorT >::boolalpha;
 template< typename CharT, typename TraitsT, typename AllocatorT >
-BOOST_CONSTEXPR_OR_CONST typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::fmtflags basic_formatting_ostream< CharT, TraitsT, AllocatorT >::dec;
+constexpr typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::fmtflags basic_formatting_ostream< CharT, TraitsT, AllocatorT >::dec;
 template< typename CharT, typename TraitsT, typename AllocatorT >
-BOOST_CONSTEXPR_OR_CONST typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::fmtflags basic_formatting_ostream< CharT, TraitsT, AllocatorT >::fixed;
+constexpr typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::fmtflags basic_formatting_ostream< CharT, TraitsT, AllocatorT >::fixed;
 template< typename CharT, typename TraitsT, typename AllocatorT >
-BOOST_CONSTEXPR_OR_CONST typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::fmtflags basic_formatting_ostream< CharT, TraitsT, AllocatorT >::hex;
+constexpr typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::fmtflags basic_formatting_ostream< CharT, TraitsT, AllocatorT >::hex;
 template< typename CharT, typename TraitsT, typename AllocatorT >
-BOOST_CONSTEXPR_OR_CONST typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::fmtflags basic_formatting_ostream< CharT, TraitsT, AllocatorT >::internal;
+constexpr typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::fmtflags basic_formatting_ostream< CharT, TraitsT, AllocatorT >::internal;
 template< typename CharT, typename TraitsT, typename AllocatorT >
-BOOST_CONSTEXPR_OR_CONST typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::fmtflags basic_formatting_ostream< CharT, TraitsT, AllocatorT >::left;
+constexpr typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::fmtflags basic_formatting_ostream< CharT, TraitsT, AllocatorT >::left;
 template< typename CharT, typename TraitsT, typename AllocatorT >
-BOOST_CONSTEXPR_OR_CONST typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::fmtflags basic_formatting_ostream< CharT, TraitsT, AllocatorT >::oct;
+constexpr typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::fmtflags basic_formatting_ostream< CharT, TraitsT, AllocatorT >::oct;
 template< typename CharT, typename TraitsT, typename AllocatorT >
-BOOST_CONSTEXPR_OR_CONST typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::fmtflags basic_formatting_ostream< CharT, TraitsT, AllocatorT >::right;
+constexpr typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::fmtflags basic_formatting_ostream< CharT, TraitsT, AllocatorT >::right;
 template< typename CharT, typename TraitsT, typename AllocatorT >
-BOOST_CONSTEXPR_OR_CONST typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::fmtflags basic_formatting_ostream< CharT, TraitsT, AllocatorT >::scientific;
+constexpr typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::fmtflags basic_formatting_ostream< CharT, TraitsT, AllocatorT >::scientific;
 template< typename CharT, typename TraitsT, typename AllocatorT >
-BOOST_CONSTEXPR_OR_CONST typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::fmtflags basic_formatting_ostream< CharT, TraitsT, AllocatorT >::showbase;
+constexpr typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::fmtflags basic_formatting_ostream< CharT, TraitsT, AllocatorT >::showbase;
 template< typename CharT, typename TraitsT, typename AllocatorT >
-BOOST_CONSTEXPR_OR_CONST typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::fmtflags basic_formatting_ostream< CharT, TraitsT, AllocatorT >::showpoint;
+constexpr typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::fmtflags basic_formatting_ostream< CharT, TraitsT, AllocatorT >::showpoint;
 template< typename CharT, typename TraitsT, typename AllocatorT >
-BOOST_CONSTEXPR_OR_CONST typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::fmtflags basic_formatting_ostream< CharT, TraitsT, AllocatorT >::skipws;
+constexpr typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::fmtflags basic_formatting_ostream< CharT, TraitsT, AllocatorT >::skipws;
 template< typename CharT, typename TraitsT, typename AllocatorT >
-BOOST_CONSTEXPR_OR_CONST typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::fmtflags basic_formatting_ostream< CharT, TraitsT, AllocatorT >::unitbuf;
+constexpr typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::fmtflags basic_formatting_ostream< CharT, TraitsT, AllocatorT >::unitbuf;
 template< typename CharT, typename TraitsT, typename AllocatorT >
-BOOST_CONSTEXPR_OR_CONST typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::fmtflags basic_formatting_ostream< CharT, TraitsT, AllocatorT >::uppercase;
+constexpr typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::fmtflags basic_formatting_ostream< CharT, TraitsT, AllocatorT >::uppercase;
 template< typename CharT, typename TraitsT, typename AllocatorT >
-BOOST_CONSTEXPR_OR_CONST typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::fmtflags basic_formatting_ostream< CharT, TraitsT, AllocatorT >::adjustfield;
+constexpr typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::fmtflags basic_formatting_ostream< CharT, TraitsT, AllocatorT >::adjustfield;
 template< typename CharT, typename TraitsT, typename AllocatorT >
-BOOST_CONSTEXPR_OR_CONST typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::fmtflags basic_formatting_ostream< CharT, TraitsT, AllocatorT >::basefield;
+constexpr typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::fmtflags basic_formatting_ostream< CharT, TraitsT, AllocatorT >::basefield;
 template< typename CharT, typename TraitsT, typename AllocatorT >
-BOOST_CONSTEXPR_OR_CONST typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::fmtflags basic_formatting_ostream< CharT, TraitsT, AllocatorT >::floatfield;
+constexpr typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::fmtflags basic_formatting_ostream< CharT, TraitsT, AllocatorT >::floatfield;
 
 template< typename CharT, typename TraitsT, typename AllocatorT >
-BOOST_CONSTEXPR_OR_CONST typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::iostate basic_formatting_ostream< CharT, TraitsT, AllocatorT >::badbit;
+constexpr typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::iostate basic_formatting_ostream< CharT, TraitsT, AllocatorT >::badbit;
 template< typename CharT, typename TraitsT, typename AllocatorT >
-BOOST_CONSTEXPR_OR_CONST typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::iostate basic_formatting_ostream< CharT, TraitsT, AllocatorT >::eofbit;
+constexpr typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::iostate basic_formatting_ostream< CharT, TraitsT, AllocatorT >::eofbit;
 template< typename CharT, typename TraitsT, typename AllocatorT >
-BOOST_CONSTEXPR_OR_CONST typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::iostate basic_formatting_ostream< CharT, TraitsT, AllocatorT >::failbit;
+constexpr typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::iostate basic_formatting_ostream< CharT, TraitsT, AllocatorT >::failbit;
 template< typename CharT, typename TraitsT, typename AllocatorT >
-BOOST_CONSTEXPR_OR_CONST typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::iostate basic_formatting_ostream< CharT, TraitsT, AllocatorT >::goodbit;
+constexpr typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::iostate basic_formatting_ostream< CharT, TraitsT, AllocatorT >::goodbit;
 
 template< typename CharT, typename TraitsT, typename AllocatorT >
-BOOST_CONSTEXPR_OR_CONST typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::openmode basic_formatting_ostream< CharT, TraitsT, AllocatorT >::app;
+constexpr typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::openmode basic_formatting_ostream< CharT, TraitsT, AllocatorT >::app;
 template< typename CharT, typename TraitsT, typename AllocatorT >
-BOOST_CONSTEXPR_OR_CONST typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::openmode basic_formatting_ostream< CharT, TraitsT, AllocatorT >::ate;
+constexpr typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::openmode basic_formatting_ostream< CharT, TraitsT, AllocatorT >::ate;
 template< typename CharT, typename TraitsT, typename AllocatorT >
-BOOST_CONSTEXPR_OR_CONST typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::openmode basic_formatting_ostream< CharT, TraitsT, AllocatorT >::binary;
+constexpr typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::openmode basic_formatting_ostream< CharT, TraitsT, AllocatorT >::binary;
 template< typename CharT, typename TraitsT, typename AllocatorT >
-BOOST_CONSTEXPR_OR_CONST typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::openmode basic_formatting_ostream< CharT, TraitsT, AllocatorT >::in;
+constexpr typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::openmode basic_formatting_ostream< CharT, TraitsT, AllocatorT >::in;
 template< typename CharT, typename TraitsT, typename AllocatorT >
-BOOST_CONSTEXPR_OR_CONST typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::openmode basic_formatting_ostream< CharT, TraitsT, AllocatorT >::out;
+constexpr typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::openmode basic_formatting_ostream< CharT, TraitsT, AllocatorT >::out;
 template< typename CharT, typename TraitsT, typename AllocatorT >
-BOOST_CONSTEXPR_OR_CONST typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::openmode basic_formatting_ostream< CharT, TraitsT, AllocatorT >::trunc;
+constexpr typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::openmode basic_formatting_ostream< CharT, TraitsT, AllocatorT >::trunc;
 
 template< typename CharT, typename TraitsT, typename AllocatorT >
-BOOST_CONSTEXPR_OR_CONST typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::seekdir basic_formatting_ostream< CharT, TraitsT, AllocatorT >::beg;
+constexpr typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::seekdir basic_formatting_ostream< CharT, TraitsT, AllocatorT >::beg;
 template< typename CharT, typename TraitsT, typename AllocatorT >
-BOOST_CONSTEXPR_OR_CONST typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::seekdir basic_formatting_ostream< CharT, TraitsT, AllocatorT >::cur;
+constexpr typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::seekdir basic_formatting_ostream< CharT, TraitsT, AllocatorT >::cur;
 template< typename CharT, typename TraitsT, typename AllocatorT >
-BOOST_CONSTEXPR_OR_CONST typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::seekdir basic_formatting_ostream< CharT, TraitsT, AllocatorT >::end;
+constexpr typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::seekdir basic_formatting_ostream< CharT, TraitsT, AllocatorT >::end;
 
 template< typename CharT, typename TraitsT, typename AllocatorT >
-BOOST_CONSTEXPR_OR_CONST typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::event basic_formatting_ostream< CharT, TraitsT, AllocatorT >::erase_event;
+constexpr typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::event basic_formatting_ostream< CharT, TraitsT, AllocatorT >::erase_event;
 template< typename CharT, typename TraitsT, typename AllocatorT >
-BOOST_CONSTEXPR_OR_CONST typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::event basic_formatting_ostream< CharT, TraitsT, AllocatorT >::imbue_event;
+constexpr typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::event basic_formatting_ostream< CharT, TraitsT, AllocatorT >::imbue_event;
 template< typename CharT, typename TraitsT, typename AllocatorT >
-BOOST_CONSTEXPR_OR_CONST typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::event basic_formatting_ostream< CharT, TraitsT, AllocatorT >::copyfmt_event;
+constexpr typename basic_formatting_ostream< CharT, TraitsT, AllocatorT >::event basic_formatting_ostream< CharT, TraitsT, AllocatorT >::copyfmt_event;
+#endif // BOOST_NO_CXX17_INLINE_VARIABLES
 
 template< typename CharT, typename TraitsT, typename AllocatorT >
 void basic_formatting_ostream< CharT, TraitsT, AllocatorT >::aligned_write(const char_type* p, std::streamsize size)
@@ -930,7 +919,6 @@ operator<< (StreamT& strm, T& value)
     return strm;
 }
 
-#if !defined(BOOST_NO_CXX11_RVALUE_REFERENCES)
 
 template< typename StreamT, typename T >
 inline typename boost::log::aux::enable_formatting_ostream_generic_operator< StreamT, T, true, StreamT& >::type
@@ -956,7 +944,6 @@ operator<< (StreamT&& strm, T& value)
     return strm;
 }
 
-#endif // !defined(BOOST_NO_CXX11_RVALUE_REFERENCES)
 
 BOOST_LOG_CLOSE_NAMESPACE // namespace log
 

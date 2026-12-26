@@ -38,7 +38,7 @@ BOOST_LOG_API void basic_record_ostream< CharT >::init_stream()
     base_type::imbue(std::locale());
     if (m_record)
     {
-        typedef attributes::attribute_value_impl< string_type > message_impl_type;
+        using message_impl_type = attributes::attribute_value_impl< string_type >;
         intrusive_ptr< message_impl_type > p = new message_impl_type(string_type());
         attribute_value value(p);
 
@@ -53,19 +53,19 @@ BOOST_LOG_API void basic_record_ostream< CharT >::init_stream()
 }
 //! The function resets the stream into a detached (default initialized) state
 template< typename CharT >
-BOOST_LOG_API void basic_record_ostream< CharT >::detach_from_record() BOOST_NOEXCEPT
+BOOST_LOG_API void basic_record_ostream< CharT >::detach_from_record() noexcept
 {
     if (m_record)
     {
         base_type::detach();
-        m_record = NULL;
+        m_record = nullptr;
         base_type::exceptions(base_type::goodbit);
     }
 }
 
 namespace aux {
 
-BOOST_LOG_ANONYMOUS_NAMESPACE {
+namespace {
 
 //! The pool of stream compounds
 template< typename CharT >
@@ -79,22 +79,23 @@ class stream_compound_pool :
 #endif
     >
 {
+private:
     //! Self type
-    typedef stream_compound_pool< CharT > this_type;
+    using this_type = stream_compound_pool< CharT >;
 #if !defined(BOOST_LOG_NO_THREADS)
     //! Thread-specific pointer type
-    typedef thread_specific_ptr< this_type > tls_ptr_type;
+    using tls_ptr_type = thread_specific_ptr< this_type >;
 #else
     //! Thread-specific pointer type
-    typedef std::unique_ptr< this_type > tls_ptr_type;
+    using tls_ptr_type = std::unique_ptr< this_type >;
 #endif
     //! Singleton base type
-    typedef log::aux::lazy_singleton<
+    using base_type = log::aux::lazy_singleton<
         this_type,
         tls_ptr_type
-    > base_type;
+    >;
     //! Stream compound type
-    typedef typename stream_provider< CharT >::stream_compound stream_compound_t;
+    using stream_compound_t = typename stream_provider< CharT >::stream_compound;
 
 public:
     //! Pooled stream compounds
@@ -102,8 +103,8 @@ public:
 
     ~stream_compound_pool()
     {
-        stream_compound_t* p = NULL;
-        while ((p = m_Top) != NULL)
+        stream_compound_t* p = nullptr;
+        while ((p = m_Top) != nullptr)
         {
             m_Top = p->next;
             delete p;
@@ -125,7 +126,7 @@ public:
     }
 
 private:
-    stream_compound_pool() : m_Top(NULL) {}
+    stream_compound_pool() : m_Top(nullptr) {}
 };
 
 } // namespace
@@ -140,7 +141,7 @@ stream_provider< CharT >::allocate_compound(record& rec)
     {
         stream_compound* p = pool.m_Top;
         pool.m_Top = p->next;
-        p->next = NULL;
+        p->next = nullptr;
         p->stream.attach_record(rec);
         return p;
     }
@@ -150,7 +151,7 @@ stream_provider< CharT >::allocate_compound(record& rec)
 
 //! The method releases a compound
 template< typename CharT >
-BOOST_LOG_API void stream_provider< CharT >::release_compound(stream_compound* compound) BOOST_NOEXCEPT
+BOOST_LOG_API void stream_provider< CharT >::release_compound(stream_compound* compound) noexcept
 {
     stream_compound_pool< char_type >& pool = stream_compound_pool< char_type >::get();
     compound->next = pool.m_Top;

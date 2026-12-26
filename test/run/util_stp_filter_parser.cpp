@@ -30,8 +30,8 @@
 namespace logging = boost::log;
 namespace attrs = logging::attributes;
 
-typedef logging::attribute_set attr_set;
-typedef logging::attribute_value_set attr_values;
+using attr_set = logging::attribute_set;
+using attr_values = logging::attribute_value_set;
 
 // Tests for attribute presence check
 BOOST_AUTO_TEST_CASE(attr_presence)
@@ -606,7 +606,7 @@ class test_filter_factory :
     public logging::filter_factory< char >
 {
 private:
-    typedef logging::filter_factory< char > base_type;
+    using base_type = logging::filter_factory< char >;
 
 public:
     enum relation_type
@@ -621,7 +621,7 @@ public:
         greater_or_equal
     };
 
-    typedef base_type::string_type string_type;
+    using string_type = base_type::string_type;
 
 public:
     explicit test_filter_factory(logging::attribute_name const& name) : m_name(name), m_rel(custom), m_called(false)

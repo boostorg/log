@@ -30,37 +30,33 @@ BOOST_LOG_OPEN_NAMESPACE
 
 namespace aux {
 
-typedef void dump_data_char_t(const void* data, std::size_t size, std::basic_ostream< char >& strm);
+using dump_data_char_t = void (const void* data, std::size_t size, std::basic_ostream< char >& strm);
 extern BOOST_LOG_API dump_data_char_t* dump_data_char;
 BOOST_FORCEINLINE void dump_data(const void* data, std::size_t size, std::basic_ostream< char >& strm)
 {
     (dump_data_char)(data, size, strm);
 }
 
-typedef void dump_data_wchar_t(const void* data, std::size_t size, std::basic_ostream< wchar_t >& strm);
+using dump_data_wchar_t = void (const void* data, std::size_t size, std::basic_ostream< wchar_t >& strm);
 extern BOOST_LOG_API dump_data_wchar_t* dump_data_wchar;
 BOOST_FORCEINLINE void dump_data(const void* data, std::size_t size, std::basic_ostream< wchar_t >& strm)
 {
     (dump_data_wchar)(data, size, strm);
 }
 
-#if !defined(BOOST_NO_CXX11_CHAR16_T)
-typedef void dump_data_char16_t(const void* data, std::size_t size, std::basic_ostream< char16_t >& strm);
+using dump_data_char16_t = void (const void* data, std::size_t size, std::basic_ostream< char16_t >& strm);
 extern BOOST_LOG_API dump_data_char16_t* dump_data_char16;
 BOOST_FORCEINLINE void dump_data(const void* data, std::size_t size, std::basic_ostream< char16_t >& strm)
 {
     (dump_data_char16)(data, size, strm);
 }
-#endif
 
-#if !defined(BOOST_NO_CXX11_CHAR32_T)
-typedef void dump_data_char32_t(const void* data, std::size_t size, std::basic_ostream< char32_t >& strm);
+using dump_data_char32_t = void (const void* data, std::size_t size, std::basic_ostream< char32_t >& strm);
 extern BOOST_LOG_API dump_data_char32_t* dump_data_char32;
 BOOST_FORCEINLINE void dump_data(const void* data, std::size_t size, std::basic_ostream< char32_t >& strm)
 {
     (dump_data_char32)(data, size, strm);
 }
-#endif
 
 template< std::size_t SizeV, typename R >
 struct enable_dump_size_based
@@ -70,7 +66,7 @@ struct enable_dump_size_based
 template< typename R >
 struct enable_dump_size_based< 1u, R >
 {
-    typedef R type;
+    using type = R;
 };
 
 template< typename T, typename R >
@@ -82,25 +78,25 @@ struct enable_dump :
 template< typename R >
 struct enable_dump< void, R >
 {
-    typedef R type;
+    using type = R;
 };
 
 template< typename R >
 struct enable_dump< const void, R >
 {
-    typedef R type;
+    using type = R;
 };
 
 template< typename R >
 struct enable_dump< volatile void, R >
 {
-    typedef R type;
+    using type = R;
 };
 
 template< typename R >
 struct enable_dump< const volatile void, R >
 {
-    typedef R type;
+    using type = R;
 };
 
 } // namespace aux
@@ -117,11 +113,11 @@ private:
     std::size_t m_size;
 
 public:
-    dump_manip(const void* data, std::size_t size) BOOST_NOEXCEPT : m_data(data), m_size(size) {}
-    dump_manip(dump_manip const& that) BOOST_NOEXCEPT : m_data(that.m_data), m_size(that.m_size) {}
+    dump_manip(const void* data, std::size_t size) noexcept : m_data(data), m_size(size) {}
+    dump_manip(dump_manip const& that) noexcept : m_data(that.m_data), m_size(that.m_size) {}
 
-    const void* get_data() const BOOST_NOEXCEPT { return m_data; }
-    std::size_t get_size() const BOOST_NOEXCEPT { return m_size; }
+    const void* get_data() const noexcept { return m_data; }
+    std::size_t get_size() const noexcept { return m_size; }
 };
 
 //! The operator outputs binary data to a stream
@@ -145,10 +141,10 @@ private:
     std::size_t m_max_size;
 
 public:
-    bounded_dump_manip(const void* data, std::size_t size, std::size_t max_size) BOOST_NOEXCEPT : dump_manip(data, size), m_max_size(max_size) {}
-    bounded_dump_manip(bounded_dump_manip const& that) BOOST_NOEXCEPT : dump_manip(static_cast< dump_manip const& >(that)), m_max_size(that.m_max_size) {}
+    bounded_dump_manip(const void* data, std::size_t size, std::size_t max_size) noexcept : dump_manip(data, size), m_max_size(max_size) {}
+    bounded_dump_manip(bounded_dump_manip const& that) noexcept : dump_manip(static_cast< dump_manip const& >(that)), m_max_size(that.m_max_size) {}
 
-    std::size_t get_max_size() const BOOST_NOEXCEPT { return m_max_size; }
+    std::size_t get_max_size() const noexcept { return m_max_size; }
 };
 
 //! The operator outputs binary data to a stream
@@ -179,7 +175,7 @@ inline std::basic_ostream< CharT, TraitsT >& operator<< (std::basic_ostream< Cha
  * \return The manipulator that is to be put to a stream
  */
 template< typename T >
-inline typename aux::enable_dump< T, dump_manip >::type dump(T* data, std::size_t size) BOOST_NOEXCEPT
+inline typename aux::enable_dump< T, dump_manip >::type dump(T* data, std::size_t size) noexcept
 {
     return dump_manip((const void*)data, size);
 }
@@ -191,7 +187,7 @@ inline typename aux::enable_dump< T, dump_manip >::type dump(T* data, std::size_
  * \return The manipulator that is to be put to a stream
  */
 template< typename T >
-inline dump_manip dump_elements(T* data, std::size_t count) BOOST_NOEXCEPT
+inline dump_manip dump_elements(T* data, std::size_t count) noexcept
 {
     return dump_manip((const void*)data, count * sizeof(T));
 }
@@ -204,7 +200,7 @@ inline dump_manip dump_elements(T* data, std::size_t count) BOOST_NOEXCEPT
  * \return The manipulator that is to be put to a stream
  */
 template< typename T >
-inline typename aux::enable_dump< T, bounded_dump_manip >::type dump(T* data, std::size_t size, std::size_t max_size) BOOST_NOEXCEPT
+inline typename aux::enable_dump< T, bounded_dump_manip >::type dump(T* data, std::size_t size, std::size_t max_size) noexcept
 {
     return bounded_dump_manip((const void*)data, size, max_size);
 }
@@ -217,7 +213,7 @@ inline typename aux::enable_dump< T, bounded_dump_manip >::type dump(T* data, st
  * \return The manipulator that is to be put to a stream
  */
 template< typename T >
-inline bounded_dump_manip dump_elements(T* data, std::size_t count, std::size_t max_count) BOOST_NOEXCEPT
+inline bounded_dump_manip dump_elements(T* data, std::size_t count, std::size_t max_count) noexcept
 {
     return bounded_dump_manip((const void*)data, count * sizeof(T), max_count * sizeof(T));
 }

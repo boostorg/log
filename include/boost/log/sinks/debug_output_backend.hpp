@@ -48,14 +48,15 @@ template< typename CharT >
 class basic_debug_output_backend :
     public basic_formatted_sink_backend< CharT, concurrent_feeding >
 {
+private:
     //! Base type
-    typedef basic_formatted_sink_backend< CharT, concurrent_feeding > base_type;
+    using base_type = basic_formatted_sink_backend< CharT, concurrent_feeding >;
 
 public:
     //! Character type
-    typedef typename base_type::char_type char_type;
+    using char_type = typename base_type::char_type;
     //! String type to be used as a message text holder
-    typedef typename base_type::string_type string_type;
+    using string_type = typename base_type::string_type;
 
 public:
     /*!
@@ -74,10 +75,10 @@ public:
 };
 
 #ifdef BOOST_LOG_USE_CHAR
-typedef basic_debug_output_backend< char > debug_output_backend;      //!< Convenience typedef for narrow-character logging
+using debug_output_backend = basic_debug_output_backend< char >;      //!< Convenience typedef for narrow-character logging
 #endif
 #ifdef BOOST_LOG_USE_WCHAR_T
-typedef basic_debug_output_backend< wchar_t > wdebug_output_backend;  //!< Convenience typedef for wide-character logging
+using wdebug_output_backend = basic_debug_output_backend< wchar_t >;  //!< Convenience typedef for wide-character logging
 #endif
 
 } // namespace sinks

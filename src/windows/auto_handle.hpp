@@ -36,34 +36,34 @@ private:
     boost::winapi::HANDLE_ m_handle;
 
 public:
-    explicit auto_handle(boost::winapi::HANDLE_ h = NULL) BOOST_NOEXCEPT : m_handle(h)
+    explicit auto_handle(boost::winapi::HANDLE_ h = nullptr) noexcept : m_handle(h)
     {
     }
 
-    ~auto_handle() BOOST_NOEXCEPT
+    ~auto_handle() noexcept
     {
         if (m_handle)
             BOOST_VERIFY(boost::winapi::CloseHandle(m_handle) != 0);
     }
 
-    void init(boost::winapi::HANDLE_ h) BOOST_NOEXCEPT
+    void init(boost::winapi::HANDLE_ h) noexcept
     {
-        BOOST_ASSERT(m_handle == NULL);
+        BOOST_ASSERT(m_handle == nullptr);
         m_handle = h;
     }
 
-    boost::winapi::HANDLE_ get() const BOOST_NOEXCEPT { return m_handle; }
-    boost::winapi::HANDLE_* get_ptr() BOOST_NOEXCEPT { return &m_handle; }
+    boost::winapi::HANDLE_ get() const noexcept { return m_handle; }
+    boost::winapi::HANDLE_* get_ptr() noexcept { return &m_handle; }
 
-    void swap(auto_handle& that) BOOST_NOEXCEPT
+    void swap(auto_handle& that) noexcept
     {
         boost::winapi::HANDLE_ h = m_handle;
         m_handle = that.m_handle;
         that.m_handle = h;
     }
 
-    BOOST_DELETED_FUNCTION(auto_handle(auto_handle const&))
-    BOOST_DELETED_FUNCTION(auto_handle& operator=(auto_handle const&))
+    auto_handle(auto_handle const&) = delete;
+    auto_handle& operator=(auto_handle const&) = delete;
 };
 
 } // namespace aux

@@ -36,8 +36,8 @@ const char message[] = "Hello, world!";
 // The test checks that `text_ipc_message_queue_backend` works.
 BOOST_AUTO_TEST_CASE(text_ipc_message_queue_backend)
 {
-    typedef boost::log::ipc::reliable_message_queue queue_t;
-    typedef boost::log::sinks::text_ipc_message_queue_backend< queue_t > backend_t;
+    using queue_t = boost::log::ipc::reliable_message_queue;
+    using backend_t = boost::log::sinks::text_ipc_message_queue_backend< queue_t >;
 
     // Do a remove in case if a previous test failed
     queue_t::remove(ipc_queue_name);

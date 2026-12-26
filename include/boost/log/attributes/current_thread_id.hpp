@@ -37,7 +37,7 @@ namespace boost {
 BOOST_LOG_OPEN_NAMESPACE
 
 //! Thread identifier type
-typedef boost::log::aux::thread::id thread_id;
+using thread_id = boost::log::aux::thread::id;
 
 namespace attributes {
 
@@ -52,7 +52,7 @@ class current_thread_id :
 {
 public:
     //! A held attribute value type
-    typedef thread_id value_type;
+    using value_type = thread_id;
 
 protected:
     //! Factory implementation
@@ -75,7 +75,7 @@ protected:
 
         intrusive_ptr< attribute_value::impl > detach_from_thread()
         {
-            typedef attribute_value_impl< value_type > detached_value;
+            using detached_value = attribute_value_impl< value_type >;
             return new detached_value(boost::log::aux::this_thread::get_id());
         }
 

@@ -45,43 +45,36 @@ class attribute_name::repository :
         shared_ptr< repository >
     >
 {
-    typedef log::aux::lazy_singleton<
-        repository,
-        shared_ptr< repository >
-    > base_type;
-
-#if !defined(BOOST_LOG_BROKEN_FRIEND_TEMPLATE_SPECIALIZATIONS)
-    friend class log::aux::lazy_singleton<
+private:
+    using base_type = log::aux::lazy_singleton<
         repository,
         shared_ptr< repository >
     >;
-#else
-    friend class base_type;
-#endif
+    friend base_type;
 
 public:
     //  Import types from the basic_attribute_name template
-    typedef attribute_name::id_type id_type;
-    typedef attribute_name::string_type string_type;
+    using id_type = attribute_name::id_type;
+    using string_type = attribute_name::string_type;
 
     //! A base hook for arranging the attribute names into a set
-    typedef intrusive::set_base_hook<
+    using node_by_name_hook = intrusive::set_base_hook<
         intrusive::link_mode< intrusive::safe_link >,
         intrusive::optimize_size< true >
-    > node_by_name_hook;
+    >;
 
 private:
     //! An element of the attribute names repository
     struct node :
         public node_by_name_hook
     {
-        typedef node_by_name_hook base_type;
+        using base_type = node_by_name_hook;
 
     public:
         //! A predicate for name-based ordering
         struct order_by_name
         {
-            typedef bool result_type;
+            using result_type = bool;
 
             bool operator() (node const& left, node const& right) const
             {
@@ -118,18 +111,18 @@ private:
     };
 
     //! The container that provides storage for nodes
-    typedef std::deque< node > node_list;
+    using node_list = std::deque< node >;
     //! The container that provides name-based lookup
-    typedef intrusive::set<
+    using node_set = intrusive::set<
         node,
         intrusive::base_hook< node_by_name_hook >,
         intrusive::constant_time_size< false >,
         intrusive::compare< node::order_by_name >
-    > node_set;
+    >;
 
 private:
 #if !defined(BOOST_LOG_NO_THREADS)
-    typedef log::aux::light_rw_mutex mutex_type;
+    using mutex_type = log::aux::light_rw_mutex;
     log::aux::light_rw_mutex m_Mutex;
 #endif
     node_list m_NodeList;
@@ -139,7 +132,7 @@ public:
     //! Converts attribute name string to id
     id_type get_id_from_string(const char* name)
     {
-        BOOST_ASSERT(name != NULL);
+        BOOST_ASSERT(name != nullptr);
 
 #if !defined(BOOST_LOG_NO_THREADS)
         {

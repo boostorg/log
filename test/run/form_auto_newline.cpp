@@ -27,12 +27,12 @@ namespace expr = logging::expressions;
 // Test appending a newline to a non-empty string
 BOOST_AUTO_TEST_CASE_TEMPLATE(append_to_non_empty_string, CharT, char_types)
 {
-    typedef CharT char_type;
-    typedef std::basic_ostringstream< char_type > ostream_type;
-    typedef logging::basic_formatting_ostream< char_type > formatting_ostream_type;
-    typedef typename formatting_ostream_type::string_type string_type;
-    typedef logging::record_view record_view;
-    typedef logging::basic_formatter< char_type > formatter;
+    using char_type = CharT;
+    using ostream_type = std::basic_ostringstream< char_type >;
+    using formatting_ostream_type = logging::basic_formatting_ostream< char_type >;
+    using string_type = typename formatting_ostream_type::string_type;
+    using record_view = logging::record_view;
+    using formatter = logging::basic_formatter< char_type >;
 
     record_view rec = make_record_view();
     string_type str_fmt;
@@ -50,12 +50,12 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(append_to_non_empty_string, CharT, char_types)
 // Test appending a newline to an empty string
 BOOST_AUTO_TEST_CASE_TEMPLATE(append_to_empty_string, CharT, char_types)
 {
-    typedef CharT char_type;
-    typedef std::basic_ostringstream< char_type > ostream_type;
-    typedef logging::basic_formatting_ostream< char_type > formatting_ostream_type;
-    typedef typename formatting_ostream_type::string_type string_type;
-    typedef logging::record_view record_view;
-    typedef logging::basic_formatter< char_type > formatter;
+    using char_type = CharT;
+    using ostream_type = std::basic_ostringstream< char_type >;
+    using formatting_ostream_type = logging::basic_formatting_ostream< char_type >;
+    using string_type = typename formatting_ostream_type::string_type;
+    using record_view = logging::record_view;
+    using formatter = logging::basic_formatter< char_type >;
 
     record_view rec = make_record_view();
     string_type str_fmt;
@@ -73,12 +73,12 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(append_to_empty_string, CharT, char_types)
 // Test not appending a newline to a non-empty string which already ends with a newline
 BOOST_AUTO_TEST_CASE_TEMPLATE(not_append_if_ends_with_a_newline, CharT, char_types)
 {
-    typedef CharT char_type;
-    typedef std::basic_ostringstream< char_type > ostream_type;
-    typedef logging::basic_formatting_ostream< char_type > formatting_ostream_type;
-    typedef typename formatting_ostream_type::string_type string_type;
-    typedef logging::record_view record_view;
-    typedef logging::basic_formatter< char_type > formatter;
+    using char_type = CharT;
+    using ostream_type = std::basic_ostringstream< char_type >;
+    using formatting_ostream_type = logging::basic_formatting_ostream< char_type >;
+    using string_type = typename formatting_ostream_type::string_type;
+    using record_view = logging::record_view;
+    using formatter = logging::basic_formatter< char_type >;
 
     record_view rec = make_record_view();
     string_type str_fmt;

@@ -42,12 +42,12 @@ namespace sinks {
 namespace aux {
 
 //! The default sink to be used when no sinks are registered in the logging core
-class default_sink :
+class default_sink final :
     public sink
 {
 private:
 #if !defined(BOOST_LOG_NO_THREADS)
-    typedef std::mutex mutex_type;
+    using mutex_type = std::mutex;
     mutex_type m_mutex;
 #endif
     attribute_name const m_severity_name, m_message_name;
@@ -56,10 +56,10 @@ private:
 
 public:
     default_sink();
-    ~default_sink() BOOST_OVERRIDE;
-    bool will_consume(attribute_value_set const&) BOOST_OVERRIDE;
-    void consume(record_view const& rec) BOOST_OVERRIDE;
-    void flush() BOOST_OVERRIDE;
+    ~default_sink() override;
+    bool will_consume(attribute_value_set const&) override;
+    void consume(record_view const& rec) override;
+    void flush() override;
 };
 
 } // namespace aux

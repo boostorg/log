@@ -29,7 +29,7 @@ struct my_int_wrapper
 {
     int n;
 
-    my_int_wrapper(int x = 0) BOOST_NOEXCEPT : n(x) {}
+    my_int_wrapper(int x = 0) noexcept : n(x) {}
 };
 
 template< typename CharT, typename TraitsT >
@@ -43,8 +43,8 @@ inline std::basic_ostream< CharT, TraitsT >& operator<< (std::basic_ostream< Cha
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(int_no_separator, CharT, char_types)
 {
-    typedef CharT char_type;
-    typedef std::basic_ostringstream< char_type > ostream_type;
+    using char_type = CharT;
+    using ostream_type = std::basic_ostringstream< char_type >;
 
     std::vector< int > data;
     data.push_back(1);
@@ -62,8 +62,8 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(int_no_separator, CharT, char_types)
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(int_char_separator, CharT, char_types)
 {
-    typedef CharT char_type;
-    typedef std::basic_ostringstream< char_type > ostream_type;
+    using char_type = CharT;
+    using ostream_type = std::basic_ostringstream< char_type >;
 
     std::vector< int > data;
     data.push_back(1);
@@ -81,8 +81,8 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(int_char_separator, CharT, char_types)
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(int_string_separator, CharT, char_types)
 {
-    typedef CharT char_type;
-    typedef std::basic_ostringstream< char_type > ostream_type;
+    using char_type = CharT;
+    using ostream_type = std::basic_ostringstream< char_type >;
 
     std::vector< int > data;
     data.push_back(1);
@@ -100,9 +100,9 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(int_string_separator, CharT, char_types)
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(int_std_string_separator, CharT, char_types)
 {
-    typedef CharT char_type;
-    typedef std::basic_ostringstream< char_type > ostream_type;
-    typedef std::basic_string< char_type > string_type;
+    using char_type = CharT;
+    using ostream_type = std::basic_ostringstream< char_type >;
+    using string_type = std::basic_string< char_type >;
 
     std::vector< int > data;
     data.push_back(1);
@@ -124,8 +124,8 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(int_std_string_separator, CharT, char_types)
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(miw_string_separator, CharT, char_types)
 {
-    typedef CharT char_type;
-    typedef std::basic_ostringstream< char_type > ostream_type;
+    using char_type = CharT;
+    using ostream_type = std::basic_ostringstream< char_type >;
 
     std::list< my_int_wrapper > data;
     data.push_back(my_int_wrapper(1));
@@ -143,8 +143,8 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(miw_string_separator, CharT, char_types)
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(array_int_string_separator, CharT, char_types)
 {
-    typedef CharT char_type;
-    typedef std::basic_ostringstream< char_type > ostream_type;
+    using char_type = CharT;
+    using ostream_type = std::basic_ostringstream< char_type >;
 
     int data[3] = { 1, 2, 3 };
 

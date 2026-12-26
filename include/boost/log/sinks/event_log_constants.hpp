@@ -37,7 +37,7 @@ namespace event_log {
 
     struct event_id_tag;
     //! A tagged integral type that represents event identifier for the Windows API
-    typedef boost::log::aux::tagged_integer< unsigned int, event_id_tag > event_id;
+    using event_id = boost::log::aux::tagged_integer< unsigned int, event_id_tag >;
     /*!
      * The function constructs event identifier from an integer
      */
@@ -49,7 +49,7 @@ namespace event_log {
 
     struct event_category_tag;
     //! A tagged integral type that represents event category for the Windows API
-    typedef boost::log::aux::tagged_integer< unsigned short, event_category_tag > event_category;
+    using event_category = boost::log::aux::tagged_integer< unsigned short, event_category_tag >;
     /*!
      * The function constructs event category from an integer
      */

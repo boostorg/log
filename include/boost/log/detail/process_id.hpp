@@ -34,8 +34,8 @@ namespace aux {
 //! The process id descriptor
 struct process
 {
-    typedef unsigned long native_type;
-    typedef boost::log::aux::id< process > id;
+    using native_type = unsigned long;
+    using id = boost::log::aux::id< process >;
 };
 
 namespace this_process {

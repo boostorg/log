@@ -16,10 +16,10 @@
 #ifndef BOOST_LOG_ATTRIBUTES_NAMED_SCOPE_HPP_INCLUDED_
 #define BOOST_LOG_ATTRIBUTES_NAMED_SCOPE_HPP_INCLUDED_
 
-#include <ostream>
-#include <memory>
-#include <iterator>
 #include <cstddef>
+#include <memory>
+#include <ostream>
+#include <iterator>
 #include <boost/current_function.hpp>
 #include <boost/type_traits/conditional.hpp>
 #include <boost/log/detail/config.hpp>
@@ -28,7 +28,6 @@
 #include <boost/log/utility/unused_variable.hpp>
 #include <boost/log/attributes/attribute.hpp>
 #include <boost/log/attributes/attribute_cast.hpp>
-#include <boost/log/detail/allocator_traits.hpp>
 #include <boost/log/detail/header.hpp>
 
 #ifdef BOOST_HAS_PRAGMA_ONCE
@@ -49,7 +48,7 @@ namespace aux {
         mutable named_scope_list_node* _m_pPrev;
         mutable named_scope_list_node* _m_pNext;
 
-        named_scope_list_node() BOOST_NOEXCEPT { _m_pPrev = _m_pNext = this; }
+        named_scope_list_node() noexcept { _m_pPrev = _m_pNext = this; }
     };
 
 } // namespace aux
@@ -101,7 +100,7 @@ struct named_scope_entry
      *
      * \b Throws: Nothing.
      */
-    named_scope_entry(string_literal const& sn, string_literal const& fn, unsigned int ln, scope_name_type t = general) BOOST_NOEXCEPT :
+    named_scope_entry(string_literal const& sn, string_literal const& fn, unsigned int ln, scope_name_type t = general) noexcept :
         scope_name(sn),
         file_name(fn),
         line(ln),
@@ -122,25 +121,21 @@ class named_scope_list
 {
 public:
     //! Allocator type
-    typedef std::allocator< named_scope_entry > allocator_type;
+    using allocator_type = std::allocator< named_scope_entry >;
 
     //  Standard types
-    typedef log::aux::allocator_traits< allocator_type >::value_type value_type;
-    typedef log::aux::allocator_traits< allocator_type >::size_type size_type;
-    typedef log::aux::allocator_traits< allocator_type >::difference_type difference_type;
-    typedef log::aux::allocator_traits< allocator_type >::pointer pointer;
-    typedef log::aux::allocator_traits< allocator_type >::const_pointer const_pointer;
-    typedef value_type& reference;
-    typedef value_type const& const_reference;
+    using value_type = std::allocator_traits< allocator_type >::value_type;
+    using size_type = std::allocator_traits< allocator_type >::size_type;
+    using difference_type = std::allocator_traits< allocator_type >::difference_type;
+    using pointer = std::allocator_traits< allocator_type >::pointer;
+    using const_pointer = std::allocator_traits< allocator_type >::const_pointer;
+    using reference = value_type&;
+    using const_reference = value_type const&;
 
 #ifndef BOOST_LOG_DOXYGEN_PASS
 
 protected:
     //! Iterator class
-#ifndef BOOST_LOG_NO_MEMBER_TEMPLATE_FRIENDS
-    template< bool fConstV > class iter;
-    template< bool fConstV > friend class iter;
-#endif
     template< bool fConstV >
     class iter
     {
@@ -148,23 +143,23 @@ protected:
 
     public:
         //  Standard typedefs
-        typedef named_scope_list::difference_type difference_type;
-        typedef named_scope_list::value_type value_type;
-        typedef typename boost::conditional<
+        using difference_type = named_scope_list::difference_type;
+        using value_type = named_scope_list::value_type;
+        using reference = typename boost::conditional<
             fConstV,
             named_scope_list::const_reference,
             named_scope_list::reference
-        >::type reference;
-        typedef typename boost::conditional<
+        >::type;
+        using pointer = typename boost::conditional<
             fConstV,
             named_scope_list::const_pointer,
             named_scope_list::pointer
-        >::type pointer;
-        typedef std::bidirectional_iterator_tag iterator_category;
+        >::type;
+        using iterator_category = std::bidirectional_iterator_tag;
 
     public:
         //  Constructors
-        iter() : m_pNode(NULL) {}
+        iter() : m_pNode(nullptr) {}
         explicit iter(aux::named_scope_list_node* pNode) : m_pNode(pNode) {}
         iter(iter< false > const& that) : m_pNode(that.m_pNode) {}
 
@@ -215,10 +210,10 @@ protected:
     };
 
 public:
-    typedef iter< true > const_iterator;
-    typedef iter< false > iterator;
-    typedef std::reverse_iterator< const_iterator > const_reverse_iterator;
-    typedef std::reverse_iterator< iterator > reverse_iterator;
+    using const_iterator = iter< true >;
+    using iterator = iter< false >;
+    using const_reverse_iterator = std::reverse_iterator< const_iterator >;
+    using reverse_iterator = std::reverse_iterator< iterator >;
 
 protected:
     //! The root node of the container
@@ -233,19 +228,19 @@ protected:
     /*!
      * A constant iterator to the sequence of scopes. Complies to bidirectional iterator requirements.
      */
-    typedef implementation_defined const_iterator;
+    using const_iterator = implementation_defined;
     /*!
      * An iterator to the sequence of scopes. Complies to bidirectional iterator requirements.
      */
-    typedef implementation_defined iterator;
+    using iterator = implementation_defined;
     /*!
      * A constant reverse iterator to the sequence of scopes. Complies to bidirectional iterator requirements.
      */
-    typedef implementation_defined const_reverse_iterator;
+    using const_reverse_iterator = implementation_defined;
     /*!
      * A reverse iterator to the sequence of scopes. Complies to bidirectional iterator requirements.
      */
-    typedef implementation_defined reverse_iterator;
+    using reverse_iterator = implementation_defined;
 
 #endif // BOOST_LOG_DOXYGEN_PASS
 
@@ -357,9 +352,9 @@ class BOOST_LOG_API named_scope :
 {
 public:
     //! Scope names stack (the attribute value type)
-    typedef named_scope_list value_type;
+    using value_type = named_scope_list;
     //! Scope entry
-    typedef value_type::value_type scope_entry;
+    using scope_entry = value_type::value_type;
 
     //! Sentry object class to automatically push and pop scopes
     struct sentry
@@ -372,7 +367,7 @@ public:
          * \param ln Line number in the file.
          * \param t Scope name type.
          */
-        sentry(string_literal const& sn, string_literal const& fn, unsigned int ln, scope_entry::scope_name_type t = scope_entry::general) BOOST_NOEXCEPT :
+        sentry(string_literal const& sn, string_literal const& fn, unsigned int ln, scope_entry::scope_name_type t = scope_entry::general) noexcept :
             m_Entry(sn, fn, ln, t)
         {
             named_scope::push_scope(m_Entry);
@@ -381,13 +376,13 @@ public:
         /*!
          * Destructor. Removes the last pushed scope from the thread-local list of scopes.
          */
-        ~sentry() BOOST_NOEXCEPT
+        ~sentry() noexcept
         {
             named_scope::pop_scope();
         }
 
-        BOOST_DELETED_FUNCTION(sentry(sentry const&))
-        BOOST_DELETED_FUNCTION(sentry& operator= (sentry const&))
+        sentry(sentry const&) = delete;
+        sentry& operator= (sentry const&) = delete;
 
     private:
         scope_entry m_Entry;
@@ -412,13 +407,13 @@ public:
      *
      * \b Throws: Nothing.
      */
-    static void push_scope(scope_entry const& entry) BOOST_NOEXCEPT;
+    static void push_scope(scope_entry const& entry) noexcept;
     /*!
      * The method pops the last pushed scope from the current thread's scope list
      *
      * \b Throws: Nothing.
      */
-    static void pop_scope() BOOST_NOEXCEPT;
+    static void pop_scope() noexcept;
 
     /*!
      *  \return The current thread's list of scopes

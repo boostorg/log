@@ -32,7 +32,7 @@ enum severity_level
 };
 
 // Complete sink type
-typedef sinks::synchronous_sink< sinks::text_ostream_backend > sink_t;
+using sink_t = sinks::synchronous_sink< sinks::text_ostream_backend >;
 
 void init_logging()
 {

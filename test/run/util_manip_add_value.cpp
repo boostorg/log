@@ -16,7 +16,6 @@
 
 #include <iomanip>
 #include <iostream>
-#include <boost/move/core.hpp>
 #include <boost/io/ios_state.hpp>
 #include <boost/test/unit_test.hpp>
 #include <boost/log/core.hpp>
@@ -31,18 +30,16 @@ namespace logging = boost::log;
 
 struct my_type
 {
-    BOOST_COPYABLE_AND_MOVABLE(my_type)
-
 public:
     unsigned int value;
 
     explicit my_type(unsigned int n = 0) : value(n) {}
     my_type(my_type const& that) : value(that.value) {}
-    my_type(BOOST_RV_REF(my_type) that) : value(that.value) { that.value = 0xbaadbaad; }
+    my_type(my_type&& that) : value(that.value) { that.value = 0xbaadbaad; }
     ~my_type() { value = 0xdeaddead; }
 
-    my_type& operator= (BOOST_COPY_ASSIGN_REF(my_type) that) { value = that.value; return *this; }
-    my_type& operator= (BOOST_RV_REF(my_type) that) { value = that.value; that.value = 0xbaadbaad; return *this; }
+    my_type& operator= (const my_type& that) { value = that.value; return *this; }
+    my_type& operator= (my_type&& that) { value = that.value; that.value = 0xbaadbaad; return *this; }
 };
 
 inline bool operator== (my_type const& left, my_type const& right)

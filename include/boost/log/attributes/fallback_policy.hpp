@@ -122,7 +122,7 @@ struct fallback_to_default
     enum { guaranteed_result = true };
 
     //! Default value type
-    typedef typename remove_cv< typename remove_reference< DefaultT >::type >::type default_type;
+    using default_type = typename remove_cv< typename remove_reference< DefaultT >::type >::type;
 
     /*!
      * Default constructor.

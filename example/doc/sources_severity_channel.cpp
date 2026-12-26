@@ -37,10 +37,10 @@ enum severity_level
     critical
 };
 
-typedef src::severity_channel_logger_mt<
+using my_logger_mt = src::severity_channel_logger_mt<
     severity_level,     // the type of the severity level
     std::string         // the type of the channel name
-> my_logger_mt;
+>;
 
 
 BOOST_LOG_INLINE_GLOBAL_LOGGER_INIT(my_logger, my_logger_mt)
@@ -79,7 +79,7 @@ std::ostream& operator<< (std::ostream& strm, severity_level level)
 
 void init()
 {
-    typedef sinks::synchronous_sink< sinks::text_ostream_backend > text_sink;
+    using text_sink = sinks::synchronous_sink< sinks::text_ostream_backend >;
     boost::shared_ptr< text_sink > sink = boost::make_shared< text_sink >();
 
     sink->locked_backend()->add_stream(

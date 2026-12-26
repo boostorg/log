@@ -43,12 +43,12 @@ template< typename FrontendRequirementsT >
 struct basic_sink_backend
 {
     //! Frontend requirements tag
-    typedef FrontendRequirementsT frontend_requirements;
+    using frontend_requirements = FrontendRequirementsT;
 
-    BOOST_DEFAULTED_FUNCTION(basic_sink_backend(), {})
+    basic_sink_backend() = default;
 
-    BOOST_DELETED_FUNCTION(basic_sink_backend(basic_sink_backend const&))
-    BOOST_DELETED_FUNCTION(basic_sink_backend& operator= (basic_sink_backend const&))
+    basic_sink_backend(basic_sink_backend const&) = delete;
+    basic_sink_backend& operator= (basic_sink_backend const&) = delete;
 };
 
 /*!
@@ -73,17 +73,17 @@ struct basic_formatted_sink_backend :
     >
 {
 private:
-    typedef basic_sink_backend<
+    using base_type = basic_sink_backend<
         typename combine_requirements< FrontendRequirementsT, formatted_records >::type
-    > base_type;
+    >;
 
 public:
     //! Character type
-    typedef CharT char_type;
+    using char_type = CharT;
     //! Formatted string type
-    typedef std::basic_string< char_type > string_type;
+    using string_type = std::basic_string< char_type >;
     //! Frontend requirements
-    typedef typename base_type::frontend_requirements frontend_requirements;
+    using frontend_requirements = typename base_type::frontend_requirements;
 };
 
 } // namespace sinks

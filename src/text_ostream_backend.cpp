@@ -32,7 +32,7 @@ template< typename CharT >
 struct basic_text_ostream_backend< CharT >::implementation
 {
     //! Type of the container that holds all aggregated streams
-    typedef std::vector< shared_ptr< stream_type > > ostream_sequence;
+    using ostream_sequence = std::vector< shared_ptr< stream_type > >;
 
     //! Output stream list
     ostream_sequence m_Streams;

@@ -34,12 +34,12 @@
 namespace logging = boost::log;
 namespace attrs = logging::attributes;
 
-typedef logging::attribute_set attr_set;
-typedef logging::attribute_value_set attr_values;
-typedef logging::record_view record_view;
+using attr_set = logging::attribute_set;
+using attr_values = logging::attribute_value_set;
+using record_view = logging::record_view;
 
-typedef logging::basic_formatting_ostream< char > osstream;
-typedef logging::basic_formatter< char > formatter;
+using osstream = logging::basic_formatting_ostream< char >;
+using formatter = logging::basic_formatter< char >;
 
 // Tests for simple attribute placeholders in formatters
 BOOST_AUTO_TEST_CASE(attr_placeholders)
@@ -101,12 +101,12 @@ class test_formatter_factory :
     public logging::formatter_factory< char >
 {
 private:
-    typedef logging::formatter_factory< char > base_type;
+    using base_type = logging::formatter_factory< char >;
 
 public:
-    typedef base_type::string_type string_type;
-    typedef base_type::args_map args_map;
-    typedef base_type::formatter_type formatter_type;
+    using string_type = base_type::string_type;
+    using args_map = base_type::args_map;
+    using formatter_type = base_type::formatter_type;
 
 public:
     explicit test_formatter_factory(logging::attribute_name const& name) : m_name(name), m_called(false)

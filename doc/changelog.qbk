@@ -12,6 +12,7 @@
 [heading 2.36, Boost 1.94]
 
 * Added missing defines in CMakeLists.txt, fixing linking with the `boost_log_setup` library. ([pull_request 264])
+* Dropped support for pre-C++11 compilers. The library implementation now unconditionally uses C++11 language features.
 
 [heading 2.35, Boost 1.93]
 

@@ -28,7 +28,7 @@ namespace {
 
     struct my_handler1
     {
-        typedef void result_type;
+        using result_type = void;
 
         std::type_info const*& m_pExceptionType;
 
@@ -46,8 +46,8 @@ namespace {
 
     struct my_handler2
     {
-        typedef void result_type;
-        typedef boost::mpl::vector< std::runtime_error, std::exception >::type exception_types;
+        using result_type = void;
+        using exception_types = boost::mpl::vector< std::runtime_error, std::exception >::type;
 
         std::type_info const*& m_pExceptionType;
 
@@ -65,7 +65,7 @@ namespace {
 
     struct my_handler1_nothrow
     {
-        typedef void result_type;
+        using result_type = void;
 
         std::type_info const*& m_pExceptionType;
 
@@ -87,8 +87,8 @@ namespace {
 
     struct my_handler2_nothrow
     {
-        typedef void result_type;
-        typedef boost::mpl::vector< std::runtime_error, std::exception >::type exception_types;
+        using result_type = void;
+        using exception_types = boost::mpl::vector< std::runtime_error, std::exception >::type;
 
         std::type_info const*& m_pExceptionType;
 

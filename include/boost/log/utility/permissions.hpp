@@ -66,12 +66,12 @@ class permissions
 public:
 #if defined(BOOST_LOG_DOXYGEN_PASS)
     //! The type of security permissions, specific to the operating system
-    typedef implementation_defined native_type;
+    using native_type = implementation_defined;
 #elif defined(BOOST_WINDOWS)
-    typedef ::_SECURITY_ATTRIBUTES* native_type;
+    using native_type = ::_SECURITY_ATTRIBUTES*;
 #else
     // Equivalent to POSIX mode_t
-    typedef unsigned int native_type;
+    using native_type = unsigned int;
 #endif
 
 #if !defined(BOOST_LOG_DOXYGEN_PASS)
@@ -85,7 +85,7 @@ public:
      * a null \c SECURITY_ATTRIBUTES pointer on Windows platforms, and a
      * \c mode_t value \c 0644 on POSIX platforms.
      */
-    permissions() BOOST_NOEXCEPT
+    permissions() noexcept
     {
         set_default();
     }
@@ -93,14 +93,14 @@ public:
     /*!
      * Copy constructor.
      */
-    permissions(permissions const& that) BOOST_NOEXCEPT : m_perms(that.m_perms)
+    permissions(permissions const& that) noexcept : m_perms(that.m_perms)
     {
     }
 
     /*!
      * Copy assignment.
      */
-    permissions& operator=(permissions const& that) BOOST_NOEXCEPT
+    permissions& operator=(permissions const& that) noexcept
     {
         m_perms = that.m_perms;
         return *this;
@@ -109,12 +109,12 @@ public:
     /*!
      * Initializing constructor.
      */
-    permissions(native_type perms) BOOST_NOEXCEPT : m_perms(perms)
+    permissions(native_type perms) noexcept : m_perms(perms)
     {
     }
 
 #ifdef BOOST_WINDOWS
-    permissions(boost::winapi::_SECURITY_ATTRIBUTES* perms) BOOST_NOEXCEPT : m_perms(reinterpret_cast< native_type >(perms))
+    permissions(boost::winapi::_SECURITY_ATTRIBUTES* perms) noexcept : m_perms(reinterpret_cast< native_type >(perms))
     {
     }
 #endif
@@ -122,13 +122,12 @@ public:
     /*!
      * Initializing constructor.
      */
-    BOOST_LOG_API permissions(boost::interprocess::permissions const& perms) BOOST_NOEXCEPT;
+    BOOST_LOG_API permissions(boost::interprocess::permissions const& perms) noexcept;
 
-#if !defined(BOOST_NO_CXX11_RVALUE_REFERENCES)
     /*!
      * Move constructor.
      */
-    permissions(permissions&& that) BOOST_NOEXCEPT : m_perms(that.m_perms)
+    permissions(permissions&& that) noexcept : m_perms(that.m_perms)
     {
         that.set_default();
     }
@@ -136,18 +135,17 @@ public:
     /*!
      * Move assignment.
      */
-    permissions& operator=(permissions&& that) BOOST_NOEXCEPT
+    permissions& operator=(permissions&& that) noexcept
     {
         m_perms = that.m_perms;
         that.set_default();
         return *this;
     }
-#endif
 
     /*!
      * Sets permissions from the OS-specific permissions.
      */
-    void set_native(native_type perms) BOOST_NOEXCEPT
+    void set_native(native_type perms) noexcept
     {
         m_perms = perms;
     }
@@ -155,16 +153,16 @@ public:
     /*!
      * Returns the underlying OS-specific permissions.
      */
-    native_type get_native() const BOOST_NOEXCEPT
+    native_type get_native() const noexcept
     {
         return m_perms;
     }
 
     /*!
-     * Sets the default permissions, which are equivalent to \c NULL \c SECURITY_ATTRIBUTES
+     * Sets the default permissions, which are equivalent to \c nullptr \c SECURITY_ATTRIBUTES
      * on Windows and \c 0644 on POSIX platforms.
      */
-    void set_default() BOOST_NOEXCEPT
+    void set_default() noexcept
     {
 #if defined(BOOST_WINDOWS)
         m_perms = 0;
@@ -174,7 +172,7 @@ public:
     }
 
     /*!
-     * Sets unrestricted permissions, which are equivalent to \c SECURITY_ATTRIBUTES with \c NULL DACL
+     * Sets unrestricted permissions, which are equivalent to \c SECURITY_ATTRIBUTES with \c nullptr DACL
      * on Windows and \c 0666 on POSIX platforms.
      */
     void set_unrestricted()
@@ -191,7 +189,7 @@ public:
      *
      * \param that The other object to swap with.
      */
-    void swap(permissions& that) BOOST_NOEXCEPT
+    void swap(permissions& that) noexcept
     {
         native_type perms = m_perms;
         m_perms = that.m_perms;
@@ -199,7 +197,7 @@ public:
     }
 
     //! Swaps the two \c permissions objects.
-    friend void swap(permissions& a, permissions& b) BOOST_NOEXCEPT
+    friend void swap(permissions& a, permissions& b) noexcept
     {
         a.swap(b);
     }

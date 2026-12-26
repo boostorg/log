@@ -20,7 +20,6 @@
 #include <cstddef>
 #include <utility>
 #include <iterator>
-#include <boost/move/core.hpp>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/attributes/attribute_name.hpp>
 #include <boost/log/attributes/attribute.hpp>
@@ -68,28 +67,26 @@ BOOST_LOG_OPEN_NAMESPACE
  */
 class attribute_value_set
 {
-    BOOST_COPYABLE_AND_MOVABLE_ALT(attribute_value_set)
-
 public:
     //! Key type
-    typedef attribute_name key_type;
+    using key_type = attribute_name;
     //! Mapped attribute type
-    typedef attribute_value mapped_type;
+    using mapped_type = attribute_value;
 
     //! Value type
-    typedef std::pair< const key_type, mapped_type > value_type;
+    using value_type = std::pair< const key_type, mapped_type >;
     //! Reference type
-    typedef value_type& reference;
+    using reference = value_type&;
     //! Const reference type
-    typedef value_type const& const_reference;
+    using const_reference = value_type const&;
     //! Pointer type
-    typedef value_type* pointer;
+    using pointer = value_type*;
     //! Const pointer type
-    typedef value_type const* const_pointer;
+    using const_pointer = value_type const*;
     //! Size type
-    typedef std::size_t size_type;
+    using size_type = std::size_t;
     //! Pointer difference type
-    typedef std::ptrdiff_t difference_type;
+    using difference_type = std::ptrdiff_t;
 
 #ifndef BOOST_LOG_DOXYGEN_PASS
 
@@ -105,8 +102,8 @@ private:
 
         node_base();
 
-        BOOST_DELETED_FUNCTION(node_base(node_base const&))
-        BOOST_DELETED_FUNCTION(node_base& operator= (node_base const&))
+        node_base(node_base const&) = delete;
+        node_base& operator= (node_base const&) = delete;
     };
 
     //! Container elements
@@ -128,27 +125,27 @@ public:
     {
     public:
         //  Standard typedefs
-        typedef attribute_value_set::difference_type difference_type;
-        typedef attribute_value_set::value_type value_type;
-        typedef attribute_value_set::const_reference reference;
-        typedef attribute_value_set::const_pointer pointer;
-        typedef std::bidirectional_iterator_tag iterator_category;
+        using difference_type = attribute_value_set::difference_type;
+        using value_type = attribute_value_set::value_type;
+        using reference = attribute_value_set::const_reference;
+        using pointer = attribute_value_set::const_pointer;
+        using iterator_category = std::bidirectional_iterator_tag;
 
     public:
         //  Constructors
-        BOOST_CONSTEXPR const_iterator() : m_pNode(NULL), m_pContainer(NULL) {}
-        explicit const_iterator(node_base* n, attribute_value_set* cont) BOOST_NOEXCEPT :
+        constexpr const_iterator() : m_pNode(nullptr), m_pContainer(nullptr) {}
+        explicit const_iterator(node_base* n, attribute_value_set* cont) noexcept :
             m_pNode(n),
             m_pContainer(cont)
         {
         }
 
         //  Comparison
-        bool operator== (const_iterator const& that) const BOOST_NOEXCEPT
+        bool operator== (const_iterator const& that) const noexcept
         {
             return (m_pNode == that.m_pNode);
         }
-        bool operator!= (const_iterator const& that) const BOOST_NOEXCEPT
+        bool operator!= (const_iterator const& that) const noexcept
         {
             return (m_pNode != that.m_pNode);
         }
@@ -182,8 +179,8 @@ public:
         }
 
         //  Dereferencing
-        pointer operator-> () const BOOST_NOEXCEPT { return &(static_cast< node* >(m_pNode)->m_Value); }
-        reference operator* () const BOOST_NOEXCEPT { return static_cast< node* >(m_pNode)->m_Value; }
+        pointer operator-> () const noexcept { return &(static_cast< node* >(m_pNode)->m_Value); }
+        reference operator* () const noexcept { return static_cast< node* >(m_pNode)->m_Value; }
 
     private:
         node_base* m_pNode;
@@ -195,7 +192,7 @@ public:
     /*!
      * Constant iterator type with bidirectional capabilities.
      */
-    typedef implementation_defined const_iterator;
+    using const_iterator = implementation_defined;
 
 #endif // BOOST_LOG_DOXYGEN_PASS
 
@@ -219,9 +216,9 @@ public:
     /*!
      * Move constructor
      */
-    attribute_value_set(BOOST_RV_REF(attribute_value_set) that) BOOST_NOEXCEPT : m_pImpl(that.m_pImpl)
+    attribute_value_set(attribute_value_set&& that) noexcept : m_pImpl(that.m_pImpl)
     {
-        that.m_pImpl = NULL;
+        that.m_pImpl = nullptr;
     }
 
     /*!
@@ -274,10 +271,10 @@ public:
      * \param reserve_count Amount of elements to reserve space for, in addition to the elements in the three attribute sets provided.
      */
     attribute_value_set(
-        BOOST_RV_REF(attribute_value_set) source_attrs,
+        attribute_value_set&& source_attrs,
         attribute_set const& thread_attrs,
         attribute_set const& global_attrs,
-        size_type reserve_count = 8) : m_pImpl(NULL)
+        size_type reserve_count = 8) : m_pImpl(nullptr)
     {
         construct(static_cast< attribute_value_set& >(source_attrs), thread_attrs, global_attrs, reserve_count);
     }
@@ -293,12 +290,12 @@ public:
     /*!
      * Destructor. Releases all referenced attribute values.
      */
-    BOOST_LOG_API ~attribute_value_set() BOOST_NOEXCEPT;
+    BOOST_LOG_API ~attribute_value_set() noexcept;
 
     /*!
      * Assignment operator
      */
-    attribute_value_set& operator= (attribute_value_set that) BOOST_NOEXCEPT
+    attribute_value_set& operator= (attribute_value_set that) noexcept
     {
         this->swap(that);
         return *this;
@@ -309,7 +306,7 @@ public:
      *
      * \b Throws: Nothing.
      */
-    void swap(attribute_value_set& that) BOOST_NOEXCEPT
+    void swap(attribute_value_set& that) noexcept
     {
         implementation* const p = m_pImpl;
         m_pImpl = that.m_pImpl;
@@ -367,8 +364,8 @@ public:
     typename result_of::extract< typename expressions::attribute_keyword< DescriptorT, ActorT >::value_type, DescriptorT >::type
     operator[] (expressions::attribute_keyword< DescriptorT, ActorT > const& keyword) const
     {
-        typedef typename expressions::attribute_keyword< DescriptorT, ActorT >::value_type attr_value_type;
-        typedef typename result_of::extract< attr_value_type, DescriptorT >::type result_type;
+        using attr_value_type = typename expressions::attribute_keyword< DescriptorT, ActorT >::value_type;
+        using result_type = typename result_of::extract< attr_value_type, DescriptorT >::type;
         const_iterator it = this->find(keyword.get_name());
         if (it != this->end())
             return it->second.extract< attr_value_type, DescriptorT >();
@@ -466,7 +463,7 @@ private:
 /*!
  * Free swap overload
  */
-inline void swap(attribute_value_set& left, attribute_value_set& right) BOOST_NOEXCEPT
+inline void swap(attribute_value_set& left, attribute_value_set& right) noexcept
 {
     left.swap(right);
 }

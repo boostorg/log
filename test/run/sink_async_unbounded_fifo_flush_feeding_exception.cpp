@@ -129,7 +129,7 @@ public:
 
 BOOST_AUTO_TEST_CASE(sink_async_unbounded_fifo_flush_feeding_exception)
 {
-    typedef sinks::asynchronous_sink< test_sink_backend, sinks::unbounded_fifo_queue > sink_type;
+    using sink_type = sinks::asynchronous_sink< test_sink_backend, sinks::unbounded_fifo_queue >;
 
     auto backend = boost::make_shared< test_sink_backend >();
     // The sink is constructed without a dedicated feeding thread so that the test can run the feeding loop itself

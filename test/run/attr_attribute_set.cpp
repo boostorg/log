@@ -31,8 +31,8 @@ namespace attrs = logging::attributes;
 // The test checks construction and assignment
 BOOST_AUTO_TEST_CASE(construction)
 {
-    typedef logging::attribute_set attr_set;
-    typedef test_data< char > data;
+    using attr_set = logging::attribute_set;
+    using data = test_data< char >;
 
     attrs::constant< int > attr1(10);
     attrs::constant< double > attr2(5.5);
@@ -73,9 +73,9 @@ BOOST_AUTO_TEST_CASE(construction)
 // The test checks lookup methods
 BOOST_AUTO_TEST_CASE(lookup)
 {
-    typedef logging::attribute_set attr_set;
-    typedef test_data< char > data;
-    typedef std::basic_string< char > string;
+    using attr_set = logging::attribute_set;
+    using data = test_data< char >;
+    using string = std::basic_string< char >;
 
     attrs::constant< int > attr1(10);
     attrs::constant< double > attr2(5.5);
@@ -128,9 +128,9 @@ BOOST_AUTO_TEST_CASE(lookup)
 // The test checks insertion methods
 BOOST_AUTO_TEST_CASE(insertion)
 {
-    typedef logging::attribute_set attr_set;
-    typedef test_data< char > data;
-    typedef std::basic_string< char > string;
+    using attr_set = logging::attribute_set;
+    using data = test_data< char >;
+    using string = std::basic_string< char >;
 
     attrs::constant< int > attr1(10);
     attrs::constant< double > attr2(5.5);
@@ -165,7 +165,7 @@ BOOST_AUTO_TEST_CASE(insertion)
     BOOST_CHECK_EQUAL(set1.size(), 2UL);
 
     // Mass insertion
-    typedef attr_set::key_type key_type;
+    using key_type = attr_set::key_type;
     std::list< std::pair< key_type, logging::attribute > > elems;
     elems.push_back(std::make_pair(key_type(data::attr2()), attr2));
     elems.push_back(std::make_pair(key_type(data::attr1()), attr1));
@@ -177,7 +177,7 @@ BOOST_AUTO_TEST_CASE(insertion)
     set2.insert(elems.begin(), elems.end());
     BOOST_CHECK(!set2.empty());
     BOOST_REQUIRE_EQUAL(set2.size(), 3UL);
-    typedef attr_set::mapped_type mapped_type;
+    using mapped_type = attr_set::mapped_type;
     BOOST_CHECK_EQUAL(static_cast< mapped_type >(set2[data::attr1()]), attr1);
     BOOST_CHECK_EQUAL(static_cast< mapped_type >(set2[data::attr2()]), attr2);
     BOOST_CHECK_EQUAL(static_cast< mapped_type >(set2[data::attr3()]), attr3);
@@ -235,8 +235,8 @@ BOOST_AUTO_TEST_CASE(insertion)
 // The test checks erasure methods
 BOOST_AUTO_TEST_CASE(erasure)
 {
-    typedef logging::attribute_set attr_set;
-    typedef test_data< char > data;
+    using attr_set = logging::attribute_set;
+    using data = test_data< char >;
 
     attrs::constant< int > attr1(10);
     attrs::constant< double > attr2(5.5);

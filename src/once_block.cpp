@@ -38,14 +38,14 @@ BOOST_LOG_OPEN_NAMESPACE
 
 namespace aux {
 
-BOOST_LOG_ANONYMOUS_NAMESPACE {
+namespace {
 
 boost::winapi::SRWLOCK_ g_OnceBlockMutex = BOOST_WINAPI_SRWLOCK_INIT;
 boost::winapi::CONDITION_VARIABLE_ g_OnceBlockCond = BOOST_WINAPI_CONDITION_VARIABLE_INIT;
 
 } // namespace
 
-BOOST_LOG_API bool once_block_sentry::enter_once_block() const BOOST_NOEXCEPT
+BOOST_LOG_API bool once_block_sentry::enter_once_block() const noexcept
 {
     boost::winapi::AcquireSRWLockExclusive(&g_OnceBlockMutex);
 
@@ -75,7 +75,7 @@ BOOST_LOG_API bool once_block_sentry::enter_once_block() const BOOST_NOEXCEPT
     return true;
 }
 
-BOOST_LOG_API void once_block_sentry::commit() BOOST_NOEXCEPT
+BOOST_LOG_API void once_block_sentry::commit() noexcept
 {
     boost::winapi::AcquireSRWLockExclusive(&g_OnceBlockMutex);
 
@@ -86,7 +86,7 @@ BOOST_LOG_API void once_block_sentry::commit() BOOST_NOEXCEPT
     boost::winapi::WakeAllConditionVariable(&g_OnceBlockCond);
 }
 
-BOOST_LOG_API void once_block_sentry::rollback() BOOST_NOEXCEPT
+BOOST_LOG_API void once_block_sentry::rollback() noexcept
 {
     boost::winapi::AcquireSRWLockExclusive(&g_OnceBlockMutex);
 
@@ -121,257 +121,257 @@ BOOST_LOG_OPEN_NAMESPACE
 
 namespace aux {
 
-BOOST_LOG_ANONYMOUS_NAMESPACE {
+namespace {
 
-    struct BOOST_LOG_NO_VTABLE once_block_impl_base
+struct BOOST_LOG_NO_VTABLE once_block_impl_base
+{
+    virtual ~once_block_impl_base() = default;
+    virtual bool enter_once_block(once_block_flag& flag) = 0;
+    virtual void commit(once_block_flag& flag) = 0;
+    virtual void rollback(once_block_flag& flag) = 0;
+};
+
+class once_block_impl_nt6 :
+    public once_block_impl_base
+{
+public:
+    struct winapi_srwlock { void* p; };
+    struct winapi_condition_variable { void* p; };
+
+    using InitializeSRWLock_t = void (BOOST_WINAPI_WINAPI_CC *)(winapi_srwlock*);
+    using AcquireSRWLockExclusive_t = void (BOOST_WINAPI_WINAPI_CC *)(winapi_srwlock*);
+    using ReleaseSRWLockExclusive_t = void (BOOST_WINAPI_WINAPI_CC *)(winapi_srwlock*);
+    using InitializeConditionVariable_t = void (BOOST_WINAPI_WINAPI_CC *)(winapi_condition_variable*);
+    using SleepConditionVariableSRW_t = boost::winapi::BOOL_ (BOOST_WINAPI_WINAPI_CC *)(winapi_condition_variable*, winapi_srwlock*, boost::winapi::DWORD_, boost::winapi::ULONG_);
+    using WakeAllConditionVariable_t = void (BOOST_WINAPI_WINAPI_CC *)(winapi_condition_variable*);
+
+private:
+    winapi_srwlock m_Mutex;
+    winapi_condition_variable m_Cond;
+
+    AcquireSRWLockExclusive_t m_pAcquireSRWLockExclusive;
+    ReleaseSRWLockExclusive_t m_pReleaseSRWLockExclusive;
+    SleepConditionVariableSRW_t m_pSleepConditionVariableSRW;
+    WakeAllConditionVariable_t m_pWakeAllConditionVariable;
+
+public:
+    once_block_impl_nt6(
+        InitializeSRWLock_t pInitializeSRWLock,
+        AcquireSRWLockExclusive_t pAcquireSRWLockExclusive,
+        ReleaseSRWLockExclusive_t pReleaseSRWLockExclusive,
+        InitializeConditionVariable_t pInitializeConditionVariable,
+        SleepConditionVariableSRW_t pSleepConditionVariableSRW,
+        WakeAllConditionVariable_t pWakeAllConditionVariable
+    ) :
+        m_pAcquireSRWLockExclusive(pAcquireSRWLockExclusive),
+        m_pReleaseSRWLockExclusive(pReleaseSRWLockExclusive),
+        m_pSleepConditionVariableSRW(pSleepConditionVariableSRW),
+        m_pWakeAllConditionVariable(pWakeAllConditionVariable)
     {
-        virtual ~once_block_impl_base() {}
-        virtual bool enter_once_block(once_block_flag& flag) = 0;
-        virtual void commit(once_block_flag& flag) = 0;
-        virtual void rollback(once_block_flag& flag) = 0;
-    };
+        pInitializeSRWLock(&m_Mutex);
+        pInitializeConditionVariable(&m_Cond);
+    }
 
-    class once_block_impl_nt6 :
-        public once_block_impl_base
+    bool enter_once_block(once_block_flag& flag)
     {
-    public:
-        struct winapi_srwlock { void* p; };
-        struct winapi_condition_variable { void* p; };
+        m_pAcquireSRWLockExclusive(&m_Mutex);
 
-        typedef void (BOOST_WINAPI_WINAPI_CC *InitializeSRWLock_t)(winapi_srwlock*);
-        typedef void (BOOST_WINAPI_WINAPI_CC *AcquireSRWLockExclusive_t)(winapi_srwlock*);
-        typedef void (BOOST_WINAPI_WINAPI_CC *ReleaseSRWLockExclusive_t)(winapi_srwlock*);
-        typedef void (BOOST_WINAPI_WINAPI_CC *InitializeConditionVariable_t)(winapi_condition_variable*);
-        typedef boost::winapi::BOOL_ (BOOST_WINAPI_WINAPI_CC *SleepConditionVariableSRW_t)(winapi_condition_variable*, winapi_srwlock*, boost::winapi::DWORD_, boost::winapi::ULONG_);
-        typedef void (BOOST_WINAPI_WINAPI_CC *WakeAllConditionVariable_t)(winapi_condition_variable*);
-
-    private:
-        winapi_srwlock m_Mutex;
-        winapi_condition_variable m_Cond;
-
-        AcquireSRWLockExclusive_t m_pAcquireSRWLockExclusive;
-        ReleaseSRWLockExclusive_t m_pReleaseSRWLockExclusive;
-        SleepConditionVariableSRW_t m_pSleepConditionVariableSRW;
-        WakeAllConditionVariable_t m_pWakeAllConditionVariable;
-
-    public:
-        once_block_impl_nt6(
-            InitializeSRWLock_t pInitializeSRWLock,
-            AcquireSRWLockExclusive_t pAcquireSRWLockExclusive,
-            ReleaseSRWLockExclusive_t pReleaseSRWLockExclusive,
-            InitializeConditionVariable_t pInitializeConditionVariable,
-            SleepConditionVariableSRW_t pSleepConditionVariableSRW,
-            WakeAllConditionVariable_t pWakeAllConditionVariable
-        ) :
-            m_pAcquireSRWLockExclusive(pAcquireSRWLockExclusive),
-            m_pReleaseSRWLockExclusive(pReleaseSRWLockExclusive),
-            m_pSleepConditionVariableSRW(pSleepConditionVariableSRW),
-            m_pWakeAllConditionVariable(pWakeAllConditionVariable)
+        while (flag.status.load(boost::memory_order_relaxed) != once_block_flag::initialized)
         {
-            pInitializeSRWLock(&m_Mutex);
-            pInitializeConditionVariable(&m_Cond);
-        }
-
-        bool enter_once_block(once_block_flag& flag)
-        {
-            m_pAcquireSRWLockExclusive(&m_Mutex);
-
-            while (flag.status.load(boost::memory_order_relaxed) != once_block_flag::initialized)
+            if (flag.status.load(boost::memory_order_relaxed) == once_block_flag::uninitialized)
             {
-                if (flag.status.load(boost::memory_order_relaxed) == once_block_flag::uninitialized)
-                {
-                    flag.status.store(once_block_flag::being_initialized, boost::memory_order_relaxed);
-                    m_pReleaseSRWLockExclusive(&m_Mutex);
+                flag.status.store(once_block_flag::being_initialized, boost::memory_order_relaxed);
+                m_pReleaseSRWLockExclusive(&m_Mutex);
 
-                    // Invoke the initializer block
-                    return false;
-                }
-                else
+                // Invoke the initializer block
+                return false;
+            }
+            else
+            {
+                while (flag.status.load(boost::memory_order_relaxed) == once_block_flag::being_initialized)
                 {
-                    while (flag.status.load(boost::memory_order_relaxed) == once_block_flag::being_initialized)
-                    {
-                        BOOST_VERIFY(m_pSleepConditionVariableSRW(
-                            &m_Cond, &m_Mutex, boost::winapi::INFINITE_, 0));
-                    }
+                    BOOST_VERIFY(m_pSleepConditionVariableSRW(
+                        &m_Cond, &m_Mutex, boost::winapi::INFINITE_, 0));
                 }
             }
-
-            m_pReleaseSRWLockExclusive(&m_Mutex);
-
-            return true;
         }
 
-        void commit(once_block_flag& flag)
-        {
-            m_pAcquireSRWLockExclusive(&m_Mutex);
+        m_pReleaseSRWLockExclusive(&m_Mutex);
 
-            // The initializer executed successfully
+        return true;
+    }
+
+    void commit(once_block_flag& flag)
+    {
+        m_pAcquireSRWLockExclusive(&m_Mutex);
+
+        // The initializer executed successfully
+        flag.status.store(once_block_flag::initialized, boost::memory_order_release);
+
+        m_pReleaseSRWLockExclusive(&m_Mutex);
+        m_pWakeAllConditionVariable(&m_Cond);
+    }
+
+    void rollback(once_block_flag& flag)
+    {
+        m_pAcquireSRWLockExclusive(&m_Mutex);
+
+        // The initializer failed, marking the flag as if it hasn't run at all
+        flag.status.store(once_block_flag::uninitialized, boost::memory_order_relaxed);
+
+        m_pReleaseSRWLockExclusive(&m_Mutex);
+        m_pWakeAllConditionVariable(&m_Cond);
+    }
+};
+
+class once_block_impl_nt5 :
+    public once_block_impl_base
+{
+private:
+    std::mutex m_Mutex;
+    std::condition_variable m_Cond;
+
+public:
+    bool enter_once_block(once_block_flag& flag)
+    {
+        std::unique_lock< std::mutex > lock(m_Mutex);
+
+        while (flag.status.load(boost::memory_order_relaxed) != once_block_flag::initialized)
+        {
+            if (flag.status.load(boost::memory_order_relaxed) == once_block_flag::uninitialized)
+            {
+                flag.status.store(once_block_flag::being_initialized, boost::memory_order_relaxed);
+
+                // Invoke the initializer block
+                return false;
+            }
+            else
+            {
+                while (flag.status.load(boost::memory_order_relaxed) == once_block_flag::being_initialized)
+                {
+                    m_Cond.wait(lock);
+                }
+            }
+        }
+
+        return true;
+    }
+
+    void commit(once_block_flag& flag)
+    {
+        {
+            std::lock_guard< std::mutex > lock(m_Mutex);
             flag.status.store(once_block_flag::initialized, boost::memory_order_release);
-
-            m_pReleaseSRWLockExclusive(&m_Mutex);
-            m_pWakeAllConditionVariable(&m_Cond);
         }
+        m_Cond.notify_all();
+    }
 
-        void rollback(once_block_flag& flag)
+    void rollback(once_block_flag& flag)
+    {
         {
-            m_pAcquireSRWLockExclusive(&m_Mutex);
-
-            // The initializer failed, marking the flag as if it hasn't run at all
+            std::lock_guard< std::mutex > lock(m_Mutex);
             flag.status.store(once_block_flag::uninitialized, boost::memory_order_relaxed);
-
-            m_pReleaseSRWLockExclusive(&m_Mutex);
-            m_pWakeAllConditionVariable(&m_Cond);
         }
-    };
+        m_Cond.notify_all();
+    }
+};
 
-    class once_block_impl_nt5 :
-        public once_block_impl_base
+once_block_impl_base* create_once_block_impl()
+{
+    boost::winapi::HMODULE_ hKernel32 = boost::winapi::GetModuleHandleW(L"kernel32.dll");
+    if (hKernel32)
     {
-    private:
-        std::mutex m_Mutex;
-        std::condition_variable m_Cond;
-
-    public:
-        bool enter_once_block(once_block_flag& flag)
+        once_block_impl_nt6::InitializeSRWLock_t pInitializeSRWLock =
+            (once_block_impl_nt6::InitializeSRWLock_t)boost::winapi::get_proc_address(hKernel32, "InitializeSRWLock");
+        if (pInitializeSRWLock)
         {
-            std::unique_lock< std::mutex > lock(m_Mutex);
-
-            while (flag.status.load(boost::memory_order_relaxed) != once_block_flag::initialized)
+            once_block_impl_nt6::AcquireSRWLockExclusive_t pAcquireSRWLockExclusive =
+                (once_block_impl_nt6::AcquireSRWLockExclusive_t)boost::winapi::get_proc_address(hKernel32, "AcquireSRWLockExclusive");
+            if (pAcquireSRWLockExclusive)
             {
-                if (flag.status.load(boost::memory_order_relaxed) == once_block_flag::uninitialized)
+                once_block_impl_nt6::ReleaseSRWLockExclusive_t pReleaseSRWLockExclusive =
+                    (once_block_impl_nt6::ReleaseSRWLockExclusive_t)boost::winapi::get_proc_address(hKernel32, "ReleaseSRWLockExclusive");
+                if (pReleaseSRWLockExclusive)
                 {
-                    flag.status.store(once_block_flag::being_initialized, boost::memory_order_relaxed);
-
-                    // Invoke the initializer block
-                    return false;
-                }
-                else
-                {
-                    while (flag.status.load(boost::memory_order_relaxed) == once_block_flag::being_initialized)
+                    once_block_impl_nt6::InitializeConditionVariable_t pInitializeConditionVariable =
+                        (once_block_impl_nt6::InitializeConditionVariable_t)boost::winapi::get_proc_address(hKernel32, "InitializeConditionVariable");
+                    if (pInitializeConditionVariable)
                     {
-                        m_Cond.wait(lock);
-                    }
-                }
-            }
-
-            return true;
-        }
-
-        void commit(once_block_flag& flag)
-        {
-            {
-                std::lock_guard< std::mutex > lock(m_Mutex);
-                flag.status.store(once_block_flag::initialized, boost::memory_order_release);
-            }
-            m_Cond.notify_all();
-        }
-
-        void rollback(once_block_flag& flag)
-        {
-            {
-                std::lock_guard< std::mutex > lock(m_Mutex);
-                flag.status.store(once_block_flag::uninitialized, boost::memory_order_relaxed);
-            }
-            m_Cond.notify_all();
-        }
-    };
-
-    once_block_impl_base* create_once_block_impl()
-    {
-        boost::winapi::HMODULE_ hKernel32 = boost::winapi::GetModuleHandleW(L"kernel32.dll");
-        if (hKernel32)
-        {
-            once_block_impl_nt6::InitializeSRWLock_t pInitializeSRWLock =
-                (once_block_impl_nt6::InitializeSRWLock_t)boost::winapi::get_proc_address(hKernel32, "InitializeSRWLock");
-            if (pInitializeSRWLock)
-            {
-                once_block_impl_nt6::AcquireSRWLockExclusive_t pAcquireSRWLockExclusive =
-                    (once_block_impl_nt6::AcquireSRWLockExclusive_t)boost::winapi::get_proc_address(hKernel32, "AcquireSRWLockExclusive");
-                if (pAcquireSRWLockExclusive)
-                {
-                    once_block_impl_nt6::ReleaseSRWLockExclusive_t pReleaseSRWLockExclusive =
-                        (once_block_impl_nt6::ReleaseSRWLockExclusive_t)boost::winapi::get_proc_address(hKernel32, "ReleaseSRWLockExclusive");
-                    if (pReleaseSRWLockExclusive)
-                    {
-                        once_block_impl_nt6::InitializeConditionVariable_t pInitializeConditionVariable =
-                            (once_block_impl_nt6::InitializeConditionVariable_t)boost::winapi::get_proc_address(hKernel32, "InitializeConditionVariable");
-                        if (pInitializeConditionVariable)
+                        once_block_impl_nt6::SleepConditionVariableSRW_t pSleepConditionVariableSRW =
+                            (once_block_impl_nt6::SleepConditionVariableSRW_t)boost::winapi::get_proc_address(hKernel32, "SleepConditionVariableSRW");
+                        if (pSleepConditionVariableSRW)
                         {
-                            once_block_impl_nt6::SleepConditionVariableSRW_t pSleepConditionVariableSRW =
-                                (once_block_impl_nt6::SleepConditionVariableSRW_t)boost::winapi::get_proc_address(hKernel32, "SleepConditionVariableSRW");
-                            if (pSleepConditionVariableSRW)
+                            once_block_impl_nt6::WakeAllConditionVariable_t pWakeAllConditionVariable =
+                                (once_block_impl_nt6::WakeAllConditionVariable_t)boost::winapi::get_proc_address(hKernel32, "WakeAllConditionVariable");
+                            if (pWakeAllConditionVariable)
                             {
-                                once_block_impl_nt6::WakeAllConditionVariable_t pWakeAllConditionVariable =
-                                    (once_block_impl_nt6::WakeAllConditionVariable_t)boost::winapi::get_proc_address(hKernel32, "WakeAllConditionVariable");
-                                if (pWakeAllConditionVariable)
-                                {
-                                    return new once_block_impl_nt6(
-                                        pInitializeSRWLock,
-                                        pAcquireSRWLockExclusive,
-                                        pReleaseSRWLockExclusive,
-                                        pInitializeConditionVariable,
-                                        pSleepConditionVariableSRW,
-                                        pWakeAllConditionVariable);
-                                }
+                                return new once_block_impl_nt6(
+                                    pInitializeSRWLock,
+                                    pAcquireSRWLockExclusive,
+                                    pReleaseSRWLockExclusive,
+                                    pInitializeConditionVariable,
+                                    pSleepConditionVariableSRW,
+                                    pWakeAllConditionVariable);
                             }
                         }
                     }
                 }
             }
         }
-
-        return new once_block_impl_nt5();
     }
 
-    once_block_impl_base* g_pOnceBlockImpl = NULL;
+    return new once_block_impl_nt5();
+}
 
-    void destroy_once_block_impl()
+once_block_impl_base* g_pOnceBlockImpl = nullptr;
+
+void destroy_once_block_impl()
+{
+    once_block_impl_base* impl = (once_block_impl_base*)
+        BOOST_INTERLOCKED_EXCHANGE_POINTER((void**)&g_pOnceBlockImpl, nullptr);
+    delete impl;
+}
+
+once_block_impl_base* get_once_block_impl() noexcept
+{
+    once_block_impl_base* impl = g_pOnceBlockImpl;
+    if (!impl) try
     {
-        once_block_impl_base* impl = (once_block_impl_base*)
-            BOOST_INTERLOCKED_EXCHANGE_POINTER((void**)&g_pOnceBlockImpl, NULL);
-        delete impl;
+        once_block_impl_base* new_impl = create_once_block_impl();
+        impl = (once_block_impl_base*)
+            BOOST_INTERLOCKED_COMPARE_EXCHANGE_POINTER((void**)&g_pOnceBlockImpl, (void*)new_impl, nullptr);
+        if (impl)
+        {
+            delete new_impl;
+        }
+        else
+        {
+            std::atexit(&destroy_once_block_impl);
+            return new_impl;
+        }
     }
-
-    once_block_impl_base* get_once_block_impl() BOOST_NOEXCEPT
+    catch (...)
     {
-        once_block_impl_base* impl = g_pOnceBlockImpl;
-        if (!impl) try
-        {
-            once_block_impl_base* new_impl = create_once_block_impl();
-            impl = (once_block_impl_base*)
-                BOOST_INTERLOCKED_COMPARE_EXCHANGE_POINTER((void**)&g_pOnceBlockImpl, (void*)new_impl, NULL);
-            if (impl)
-            {
-                delete new_impl;
-            }
-            else
-            {
-                std::atexit(&destroy_once_block_impl);
-                return new_impl;
-            }
-        }
-        catch (...)
-        {
-            BOOST_ASSERT_MSG(false, "Boost.Log: Failed to initialize the once block thread synchronization structures");
-            std::abort();
-        }
-
-        return impl;
+        BOOST_ASSERT_MSG(false, "Boost.Log: Failed to initialize the once block thread synchronization structures");
+        std::abort();
     }
+
+    return impl;
+}
 
 } // namespace
 
-BOOST_LOG_API bool once_block_sentry::enter_once_block() const BOOST_NOEXCEPT
+BOOST_LOG_API bool once_block_sentry::enter_once_block() const noexcept
 {
     return get_once_block_impl()->enter_once_block(m_flag);
 }
 
-BOOST_LOG_API void once_block_sentry::commit() BOOST_NOEXCEPT
+BOOST_LOG_API void once_block_sentry::commit() noexcept
 {
     get_once_block_impl()->commit(m_flag);
 }
 
-BOOST_LOG_API void once_block_sentry::rollback() BOOST_NOEXCEPT
+BOOST_LOG_API void once_block_sentry::rollback() noexcept
 {
     get_once_block_impl()->rollback(m_flag);
 }
@@ -397,14 +397,14 @@ BOOST_LOG_OPEN_NAMESPACE
 
 namespace aux {
 
-BOOST_LOG_ANONYMOUS_NAMESPACE {
+namespace {
 
-static pthread_mutex_t g_OnceBlockMutex = PTHREAD_MUTEX_INITIALIZER;
-static pthread_cond_t g_OnceBlockCond = PTHREAD_COND_INITIALIZER;
+pthread_mutex_t g_OnceBlockMutex = PTHREAD_MUTEX_INITIALIZER;
+pthread_cond_t g_OnceBlockCond = PTHREAD_COND_INITIALIZER;
 
 } // namespace
 
-BOOST_LOG_API bool once_block_sentry::enter_once_block() const BOOST_NOEXCEPT
+BOOST_LOG_API bool once_block_sentry::enter_once_block() const noexcept
 {
     BOOST_VERIFY(!pthread_mutex_lock(&g_OnceBlockMutex));
 
@@ -433,7 +433,7 @@ BOOST_LOG_API bool once_block_sentry::enter_once_block() const BOOST_NOEXCEPT
     return true;
 }
 
-BOOST_LOG_API void once_block_sentry::commit() BOOST_NOEXCEPT
+BOOST_LOG_API void once_block_sentry::commit() noexcept
 {
     BOOST_VERIFY(!pthread_mutex_lock(&g_OnceBlockMutex));
 
@@ -444,7 +444,7 @@ BOOST_LOG_API void once_block_sentry::commit() BOOST_NOEXCEPT
     BOOST_VERIFY(!pthread_cond_broadcast(&g_OnceBlockCond));
 }
 
-BOOST_LOG_API void once_block_sentry::rollback() BOOST_NOEXCEPT
+BOOST_LOG_API void once_block_sentry::rollback() noexcept
 {
     BOOST_VERIFY(!pthread_mutex_lock(&g_OnceBlockMutex));
 

@@ -80,11 +80,11 @@ private:
     once_block_flag& m_flag;
 
 public:
-    explicit once_block_sentry(once_block_flag& f) BOOST_NOEXCEPT : m_flag(f)
+    explicit once_block_sentry(once_block_flag& f) noexcept : m_flag(f)
     {
     }
 
-    ~once_block_sentry() BOOST_NOEXCEPT
+    ~once_block_sentry() noexcept
     {
         // This read only decides rollback; executed() acquires completed initialization.
         const unsigned char status = m_flag.status.load(boost::memory_order_relaxed);
@@ -92,20 +92,20 @@ public:
             rollback();
     }
 
-    bool executed() const BOOST_NOEXCEPT
+    //  Non-copyable, non-assignable
+    once_block_sentry(once_block_sentry const&) = delete;
+    once_block_sentry& operator= (once_block_sentry const&) = delete;
+
+    bool executed() const noexcept
     {
         return (m_flag.status.load(boost::memory_order_acquire) == once_block_flag::initialized || enter_once_block());
     }
 
-    BOOST_LOG_API void commit() BOOST_NOEXCEPT;
+    BOOST_LOG_API void commit() noexcept;
 
 private:
-    BOOST_LOG_API bool enter_once_block() const BOOST_NOEXCEPT;
-    BOOST_LOG_API void rollback() BOOST_NOEXCEPT;
-
-    //  Non-copyable, non-assignable
-    BOOST_DELETED_FUNCTION(once_block_sentry(once_block_sentry const&))
-    BOOST_DELETED_FUNCTION(once_block_sentry& operator= (once_block_sentry const&))
+    BOOST_LOG_API bool enter_once_block() const noexcept;
+    BOOST_LOG_API void rollback() noexcept;
 };
 
 } // namespace aux
@@ -135,23 +135,23 @@ private:
     once_block_flag& m_flag;
 
 public:
-    explicit once_block_sentry(once_block_flag& f) BOOST_NOEXCEPT : m_flag(f)
+    explicit once_block_sentry(once_block_flag& f) noexcept : m_flag(f)
     {
     }
 
-    bool executed() const BOOST_NOEXCEPT
+    //  Non-copyable, non-assignable
+    once_block_sentry(once_block_sentry const&) = delete;
+    once_block_sentry& operator= (once_block_sentry const&) = delete;
+
+    bool executed() const noexcept
     {
         return m_flag.status;
     }
 
-    void commit() BOOST_NOEXCEPT
+    void commit() noexcept
     {
         m_flag.status = true;
     }
-
-    //  Non-copyable, non-assignable
-    BOOST_DELETED_FUNCTION(once_block_sentry(once_block_sentry const&))
-    BOOST_DELETED_FUNCTION(once_block_sentry& operator= (once_block_sentry const&))
 };
 
 } // namespace aux

@@ -39,17 +39,17 @@ template< typename OptionalT, typename NoneT >
 class optional_manipulator
 {
 private:
-    typedef typename conditional<
+    using stored_optional_type = typename conditional<
         is_scalar< OptionalT >::value,
         OptionalT,
         OptionalT const&
-    >::type stored_optional_type;
+    >::type;
 
-    typedef typename conditional<
+    using stored_none_type = typename conditional<
         is_scalar< NoneT >::value,
         NoneT,
         NoneT const&
-    >::type stored_none_type;
+    >::type;
 
 private:
     stored_optional_type m_optional;
@@ -57,7 +57,7 @@ private:
 
 public:
     //! Initializing constructor
-    optional_manipulator(stored_optional_type opt, stored_none_type none) BOOST_NOEXCEPT :
+    optional_manipulator(stored_optional_type opt, stored_none_type none) noexcept :
         m_optional(opt),
         m_none(none)
     {
@@ -81,18 +81,18 @@ template< typename OptionalT >
 class optional_manipulator< OptionalT, void >
 {
 private:
-    typedef typename conditional<
+    using stored_optional_type = typename conditional<
         is_scalar< OptionalT >::value,
         OptionalT,
         OptionalT const&
-    >::type stored_optional_type;
+    >::type;
 
 private:
     stored_optional_type m_optional;
 
 public:
     //! Initializing constructor
-    optional_manipulator(stored_optional_type opt) BOOST_NOEXCEPT :
+    optional_manipulator(stored_optional_type opt) noexcept :
         m_optional(opt)
     {
     }
@@ -129,7 +129,7 @@ template< typename OptionalT, typename NoneT >
 inline typename boost::enable_if_c<
     is_scalar< OptionalT >::value && is_scalar< NoneT >::value,
     optional_manipulator< OptionalT, NoneT >
->::type optional_manip(OptionalT opt, NoneT none) BOOST_NOEXCEPT
+>::type optional_manip(OptionalT opt, NoneT none) noexcept
 {
     return optional_manipulator< OptionalT, NoneT >(opt, none);
 }
@@ -147,7 +147,7 @@ template< typename OptionalT, typename NoneT >
 inline typename boost::enable_if_c<
     is_scalar< OptionalT >::value && !is_scalar< NoneT >::value,
     optional_manipulator< OptionalT, NoneT >
->::type optional_manip(OptionalT opt, NoneT const& none) BOOST_NOEXCEPT
+>::type optional_manip(OptionalT opt, NoneT const& none) noexcept
 {
     return optional_manipulator< OptionalT, NoneT >(opt, none);
 }
@@ -165,7 +165,7 @@ template< typename OptionalT, typename NoneElementT, std::size_t N >
 inline typename boost::enable_if_c<
     is_scalar< OptionalT >::value,
     optional_manipulator< OptionalT, NoneElementT* >
->::type optional_manip(OptionalT opt, NoneElementT (&none)[N]) BOOST_NOEXCEPT
+>::type optional_manip(OptionalT opt, NoneElementT (&none)[N]) noexcept
 {
     return optional_manipulator< OptionalT, NoneElementT* >(opt, none);
 }
@@ -183,7 +183,7 @@ template< typename OptionalT, typename NoneT >
 inline typename boost::enable_if_c<
     !is_scalar< OptionalT >::value && !is_array< OptionalT >::value && is_scalar< NoneT >::value,
     optional_manipulator< OptionalT, NoneT >
->::type optional_manip(OptionalT const& opt, NoneT none) BOOST_NOEXCEPT
+>::type optional_manip(OptionalT const& opt, NoneT none) noexcept
 {
     return optional_manipulator< OptionalT, NoneT >(opt, none);
 }
@@ -201,7 +201,7 @@ template< typename OptionalT, typename NoneT >
 inline typename boost::enable_if_c<
     !is_scalar< OptionalT >::value && !is_array< OptionalT >::value && !is_scalar< NoneT >::value,
     optional_manipulator< OptionalT, NoneT >
->::type optional_manip(OptionalT const& opt, NoneT const& none) BOOST_NOEXCEPT
+>::type optional_manip(OptionalT const& opt, NoneT const& none) noexcept
 {
     return optional_manipulator< OptionalT, NoneT >(opt, none);
 }
@@ -219,7 +219,7 @@ template< typename OptionalT, typename NoneElementT, std::size_t N >
 inline typename boost::enable_if_c<
     !is_scalar< OptionalT >::value && !is_array< OptionalT >::value,
     optional_manipulator< OptionalT, NoneElementT* >
->::type optional_manip(OptionalT const& opt, NoneElementT (&none)[N]) BOOST_NOEXCEPT
+>::type optional_manip(OptionalT const& opt, NoneElementT (&none)[N]) noexcept
 {
     return optional_manipulator< OptionalT, NoneElementT* >(opt, none);
 }
@@ -236,7 +236,7 @@ template< typename OptionalT >
 inline typename boost::enable_if_c<
     is_scalar< OptionalT >::value,
     optional_manipulator< OptionalT, void >
->::type optional_manip(OptionalT opt) BOOST_NOEXCEPT
+>::type optional_manip(OptionalT opt) noexcept
 {
     return optional_manipulator< OptionalT, void >(opt);
 }
@@ -253,7 +253,7 @@ template< typename OptionalT >
 inline typename boost::enable_if_c<
     !is_scalar< OptionalT >::value && !is_array< OptionalT >::value,
     optional_manipulator< OptionalT, void >
->::type optional_manip(OptionalT const& opt) BOOST_NOEXCEPT
+>::type optional_manip(OptionalT const& opt) noexcept
 {
     return optional_manipulator< OptionalT, void >(opt);
 }

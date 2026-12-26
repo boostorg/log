@@ -56,11 +56,11 @@ BOOST_AUTO_TEST_CASE(macros)
 // The test checks that scope tracking works correctly
 BOOST_AUTO_TEST_CASE(scope_tracking)
 {
-    typedef attrs::named_scope named_scope;
-    typedef named_scope::sentry sentry;
-    typedef attrs::named_scope_list scopes;
-    typedef attrs::named_scope_entry scope;
-    typedef scope_test_data< char > scope_data;
+    using named_scope = attrs::named_scope;
+    using sentry = named_scope::sentry;
+    using scopes = attrs::named_scope_list;
+    using scope = attrs::named_scope_entry;
+    using scope_data = scope_test_data< char >;
 
     named_scope attr;
 
@@ -136,10 +136,10 @@ BOOST_AUTO_TEST_CASE(scope_tracking)
 // The test checks that detaching from thread works correctly
 BOOST_AUTO_TEST_CASE(detaching_from_thread)
 {
-    typedef attrs::named_scope named_scope;
-    typedef named_scope::sentry sentry;
-    typedef attrs::named_scope_list scopes;
-    typedef scope_test_data< char > scope_data;
+    using named_scope = attrs::named_scope;
+    using sentry = named_scope::sentry;
+    using scopes = attrs::named_scope_list;
+    using scope_data = scope_test_data< char >;
 
     named_scope attr;
 
@@ -161,9 +161,9 @@ BOOST_AUTO_TEST_CASE(detaching_from_thread)
 // The test checks that output streaming is possible
 BOOST_AUTO_TEST_CASE(ostreaming)
 {
-    typedef attrs::named_scope named_scope;
-    typedef named_scope::sentry sentry;
-    typedef scope_test_data< char > scope_data;
+    using named_scope = attrs::named_scope;
+    using sentry = named_scope::sentry;
+    using scope_data = scope_test_data< char >;
 
     sentry scope1(scope_data::scope1(), scope_data::file(), __LINE__);
     sentry scope2(scope_data::scope2(), scope_data::file(), __LINE__);
@@ -177,10 +177,10 @@ BOOST_AUTO_TEST_CASE(ostreaming)
 // The test checks that the scope list becomes thread-independent after copying
 BOOST_AUTO_TEST_CASE(copying)
 {
-    typedef attrs::named_scope named_scope;
-    typedef named_scope::sentry sentry;
-    typedef attrs::named_scope_list scopes;
-    typedef scope_test_data< char > scope_data;
+    using named_scope = attrs::named_scope;
+    using sentry = named_scope::sentry;
+    using scopes = attrs::named_scope_list;
+    using scope_data = scope_test_data< char >;
 
     sentry scope1(scope_data::scope1(), scope_data::file(), __LINE__);
     scopes sc = named_scope::get_scopes();

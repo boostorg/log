@@ -46,7 +46,7 @@ struct logger_holder_base
     //! Stored logger type
     const typeindex::type_index m_LoggerType;
 
-    logger_holder_base(const char* file, unsigned int line, typeindex::type_index logger_type) BOOST_NOEXCEPT :
+    logger_holder_base(const char* file, unsigned int line, typeindex::type_index logger_type) noexcept :
         m_RegistrationFile(file),
         m_RegistrationLine(line),
         m_LoggerType(logger_type)
@@ -68,27 +68,25 @@ struct logger_holder :
     {
     }
 
-#if !defined(BOOST_NO_CXX11_RVALUE_REFERENCES)
     logger_holder(const char* file, unsigned int line, LoggerT&& logger) :
         logger_holder_base(file, line, typeindex::type_id< LoggerT >()),
         m_Logger(static_cast< LoggerT&& >(logger))
     {
     }
-#endif
 };
 
 //! The class implements a global repository of tagged loggers
 struct global_storage
 {
-    typedef shared_ptr< logger_holder_base >(*initializer_t)();
+    using initializer_t = shared_ptr< logger_holder_base > (*)();
+
+    //  Non-constructible, non-copyable, non-assignable
+    global_storage() = delete;
+    global_storage(global_storage const&) = delete;
+    global_storage& operator= (global_storage const&) = delete;
 
     //! Finds or creates the logger and returns its holder
     BOOST_LOG_API static shared_ptr< logger_holder_base > get_or_init(typeindex::type_index key, initializer_t initializer);
-
-    //  Non-constructible, non-copyable, non-assignable
-    BOOST_DELETED_FUNCTION(global_storage())
-    BOOST_DELETED_FUNCTION(global_storage(global_storage const&))
-    BOOST_DELETED_FUNCTION(global_storage& operator= (global_storage const&))
 };
 
 //! Throws the \c odr_violation exception
@@ -106,12 +104,12 @@ struct logger_singleton :
     >
 {
     //! Base type
-    typedef boost::log::aux::lazy_singleton<
+    using base_type = boost::log::aux::lazy_singleton<
         logger_singleton< TagT >,
         shared_ptr< logger_holder< typename TagT::logger_type > >
-    > base_type;
+    >;
     //! Logger type
-    typedef typename TagT::logger_type logger_type;
+    using logger_type = typename TagT::logger_type;
 
     //! Returns the logger instance
     static logger_type& get()
@@ -161,7 +159,7 @@ private:
 #define BOOST_LOG_GLOBAL_LOGGER(tag_name, logger)\
     struct tag_name\
     {\
-        typedef logger logger_type;\
+        using logger_type = logger;\
         enum registration_line_t { registration_line = __LINE__ };\
         static const char* registration_file() { return __FILE__; }\
         static logger_type construct_logger();\

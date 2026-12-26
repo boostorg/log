@@ -15,8 +15,6 @@
 #ifndef BOOST_LOG_CORE_RECORD_HPP_INCLUDED_
 #define BOOST_LOG_CORE_RECORD_HPP_INCLUDED_
 
-#include <boost/move/core.hpp>
-#include <boost/core/explicit_operator_bool.hpp>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/attributes/attribute_value_set.hpp>
 #include <boost/log/expressions/keyword_fwd.hpp>
@@ -42,14 +40,12 @@ class core;
  */
 class record
 {
-    BOOST_MOVABLE_BUT_NOT_COPYABLE(record)
-
     friend class core;
 
 #ifndef BOOST_LOG_DOXYGEN_PASS
 private:
     //! Private data
-    typedef record_view::public_data public_data;
+    using public_data = record_view::public_data;
 
 private:
     //! A pointer to the log record implementation
@@ -57,7 +53,7 @@ private:
 
 private:
     //  A private constructor, accessible from core
-    BOOST_CONSTEXPR explicit record(public_data* impl) BOOST_NOEXCEPT : m_impl(impl) {}
+    constexpr explicit record(public_data* impl) noexcept : m_impl(impl) {}
 
 #endif // BOOST_LOG_DOXYGEN_PASS
 
@@ -67,20 +63,20 @@ public:
      *
      * \post <tt>!*this == true</tt>
      */
-    BOOST_CONSTEXPR record() BOOST_NOEXCEPT : m_impl(NULL) {}
+    constexpr record() noexcept : m_impl(nullptr) {}
 
     /*!
      * Move constructor. Source record contents unspecified after the operation.
      */
-    record(BOOST_RV_REF(record) that) BOOST_NOEXCEPT : m_impl(that.m_impl)
+    record(record&& that) noexcept : m_impl(that.m_impl)
     {
-        that.m_impl = NULL;
+        that.m_impl = nullptr;
     }
 
     /*!
      * Destructor. Destroys the record, releases any sinks and attribute values that were involved in processing this record.
      */
-    ~record() BOOST_NOEXCEPT
+    ~record() noexcept
     {
         reset();
     }
@@ -88,18 +84,21 @@ public:
     /*!
      * Move assignment. Source record contents unspecified after the operation.
      */
-    record& operator= (BOOST_RV_REF(record) that) BOOST_NOEXCEPT
+    record& operator= (record&& that) noexcept
     {
         swap(static_cast< record& >(that));
         return *this;
     }
 
+    record(record const&) = delete;
+    record& operator= (record const&) = delete;
+
     /*!
      * \return A reference to the set of attribute values attached to this record
      *
      * \pre <tt>!!*this</tt>
      */
-    attribute_value_set& attribute_values() BOOST_NOEXCEPT
+    attribute_value_set& attribute_values() noexcept
     {
         return m_impl->m_attribute_values;
     }
@@ -109,24 +108,27 @@ public:
      *
      * \pre <tt>!!*this</tt>
      */
-    attribute_value_set const& attribute_values() const BOOST_NOEXCEPT
+    attribute_value_set const& attribute_values() const noexcept
     {
         return m_impl->m_attribute_values;
     }
 
     /*!
-     * Conversion to an unspecified boolean type
+     * Checks if the log record is valid.
      *
      * \return \c true, if the <tt>*this</tt> identifies a log record, \c false, if the <tt>*this</tt> is not valid
      */
-    BOOST_EXPLICIT_OPERATOR_BOOL_NOEXCEPT()
+    explicit operator bool () const noexcept
+    {
+        return !this->operator! ();
+    }
 
     /*!
-     * Inverted conversion to an unspecified boolean type
+     * Checks if the log record is invalid.
      *
      * \return \c false, if the <tt>*this</tt> identifies a log record, \c true, if the <tt>*this</tt> is not valid
      */
-    bool operator! () const BOOST_NOEXCEPT
+    bool operator! () const noexcept
     {
         return !m_impl;
     }
@@ -137,7 +139,7 @@ public:
      * \param that Another record to swap with
      * <b>Throws:</b> Nothing
      */
-    void swap(record& that) BOOST_NOEXCEPT
+    void swap(record& that) noexcept
     {
         public_data* p = m_impl;
         m_impl = that.m_impl;
@@ -150,12 +152,12 @@ public:
      *
      * \post <tt>!*this == true</tt>
      */
-    void reset() BOOST_NOEXCEPT
+    void reset() noexcept
     {
         if (m_impl)
         {
             public_data::destroy(m_impl);
-            m_impl = NULL;
+            m_impl = nullptr;
         }
     }
 
@@ -197,7 +199,7 @@ public:
 /*!
  * A free-standing swap function overload for \c record
  */
-inline void swap(record& left, record& right) BOOST_NOEXCEPT
+inline void swap(record& left, record& right) noexcept
 {
     left.swap(right);
 }

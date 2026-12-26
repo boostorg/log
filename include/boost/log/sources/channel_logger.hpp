@@ -50,7 +50,8 @@ class channel_logger :
         features< channel< ChannelT > >
     >
 {
-    typedef typename channel_logger::logger_base base_type;
+private:
+    using base_type = typename channel_logger::logger_base;
 
 public:
     BOOST_LOG_FORWARD_LOGGER_MEMBERS_TEMPLATE(channel_logger)
@@ -72,7 +73,8 @@ class channel_logger_mt :
         features< channel< ChannelT > >
     >
 {
-    typedef typename channel_logger_mt::logger_base base_type;
+private:
+    using base_type = typename channel_logger_mt::logger_base;
 
 public:
     BOOST_LOG_FORWARD_LOGGER_MEMBERS_TEMPLATE(channel_logger_mt)
@@ -98,7 +100,8 @@ class wchannel_logger :
         features< channel< ChannelT > >
     >
 {
-    typedef typename wchannel_logger::logger_base base_type;
+private:
+    using base_type = typename wchannel_logger::logger_base;
 
 public:
     BOOST_LOG_FORWARD_LOGGER_MEMBERS_TEMPLATE(wchannel_logger)
@@ -120,7 +123,8 @@ class wchannel_logger_mt :
         features< channel< ChannelT > >
     >
 {
-    typedef typename wchannel_logger_mt::logger_base base_type;
+private:
+    using base_type = typename wchannel_logger_mt::logger_base;
 
 public:
     BOOST_LOG_FORWARD_LOGGER_MEMBERS_TEMPLATE(wchannel_logger_mt)

@@ -56,7 +56,7 @@ class abstract_ordering :
 {
 public:
     //! Result type
-    typedef bool result_type;
+    using result_type = bool;
 
 public:
     /*!
@@ -98,15 +98,15 @@ class attribute_value_ordering :
 {
 public:
     //! Result type
-    typedef bool result_type;
+    using result_type = bool;
     //! Compared attribute value type
-    typedef ValueT value_type;
+    using value_type = ValueT;
 
 private:
     template< typename LeftT >
     struct l2_visitor
     {
-        typedef void result_type;
+        using result_type = void;
 
         l2_visitor(FunT const& fun, LeftT const& left, bool& result) :
             m_fun(fun), m_left(left), m_result(result)
@@ -129,7 +129,7 @@ private:
     friend struct l1_visitor;
     struct l1_visitor
     {
-        typedef void result_type;
+        using result_type = void;
 
         l1_visitor(attribute_value_ordering const& owner, record_view const& right, bool& result) :
             m_owner(owner), m_right(right), m_result(result)
@@ -185,7 +185,7 @@ public:
 template< typename ValueT, typename FunT >
 inline attribute_value_ordering< ValueT, FunT > make_attr_ordering(attribute_name const& name, FunT const& fun)
 {
-    typedef attribute_value_ordering< ValueT, FunT > ordering_t;
+    using ordering_t = attribute_value_ordering< ValueT, FunT >;
     return ordering_t(name, fun);
 }
 
@@ -203,7 +203,7 @@ namespace aux {
     >
     struct make_attr_ordering_type
     {
-        typedef attribute_value_ordering< Arg1T, FunT > type;
+        using type = attribute_value_ordering< Arg1T, FunT >;
     };
 
 } // namespace aux
@@ -214,7 +214,7 @@ namespace aux {
 template< typename FunT >
 inline typename aux::make_attr_ordering_type< FunT >::type make_attr_ordering(attribute_name const& name, FunT const& fun)
 {
-    typedef typename aux::make_attr_ordering_type< FunT >::type ordering_t;
+    using ordering_t = typename aux::make_attr_ordering_type< FunT >::type;
     return ordering_t(name, fun);
 }
 

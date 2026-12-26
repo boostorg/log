@@ -15,14 +15,13 @@
 
 #include <boost/log/detail/config.hpp>
 #include <cstddef>
+#include <cstdint>
 #include <cstring>
 #include <string>
 #include <vector>
 #include <limits>
+#include <utility>
 #include <algorithm>
-#include <boost/cstdint.hpp>
-#include <boost/move/core.hpp>
-#include <boost/move/utility_core.hpp>
 #include <boost/spirit/include/karma_uint.hpp>
 #include <boost/spirit/include/karma_generate.hpp>
 #include <boost/log/attributes/named_scope.hpp>
@@ -40,7 +39,7 @@ namespace expressions {
 
 namespace aux {
 
-BOOST_LOG_ANONYMOUS_NAMESPACE {
+namespace {
 
 //! The function skips any spaces from the current position
 BOOST_FORCEINLINE const char* skip_spaces(const char* p, const char* end)
@@ -423,7 +422,7 @@ bool parse_function_name(const char*& begin, const char*& end, bool include_scop
     {
         // Find the opening parenthesis. While looking for it, also find the function name.
         // first_name_begin is the beginning of the function scope, last_name_begin is the actual function name.
-        const char* first_name_begin = NULL, *last_name_begin = NULL;
+        const char* first_name_begin = nullptr, *last_name_begin = nullptr;
         const char* paren_open = find_opening_parenthesis(b, e, first_name_begin, last_name_begin);
         if (paren_open == e)
             return false;
@@ -472,19 +471,17 @@ bool parse_function_name(const char*& begin, const char*& end, bool include_scop
 template< typename CharT >
 class named_scope_formatter
 {
-    BOOST_COPYABLE_AND_MOVABLE_ALT(named_scope_formatter)
-
 public:
-    typedef void result_type;
+    using result_type = void;
 
-    typedef CharT char_type;
-    typedef std::basic_string< char_type > string_type;
-    typedef basic_formatting_ostream< char_type > stream_type;
-    typedef attributes::named_scope::value_type::value_type value_type;
+    using char_type = CharT;
+    using string_type = std::basic_string< char_type >;
+    using stream_type = basic_formatting_ostream< char_type >;
+    using value_type = attributes::named_scope::value_type::value_type;
 
     struct literal
     {
-        typedef void result_type;
+        using result_type = void;
 
         explicit literal(string_type& lit) { m_literal.swap(lit); }
 
@@ -499,7 +496,7 @@ public:
 
     struct scope_name
     {
-        typedef void result_type;
+        using result_type = void;
 
         result_type operator() (stream_type& strm, value_type const& value) const
         {
@@ -509,7 +506,7 @@ public:
 
     struct function_name
     {
-        typedef void result_type;
+        using result_type = void;
 
         explicit function_name(bool include_scope) : m_include_scope(include_scope)
         {
@@ -537,7 +534,7 @@ public:
 
     struct full_file_name
     {
-        typedef void result_type;
+        using result_type = void;
 
         result_type operator() (stream_type& strm, value_type const& value) const
         {
@@ -547,7 +544,7 @@ public:
 
     struct file_name
     {
-        typedef void result_type;
+        using result_type = void;
 
         result_type operator() (stream_type& strm, value_type const& value) const
         {
@@ -568,7 +565,7 @@ public:
 
     struct line_number
     {
-        typedef void result_type;
+        using result_type = void;
 
         result_type operator() (stream_type& strm, value_type const& value) const
         {
@@ -577,27 +574,27 @@ public:
             char_type buf[std::numeric_limits< unsigned int >::digits10 + 2];
             char_type* p = buf;
 
-            typedef karma::uint_generator< unsigned int, 10 > uint_gen;
+            using uint_gen = karma::uint_generator< unsigned int, 10 >;
             karma::generate(p, uint_gen(), value.line);
 
-            typedef typename stream_type::streambuf_type streambuf_type;
+            using streambuf_type = typename stream_type::streambuf_type;
             static_cast< streambuf_type* >(strm.rdbuf())->append(buf, static_cast< std::size_t >(p - buf));
         }
     };
 
 private:
-    typedef boost::log::aux::light_function< void (stream_type&, value_type const&) > formatter_type;
-    typedef std::vector< formatter_type > formatters;
+    using formatter_type = boost::log::aux::light_function< void (stream_type&, value_type const&) >;
+    using formatters = std::vector< formatter_type >;
 
 private:
     formatters m_formatters;
 
 public:
-    BOOST_DEFAULTED_FUNCTION(named_scope_formatter(), {})
+    named_scope_formatter() = default;
     named_scope_formatter(named_scope_formatter const& that) : m_formatters(that.m_formatters) {}
-    named_scope_formatter(BOOST_RV_REF(named_scope_formatter) that) BOOST_NOEXCEPT { m_formatters.swap(that.m_formatters); }
+    named_scope_formatter(named_scope_formatter&& that) noexcept { m_formatters.swap(that.m_formatters); }
 
-    named_scope_formatter& operator= (named_scope_formatter that) BOOST_NOEXCEPT
+    named_scope_formatter& operator= (named_scope_formatter that) noexcept
     {
         this->swap(that);
         return *this;
@@ -611,19 +608,11 @@ public:
         }
     }
 
-#if !defined(BOOST_NO_CXX11_RVALUE_REFERENCES)
     template< typename FunT >
     void add_formatter(FunT&& fun)
     {
-        m_formatters.emplace_back(boost::forward< FunT >(fun));
+        m_formatters.emplace_back(std::forward< FunT >(fun));
     }
-#else
-    template< typename FunT >
-    void add_formatter(FunT const& fun)
-    {
-        m_formatters.push_back(formatter_type(fun));
-    }
-#endif
 
     void swap(named_scope_formatter& that)
     {
@@ -636,9 +625,9 @@ template< typename CharT >
 BOOST_FORCEINLINE boost::log::aux::light_function< void (basic_formatting_ostream< CharT >&, attributes::named_scope::value_type::value_type const&) >
 do_parse_named_scope_format(const CharT* begin, const CharT* end)
 {
-    typedef CharT char_type;
-    typedef boost::log::aux::light_function< void (basic_formatting_ostream< char_type >&, attributes::named_scope::value_type::value_type const&) > result_type;
-    typedef named_scope_formatter< char_type > formatter_type;
+    using char_type = CharT;
+    using result_type = boost::log::aux::light_function< void (basic_formatting_ostream< char_type >&, attributes::named_scope::value_type::value_type const&) >;
+    using formatter_type = named_scope_formatter< char_type >;
     formatter_type fmt;
 
     std::basic_string< char_type > literal;
@@ -710,7 +699,7 @@ do_parse_named_scope_format(const CharT* begin, const CharT* end)
     if (!literal.empty())
         fmt.add_formatter(typename formatter_type::literal(literal));
 
-    return result_type(boost::move(fmt));
+    return result_type(std::move(fmt));
 }
 
 } // namespace

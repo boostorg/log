@@ -86,10 +86,10 @@ namespace {
     template< typename CharT >
     inline bool check_formatting(logging::basic_string_literal< CharT > const& format, logging::record_view const& rec, std::basic_string< CharT > const& expected)
     {
-        typedef logging::basic_formatter< CharT > formatter;
-        typedef std::basic_string< CharT > string;
-        typedef logging::basic_formatting_ostream< CharT > osstream;
-        typedef named_scope_test_data< CharT > data;
+        using formatter = logging::basic_formatter< CharT >;
+        using string = std::basic_string< CharT >;
+        using osstream = logging::basic_formatting_ostream< CharT >;
+        using data = named_scope_test_data< CharT >;
 
         string str;
         osstream strm(str);
@@ -103,15 +103,15 @@ namespace {
 // The test checks that named scopes stack formatting works
 BOOST_AUTO_TEST_CASE_TEMPLATE(scopes_formatting, CharT, char_types)
 {
-    typedef attrs::named_scope named_scope;
-    typedef named_scope::sentry sentry;
+    using named_scope = attrs::named_scope;
+    using sentry = named_scope::sentry;
 
-    typedef logging::attribute_set attr_set;
-    typedef std::basic_string< CharT > string;
-    typedef logging::basic_formatting_ostream< CharT > osstream;
-    typedef logging::basic_formatter< CharT > formatter;
-    typedef logging::record_view record_view;
-    typedef named_scope_test_data< CharT > data;
+    using attr_set = logging::attribute_set;
+    using string = std::basic_string< CharT >;
+    using osstream = logging::basic_formatting_ostream< CharT >;
+    using formatter = logging::basic_formatter< CharT >;
+    using record_view = logging::record_view;
+    using data = named_scope_test_data< CharT >;
 
     named_scope attr;
 
@@ -247,15 +247,15 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(scopes_formatting, CharT, char_types)
 // The test checks that empty named scopes stack formatting works
 BOOST_AUTO_TEST_CASE_TEMPLATE(empty_scopes_formatting, CharT, char_types)
 {
-    typedef attrs::named_scope named_scope;
-    typedef named_scope::sentry sentry;
+    using named_scope = attrs::named_scope;
+    using sentry = named_scope::sentry;
 
-    typedef logging::attribute_set attr_set;
-    typedef std::basic_string< CharT > string;
-    typedef logging::basic_formatting_ostream< CharT > osstream;
-    typedef logging::basic_formatter< CharT > formatter;
-    typedef logging::record_view record_view;
-    typedef named_scope_test_data< CharT > data;
+    using attr_set = logging::attribute_set;
+    using string = std::basic_string< CharT >;
+    using osstream = logging::basic_formatting_ostream< CharT >;
+    using formatter = logging::basic_formatter< CharT >;
+    using record_view = logging::record_view;
+    using data = named_scope_test_data< CharT >;
 
     named_scope attr;
 
@@ -292,14 +292,14 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(empty_scopes_formatting, CharT, char_types)
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(scopes_filename_formatting_posix, CharT, char_types)
 {
-    typedef attrs::named_scope named_scope;
-    typedef named_scope::sentry sentry;
+    using named_scope = attrs::named_scope;
+    using sentry = named_scope::sentry;
 
-    typedef logging::attribute_set attr_set;
-    typedef std::basic_string< CharT > string;
-    typedef logging::basic_formatting_ostream< CharT > osstream;
-    typedef logging::record_view record_view;
-    typedef named_scope_test_data< CharT > data;
+    using attr_set = logging::attribute_set;
+    using string = std::basic_string< CharT >;
+    using osstream = logging::basic_formatting_ostream< CharT >;
+    using record_view = logging::record_view;
+    using data = named_scope_test_data< CharT >;
 
     named_scope attr;
 
@@ -325,14 +325,14 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(scopes_filename_formatting_posix, CharT, char_type
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(scopes_filename_formatting_windows, CharT, char_types)
 {
-    typedef attrs::named_scope named_scope;
-    typedef named_scope::sentry sentry;
+    using named_scope = attrs::named_scope;
+    using sentry = named_scope::sentry;
 
-    typedef logging::attribute_set attr_set;
-    typedef std::basic_string< CharT > string;
-    typedef logging::basic_formatting_ostream< CharT > osstream;
-    typedef logging::record_view record_view;
-    typedef named_scope_test_data< CharT > data;
+    using attr_set = logging::attribute_set;
+    using string = std::basic_string< CharT >;
+    using osstream = logging::basic_formatting_ostream< CharT >;
+    using record_view = logging::record_view;
+    using data = named_scope_test_data< CharT >;
 
     named_scope attr;
 
@@ -447,14 +447,14 @@ const named_scope_test_case named_scope_test_cases[] =
 // Function name formatting
 BOOST_AUTO_TEST_CASE_TEMPLATE(scopes_scope_function_name_formatting, CharT, char_types)
 {
-    typedef attrs::named_scope named_scope;
-    typedef named_scope::sentry sentry;
+    using named_scope = attrs::named_scope;
+    using sentry = named_scope::sentry;
 
-    typedef logging::attribute_set attr_set;
-    typedef std::basic_string< CharT > string;
-    typedef logging::basic_formatting_ostream< CharT > osstream;
-    typedef logging::record_view record_view;
-    typedef named_scope_test_data< CharT > data;
+    using attr_set = logging::attribute_set;
+    using string = std::basic_string< CharT >;
+    using osstream = logging::basic_formatting_ostream< CharT >;
+    using record_view = logging::record_view;
+    using data = named_scope_test_data< CharT >;
 
     named_scope attr;
 
@@ -479,14 +479,14 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(scopes_scope_function_name_formatting, CharT, char
 // Function name without scope formatting
 BOOST_AUTO_TEST_CASE_TEMPLATE(scopes_function_name_formatting, CharT, char_types)
 {
-    typedef attrs::named_scope named_scope;
-    typedef named_scope::sentry sentry;
+    using named_scope = attrs::named_scope;
+    using sentry = named_scope::sentry;
 
-    typedef logging::attribute_set attr_set;
-    typedef std::basic_string< CharT > string;
-    typedef logging::basic_formatting_ostream< CharT > osstream;
-    typedef logging::record_view record_view;
-    typedef named_scope_test_data< CharT > data;
+    using attr_set = logging::attribute_set;
+    using string = std::basic_string< CharT >;
+    using osstream = logging::basic_formatting_ostream< CharT >;
+    using record_view = logging::record_view;
+    using data = named_scope_test_data< CharT >;
 
     named_scope attr;
 
@@ -511,13 +511,13 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(scopes_function_name_formatting, CharT, char_types
 // The test checks that function name formatters do not affect scopes denoted with BOOST_LOG_NAMED_SCOPE
 BOOST_AUTO_TEST_CASE_TEMPLATE(function_name_does_not_affect_non_function_scopes, CharT, char_types)
 {
-    typedef attrs::named_scope named_scope;
+    using named_scope = attrs::named_scope;
 
-    typedef logging::attribute_set attr_set;
-    typedef std::basic_string< CharT > string;
-    typedef logging::basic_formatting_ostream< CharT > osstream;
-    typedef logging::record_view record_view;
-    typedef named_scope_test_data< CharT > data;
+    using attr_set = logging::attribute_set;
+    using string = std::basic_string< CharT >;
+    using osstream = logging::basic_formatting_ostream< CharT >;
+    using record_view = logging::record_view;
+    using data = named_scope_test_data< CharT >;
 
     named_scope attr;
 

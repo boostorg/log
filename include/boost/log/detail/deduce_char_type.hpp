@@ -35,25 +35,25 @@ struct deduced_char_type;
 template< >
 struct deduced_char_type< char >
 {
-    typedef char type;
+    using type = char;
 };
 
 template< >
 struct deduced_char_type< const char >
 {
-    typedef char type;
+    using type = char;
 };
 
 template< >
 struct deduced_char_type< wchar_t >
 {
-    typedef wchar_t type;
+    using type = wchar_t;
 };
 
 template< >
 struct deduced_char_type< const wchar_t >
 {
-    typedef wchar_t type;
+    using type = wchar_t;
 };
 
 //! Auxiliary traits to detect character type from a string
@@ -87,7 +87,6 @@ struct deduce_char_type< T& > :
 {
 };
 
-#if !defined(BOOST_NO_CXX11_RVALUE_REFERENCES)
 
 template< typename T >
 struct deduce_char_type< T&& > :
@@ -95,7 +94,6 @@ struct deduce_char_type< T&& > :
 {
 };
 
-#endif
 
 } // namespace aux
 

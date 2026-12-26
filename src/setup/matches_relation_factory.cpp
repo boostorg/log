@@ -17,10 +17,6 @@
 
 #include <boost/log/detail/setup_config.hpp>
 
-#if defined(BOOST_LOG_USE_STD_REGEX) && defined(BOOST_NO_CXX11_HDR_REGEX)
-#error "Boost.Log: Cannot use std::regex because it is not supported by the standard library."
-#endif
-
 #if !defined(BOOST_LOG_USE_BOOST_REGEX) && !defined(BOOST_LOG_USE_STD_REGEX) && !defined(BOOST_LOG_USE_BOOST_XPRESSIVE)
 // Use Boost.Regex backend by default. It produces smaller executables and also has the best performance for small string matching.
 // Note: This default has to be in sync with Boost.Log Jamfile.v2.
@@ -56,7 +52,7 @@ BOOST_LOG_OPEN_NAMESPACE
 
 namespace aux {
 
-BOOST_LOG_ANONYMOUS_NAMESPACE {
+namespace {
 
 #if defined(BOOST_LOG_USE_STD_REGEX) || defined(BOOST_LOG_USE_BOOST_REGEX)
 
@@ -75,9 +71,9 @@ struct matches_predicate :
     template< typename CharT >
     struct initializer
     {
-        typedef void result_type;
-        typedef CharT char_type;
-        typedef std::basic_string< char_type > string_type;
+        using result_type = void;
+        using char_type = CharT;
+        using string_type = std::basic_string< char_type >;
 
         explicit initializer(string_type const& val) : m_initializer(val)
         {
@@ -88,7 +84,7 @@ struct matches_predicate :
         {
             try
             {
-                typedef typename T::value_type target_char_type;
+                using target_char_type = typename T::value_type;
                 std::basic_string< target_char_type > str;
                 log::aux::code_convert(m_initializer, str);
                 val.assign(str, T::ECMAScript | T::optimize);
@@ -102,7 +98,7 @@ struct matches_predicate :
         string_type const& m_initializer;
     };
 
-    typedef matches_fun::result_type result_type;
+    using result_type = matches_fun::result_type;
 
     template< typename CharT >
     explicit matches_predicate(std::basic_string< CharT > const& operand)
@@ -113,8 +109,8 @@ struct matches_predicate :
     template< typename T >
     result_type operator() (T const& val) const
     {
-        typedef typename T::value_type char_type;
-        typedef regex_namespace::basic_regex< char_type > regex_type;
+        using char_type = typename T::value_type;
+        using regex_type = regex_namespace::basic_regex< char_type >;
         return matches_fun::operator() (val, fusion::at_key< regex_type >(m_operands));
     }
 
@@ -129,10 +125,10 @@ template< typename CharT >
 struct matches_predicate :
     public matches_fun
 {
-    typedef typename matches_fun::result_type result_type;
-    typedef CharT char_type;
-    typedef std::basic_string< char_type > string_type;
-    typedef regex_namespace::basic_regex< char_type > regex_type;
+    using result_type = typename matches_fun::result_type;
+    using char_type = CharT;
+    using string_type = std::basic_string< char_type >;
+    using regex_type = regex_namespace::basic_regex< char_type >;
 
     explicit matches_predicate(string_type const& operand) :
         m_operand(operand, regex_type::ECMAScript | regex_type::optimize)
@@ -162,9 +158,9 @@ struct matches_predicate :
     template< typename CharT >
     struct initializer
     {
-        typedef void result_type;
-        typedef CharT char_type;
-        typedef std::basic_string< char_type > string_type;
+        using result_type = void;
+        using char_type = CharT;
+        using string_type = std::basic_string< char_type >;
 
         explicit initializer(string_type const& val) : m_initializer(val)
         {
@@ -175,7 +171,7 @@ struct matches_predicate :
         {
             try
             {
-                typedef typename T::char_type target_char_type;
+                using target_char_type = typename T::char_type;
                 std::basic_string< target_char_type > str;
                 log::aux::code_convert(m_initializer, str);
                 val = T::compile(str.c_str(), str.size(), T::ECMAScript | T::optimize);
@@ -189,7 +185,7 @@ struct matches_predicate :
         string_type const& m_initializer;
     };
 
-    typedef matches_fun::result_type result_type;
+    using result_type = matches_fun::result_type;
 
     template< typename CharT >
     explicit matches_predicate(std::basic_string< CharT > const& operand)
@@ -200,8 +196,8 @@ struct matches_predicate :
     template< typename T >
     result_type operator() (T const& val) const
     {
-        typedef typename T::value_type char_type;
-        typedef xpressive::basic_regex< const char_type* > regex_type;
+        using char_type = typename T::value_type;
+        using regex_type = xpressive::basic_regex< const char_type* >;
         return matches_fun::operator() (val, fusion::at_key< regex_type >(m_operands));
     }
 
@@ -216,10 +212,10 @@ template< typename CharT >
 struct matches_predicate :
     public matches_fun
 {
-    typedef typename matches_fun::result_type result_type;
-    typedef CharT char_type;
-    typedef std::basic_string< char_type > string_type;
-    typedef xpressive::basic_regex< const char_type* > regex_type;
+    using result_type = typename matches_fun::result_type;
+    using char_type = CharT;
+    using string_type = std::basic_string< char_type >;
+    using regex_type = xpressive::basic_regex< const char_type* >;
 
     explicit matches_predicate(string_type const& operand) :
         m_operand(regex_type::compile(operand.c_str(), operand.size(), regex_type::ECMAScript | regex_type::optimize))

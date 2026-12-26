@@ -29,13 +29,13 @@ BOOST_LOG_OPEN_NAMESPACE
 //! The \c contains functor
 struct contains_fun
 {
-    typedef bool result_type;
+    using result_type = bool;
 
     template< typename T, typename U >
     bool operator() (T const& left, U const& right) const
     {
-        typedef typename T::const_iterator left_iterator;
-        typedef typename U::const_iterator right_iterator;
+        using left_iterator = typename T::const_iterator;
+        using right_iterator = typename U::const_iterator;
 
         typename U::size_type const right_size = right.size();
         if (left.size() >= right_size)

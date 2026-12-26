@@ -19,10 +19,9 @@
 #include <map>
 #include <string>
 #include <sstream>
+#include <utility>
 #include <stdexcept>
 #include <boost/assert.hpp>
-#include <boost/move/core.hpp>
-#include <boost/move/utility_core.hpp>
 #include <boost/optional/optional.hpp>
 #include <boost/utility/in_place_factory.hpp>
 #include <boost/log/expressions/formatter.hpp>
@@ -49,7 +48,7 @@ namespace boost {
 
 BOOST_LOG_OPEN_NAMESPACE
 
-BOOST_LOG_ANONYMOUS_NAMESPACE {
+namespace {
 
 //! The structure contains formatter factories repository
 template< typename CharT >
@@ -57,21 +56,16 @@ struct formatters_repository :
     public log::aux::lazy_singleton< formatters_repository< CharT > >
 {
     //! Base class type
-    typedef log::aux::lazy_singleton< formatters_repository< CharT > > base_type;
+    using base_type = log::aux::lazy_singleton< formatters_repository< CharT > >;
+    friend base_type;
 
-#if !defined(BOOST_LOG_BROKEN_FRIEND_TEMPLATE_SPECIALIZATIONS)
-    friend class log::aux::lazy_singleton< formatters_repository< CharT > >;
-#else
-    friend class base_type;
-#endif
-
-    typedef CharT char_type;
-    typedef formatter_factory< char_type > formatter_factory_type;
+    using char_type = CharT;
+    using formatter_factory_type = formatter_factory< char_type >;
 
     //! Attribute name ordering predicate
     struct attribute_name_order
     {
-        typedef bool result_type;
+        using result_type = bool;
         result_type operator() (attribute_name const& left, attribute_name const& right) const
         {
             return left.id() < right.id();
@@ -79,7 +73,7 @@ struct formatters_repository :
     };
 
     //! Map of formatter factories
-    typedef std::map< attribute_name, shared_ptr< formatter_factory_type >, attribute_name_order > factories_map;
+    using factories_map = std::map< attribute_name, shared_ptr< formatter_factory_type >, attribute_name_order >;
 
 
 #if !defined(BOOST_LOG_NO_THREADS)
@@ -121,17 +115,12 @@ private:
 template< typename CharT, typename SecondT >
 struct chained_formatter
 {
-    typedef void result_type;
-    typedef basic_formatter< CharT > formatter_type;
-    typedef typename formatter_type::stream_type stream_type;
+    using result_type = void;
+    using formatter_type = basic_formatter< CharT >;
+    using stream_type = typename formatter_type::stream_type;
 
-#if !defined(BOOST_NO_CXX11_RVALUE_REFERENCES)
     explicit chained_formatter(formatter_type&& first, SecondT&& second) :
-#else
-    template< typename T >
-    explicit chained_formatter(BOOST_RV_REF(formatter_type) first, T const& second) :
-#endif
-        m_first(boost::move(first)), m_second(boost::move(second))
+        m_first(std::move(first)), m_second(std::move(second))
     {
     }
 
@@ -150,16 +139,12 @@ private:
 template< typename CharT >
 struct literal_formatter
 {
-    typedef void result_type;
-    typedef CharT char_type;
-    typedef std::basic_string< char_type > string_type;
-    typedef basic_formatting_ostream< char_type > stream_type;
+    using result_type = void;
+    using char_type = CharT;
+    using string_type = std::basic_string< char_type >;
+    using stream_type = basic_formatting_ostream< char_type >;
 
-#if !defined(BOOST_NO_CXX11_RVALUE_REFERENCES)
-    explicit literal_formatter(string_type&& str) : m_str(boost::move(str))
-#else
-    explicit literal_formatter(string_type const& str) : m_str(str)
-#endif
+    explicit literal_formatter(string_type&& str) : m_str(std::move(str))
     {
     }
 
@@ -177,16 +162,16 @@ template< typename CharT >
 class formatter_parser
 {
 private:
-    typedef CharT char_type;
-    typedef const char_type* iterator_type;
-    typedef std::basic_string< char_type > string_type;
-    typedef basic_formatter< char_type > formatter_type;
-    typedef boost::log::aux::char_constants< char_type > constants;
-    typedef typename log::aux::encoding< char_type >::type encoding;
-    typedef typename encoding::classify_type char_classify_type;
-    typedef log::aux::encoding_specific< encoding > encoding_specific;
-    typedef formatter_factory< char_type > formatter_factory_type;
-    typedef typename formatter_factory_type::args_map args_map;
+    using char_type = CharT;
+    using iterator_type = const char_type*;
+    using string_type = std::basic_string< char_type >;
+    using formatter_type = basic_formatter< char_type >;
+    using constants = boost::log::aux::char_constants< char_type >;
+    using encoding = typename log::aux::encoding< char_type >::type;
+    using char_classify_type = typename encoding::classify_type;
+    using encoding_specific = log::aux::encoding_specific< encoding >;
+    using formatter_factory_type = formatter_factory< char_type >;
+    using args_map = typename formatter_factory_type::args_map;
 
 private:
     //! The formatter being constructed
@@ -204,9 +189,11 @@ private:
 
 public:
     //! Constructor
-    formatter_parser()
-    {
-    }
+    formatter_parser() = default;
+
+    //  Assignment and copying are prohibited
+    formatter_parser(formatter_parser const&) = delete;
+    formatter_parser& operator= (formatter_parser const&) = delete;
 
     //! Parses formatter
     void parse(iterator_type& begin, iterator_type end)
@@ -281,7 +268,7 @@ public:
             return formatter_type(nop());
         }
 
-        return boost::move(m_Formatter.get());
+        return std::move(m_Formatter.get());
     }
 
 private:
@@ -412,7 +399,7 @@ private:
     {
         string_type s(begin, end);
         constants::translate_escape_sequences(s);
-        append_formatter(literal_formatter< char_type >(boost::move(s)));
+        append_formatter(literal_formatter< char_type >(std::move(s)));
     }
 
     //! The method appends a formatter part to the final formatter
@@ -420,14 +407,10 @@ private:
     void append_formatter(FormatterT fmt)
     {
         if (!!m_Formatter)
-            m_Formatter = boost::in_place(chained_formatter< char_type, FormatterT >(boost::move(m_Formatter.get()), boost::move(fmt)));
+            m_Formatter = boost::in_place(chained_formatter< char_type, FormatterT >(std::move(m_Formatter.get()), std::move(fmt)));
         else
-            m_Formatter = boost::in_place(boost::move(fmt));
+            m_Formatter = boost::in_place(std::move(fmt));
     }
-
-    //  Assignment and copying are prohibited
-    BOOST_DELETED_FUNCTION(formatter_parser(formatter_parser const&))
-    BOOST_DELETED_FUNCTION(formatter_parser& operator= (formatter_parser const&))
 };
 
 } // namespace
@@ -448,7 +431,7 @@ BOOST_LOG_SETUP_API void register_formatter_factory(attribute_name const& name, 
 template< typename CharT >
 BOOST_LOG_SETUP_API basic_formatter< CharT > parse_formatter(const CharT* begin, const CharT* end)
 {
-    typedef CharT char_type;
+    using char_type = CharT;
 
     formatter_parser< char_type > parser;
     const char_type* p = begin;

@@ -48,7 +48,7 @@ public:
     /*!
      * The function attempts to cast the aggregated pointer to the implementation to the specified type.
      *
-     * \return The converted pointer or \c NULL, if the conversion fails.
+     * \return The converted pointer or \c nullptr, if the conversion fails.
      */
     template< typename T >
     T* as() const { return dynamic_cast< T* >(m_pImpl); }

@@ -16,7 +16,6 @@
 #define BOOST_LOG_TYPE_DISPATCHER_HPP_INCLUDED_
 
 #include <boost/type_index.hpp>
-#include <boost/core/explicit_operator_bool.hpp>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/detail/header.hpp>
 
@@ -48,16 +47,16 @@ public:
         void* m_pTrampoline;
 
     public:
-        explicit callback_base(void* visitor = 0, void* tramp = 0) BOOST_NOEXCEPT :
+        explicit callback_base(void* visitor = nullptr, void* tramp = nullptr) noexcept :
             m_pVisitor(visitor),
             m_pTrampoline(tramp)
         {
         }
         template< typename ValueT >
-        explicit callback_base(void* visitor, void (*tramp)(void*, ValueT const&)) BOOST_NOEXCEPT :
+        explicit callback_base(void* visitor, void (*tramp)(void*, ValueT const&)) noexcept :
             m_pVisitor(visitor)
         {
-            typedef void (*trampoline_t)(void*, ValueT const&);
+            using trampoline_t = void (*)(void*, ValueT const&);
             static_assert(sizeof(trampoline_t) == sizeof(void*), "Boost.Log: Unsupported platform, the size of a function pointer differs from the size of a pointer");
             union
             {
@@ -83,17 +82,17 @@ public:
     {
     private:
         //! Type of the trampoline method
-        typedef void (*trampoline_t)(void*, T const&);
+        using trampoline_t = void (*)(void*, T const&);
 
     public:
         //! The type, which the visitor is able to consume
-        typedef T supported_type;
+        using supported_type = T;
 
     public:
-        callback() BOOST_NOEXCEPT : callback_base()
+        callback() noexcept : callback_base()
         {
         }
-        explicit callback(callback_base const& base) BOOST_NOEXCEPT : callback_base(base)
+        explicit callback(callback_base const& base) noexcept : callback_base(base)
         {
         }
 
@@ -110,9 +109,8 @@ public:
             (caster.as_trampoline)(this->m_pVisitor, value);
         }
 
-        BOOST_EXPLICIT_OPERATOR_BOOL_NOEXCEPT()
-
-        bool operator! () const BOOST_NOEXCEPT { return (this->m_pVisitor == 0); }
+        explicit operator bool () const noexcept { return !this->operator! (); }
+        bool operator! () const noexcept { return (this->m_pVisitor == nullptr); }
     };
 
 #else // BOOST_LOG_DOXYGEN_PASS
@@ -134,19 +132,19 @@ public:
         /*!
          * The operator checks if the visitor is attached to a receiver
          */
-        BOOST_EXPLICIT_OPERATOR_BOOL_NOEXCEPT()
+        explicit operator bool () const noexcept;
 
         /*!
          * The operator checks if the visitor is not attached to a receiver
          */
-        bool operator! () const BOOST_NOEXCEPT;
+        bool operator! () const noexcept;
     };
 
 #endif // BOOST_LOG_DOXYGEN_PASS
 
 protected:
     //! Pointer to the callback acquisition method
-    typedef callback_base (*get_callback_impl_type)(type_dispatcher*, typeindex::type_index);
+    using get_callback_impl_type = callback_base (*)(type_dispatcher*, typeindex::type_index);
 
 private:
     //! Pointer to the callback acquisition method
@@ -156,14 +154,14 @@ protected:
     /*!
      * Initializing constructor
      */
-    explicit type_dispatcher(get_callback_impl_type get_callback_impl) BOOST_NOEXCEPT : m_get_callback_impl(get_callback_impl)
+    explicit type_dispatcher(get_callback_impl_type get_callback_impl) noexcept : m_get_callback_impl(get_callback_impl)
     {
     }
 
     // Destructor and copying can only be called from the derived classes
-    BOOST_DEFAULTED_FUNCTION(~type_dispatcher(), {})
-    BOOST_DEFAULTED_FUNCTION(type_dispatcher(type_dispatcher const& that), : m_get_callback_impl(that.m_get_callback_impl) {})
-    BOOST_DEFAULTED_FUNCTION(type_dispatcher& operator= (type_dispatcher const& that), { m_get_callback_impl = that.m_get_callback_impl; return *this; })
+    ~type_dispatcher() = default;
+    type_dispatcher(type_dispatcher const& that) = default;
+    type_dispatcher& operator= (type_dispatcher const& that) = default;
 
 public:
     /*!

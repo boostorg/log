@@ -65,17 +65,18 @@ template< typename SinkBackendT >
 class unlocked_sink :
     public aux::make_sink_frontend_base< SinkBackendT >::type
 {
-    typedef typename aux::make_sink_frontend_base< SinkBackendT >::type base_type;
+private:
+    using base_type = typename aux::make_sink_frontend_base< SinkBackendT >::type;
 
 public:
     //! Sink implementation type
-    typedef SinkBackendT sink_backend_type;
+    using sink_backend_type = SinkBackendT;
     //! \cond
     static_assert(has_requirement< typename sink_backend_type::frontend_requirements, concurrent_feeding >::value, "Unlocked sink frontend is incompatible with the specified backend: thread synchronization requirements are not met");
     //! \endcond
 
     //! Type of pointer to the backend
-    typedef shared_ptr< sink_backend_type > locked_backend_ptr;
+    using locked_backend_ptr = shared_ptr< sink_backend_type >;
 
 private:
     //! Pointer to the backend
@@ -96,7 +97,7 @@ public:
      *
      * \param backend Pointer to the backend instance
      *
-     * \pre \a backend is not \c NULL.
+     * \pre \a backend is not \c nullptr.
      */
     explicit unlocked_sink(shared_ptr< sink_backend_type > const& backend) :
         base_type(false),

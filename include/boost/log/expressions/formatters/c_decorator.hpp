@@ -15,6 +15,7 @@
 #ifndef BOOST_LOG_EXPRESSIONS_FORMATTERS_C_DECORATOR_HPP_INCLUDED_
 #define BOOST_LOG_EXPRESSIONS_FORMATTERS_C_DECORATOR_HPP_INCLUDED_
 
+#include <cstdint>
 #include <limits>
 #include <boost/core/snprintf.hpp>
 #include <boost/range/iterator_range_core.hpp>
@@ -60,7 +61,7 @@ struct c_decorator_traits< char >
     template< unsigned int N >
     static std::size_t print_escaped(char (&buf)[N], char c)
     {
-        int n = boost::core::snprintf(buf, N, "\\x%.2X", static_cast< unsigned int >(static_cast< uint8_t >(c)));
+        int n = boost::core::snprintf(buf, N, "\\x%.2X", static_cast< unsigned int >(static_cast< std::uint8_t >(c)));
         if (BOOST_UNLIKELY(n < 0))
         {
             n = 0;
@@ -99,17 +100,17 @@ struct c_decorator_traits< wchar_t >
         if (sizeof(wchar_t) == 1)
         {
             format = L"\\x%.2X";
-            val = static_cast< uint8_t >(c);
+            val = static_cast< std::uint8_t >(c);
         }
         else if (sizeof(wchar_t) == 2)
         {
             format = L"\\x%.4X";
-            val = static_cast< uint16_t >(c);
+            val = static_cast< std::uint16_t >(c);
         }
         else
         {
             format = L"\\x%.8X";
-            val = static_cast< uint32_t >(c);
+            val = static_cast< std::uint32_t >(c);
         }
 
         int n = boost::core::swprintf(buf, N, format, val);
@@ -126,15 +127,15 @@ struct c_decorator_traits< wchar_t >
 template< typename CharT >
 struct c_decorator_gen
 {
-    typedef CharT char_type;
+    using char_type = CharT;
 
     template< typename SubactorT >
     BOOST_FORCEINLINE char_decorator_actor< SubactorT, pattern_replacer< char_type > > operator[] (SubactorT const& subactor) const
     {
-        typedef c_decorator_traits< char_type > traits_type;
-        typedef pattern_replacer< char_type > replacer_type;
-        typedef char_decorator_actor< SubactorT, replacer_type > result_type;
-        typedef typename result_type::terminal_type terminal_type;
+        using traits_type = c_decorator_traits< char_type >;
+        using replacer_type = pattern_replacer< char_type >;
+        using result_type = char_decorator_actor< SubactorT, replacer_type >;
+        using terminal_type = typename result_type::terminal_type;
         typename result_type::base_type act = {{ terminal_type(subactor, replacer_type(traits_type::get_patterns(), traits_type::get_replacements())) }};
         return result_type(act);
     }
@@ -179,19 +180,19 @@ class c_ascii_pattern_replacer :
 {
 private:
     //! Base type
-    typedef pattern_replacer< CharT > base_type;
+    using base_type = pattern_replacer< CharT >;
 
 public:
     //! Result type
-    typedef typename base_type::result_type result_type;
+    using result_type = typename base_type::result_type;
     //! Character type
-    typedef typename base_type::char_type char_type;
+    using char_type = typename base_type::char_type;
     //! String type
-    typedef typename base_type::string_type string_type;
+    using string_type = typename base_type::string_type;
 
 private:
     //! Traits type
-    typedef aux::c_decorator_traits< char_type > traits_type;
+    using traits_type = aux::c_decorator_traits< char_type >;
 
 public:
     //! Default constructor
@@ -204,7 +205,7 @@ public:
     {
         base_type::operator() (str, start_pos);
 
-        typedef typename string_type::iterator string_iterator;
+        using string_iterator = typename string_type::iterator;
         for (string_iterator it = str.begin() + start_pos, end = str.end(); it != end; ++it)
         {
             char_type c = *it;
@@ -226,14 +227,14 @@ namespace aux {
 template< typename CharT >
 struct c_ascii_decorator_gen
 {
-    typedef CharT char_type;
+    using char_type = CharT;
 
     template< typename SubactorT >
     BOOST_FORCEINLINE char_decorator_actor< SubactorT, c_ascii_pattern_replacer< char_type > > operator[] (SubactorT const& subactor) const
     {
-        typedef c_ascii_pattern_replacer< char_type > replacer_type;
-        typedef char_decorator_actor< SubactorT, replacer_type > result_type;
-        typedef typename result_type::terminal_type terminal_type;
+        using replacer_type = c_ascii_pattern_replacer< char_type >;
+        using result_type = char_decorator_actor< SubactorT, replacer_type >;
+        using terminal_type = typename result_type::terminal_type;
         typename result_type::base_type act = {{ terminal_type(subactor, replacer_type()) }};
         return result_type(act);
     }

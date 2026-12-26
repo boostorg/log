@@ -35,7 +35,7 @@ namespace expressions {
 struct keyword_descriptor
 {
 #ifndef BOOST_LOG_DOXYGEN_PASS
-    typedef void _is_boost_log_keyword_descriptor;
+    using _is_boost_log_keyword_descriptor = void;
 #endif // BOOST_LOG_DOXYGEN_PASS
 };
 

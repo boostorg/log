@@ -16,8 +16,6 @@
 #define BOOST_LOG_EXPRESSIONS_FORMATTERS_DATE_TIME_HPP_INCLUDED_
 
 #include <string>
-#include <boost/move/core.hpp>
-#include <boost/move/utility_core.hpp>
 #include <boost/phoenix/core/actor.hpp>
 #include <boost/phoenix/core/terminal_fwd.hpp>
 #include <boost/phoenix/core/is_nullary.hpp>
@@ -56,31 +54,31 @@ class format_date_time_terminal
 public:
 #ifndef BOOST_LOG_DOXYGEN_PASS
     //! Internal typedef for type categorization
-    typedef void _is_boost_log_terminal;
+    using _is_boost_log_terminal = void;
 #endif
 
     //! Attribute value type
-    typedef T value_type;
+    using value_type = T;
     //! Fallback policy
-    typedef FallbackPolicyT fallback_policy;
+    using fallback_policy = FallbackPolicyT;
     //! Character type
-    typedef CharT char_type;
+    using char_type = CharT;
     //! String type
-    typedef std::basic_string< char_type > string_type;
+    using string_type = std::basic_string< char_type >;
     //! Formatting stream type
-    typedef basic_formatting_ostream< char_type > stream_type;
+    using stream_type = basic_formatting_ostream< char_type >;
 
     //! Formatter function
-    typedef boost::log::aux::light_function< void (stream_type&, value_type const&) > formatter_function_type;
+    using formatter_function_type = boost::log::aux::light_function< void (stream_type&, value_type const&) >;
 
     //! Function result type
-    typedef string_type result_type;
+    using result_type = string_type;
 
 private:
     //! Formatter generator traits
-    typedef aux::date_time_formatter_generator_traits< value_type, char_type > formatter_generator;
+    using formatter_generator = aux::date_time_formatter_generator_traits< value_type, char_type >;
     //! Attribute value visitor invoker
-    typedef value_visitor_invoker< value_type, fallback_policy > visitor_invoker_type;
+    using visitor_invoker_type = value_visitor_invoker< value_type, fallback_policy >;
 
 private:
     //! Attribute name
@@ -128,7 +126,7 @@ public:
         stream_type strm(str);
         m_visitor_invoker(m_name, fusion::at_c< 0 >(phoenix::env(ctx).args()), binder1st< formatter_function_type&, stream_type& >(m_formatter, strm));
         strm.flush();
-        return BOOST_LOG_NRVO_RESULT(str);
+        return str;
     }
 
     //! Invokation operator
@@ -139,10 +137,8 @@ public:
         stream_type strm(str);
         m_visitor_invoker(m_name, fusion::at_c< 0 >(phoenix::env(ctx).args()), binder1st< formatter_function_type const&, stream_type& >(m_formatter, strm));
         strm.flush();
-        return BOOST_LOG_NRVO_RESULT(str);
+        return str;
     }
-
-    BOOST_DELETED_FUNCTION(format_date_time_terminal())
 };
 
 /*!
@@ -154,18 +150,18 @@ class format_date_time_actor :
 {
 public:
     //! Attribute value type
-    typedef T value_type;
+    using value_type = T;
     //! Character type
-    typedef CharT char_type;
+    using char_type = CharT;
     //! Fallback policy
-    typedef FallbackPolicyT fallback_policy;
+    using fallback_policy = FallbackPolicyT;
     //! Base terminal type
-    typedef format_date_time_terminal< value_type, fallback_policy, char_type > terminal_type;
+    using terminal_type = format_date_time_terminal< value_type, fallback_policy, char_type >;
     //! Formatter function
-    typedef typename terminal_type::formatter_function_type formatter_function_type;
+    using formatter_function_type = typename terminal_type::formatter_function_type;
 
     //! Base actor type
-    typedef ActorT< terminal_type > base_type;
+    using base_type = ActorT< terminal_type >;
 
 public:
     //! Initializing constructor
@@ -205,7 +201,7 @@ public:
     BOOST_FORCEINLINE phoenix::actor< aux::attribute_output_terminal< phoenix::actor< LeftExprT >, T, FallbackPolicyT, typename format_date_time_actor< T, FallbackPolicyT, CharT >::formatter_function_type > >\
     operator<< (phoenix::actor< LeftExprT > left_ref left, format_date_time_actor< T, FallbackPolicyT, CharT > right_ref right)\
     {\
-        typedef aux::attribute_output_terminal< phoenix::actor< LeftExprT >, T, FallbackPolicyT, typename format_date_time_actor< T, FallbackPolicyT, CharT >::formatter_function_type > terminal_type;\
+        using terminal_type = aux::attribute_output_terminal< phoenix::actor< LeftExprT >, T, FallbackPolicyT, typename format_date_time_actor< T, FallbackPolicyT, CharT >::formatter_function_type >;\
         phoenix::actor< terminal_type > actor = {{ terminal_type(left, right.get_name(), right.get_formatter_function(), right.get_fallback_policy()) }};\
         return actor;\
     }
@@ -226,8 +222,8 @@ public:
 template< typename AttributeValueT, typename CharT >
 BOOST_FORCEINLINE format_date_time_actor< AttributeValueT, fallback_to_none, CharT > format_date_time(attribute_name const& name, const CharT* format)
 {
-    typedef format_date_time_actor< AttributeValueT, fallback_to_none, CharT > actor_type;
-    typedef typename actor_type::terminal_type terminal_type;
+    using actor_type = format_date_time_actor< AttributeValueT, fallback_to_none, CharT >;
+    using terminal_type = typename actor_type::terminal_type;
     typename actor_type::base_type act = {{ terminal_type(name, fallback_to_none(), format) }};
     return actor_type(act);
 }
@@ -242,8 +238,8 @@ BOOST_FORCEINLINE format_date_time_actor< AttributeValueT, fallback_to_none, Cha
 template< typename AttributeValueT, typename CharT >
 BOOST_FORCEINLINE format_date_time_actor< AttributeValueT, fallback_to_none, CharT > format_date_time(attribute_name const& name, std::basic_string< CharT > const& format)
 {
-    typedef format_date_time_actor< AttributeValueT, fallback_to_none, CharT > actor_type;
-    typedef typename actor_type::terminal_type terminal_type;
+    using actor_type = format_date_time_actor< AttributeValueT, fallback_to_none, CharT >;
+    using terminal_type = typename actor_type::terminal_type;
     typename actor_type::base_type act = {{ terminal_type(name, fallback_to_none(), format) }};
     return actor_type(act);
 }
@@ -259,8 +255,8 @@ template< typename DescriptorT, template< typename > class ActorT, typename Char
 BOOST_FORCEINLINE format_date_time_actor< typename DescriptorT::value_type, fallback_to_none, CharT, ActorT >
 format_date_time(attribute_keyword< DescriptorT, ActorT > const& keyword, const CharT* format)
 {
-    typedef format_date_time_actor< typename DescriptorT::value_type, fallback_to_none, CharT, ActorT > actor_type;
-    typedef typename actor_type::terminal_type terminal_type;
+    using actor_type = format_date_time_actor< typename DescriptorT::value_type, fallback_to_none, CharT, ActorT >;
+    using terminal_type = typename actor_type::terminal_type;
     typename actor_type::base_type act = {{ terminal_type(keyword.get_name(), fallback_to_none(), format) }};
     return actor_type(act);
 }
@@ -276,8 +272,8 @@ template< typename DescriptorT, template< typename > class ActorT, typename Char
 BOOST_FORCEINLINE format_date_time_actor< typename DescriptorT::value_type, fallback_to_none, CharT, ActorT >
 format_date_time(attribute_keyword< DescriptorT, ActorT > const& keyword, std::basic_string< CharT > const& format)
 {
-    typedef format_date_time_actor< typename DescriptorT::value_type, fallback_to_none, CharT, ActorT > actor_type;
-    typedef typename actor_type::terminal_type terminal_type;
+    using actor_type = format_date_time_actor< typename DescriptorT::value_type, fallback_to_none, CharT, ActorT >;
+    using terminal_type = typename actor_type::terminal_type;
     typename actor_type::base_type act = {{ terminal_type(keyword.get_name(), fallback_to_none(), format) }};
     return actor_type(act);
 }
@@ -293,8 +289,8 @@ template< typename T, typename FallbackPolicyT, typename TagT, template< typenam
 BOOST_FORCEINLINE format_date_time_actor< T, FallbackPolicyT, CharT, ActorT >
 format_date_time(attribute_actor< T, FallbackPolicyT, TagT, ActorT > const& placeholder, const CharT* format)
 {
-    typedef format_date_time_actor< T, FallbackPolicyT, CharT, ActorT > actor_type;
-    typedef typename actor_type::terminal_type terminal_type;
+    using actor_type = format_date_time_actor< T, FallbackPolicyT, CharT, ActorT >;
+    using terminal_type = typename actor_type::terminal_type;
     typename actor_type::base_type act = {{ terminal_type(placeholder.get_name(), placeholder.get_fallback_policy(), format) }};
     return actor_type(act);
 }
@@ -310,8 +306,8 @@ template< typename T, typename FallbackPolicyT, typename TagT, template< typenam
 BOOST_FORCEINLINE format_date_time_actor< T, FallbackPolicyT, CharT, ActorT >
 format_date_time(attribute_actor< T, FallbackPolicyT, TagT, ActorT > const& placeholder, std::basic_string< CharT > const& format)
 {
-    typedef format_date_time_actor< T, FallbackPolicyT, CharT, ActorT > actor_type;
-    typedef typename actor_type::terminal_type terminal_type;
+    using actor_type = format_date_time_actor< T, FallbackPolicyT, CharT, ActorT >;
+    using terminal_type = typename actor_type::terminal_type;
     typename actor_type::base_type act = {{ terminal_type(placeholder.get_name(), placeholder.get_fallback_policy(), format) }};
     return actor_type(act);
 }

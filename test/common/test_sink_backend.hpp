@@ -24,6 +24,7 @@ class test_backend :
         >::type
     >
 {
+private:
     //! Base type
     using base_type = boost::log::sinks::basic_sink_backend<
         boost::log::sinks::combine_requirements<

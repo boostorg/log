@@ -44,7 +44,7 @@ public:
 };
 
 // Complete sink type
-typedef sinks::unlocked_sink< my_backend > sink_t;
+using sink_t = sinks::unlocked_sink< my_backend >;
 
 void init_logging()
 {

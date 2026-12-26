@@ -18,8 +18,7 @@
 #define BOOST_LOG_DETAIL_ENQUEUED_RECORD_HPP_INCLUDED_
 
 #include <chrono>
-#include <boost/move/core.hpp>
-#include <boost/move/utility_core.hpp>
+#include <utility>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/core/record_view.hpp>
 #include <boost/log/detail/header.hpp>
@@ -39,18 +38,16 @@ namespace aux {
 //! Log record with enqueueing timestamp
 class enqueued_record
 {
-    BOOST_COPYABLE_AND_MOVABLE(enqueued_record)
-
 public:
     //! Ordering predicate
     template< typename OrderT >
     struct order :
         public OrderT
     {
-        typedef typename OrderT::result_type result_type;
+        using result_type = typename OrderT::result_type;
 
-        order() {}
-        order(order const& that) : OrderT(static_cast< OrderT const& >(that)) {}
+        order() = default;
+        order(order const&) = default;
         order(OrderT const& that) : OrderT(that) {}
 
         result_type operator() (enqueued_record const& left, enqueued_record const& right) const
@@ -63,12 +60,12 @@ public:
     std::chrono::steady_clock::time_point m_timestamp;
     record_view m_record;
 
-    enqueued_record(enqueued_record const& that) BOOST_NOEXCEPT : m_timestamp(that.m_timestamp), m_record(that.m_record)
+    enqueued_record(enqueued_record const& that) noexcept : m_timestamp(that.m_timestamp), m_record(that.m_record)
     {
     }
-    enqueued_record(BOOST_RV_REF(enqueued_record) that) BOOST_NOEXCEPT :
+    enqueued_record(enqueued_record&& that) noexcept :
         m_timestamp(that.m_timestamp),
-        m_record(boost::move(that.m_record))
+        m_record(std::move(that.m_record))
     {
     }
     explicit enqueued_record(record_view const& rec) :
@@ -76,16 +73,16 @@ public:
         m_record(rec)
     {
     }
-    enqueued_record& operator= (BOOST_COPY_ASSIGN_REF(enqueued_record) that) BOOST_NOEXCEPT
+    enqueued_record& operator= (const enqueued_record& that) noexcept
     {
         m_timestamp = that.m_timestamp;
         m_record = that.m_record;
         return *this;
     }
-    enqueued_record& operator= (BOOST_RV_REF(enqueued_record) that) BOOST_NOEXCEPT
+    enqueued_record& operator= (enqueued_record&& that) noexcept
     {
         m_timestamp = that.m_timestamp;
-        m_record = boost::move(that.m_record);
+        m_record = std::move(that.m_record);
         return *this;
     }
 };

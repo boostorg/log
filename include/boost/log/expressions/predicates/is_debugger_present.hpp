@@ -37,7 +37,7 @@ namespace aux {
 
 struct is_debugger_present
 {
-    typedef bool result_type;
+    using result_type = bool;
 
     BOOST_LOG_API result_type operator() () const;
 };

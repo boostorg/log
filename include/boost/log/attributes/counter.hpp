@@ -51,7 +51,7 @@ class counter :
 
 public:
     //! A counter value type
-    typedef T value_type;
+    using value_type = T;
 
 protected:
     //! Factory implementation
@@ -67,7 +67,7 @@ protected:
         const value_type m_step;
 
     public:
-        impl(value_type initial, value_type step) BOOST_NOEXCEPT :
+        impl(value_type initial, value_type step) noexcept :
             m_counter(initial), m_step(step)
         {
         }

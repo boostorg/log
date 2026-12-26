@@ -31,7 +31,7 @@ BOOST_LOG_OPEN_NAMESPACE
 //! The function object that outputs its second operand to the first one
 struct output_fun
 {
-    typedef void result_type;
+    using result_type = void;
 
     template< typename StreamT, typename T >
     void operator() (StreamT& strm, T const& val) const

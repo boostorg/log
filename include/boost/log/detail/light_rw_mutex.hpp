@@ -47,6 +47,7 @@ namespace aux {
 //! A light read/write mutex that uses WinNT 6 and later APIs
 class light_rw_mutex
 {
+private:
     boost::winapi::SRWLOCK_ m_Mutex;
 
 public:
@@ -54,6 +55,11 @@ public:
     {
         boost::winapi::InitializeSRWLock(&m_Mutex);
     }
+
+    // Noncopyable
+    light_rw_mutex(light_rw_mutex const&) = delete;
+    light_rw_mutex& operator= (light_rw_mutex const&) = delete;
+
     void lock_shared()
     {
         boost::winapi::AcquireSRWLockShared(&m_Mutex);
@@ -70,10 +76,6 @@ public:
     {
         boost::winapi::ReleaseSRWLockExclusive(&m_Mutex);
     }
-
-    // Noncopyable
-    BOOST_DELETED_FUNCTION(light_rw_mutex(light_rw_mutex const&))
-    BOOST_DELETED_FUNCTION(light_rw_mutex& operator= (light_rw_mutex const&))
 };
 
 } // namespace aux
@@ -95,17 +97,23 @@ namespace aux {
 //! A light read/write mutex that maps directly onto POSIX threading library
 class light_rw_mutex
 {
+private:
     pthread_rwlock_t m_Mutex;
 
 public:
     light_rw_mutex()
     {
-        pthread_rwlock_init(&m_Mutex, NULL);
+        pthread_rwlock_init(&m_Mutex, nullptr);
     }
     ~light_rw_mutex()
     {
         pthread_rwlock_destroy(&m_Mutex);
     }
+
+    // Noncopyable
+    light_rw_mutex(light_rw_mutex const&) = delete;
+    light_rw_mutex& operator= (light_rw_mutex const&) = delete;
+
     void lock_shared()
     {
         pthread_rwlock_rdlock(&m_Mutex);
@@ -122,10 +130,6 @@ public:
     {
         pthread_rwlock_unlock(&m_Mutex);
     }
-
-    // Noncopyable
-    BOOST_DELETED_FUNCTION(light_rw_mutex(light_rw_mutex const&))
-    BOOST_DELETED_FUNCTION(light_rw_mutex& operator= (light_rw_mutex const&))
 };
 
 } // namespace aux
@@ -150,14 +154,15 @@ class light_rw_mutex
 public:
     BOOST_LOG_API light_rw_mutex();
     BOOST_LOG_API ~light_rw_mutex();
+
+    // Noncopyable
+    light_rw_mutex(light_rw_mutex const&) = delete;
+    light_rw_mutex& operator= (light_rw_mutex const&) = delete;
+
     BOOST_LOG_API void lock_shared();
     BOOST_LOG_API void unlock_shared();
     BOOST_LOG_API void lock();
     BOOST_LOG_API void unlock();
-
-    // Noncopyable
-    BOOST_DELETED_FUNCTION(light_rw_mutex(light_rw_mutex const&))
-    BOOST_DELETED_FUNCTION(light_rw_mutex& operator= (light_rw_mutex const&))
 };
 
 } // namespace aux

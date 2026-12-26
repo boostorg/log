@@ -18,7 +18,6 @@
 #include <cstddef>
 #include <utility>
 #include <iterator>
-#include <boost/move/core.hpp>
 #include <boost/core/enable_if.hpp>
 #include <boost/type_traits/conditional.hpp>
 #include <boost/log/detail/config.hpp>
@@ -45,9 +44,9 @@ class attribute_set_reference_proxy
 {
 private:
     //! Key type
-    typedef attribute_name key_type;
+    using key_type = attribute_name;
     //! Mapped attribute type
-    typedef attribute mapped_type;
+    using mapped_type = attribute;
 
 private:
     attribute_set* const m_pContainer;
@@ -55,14 +54,14 @@ private:
 
 public:
     //! Constructor
-    explicit attribute_set_reference_proxy(attribute_set* pContainer, key_type const& key) BOOST_NOEXCEPT :
+    explicit attribute_set_reference_proxy(attribute_set* pContainer, key_type const& key) noexcept :
         m_pContainer(pContainer),
         m_key(key)
     {
     }
 
     //! Conversion operator (would be invoked in case of reading from the container)
-    BOOST_FORCEINLINE operator mapped_type() const BOOST_NOEXCEPT
+    BOOST_FORCEINLINE operator mapped_type() const noexcept
     {
         return read_mapped_value();
     }
@@ -71,7 +70,7 @@ public:
 
 private:
     //! Reads the referenced mapped value from the container
-    mapped_type read_mapped_value() const BOOST_NOEXCEPT;
+    mapped_type read_mapped_value() const noexcept;
 };
 
 } // namespace aux
@@ -88,31 +87,29 @@ private:
  */
 class attribute_set
 {
-    BOOST_COPYABLE_AND_MOVABLE_ALT(attribute_set)
-
     friend class attribute_value_set;
     friend class aux::attribute_set_reference_proxy;
 
 public:
     //! Key type
-    typedef attribute_name key_type;
+    using key_type = attribute_name;
     //! Mapped attribute type
-    typedef attribute mapped_type;
+    using mapped_type = attribute;
 
     //! Value type
-    typedef std::pair< const key_type, mapped_type > value_type;
+    using value_type = std::pair< const key_type, mapped_type >;
     //! Reference type
-    typedef value_type& reference;
+    using reference = value_type&;
     //! Const reference type
-    typedef value_type const& const_reference;
+    using const_reference = value_type const&;
     //! Pointer type
-    typedef value_type* pointer;
+    using pointer = value_type*;
     //! Const pointer type
-    typedef value_type const* const_pointer;
+    using const_pointer = value_type const*;
     //! Size type
-    typedef std::size_t size_type;
+    using size_type = std::size_t;
     //! Difference type
-    typedef std::ptrdiff_t difference_type;
+    using difference_type = std::ptrdiff_t;
 
 private:
     //! \cond
@@ -129,8 +126,8 @@ private:
 
         node_base();
 
-        BOOST_DELETED_FUNCTION(node_base(node_base const&))
-        BOOST_DELETED_FUNCTION(node_base& operator= (node_base const&))
+        node_base(node_base const&) = delete;
+        node_base& operator= (node_base const&) = delete;
     };
 
     //! Container elements
@@ -145,10 +142,6 @@ private:
     };
 
     //! Iterator class
-#ifndef BOOST_LOG_NO_MEMBER_TEMPLATE_FRIENDS
-    template< bool fConstV > class iter;
-    template< bool fConstV > friend class iter;
-#endif
     template< bool fConstV >
     class iter
     {
@@ -157,38 +150,30 @@ private:
 
     public:
         //  Standard typedefs
-        typedef attribute_set::difference_type difference_type;
-        typedef attribute_set::value_type value_type;
-        typedef typename boost::conditional<
+        using difference_type = attribute_set::difference_type;
+        using value_type = attribute_set::value_type;
+        using reference = typename boost::conditional<
             fConstV,
             attribute_set::const_reference,
             attribute_set::reference
-        >::type reference;
-        typedef typename boost::conditional<
+        >::type;
+        using pointer = typename boost::conditional<
             fConstV,
             attribute_set::const_pointer,
             attribute_set::pointer
-        >::type pointer;
-        typedef std::bidirectional_iterator_tag iterator_category;
+        >::type;
+        using iterator_category = std::bidirectional_iterator_tag;
 
     public:
         //  Constructors
-        BOOST_CONSTEXPR iter() BOOST_NOEXCEPT : m_pNode(NULL) {}
-        explicit iter(node_base* pNode) BOOST_NOEXCEPT : m_pNode(pNode) {}
-#if !defined(BOOST_NO_CXX11_FUNCTION_TEMPLATE_DEFAULT_ARGS)
+        constexpr iter() noexcept : m_pNode(nullptr) {}
+        explicit iter(node_base* pNode) noexcept : m_pNode(pNode) {}
         template< bool fOtherConstV, typename = typename boost::enable_if_c< !fOtherConstV && fOtherConstV != fConstV >::type >
-        iter(iter< fOtherConstV > const& that) BOOST_NOEXCEPT : m_pNode(that.m_pNode) {}
-#else
-        template< bool fOtherConstV >
-        iter(iter< fOtherConstV > const& that, typename boost::enable_if_c< !fOtherConstV && fOtherConstV != fConstV, boost::log::aux::sfinae_dummy >::type = boost::log::aux::sfinae_dummy()) BOOST_NOEXCEPT :
-            m_pNode(that.m_pNode)
-        {
-        }
-#endif
+        iter(iter< fOtherConstV > const& that) noexcept : m_pNode(that.m_pNode) {}
 
         //! Assignment
         template< bool fOtherConstV >
-        typename boost::enable_if_c< !fOtherConstV && fOtherConstV != fConstV, iter& >::type operator= (iter< fOtherConstV > const& that) BOOST_NOEXCEPT
+        typename boost::enable_if_c< !fOtherConstV && fOtherConstV != fConstV, iter& >::type operator= (iter< fOtherConstV > const& that) noexcept
         {
             m_pNode = that.m_pNode;
             return *this;
@@ -196,28 +181,28 @@ private:
 
         //  Comparison
         template< bool fOtherConstV >
-        typename boost::enable_if_c< !fOtherConstV || fOtherConstV == fConstV, bool >::type operator== (iter< fOtherConstV > const& that) const BOOST_NOEXCEPT { return (m_pNode == that.m_pNode); }
+        typename boost::enable_if_c< !fOtherConstV || fOtherConstV == fConstV, bool >::type operator== (iter< fOtherConstV > const& that) const noexcept { return (m_pNode == that.m_pNode); }
         template< bool fOtherConstV >
-        typename boost::enable_if_c< !fOtherConstV || fOtherConstV == fConstV, bool >::type operator!= (iter< fOtherConstV > const& that) const BOOST_NOEXCEPT { return (m_pNode != that.m_pNode); }
+        typename boost::enable_if_c< !fOtherConstV || fOtherConstV == fConstV, bool >::type operator!= (iter< fOtherConstV > const& that) const noexcept { return (m_pNode != that.m_pNode); }
 
         //  Modification
-        iter& operator++ () BOOST_NOEXCEPT
+        iter& operator++ () noexcept
         {
             m_pNode = m_pNode->m_pNext;
             return *this;
         }
-        iter& operator-- () BOOST_NOEXCEPT
+        iter& operator-- () noexcept
         {
             m_pNode = m_pNode->m_pPrev;
             return *this;
         }
-        iter operator++ (int) BOOST_NOEXCEPT
+        iter operator++ (int) noexcept
         {
             iter tmp(*this);
             m_pNode = m_pNode->m_pNext;
             return tmp;
         }
-        iter operator-- (int) BOOST_NOEXCEPT
+        iter operator-- (int) noexcept
         {
             iter tmp(*this);
             m_pNode = m_pNode->m_pPrev;
@@ -225,10 +210,10 @@ private:
         }
 
         //  Dereferencing
-        pointer operator-> () const BOOST_NOEXCEPT { return &(static_cast< node* >(m_pNode)->m_Value); }
-        reference operator* () const BOOST_NOEXCEPT { return static_cast< node* >(m_pNode)->m_Value; }
+        pointer operator-> () const noexcept { return &(static_cast< node* >(m_pNode)->m_Value); }
+        reference operator* () const noexcept { return static_cast< node* >(m_pNode)->m_Value; }
 
-        node_base* base() const BOOST_NOEXCEPT { return m_pNode; }
+        node_base* base() const noexcept { return m_pNode; }
 
     private:
         node_base* m_pNode;
@@ -239,18 +224,18 @@ private:
 public:
 #ifndef BOOST_LOG_DOXYGEN_PASS
     //! Iterator type
-    typedef iter< false > iterator;
+    using iterator = iter< false >;
     //! Const iterator type
-    typedef iter< true > const_iterator;
+    using const_iterator = iter< true >;
 #else
     /*!
      * Iterator type. The iterator complies to the bidirectional iterator requirements.
      */
-    typedef implementation_defined iterator;
+    using iterator = implementation_defined;
     /*!
      * Constant iterator type. The iterator complies to the bidirectional iterator requirements with read-only capabilities.
      */
-    typedef implementation_defined const_iterator;
+    using const_iterator = implementation_defined;
 #endif // BOOST_LOG_DOXYGEN_PASS
 
 private:
@@ -275,22 +260,22 @@ public:
     /*!
      * Move constructor
      */
-    attribute_set(BOOST_RV_REF(attribute_set) that) BOOST_NOEXCEPT : m_pImpl(that.m_pImpl)
+    attribute_set(attribute_set&& that) noexcept : m_pImpl(that.m_pImpl)
     {
-        that.m_pImpl = NULL;
+        that.m_pImpl = nullptr;
     }
 
     /*!
      * Destructor. All stored references to attributes are released.
      */
-    BOOST_LOG_API ~attribute_set() BOOST_NOEXCEPT;
+    BOOST_LOG_API ~attribute_set() noexcept;
 
     /*!
      * Copy assignment operator.
      *
      * \post <tt>size() == that.size() && std::equal(begin(), end(), that.begin()) == true</tt>
      */
-    attribute_set& operator= (attribute_set that) BOOST_NOEXCEPT
+    attribute_set& operator= (attribute_set that) noexcept
     {
         this->swap(that);
         return *this;
@@ -301,7 +286,7 @@ public:
      *
      * \b Throws: Nothing.
      */
-    void swap(attribute_set& that) BOOST_NOEXCEPT
+    void swap(attribute_set& that) noexcept
     {
         implementation* const p = m_pImpl;
         m_pImpl = that.m_pImpl;
@@ -311,28 +296,28 @@ public:
     /*!
      * \return Iterator to the first element of the container.
      */
-    BOOST_LOG_API iterator begin() BOOST_NOEXCEPT;
+    BOOST_LOG_API iterator begin() noexcept;
     /*!
      * \return Iterator to the after-the-last element of the container.
      */
-    BOOST_LOG_API iterator end() BOOST_NOEXCEPT;
+    BOOST_LOG_API iterator end() noexcept;
     /*!
      * \return Constant iterator to the first element of the container.
      */
-    BOOST_LOG_API const_iterator begin() const BOOST_NOEXCEPT;
+    BOOST_LOG_API const_iterator begin() const noexcept;
     /*!
      * \return Constant iterator to the after-the-last element of the container.
      */
-    BOOST_LOG_API const_iterator end() const BOOST_NOEXCEPT;
+    BOOST_LOG_API const_iterator end() const noexcept;
 
     /*!
      * \return Number of elements in the container.
      */
-    BOOST_LOG_API size_type size() const BOOST_NOEXCEPT;
+    BOOST_LOG_API size_type size() const noexcept;
     /*!
      * \return true if there are no elements in the container, false otherwise.
      */
-    bool empty() const BOOST_NOEXCEPT { return (this->size() == 0); }
+    bool empty() const noexcept { return (this->size() == 0); }
 
     /*!
      * The method finds the attribute by name.
@@ -340,14 +325,14 @@ public:
      * \param key Attribute name.
      * \return Iterator to the found element or end() if the attribute with such name is not found.
      */
-    BOOST_LOG_API iterator find(key_type key) BOOST_NOEXCEPT;
+    BOOST_LOG_API iterator find(key_type key) noexcept;
     /*!
      * The method finds the attribute by name.
      *
      * \param key Attribute name.
      * \return Iterator to the found element or \c end() if the attribute with such name is not found.
      */
-    const_iterator find(key_type key) const BOOST_NOEXCEPT
+    const_iterator find(key_type key) const noexcept
     {
         return const_iterator(const_cast< attribute_set* >(this)->find(key));
     }
@@ -358,7 +343,7 @@ public:
      * \param key Attribute name.
      * \return The number of times the attribute is found in the container.
      */
-    size_type count(key_type key) const BOOST_NOEXCEPT { return size_type(this->find(key) != this->end()); }
+    size_type count(key_type key) const noexcept { return size_type(this->find(key) != this->end()); }
 
     /*!
      * Combined lookup/insertion operator. The operator semantics depends on the further usage of the returned reference.
@@ -373,7 +358,7 @@ public:
      * \param key Attribute name.
      * \return A smart reference object of unspecified type.
      */
-    aux::attribute_set_reference_proxy operator[] (key_type key) BOOST_NOEXCEPT
+    aux::attribute_set_reference_proxy operator[] (key_type key) noexcept
     {
         return aux::attribute_set_reference_proxy(this, key);
     }
@@ -384,7 +369,7 @@ public:
      * \return If an element with the corresponding attribute name is found in the container, its mapped value
      *         is returned. Otherwise a default-constructed mapped value is returned.
      */
-    mapped_type operator[] (key_type key) const BOOST_NOEXCEPT
+    mapped_type operator[] (key_type key) const noexcept
     {
         const_iterator it = this->find(key);
         if (it != end())
@@ -397,7 +382,7 @@ public:
      * Insertion method
      *
      * \param key Attribute name.
-     * \param data Pointer to the attribute. Must not be NULL.
+     * \param data Pointer to the attribute. Must not be nullptr.
      * \returns A pair of values. If second is true, the insertion succeeded and the first component points to the
      *          inserted element. Otherwise the first component points to the element that prevents insertion.
      */
@@ -449,7 +434,7 @@ public:
      * \param key Attribute name.
      * \return Tne number of erased elements
      */
-    BOOST_LOG_API size_type erase(key_type key) BOOST_NOEXCEPT;
+    BOOST_LOG_API size_type erase(key_type key) noexcept;
     /*!
      * The method erases the specified attribute
      *
@@ -457,7 +442,7 @@ public:
      * \param it A valid iterator to the element to be erased.
      * \return Tne number of erased elements
      */
-    BOOST_LOG_API void erase(iterator it) BOOST_NOEXCEPT;
+    BOOST_LOG_API void erase(iterator it) noexcept;
     /*!
      * The method erases all attributes within the specified range
      *
@@ -466,20 +451,20 @@ public:
      * \param begin An iterator that points to the first element to be erased.
      * \param end An iterator that points to the after-the-last element to be erased.
      */
-    BOOST_LOG_API void erase(iterator begin, iterator end) BOOST_NOEXCEPT;
+    BOOST_LOG_API void erase(iterator begin, iterator end) noexcept;
 
     /*!
      * The method removes all elements from the container
      *
      * \post <tt>empty() == true</tt>
      */
-    BOOST_LOG_API void clear() BOOST_NOEXCEPT;
+    BOOST_LOG_API void clear() noexcept;
 };
 
 /*!
  * Free swap overload
  */
-inline void swap(attribute_set& left, attribute_set& right) BOOST_NOEXCEPT
+inline void swap(attribute_set& left, attribute_set& right) noexcept
 {
     left.swap(right);
 }
@@ -487,7 +472,7 @@ inline void swap(attribute_set& left, attribute_set& right) BOOST_NOEXCEPT
 namespace aux {
 
 //! Reads the referenced mapped value from the container
-inline attribute_set_reference_proxy::mapped_type attribute_set_reference_proxy::read_mapped_value() const BOOST_NOEXCEPT
+inline attribute_set_reference_proxy::mapped_type attribute_set_reference_proxy::read_mapped_value() const noexcept
 {
     attribute_set::iterator it = m_pContainer->find(m_key);
     if (it != m_pContainer->end())
@@ -508,7 +493,7 @@ inline attribute_set_reference_proxy::mapped_type& attribute_set_reference_proxy
 } // namespace aux
 
 #ifndef BOOST_LOG_DOXYGEN_PASS
-inline attribute& attribute::operator= (aux::attribute_set_reference_proxy const& that) BOOST_NOEXCEPT
+inline attribute& attribute::operator= (aux::attribute_set_reference_proxy const& that) noexcept
 {
     attribute attr = that;
     this->swap(attr);

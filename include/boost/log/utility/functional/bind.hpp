@@ -33,13 +33,13 @@ namespace aux {
 template< typename T >
 struct make_arg_type
 {
-    typedef T const& type;
+    using type = T const&;
 };
 
 template< typename T >
 struct make_arg_type< T& >
 {
-    typedef T& type;
+    using type = T&;
 };
 
 } // namespace aux
@@ -49,7 +49,7 @@ template< typename FunT, typename FirstArgT >
 struct binder1st :
     private FunT
 {
-    typedef typename FunT::result_type result_type;
+    using result_type = typename FunT::result_type;
 
     binder1st(FunT const& fun, typename aux::make_arg_type< FirstArgT >::type arg) : FunT(fun), m_arg(arg) {}
 
@@ -78,7 +78,7 @@ private:
 template< typename FunT, typename FirstArgT >
 struct binder1st< FunT&, FirstArgT >
 {
-    typedef typename remove_cv< FunT >::type::result_type result_type;
+    using result_type = typename remove_cv< FunT >::type::result_type;
 
     binder1st(FunT& fun, typename aux::make_arg_type< FirstArgT >::type arg) : m_fun(fun), m_arg(arg) {}
 
@@ -121,7 +121,7 @@ template< typename FunT, typename SecondArgT >
 struct binder2nd :
     private FunT
 {
-    typedef typename FunT::result_type result_type;
+    using result_type = typename FunT::result_type;
 
     binder2nd(FunT const& fun, typename aux::make_arg_type< SecondArgT >::type arg) : FunT(fun), m_arg(arg) {}
 
@@ -145,7 +145,7 @@ private:
 template< typename FunT, typename SecondArgT >
 struct binder2nd< FunT&, SecondArgT >
 {
-    typedef typename remove_cv< FunT >::type::result_type result_type;
+    using result_type = typename remove_cv< FunT >::type::result_type;
 
     binder2nd(FunT& fun, typename aux::make_arg_type< SecondArgT >::type arg) : m_fun(fun), m_arg(arg) {}
 
@@ -183,7 +183,7 @@ template< typename FunT, typename ThirdArgT >
 struct binder3rd :
     private FunT
 {
-    typedef typename FunT::result_type result_type;
+    using result_type = typename FunT::result_type;
 
     binder3rd(FunT const& fun, typename aux::make_arg_type< ThirdArgT >::type arg) : FunT(fun), m_arg(arg) {}
 
@@ -201,7 +201,7 @@ private:
 template< typename FunT, typename ThirdArgT >
 struct binder3rd< FunT&, ThirdArgT >
 {
-    typedef typename remove_cv< FunT >::type::result_type result_type;
+    using result_type = typename remove_cv< FunT >::type::result_type;
 
     binder3rd(FunT& fun, typename aux::make_arg_type< ThirdArgT >::type arg) : m_fun(fun), m_arg(arg) {}
 

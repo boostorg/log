@@ -30,7 +30,7 @@ BOOST_LOG_OPEN_NAMESPACE
 template< typename FunT, typename AssigneeT >
 struct save_result_wrapper
 {
-    typedef void result_type;
+    using result_type = void;
 
     save_result_wrapper(FunT fun, AssigneeT& assignee) : m_fun(fun), m_assignee(assignee) {}
 

@@ -78,7 +78,7 @@ namespace syslog {
         public basic_direct_mapping< level, AttributeValueT >
     {
         //! Base type
-        typedef basic_direct_mapping< level, AttributeValueT > base_type;
+        using base_type = basic_direct_mapping< level, AttributeValueT >;
 
     public:
         /*!
@@ -104,7 +104,7 @@ namespace syslog {
         public basic_custom_mapping< level, AttributeValueT >
     {
         //! Base type
-        typedef basic_custom_mapping< level, AttributeValueT > base_type;
+        using base_type = basic_custom_mapping< level, AttributeValueT >;
 
     public:
         /*!
@@ -150,19 +150,20 @@ namespace syslog {
 class syslog_backend :
     public basic_formatted_sink_backend< char >
 {
+private:
     //! Base type
-    typedef basic_formatted_sink_backend< char > base_type;
+    using base_type = basic_formatted_sink_backend< char >;
     //! Implementation type
     struct implementation;
 
 public:
     //! Character type
-    typedef base_type::char_type char_type;
+    using char_type = base_type::char_type;
     //! String type that is used to pass message test
-    typedef base_type::string_type string_type;
+    using string_type = base_type::string_type;
 
     //! Syslog severity level mapper type
-    typedef boost::log::aux::light_function< syslog::level (record_view const&) > severity_mapper_type;
+    using severity_mapper_type = boost::log::aux::light_function< syslog::level (record_view const&) >;
 
 private:
     //! Pointer to the implementation

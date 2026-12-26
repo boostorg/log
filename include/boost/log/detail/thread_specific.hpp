@@ -38,9 +38,9 @@ class thread_specific_base
 {
 private:
 #if defined(BOOST_THREAD_PLATFORM_WIN32)
-    typedef unsigned long key_storage;
+    using key_storage = unsigned long;
 #else
-    typedef void* key_storage;
+    using key_storage = void*;
 #endif
 
     key_storage m_Key;
@@ -48,12 +48,13 @@ private:
 protected:
     BOOST_LOG_API thread_specific_base();
     BOOST_LOG_API ~thread_specific_base();
-    BOOST_LOG_API void* get_content() const;
-    BOOST_LOG_API void set_content(void* value) const;
 
     //  Copying prohibited
-    BOOST_DELETED_FUNCTION(thread_specific_base(thread_specific_base const&))
-    BOOST_DELETED_FUNCTION(thread_specific_base& operator= (thread_specific_base const&))
+    thread_specific_base(thread_specific_base const&) = delete;
+    thread_specific_base& operator= (thread_specific_base const&) = delete;
+
+    BOOST_LOG_API void* get_content() const;
+    BOOST_LOG_API void set_content(void* value) const;
 };
 
 //! A TLS wrapper for small POD types with least possible overhead
@@ -63,6 +64,7 @@ class thread_specific :
 {
     static_assert(sizeof(T) <= sizeof(void*) && is_pod< T >::value, "Boost.Log: Thread-specific values must be PODs and must not exceed the size of a pointer");
 
+private:
     //! Union to perform type casting
     union value_storage
     {
@@ -72,7 +74,7 @@ class thread_specific :
 
 public:
     //! Default constructor
-    BOOST_DEFAULTED_FUNCTION(thread_specific(), {})
+    thread_specific() = default;
     //! Initializing constructor
     thread_specific(T const& value)
     {

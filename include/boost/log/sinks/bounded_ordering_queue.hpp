@@ -69,15 +69,15 @@ class bounded_ordering_queue :
     private OverflowStrategyT
 {
 private:
-    typedef OverflowStrategyT overflow_strategy;
-    typedef std::mutex mutex_type;
-    typedef sinks::aux::enqueued_record enqueued_record;
+    using overflow_strategy = OverflowStrategyT;
+    using mutex_type = std::mutex;
+    using enqueued_record = sinks::aux::enqueued_record;
 
-    typedef std::priority_queue<
+    using queue_type = std::priority_queue<
         enqueued_record,
         std::vector< enqueued_record >,
         enqueued_record::order< OrderT >
-    > queue_type;
+    >;
 
 private:
     //! Ordering window duration
@@ -104,7 +104,7 @@ public:
      * Returns default ordering window size.
      * The default window size is specific to the operating system thread scheduling mechanism.
      */
-    static BOOST_CONSTEXPR std::chrono::steady_clock::duration get_default_ordering_window() BOOST_NOEXCEPT
+    static constexpr std::chrono::steady_clock::duration get_default_ordering_window() noexcept
     {
         // The main idea behind this parameter is that the ordering window should be large enough
         // to allow the frontend to order records from different threads on an attribute

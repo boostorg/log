@@ -20,9 +20,8 @@
 #include <string>
 #include <vector>
 #include <iosfwd>
+#include <utility>
 #include <boost/assert.hpp>
-#include <boost/move/core.hpp>
-#include <boost/move/utility_core.hpp>
 #include <boost/core/uncaught_exceptions.hpp>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/detail/cleanup_scope_guard.hpp>
@@ -72,35 +71,33 @@ struct format_element
 template< typename CharT >
 struct format_description
 {
-    BOOST_COPYABLE_AND_MOVABLE_ALT(format_description)
-
 public:
     //! Character type
-    typedef CharT char_type;
+    using char_type = CharT;
     //! String type
-    typedef std::basic_string< char_type > string_type;
+    using string_type = std::basic_string< char_type >;
 
     //! Array of format element descriptors
-    typedef std::vector< format_element > format_element_list;
+    using format_element_list = std::vector< format_element >;
 
     //! Characters of all literal parts of the format string
     string_type literal_chars;
     //! Format element descriptors
     format_element_list format_elements;
 
-    BOOST_DEFAULTED_FUNCTION(format_description(), {})
+    format_description() = default;
 
     format_description(format_description const& that) : literal_chars(that.literal_chars), format_elements(that.format_elements)
     {
     }
 
-    format_description(BOOST_RV_REF(format_description) that) BOOST_NOEXCEPT
+    format_description(format_description&& that) noexcept
     {
         literal_chars.swap(that.literal_chars);
         format_elements.swap(that.format_elements);
     }
 
-    format_description& operator= (format_description that) BOOST_NOEXCEPT
+    format_description& operator= (format_description that) noexcept
     {
         literal_chars.swap(that.literal_chars);
         format_elements.swap(that.format_elements);
@@ -133,13 +130,13 @@ class basic_format
 {
 public:
     //! Character type
-    typedef CharT char_type;
+    using char_type = CharT;
     //! String type
-    typedef std::basic_string< char_type > string_type;
+    using string_type = std::basic_string< char_type >;
     //! Stream type
-    typedef basic_formatting_ostream< char_type > stream_type;
+    using stream_type = basic_formatting_ostream< char_type >;
     //! Format description type
-    typedef format_description< char_type > format_description_type;
+    using format_description_type = format_description< char_type >;
 
     //! The pump receives arguments and formats them into strings. At destruction the pump composes the final string in the attached stream.
     class pump;
@@ -156,7 +153,7 @@ private:
 
         formatting_params() : element_idx(~0u) {}
     };
-    typedef std::vector< formatting_params > formatting_params_list;
+    using formatting_params_list = std::vector< formatting_params >;
 
 private:
     //! Format string description
@@ -179,7 +176,7 @@ public:
     }
 
     //! Clears all formatted strings and resets the current formatting position
-    void clear() BOOST_NOEXCEPT
+    void clear() noexcept
     {
         for (typename formatting_params_list::iterator it = m_formatting_params.begin(), end = m_formatting_params.end(); it != end; ++it)
         {
@@ -201,7 +198,7 @@ public:
     {
         string_type result;
         compose(result);
-        return BOOST_LOG_NRVO_RESULT(result);
+        return result;
     }
 
 private:
@@ -247,8 +244,6 @@ private:
 template< typename CharT >
 class basic_format< CharT >::pump
 {
-    BOOST_MOVABLE_BUT_NOT_COPYABLE(pump)
-
 private:
     //! The guard temporarily replaces storage string in the specified stream
     struct scoped_storage
@@ -277,26 +272,29 @@ private:
 
 public:
     //! Initializing constructor
-    pump(basic_format& owner, stream_type& strm) BOOST_NOEXCEPT : m_owner(&owner), m_stream(&strm), m_exception_count(boost::core::uncaught_exceptions())
+    pump(basic_format& owner, stream_type& strm) noexcept : m_owner(&owner), m_stream(&strm), m_exception_count(boost::core::uncaught_exceptions())
     {
     }
 
     //! Move constructor
-    pump(BOOST_RV_REF(pump) that) BOOST_NOEXCEPT : m_owner(that.m_owner), m_stream(that.m_stream), m_exception_count(that.m_exception_count)
+    pump(pump&& that) noexcept : m_owner(that.m_owner), m_stream(that.m_stream), m_exception_count(that.m_exception_count)
     {
-        that.m_owner = NULL;
-        that.m_stream = NULL;
+        that.m_owner = nullptr;
+        that.m_stream = nullptr;
     }
 
+    pump(pump const&) = delete;
+    pump& operator= (pump const&) = delete;
+
     //! Destructor
-    ~pump() BOOST_NOEXCEPT_IF(false)
+    ~pump() noexcept(false)
     {
         if (m_owner)
         {
             // Whether or not the destructor is called because of an exception, the format object has to be cleared
             boost::log::aux::cleanup_guard< basic_format< char_type > > cleanup1(*m_owner);
 
-            BOOST_ASSERT(m_stream != NULL);
+            BOOST_ASSERT(m_stream != nullptr);
             if (m_exception_count >= boost::core::uncaught_exceptions())
             {
                 // Compose the final string in the stream buffer
@@ -314,7 +312,7 @@ public:
     template< typename T >
     pump operator% (T const& val)
     {
-        BOOST_ASSERT_MSG(m_owner != NULL && m_stream != NULL, "Boost.Log: This basic_format::pump has already been moved from");
+        BOOST_ASSERT_MSG(m_owner != nullptr && m_stream != nullptr, "Boost.Log: This basic_format::pump has already been moved from");
 
         if (m_owner->m_current_idx < m_owner->m_formatting_params.size())
         {
@@ -326,7 +324,7 @@ public:
             ++m_owner->m_current_idx;
         }
 
-        return boost::move(*this);
+        return std::move(*this);
     }
 };
 

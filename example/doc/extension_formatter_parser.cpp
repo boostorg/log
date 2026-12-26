@@ -62,7 +62,7 @@ void init_factories()
 class point_formatter
 {
 public:
-    typedef void result_type;
+    using result_type = void;
 
 public:
     explicit point_formatter(std::string const& fmt) : m_format(fmt)

@@ -19,8 +19,6 @@
 #include <string>
 #include <boost/assert.hpp>
 #include <boost/mpl/bool.hpp>
-#include <boost/move/core.hpp>
-#include <boost/move/utility_core.hpp>
 #include <boost/core/addressof.hpp>
 #include <boost/phoenix/core/actor.hpp>
 #include <boost/phoenix/core/meta_grammar.hpp>
@@ -54,22 +52,22 @@ class max_size_decorator_output_terminal
 {
 private:
     //! Self type
-    typedef max_size_decorator_output_terminal< LeftT, SubactorT, CharT > this_type;
+    using this_type = max_size_decorator_output_terminal< LeftT, SubactorT, CharT >;
 
 public:
 #ifndef BOOST_LOG_DOXYGEN_PASS
     //! Internal typedef for type categorization
-    typedef void _is_boost_log_terminal;
+    using _is_boost_log_terminal = void;
 #endif
 
     //! Character type
-    typedef CharT char_type;
+    using char_type = CharT;
     //! String type
-    typedef std::basic_string< char_type > string_type;
+    using string_type = std::basic_string< char_type >;
     //! String size type
-    typedef std::size_t size_type;
+    using size_type = std::size_t;
     //! Adopted actor type
-    typedef SubactorT subactor_type;
+    using subactor_type = SubactorT;
 
     //! Result type definition
     template< typename >
@@ -78,12 +76,12 @@ public:
     template< typename ThisT, typename ContextT >
     struct result< ThisT(ContextT) >
     {
-        typedef typename remove_cv< typename remove_reference< ContextT >::type >::type context_type;
-        typedef typename phoenix::evaluator::impl<
+        using context_type = typename remove_cv< typename remove_reference< ContextT >::type >::type;
+        using type = typename phoenix::evaluator::impl<
             typename LeftT::proto_base_expr&,
             context_type,
             phoenix::unused
-        >::result_type type;
+        >::result_type;
     };
 
 private:
@@ -120,7 +118,7 @@ public:
     typename result< this_type(ContextT const&) >::type operator() (ContextT const& ctx)
     {
         // Flush the stream and keep the current write position in the target string
-        typedef typename result< this_type(ContextT const&) >::type result_type;
+        using result_type = typename result< this_type(ContextT const&) >::type;
         result_type strm = phoenix::eval(m_left, ctx);
         strm.flush();
 
@@ -177,7 +175,7 @@ public:
     typename result< const this_type(ContextT const&) >::type operator() (ContextT const& ctx) const
     {
         // Flush the stream and keep the current write position in the target string
-        typedef typename result< const this_type(ContextT const&) >::type result_type;
+        using result_type = typename result< const this_type(ContextT const&) >::type;
         result_type strm = phoenix::eval(m_left, ctx);
         strm.flush();
 
@@ -227,7 +225,7 @@ public:
         return strm;
     }
 
-    BOOST_DELETED_FUNCTION(max_size_decorator_output_terminal())
+    max_size_decorator_output_terminal() = delete;
 };
 
 } // namespace aux
@@ -247,27 +245,27 @@ class max_size_decorator_terminal
 {
 private:
     //! Self type
-    typedef max_size_decorator_terminal< SubactorT, CharT > this_type;
+    using this_type = max_size_decorator_terminal< SubactorT, CharT >;
 
 public:
 #ifndef BOOST_LOG_DOXYGEN_PASS
     //! Internal typedef for type categorization
-    typedef void _is_boost_log_terminal;
+    using _is_boost_log_terminal = void;
 #endif
 
     //! Character type
-    typedef CharT char_type;
+    using char_type = CharT;
     //! String type
-    typedef std::basic_string< char_type > string_type;
+    using string_type = std::basic_string< char_type >;
     //! String size type
-    typedef std::size_t size_type;
+    using size_type = std::size_t;
     //! Stream type
-    typedef basic_formatting_ostream< char_type > stream_type;
+    using stream_type = basic_formatting_ostream< char_type >;
     //! Adopted actor type
-    typedef SubactorT subactor_type;
+    using subactor_type = SubactorT;
 
     //! Result type definition
-    typedef string_type result_type;
+    using result_type = string_type;
 
 private:
     //! Adopted formatter actor
@@ -329,7 +327,7 @@ public:
         strm.rdbuf()->max_size(m_max_size);
 
         // Invoke the adopted formatter
-        typedef phoenix::vector3<
+        using env_type = phoenix::vector3<
             subactor_type*,
             typename fusion::result_of::at_c<
                 typename remove_cv<
@@ -340,7 +338,7 @@ public:
                 0
             >::type,
             stream_type&
-        > env_type;
+        >;
         env_type env = { boost::addressof(m_subactor), fusion::at_c< 0 >(phoenix::env(ctx).args()), strm };
         phoenix::eval(m_subactor, phoenix::make_context(env, phoenix::actions(ctx)));
 
@@ -356,7 +354,7 @@ public:
             strm.flush();
         }
 
-        return BOOST_LOG_NRVO_RESULT(str);
+        return str;
     }
 
     /*!
@@ -370,7 +368,7 @@ public:
         strm.rdbuf()->max_size(m_max_size);
 
         // Invoke the adopted formatter
-        typedef phoenix::vector3<
+        using env_type = phoenix::vector3<
             const subactor_type*,
             typename fusion::result_of::at_c<
                 typename remove_cv<
@@ -381,7 +379,7 @@ public:
                 0
             >::type,
             stream_type&
-        > env_type;
+        >;
         env_type env = { boost::addressof(m_subactor), fusion::at_c< 0 >(phoenix::env(ctx).args()), strm };
         phoenix::eval(m_subactor, phoenix::make_context(env, phoenix::actions(ctx)));
 
@@ -397,10 +395,8 @@ public:
             strm.flush();
         }
 
-        return BOOST_LOG_NRVO_RESULT(str);
+        return str;
     }
-
-    BOOST_DELETED_FUNCTION(max_size_decorator_terminal())
 };
 
 /*!
@@ -412,12 +408,12 @@ class max_size_decorator_actor :
 {
 public:
     //! Base terminal type
-    typedef max_size_decorator_terminal< SubactorT, CharT > terminal_type;
+    using terminal_type = max_size_decorator_terminal< SubactorT, CharT >;
     //! Character type
-    typedef typename terminal_type::char_type char_type;
+    using char_type = typename terminal_type::char_type;
 
     //! Base actor type
-    typedef ActorT< terminal_type > base_type;
+    using base_type = ActorT< terminal_type >;
 
 public:
     //! Initializing constructor
@@ -439,7 +435,7 @@ public:
     BOOST_FORCEINLINE phoenix::actor< aux::max_size_decorator_output_terminal< phoenix::actor< LeftExprT >, SubactorT, CharT > >\
     operator<< (phoenix::actor< LeftExprT > left_ref left, max_size_decorator_actor< SubactorT, CharT, ActorT > right_ref right)\
     {\
-        typedef aux::max_size_decorator_output_terminal< phoenix::actor< LeftExprT >, SubactorT, CharT > terminal_type;\
+        using terminal_type = aux::max_size_decorator_output_terminal< phoenix::actor< LeftExprT >, SubactorT, CharT >;\
         phoenix::actor< terminal_type > actor = {{ terminal_type(left, right.get_terminal().get_subactor(), right.get_terminal().get_max_size(), right.get_terminal().get_overflow_marker()) }};\
         return actor;\
     }
@@ -456,9 +452,9 @@ template< typename CharT >
 class max_size_decorator_gen
 {
 private:
-    typedef CharT char_type;
-    typedef std::basic_string< char_type > string_type;
-    typedef std::size_t size_type;
+    using char_type = CharT;
+    using string_type = std::basic_string< char_type >;
+    using size_type = std::size_t;
 
 private:
     size_type m_max_size;
@@ -474,8 +470,8 @@ public:
     template< typename SubactorT >
     BOOST_FORCEINLINE max_size_decorator_actor< SubactorT, char_type > operator[] (SubactorT const& subactor) const
     {
-        typedef max_size_decorator_actor< SubactorT, char_type > result_type;
-        typedef typename result_type::terminal_type terminal_type;
+        using result_type = max_size_decorator_actor< SubactorT, char_type >;
+        using terminal_type = typename result_type::terminal_type;
         typename result_type::base_type act = {{ terminal_type(subactor, m_max_size, m_overflow_marker) }};
         return result_type(act);
     }

@@ -17,14 +17,8 @@
 
 #include <locale>
 #include <ostream>
-#include <boost/ref.hpp>
-#include <boost/move/core.hpp>
-#include <boost/move/utility_core.hpp>
-#if defined(BOOST_NO_CXX11_RVALUE_REFERENCES)
-#include <boost/type_traits/is_same.hpp>
-#include <boost/type_traits/remove_cv.hpp>
-#include <boost/log/detail/sfinae_tools.hpp>
-#endif
+#include <utility>
+#include <boost/core/ref.hpp>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/detail/light_function.hpp>
 #include <boost/log/attributes/attribute_value_set.hpp>
@@ -55,72 +49,71 @@ class stream_ref :
     public reference_wrapper< StreamT >
 {
 public:
-    typedef typename StreamT::char_type char_type;
-    typedef typename StreamT::traits_type traits_type;
-    typedef typename StreamT::allocator_type allocator_type;
-    typedef typename StreamT::streambuf_type streambuf_type;
-    typedef typename StreamT::string_type string_type;
-    typedef typename StreamT::ostream_type ostream_type;
-    typedef typename StreamT::pos_type pos_type;
-    typedef typename StreamT::off_type off_type;
-    typedef typename StreamT::int_type int_type;
+    using char_type = typename StreamT::char_type;
+    using traits_type = typename StreamT::traits_type;
+    using allocator_type = typename StreamT::allocator_type;
+    using streambuf_type = typename StreamT::streambuf_type;
+    using string_type = typename StreamT::string_type;
+    using ostream_type = typename StreamT::ostream_type;
+    using pos_type = typename StreamT::pos_type;
+    using off_type = typename StreamT::off_type;
+    using int_type = typename StreamT::int_type;
 
-    typedef typename StreamT::failure failure;
-    typedef typename StreamT::fmtflags fmtflags;
-    typedef typename StreamT::iostate iostate;
-    typedef typename StreamT::openmode openmode;
-    typedef typename StreamT::seekdir seekdir;
-    typedef typename StreamT::Init Init;
+    using failure = typename StreamT::failure;
+    using fmtflags = typename StreamT::fmtflags;
+    using iostate = typename StreamT::iostate;
+    using openmode = typename StreamT::openmode;
+    using seekdir = typename StreamT::seekdir;
+    using Init = typename StreamT::Init;
 
-    typedef typename StreamT::event event;
-    typedef typename StreamT::event_callback event_callback;
+    using event = typename StreamT::event;
+    using event_callback = typename StreamT::event_callback;
 
-    typedef typename StreamT::sentry sentry;
+    using sentry = typename StreamT::sentry;
 
-    static BOOST_CONSTEXPR_OR_CONST fmtflags boolalpha = StreamT::boolalpha;
-    static BOOST_CONSTEXPR_OR_CONST fmtflags dec = StreamT::dec;
-    static BOOST_CONSTEXPR_OR_CONST fmtflags fixed = StreamT::fixed;
-    static BOOST_CONSTEXPR_OR_CONST fmtflags hex = StreamT::hex;
-    static BOOST_CONSTEXPR_OR_CONST fmtflags internal = StreamT::internal;
-    static BOOST_CONSTEXPR_OR_CONST fmtflags left = StreamT::left;
-    static BOOST_CONSTEXPR_OR_CONST fmtflags oct = StreamT::oct;
-    static BOOST_CONSTEXPR_OR_CONST fmtflags right = StreamT::right;
-    static BOOST_CONSTEXPR_OR_CONST fmtflags scientific = StreamT::scientific;
-    static BOOST_CONSTEXPR_OR_CONST fmtflags showbase = StreamT::showbase;
-    static BOOST_CONSTEXPR_OR_CONST fmtflags showpoint = StreamT::showpoint;
-    static BOOST_CONSTEXPR_OR_CONST fmtflags skipws = StreamT::skipws;
-    static BOOST_CONSTEXPR_OR_CONST fmtflags unitbuf = StreamT::unitbuf;
-    static BOOST_CONSTEXPR_OR_CONST fmtflags uppercase = StreamT::uppercase;
-    static BOOST_CONSTEXPR_OR_CONST fmtflags adjustfield = StreamT::adjustfield;
-    static BOOST_CONSTEXPR_OR_CONST fmtflags basefield = StreamT::basefield;
-    static BOOST_CONSTEXPR_OR_CONST fmtflags floatfield = StreamT::floatfield;
+    static constexpr fmtflags boolalpha = StreamT::boolalpha;
+    static constexpr fmtflags dec = StreamT::dec;
+    static constexpr fmtflags fixed = StreamT::fixed;
+    static constexpr fmtflags hex = StreamT::hex;
+    static constexpr fmtflags internal = StreamT::internal;
+    static constexpr fmtflags left = StreamT::left;
+    static constexpr fmtflags oct = StreamT::oct;
+    static constexpr fmtflags right = StreamT::right;
+    static constexpr fmtflags scientific = StreamT::scientific;
+    static constexpr fmtflags showbase = StreamT::showbase;
+    static constexpr fmtflags showpoint = StreamT::showpoint;
+    static constexpr fmtflags skipws = StreamT::skipws;
+    static constexpr fmtflags unitbuf = StreamT::unitbuf;
+    static constexpr fmtflags uppercase = StreamT::uppercase;
+    static constexpr fmtflags adjustfield = StreamT::adjustfield;
+    static constexpr fmtflags basefield = StreamT::basefield;
+    static constexpr fmtflags floatfield = StreamT::floatfield;
 
-    static BOOST_CONSTEXPR_OR_CONST iostate badbit = StreamT::badbit;
-    static BOOST_CONSTEXPR_OR_CONST iostate eofbit = StreamT::eofbit;
-    static BOOST_CONSTEXPR_OR_CONST iostate failbit = StreamT::failbit;
-    static BOOST_CONSTEXPR_OR_CONST iostate goodbit = StreamT::goodbit;
+    static constexpr iostate badbit = StreamT::badbit;
+    static constexpr iostate eofbit = StreamT::eofbit;
+    static constexpr iostate failbit = StreamT::failbit;
+    static constexpr iostate goodbit = StreamT::goodbit;
 
-    static BOOST_CONSTEXPR_OR_CONST openmode app = StreamT::app;
-    static BOOST_CONSTEXPR_OR_CONST openmode ate = StreamT::ate;
-    static BOOST_CONSTEXPR_OR_CONST openmode binary = StreamT::binary;
-    static BOOST_CONSTEXPR_OR_CONST openmode in = StreamT::in;
-    static BOOST_CONSTEXPR_OR_CONST openmode out = StreamT::out;
-    static BOOST_CONSTEXPR_OR_CONST openmode trunc = StreamT::trunc;
+    static constexpr openmode app = StreamT::app;
+    static constexpr openmode ate = StreamT::ate;
+    static constexpr openmode binary = StreamT::binary;
+    static constexpr openmode in = StreamT::in;
+    static constexpr openmode out = StreamT::out;
+    static constexpr openmode trunc = StreamT::trunc;
 
-    static BOOST_CONSTEXPR_OR_CONST seekdir beg = StreamT::beg;
-    static BOOST_CONSTEXPR_OR_CONST seekdir cur = StreamT::cur;
-    static BOOST_CONSTEXPR_OR_CONST seekdir end = StreamT::end;
+    static constexpr seekdir beg = StreamT::beg;
+    static constexpr seekdir cur = StreamT::cur;
+    static constexpr seekdir end = StreamT::end;
 
-    static BOOST_CONSTEXPR_OR_CONST event erase_event = StreamT::erase_event;
-    static BOOST_CONSTEXPR_OR_CONST event imbue_event = StreamT::imbue_event;
-    static BOOST_CONSTEXPR_OR_CONST event copyfmt_event = StreamT::copyfmt_event;
+    static constexpr event erase_event = StreamT::erase_event;
+    static constexpr event imbue_event = StreamT::imbue_event;
+    static constexpr event copyfmt_event = StreamT::copyfmt_event;
 
-
+public:
     BOOST_FORCEINLINE explicit stream_ref(StreamT& strm) : reference_wrapper< StreamT >(strm)
     {
     }
 
-#if !defined(BOOST_NO_CXX11_RVALUE_REFERENCES)
     template< typename T >
     BOOST_FORCEINLINE StreamT& operator<< (T&& val) const
     {
@@ -132,23 +125,6 @@ public:
     // MSVC 10 and 11 generate broken code for the perfect forwarding version above if T is an array type (e.g. a string literal)
     template< typename T, unsigned int N >
     BOOST_FORCEINLINE StreamT& operator<< (T (&val)[N]) const
-    {
-        StreamT& strm = this->get();
-        strm << val;
-        return strm;
-    }
-#endif
-#else
-    template< typename T >
-    BOOST_FORCEINLINE StreamT& operator<< (T& val) const
-    {
-        StreamT& strm = this->get();
-        strm << val;
-        return strm;
-    }
-
-    template< typename T >
-    BOOST_FORCEINLINE StreamT& operator<< (T const& val) const
     {
         StreamT& strm = this->get();
         strm << val;
@@ -183,7 +159,7 @@ public:
 
     static BOOST_FORCEINLINE bool sync_with_stdio(bool sync = true) { return StreamT::sync_with_stdio(sync); }
 
-    BOOST_EXPLICIT_OPERATOR_BOOL()
+    BOOST_FORCEINLINE explicit operator bool () const { return !this->operator! (); }
     BOOST_FORCEINLINE bool operator! () const { return !this->get(); }
 
     BOOST_FORCEINLINE iostate rdstate() const { return this->get().rdstate(); }
@@ -226,81 +202,83 @@ public:
     write(const CharT* p, std::streamsize size) const { return this->get().write(p, size); }
 };
 
+#if defined(BOOST_NO_CXX17_INLINE_VARIABLES)
 template< typename StreamT >
-BOOST_CONSTEXPR_OR_CONST typename stream_ref< StreamT >::fmtflags stream_ref< StreamT >::boolalpha;
+constexpr typename stream_ref< StreamT >::fmtflags stream_ref< StreamT >::boolalpha;
 template< typename StreamT >
-BOOST_CONSTEXPR_OR_CONST typename stream_ref< StreamT >::fmtflags stream_ref< StreamT >::dec;
+constexpr typename stream_ref< StreamT >::fmtflags stream_ref< StreamT >::dec;
 template< typename StreamT >
-BOOST_CONSTEXPR_OR_CONST typename stream_ref< StreamT >::fmtflags stream_ref< StreamT >::fixed;
+constexpr typename stream_ref< StreamT >::fmtflags stream_ref< StreamT >::fixed;
 template< typename StreamT >
-BOOST_CONSTEXPR_OR_CONST typename stream_ref< StreamT >::fmtflags stream_ref< StreamT >::hex;
+constexpr typename stream_ref< StreamT >::fmtflags stream_ref< StreamT >::hex;
 template< typename StreamT >
-BOOST_CONSTEXPR_OR_CONST typename stream_ref< StreamT >::fmtflags stream_ref< StreamT >::internal;
+constexpr typename stream_ref< StreamT >::fmtflags stream_ref< StreamT >::internal;
 template< typename StreamT >
-BOOST_CONSTEXPR_OR_CONST typename stream_ref< StreamT >::fmtflags stream_ref< StreamT >::left;
+constexpr typename stream_ref< StreamT >::fmtflags stream_ref< StreamT >::left;
 template< typename StreamT >
-BOOST_CONSTEXPR_OR_CONST typename stream_ref< StreamT >::fmtflags stream_ref< StreamT >::oct;
+constexpr typename stream_ref< StreamT >::fmtflags stream_ref< StreamT >::oct;
 template< typename StreamT >
-BOOST_CONSTEXPR_OR_CONST typename stream_ref< StreamT >::fmtflags stream_ref< StreamT >::right;
+constexpr typename stream_ref< StreamT >::fmtflags stream_ref< StreamT >::right;
 template< typename StreamT >
-BOOST_CONSTEXPR_OR_CONST typename stream_ref< StreamT >::fmtflags stream_ref< StreamT >::scientific;
+constexpr typename stream_ref< StreamT >::fmtflags stream_ref< StreamT >::scientific;
 template< typename StreamT >
-BOOST_CONSTEXPR_OR_CONST typename stream_ref< StreamT >::fmtflags stream_ref< StreamT >::showbase;
+constexpr typename stream_ref< StreamT >::fmtflags stream_ref< StreamT >::showbase;
 template< typename StreamT >
-BOOST_CONSTEXPR_OR_CONST typename stream_ref< StreamT >::fmtflags stream_ref< StreamT >::showpoint;
+constexpr typename stream_ref< StreamT >::fmtflags stream_ref< StreamT >::showpoint;
 template< typename StreamT >
-BOOST_CONSTEXPR_OR_CONST typename stream_ref< StreamT >::fmtflags stream_ref< StreamT >::skipws;
+constexpr typename stream_ref< StreamT >::fmtflags stream_ref< StreamT >::skipws;
 template< typename StreamT >
-BOOST_CONSTEXPR_OR_CONST typename stream_ref< StreamT >::fmtflags stream_ref< StreamT >::unitbuf;
+constexpr typename stream_ref< StreamT >::fmtflags stream_ref< StreamT >::unitbuf;
 template< typename StreamT >
-BOOST_CONSTEXPR_OR_CONST typename stream_ref< StreamT >::fmtflags stream_ref< StreamT >::uppercase;
+constexpr typename stream_ref< StreamT >::fmtflags stream_ref< StreamT >::uppercase;
 template< typename StreamT >
-BOOST_CONSTEXPR_OR_CONST typename stream_ref< StreamT >::fmtflags stream_ref< StreamT >::adjustfield;
+constexpr typename stream_ref< StreamT >::fmtflags stream_ref< StreamT >::adjustfield;
 template< typename StreamT >
-BOOST_CONSTEXPR_OR_CONST typename stream_ref< StreamT >::fmtflags stream_ref< StreamT >::basefield;
+constexpr typename stream_ref< StreamT >::fmtflags stream_ref< StreamT >::basefield;
 template< typename StreamT >
-BOOST_CONSTEXPR_OR_CONST typename stream_ref< StreamT >::fmtflags stream_ref< StreamT >::floatfield;
+constexpr typename stream_ref< StreamT >::fmtflags stream_ref< StreamT >::floatfield;
 
 template< typename StreamT >
-BOOST_CONSTEXPR_OR_CONST typename stream_ref< StreamT >::iostate stream_ref< StreamT >::badbit;
+constexpr typename stream_ref< StreamT >::iostate stream_ref< StreamT >::badbit;
 template< typename StreamT >
-BOOST_CONSTEXPR_OR_CONST typename stream_ref< StreamT >::iostate stream_ref< StreamT >::eofbit;
+constexpr typename stream_ref< StreamT >::iostate stream_ref< StreamT >::eofbit;
 template< typename StreamT >
-BOOST_CONSTEXPR_OR_CONST typename stream_ref< StreamT >::iostate stream_ref< StreamT >::failbit;
+constexpr typename stream_ref< StreamT >::iostate stream_ref< StreamT >::failbit;
 template< typename StreamT >
-BOOST_CONSTEXPR_OR_CONST typename stream_ref< StreamT >::iostate stream_ref< StreamT >::goodbit;
+constexpr typename stream_ref< StreamT >::iostate stream_ref< StreamT >::goodbit;
 
 template< typename StreamT >
-BOOST_CONSTEXPR_OR_CONST typename stream_ref< StreamT >::openmode stream_ref< StreamT >::app;
+constexpr typename stream_ref< StreamT >::openmode stream_ref< StreamT >::app;
 template< typename StreamT >
-BOOST_CONSTEXPR_OR_CONST typename stream_ref< StreamT >::openmode stream_ref< StreamT >::ate;
+constexpr typename stream_ref< StreamT >::openmode stream_ref< StreamT >::ate;
 template< typename StreamT >
-BOOST_CONSTEXPR_OR_CONST typename stream_ref< StreamT >::openmode stream_ref< StreamT >::binary;
+constexpr typename stream_ref< StreamT >::openmode stream_ref< StreamT >::binary;
 template< typename StreamT >
-BOOST_CONSTEXPR_OR_CONST typename stream_ref< StreamT >::openmode stream_ref< StreamT >::in;
+constexpr typename stream_ref< StreamT >::openmode stream_ref< StreamT >::in;
 template< typename StreamT >
-BOOST_CONSTEXPR_OR_CONST typename stream_ref< StreamT >::openmode stream_ref< StreamT >::out;
+constexpr typename stream_ref< StreamT >::openmode stream_ref< StreamT >::out;
 template< typename StreamT >
-BOOST_CONSTEXPR_OR_CONST typename stream_ref< StreamT >::openmode stream_ref< StreamT >::trunc;
+constexpr typename stream_ref< StreamT >::openmode stream_ref< StreamT >::trunc;
 
 template< typename StreamT >
-BOOST_CONSTEXPR_OR_CONST typename stream_ref< StreamT >::seekdir stream_ref< StreamT >::beg;
+constexpr typename stream_ref< StreamT >::seekdir stream_ref< StreamT >::beg;
 template< typename StreamT >
-BOOST_CONSTEXPR_OR_CONST typename stream_ref< StreamT >::seekdir stream_ref< StreamT >::cur;
+constexpr typename stream_ref< StreamT >::seekdir stream_ref< StreamT >::cur;
 template< typename StreamT >
-BOOST_CONSTEXPR_OR_CONST typename stream_ref< StreamT >::seekdir stream_ref< StreamT >::end;
+constexpr typename stream_ref< StreamT >::seekdir stream_ref< StreamT >::end;
 
 template< typename StreamT >
-BOOST_CONSTEXPR_OR_CONST typename stream_ref< StreamT >::event stream_ref< StreamT >::erase_event;
+constexpr typename stream_ref< StreamT >::event stream_ref< StreamT >::erase_event;
 template< typename StreamT >
-BOOST_CONSTEXPR_OR_CONST typename stream_ref< StreamT >::event stream_ref< StreamT >::imbue_event;
+constexpr typename stream_ref< StreamT >::event stream_ref< StreamT >::imbue_event;
 template< typename StreamT >
-BOOST_CONSTEXPR_OR_CONST typename stream_ref< StreamT >::event stream_ref< StreamT >::copyfmt_event;
+constexpr typename stream_ref< StreamT >::event stream_ref< StreamT >::copyfmt_event;
+#endif // BOOST_NO_CXX17_INLINE_VARIABLES
 
 //! Default log record message formatter
 struct message_formatter
 {
-    typedef void result_type;
+    using result_type = void;
 
     message_formatter() : m_MessageName(expressions::tag::message::get_name())
     {
@@ -326,21 +304,21 @@ private:
 template< typename CharT >
 class basic_formatter
 {
-    typedef basic_formatter this_type;
-    BOOST_COPYABLE_AND_MOVABLE(this_type)
+private:
+    using this_type = basic_formatter;
 
 public:
     //! Result type
-    typedef void result_type;
+    using result_type = void;
 
     //! Character type
-    typedef CharT char_type;
+    using char_type = CharT;
     //! Output stream type
-    typedef basic_formatting_ostream< char_type > stream_type;
+    using stream_type = basic_formatting_ostream< char_type >;
 
 private:
     //! Filter function type
-    typedef boost::log::aux::light_function< void (record_view const&, expressions::aux::stream_ref< stream_type >) > formatter_type;
+    using formatter_type = boost::log::aux::light_function< void (record_view const&, expressions::aux::stream_ref< stream_type >) >;
 
 private:
     //! Formatter function
@@ -362,46 +340,22 @@ public:
     /*!
      * Move constructor. The moved-from formatter is left in an unspecified state.
      */
-    basic_formatter(BOOST_RV_REF(this_type) that) BOOST_NOEXCEPT : m_Formatter(boost::move(that.m_Formatter))
+    basic_formatter(this_type&& that) noexcept : m_Formatter(std::move(that.m_Formatter))
     {
     }
 
     /*!
      * Initializing constructor. Creates a formatter which will invoke the specified function object.
      */
-#if !defined(BOOST_NO_CXX11_RVALUE_REFERENCES)
     template< typename FunT >
-    basic_formatter(FunT&& fun) : m_Formatter(boost::forward< FunT >(fun))
+    basic_formatter(FunT&& fun) : m_Formatter(std::forward< FunT >(fun))
     {
     }
-#elif !defined(BOOST_MSVC) || BOOST_MSVC >= 1600
-    template< typename FunT >
-    basic_formatter(FunT const& fun, typename boost::disable_if_c< move_detail::is_rv< FunT >::value, boost::log::aux::sfinae_dummy >::type = boost::log::aux::sfinae_dummy()) : m_Formatter(fun)
-    {
-    }
-#else
-    // MSVC 9 and older blows up in unexpected ways if we use SFINAE to disable constructor instantiation
-    template< typename FunT >
-    basic_formatter(FunT const& fun) : m_Formatter(fun)
-    {
-    }
-    template< typename FunT >
-    basic_formatter(rv< FunT >& fun) : m_Formatter(fun)
-    {
-    }
-    template< typename FunT >
-    basic_formatter(rv< FunT > const& fun) : m_Formatter(static_cast< FunT const& >(fun))
-    {
-    }
-    basic_formatter(rv< this_type > const& that) : m_Formatter(that.m_Formatter)
-    {
-    }
-#endif
 
     /*!
      * Move assignment. The moved-from formatter is left in an unspecified state.
      */
-    basic_formatter& operator= (BOOST_RV_REF(this_type) that) BOOST_NOEXCEPT
+    basic_formatter& operator= (this_type&& that) noexcept
     {
         m_Formatter.swap(that.m_Formatter);
         return *this;
@@ -409,7 +363,7 @@ public:
     /*!
      * Copy assignment.
      */
-    basic_formatter& operator= (BOOST_COPY_ASSIGN_REF(this_type) that)
+    basic_formatter& operator= (this_type const& that)
     {
         m_Formatter = that.m_Formatter;
         return *this;
@@ -417,22 +371,12 @@ public:
     /*!
      * Initializing assignment. Sets the specified function object to the formatter.
      */
-#if !defined(BOOST_NO_CXX11_RVALUE_REFERENCES)
     template< typename FunT >
     basic_formatter& operator= (FunT&& fun)
     {
-        this_type(boost::forward< FunT >(fun)).swap(*this);
+        this_type(std::forward< FunT >(fun)).swap(*this);
         return *this;
     }
-#else
-    template< typename FunT >
-    typename boost::disable_if_c< is_same< typename remove_cv< FunT >::type, this_type >::value, this_type& >::type
-    operator= (FunT const& fun)
-    {
-        this_type(fun).swap(*this);
-        return *this;
-    }
-#endif
 
     /*!
      * Formatting operator.
@@ -456,23 +400,23 @@ public:
     /*!
      * Swaps two formatters
      */
-    void swap(basic_formatter& that) BOOST_NOEXCEPT
+    void swap(basic_formatter& that) noexcept
     {
         m_Formatter.swap(that.m_Formatter);
     }
 };
 
 template< typename CharT >
-inline void swap(basic_formatter< CharT >& left, basic_formatter< CharT >& right) BOOST_NOEXCEPT
+inline void swap(basic_formatter< CharT >& left, basic_formatter< CharT >& right) noexcept
 {
     left.swap(right);
 }
 
 #ifdef BOOST_LOG_USE_CHAR
-typedef basic_formatter< char > formatter;
+using formatter = basic_formatter< char >;
 #endif
 #ifdef BOOST_LOG_USE_WCHAR_T
-typedef basic_formatter< wchar_t > wformatter;
+using wformatter = basic_formatter< wchar_t >;
 #endif
 
 BOOST_LOG_CLOSE_NAMESPACE // namespace log

@@ -14,8 +14,9 @@
  */
 
 #include <boost/log/detail/config.hpp>
+#include <cstddef>
+#include <cstdint>
 #include <ostream>
-#include <boost/cstdint.hpp>
 #include <boost/log/utility/manipulators/dump.hpp>
 #if defined(_MSC_VER) && (defined(BOOST_LOG_USE_SSSE3) || defined(BOOST_LOG_USE_AVX2))
 #include <intrin.h> // __cpuid
@@ -32,30 +33,18 @@ namespace aux {
 #if defined(BOOST_LOG_USE_SSSE3)
 extern dump_data_char_t dump_data_char_ssse3;
 extern dump_data_wchar_t dump_data_wchar_ssse3;
-#if !defined(BOOST_NO_CXX11_CHAR16_T)
 extern dump_data_char16_t dump_data_char16_ssse3;
-#endif
-#if !defined(BOOST_NO_CXX11_CHAR32_T)
 extern dump_data_char32_t dump_data_char32_ssse3;
-#endif
 extern dump_data_char_t dump_data_char_ssse3_slow_pshufb;
 extern dump_data_wchar_t dump_data_wchar_ssse3_slow_pshufb;
-#if !defined(BOOST_NO_CXX11_CHAR16_T)
 extern dump_data_char16_t dump_data_char16_ssse3_slow_pshufb;
-#endif
-#if !defined(BOOST_NO_CXX11_CHAR32_T)
 extern dump_data_char32_t dump_data_char32_ssse3_slow_pshufb;
-#endif
 #endif
 #if defined(BOOST_LOG_USE_AVX2)
 extern dump_data_char_t dump_data_char_avx2;
 extern dump_data_wchar_t dump_data_wchar_avx2;
-#if !defined(BOOST_NO_CXX11_CHAR16_T)
 extern dump_data_char16_t dump_data_char16_avx2;
-#endif
-#if !defined(BOOST_NO_CXX11_CHAR32_T)
 extern dump_data_char32_t dump_data_char32_avx2;
-#endif
 #endif
 
 enum { stride = 256 };
@@ -69,14 +58,14 @@ BOOST_ALIGNMENT(16) extern const char g_hex_char_table[2][16] =
 template< typename CharT >
 void dump_data_generic(const void* data, std::size_t size, std::basic_ostream< CharT >& strm)
 {
-    typedef CharT char_type;
+    using char_type = CharT;
 
     char_type buf[stride * 3u];
 
     const char* const char_table = g_hex_char_table[(strm.flags() & std::ios_base::uppercase) != 0];
     const std::size_t stride_count = size / stride, tail_size = size % stride;
 
-    const uint8_t* p = static_cast< const uint8_t* >(data);
+    const std::uint8_t* p = static_cast< const std::uint8_t* >(data);
     char_type* buf_begin = buf + 1u; // skip the first space of the first chunk
     char_type* buf_end = buf + sizeof(buf) / sizeof(*buf);
 
@@ -85,7 +74,7 @@ void dump_data_generic(const void* data, std::size_t size, std::basic_ostream< C
         char_type* b = buf;
         for (unsigned int j = 0; j < stride; ++j, b += 3u, ++p)
         {
-            uint32_t n = *p;
+            std::uint32_t n = *p;
             b[0] = static_cast< char_type >(' ');
             b[1] = static_cast< char_type >(char_table[n >> 4]);
             b[2] = static_cast< char_type >(char_table[n & 0x0F]);
@@ -101,7 +90,7 @@ void dump_data_generic(const void* data, std::size_t size, std::basic_ostream< C
         unsigned int i = 0;
         do
         {
-            uint32_t n = *p;
+            std::uint32_t n = *p;
             b[0] = static_cast< char_type >(' ');
             b[1] = static_cast< char_type >(char_table[n >> 4]);
             b[2] = static_cast< char_type >(char_table[n & 0x0F]);
@@ -117,27 +106,23 @@ void dump_data_generic(const void* data, std::size_t size, std::basic_ostream< C
 
 BOOST_LOG_API dump_data_char_t* dump_data_char = &dump_data_generic< char >;
 BOOST_LOG_API dump_data_wchar_t* dump_data_wchar = &dump_data_generic< wchar_t >;
-#if !defined(BOOST_NO_CXX11_CHAR16_T)
 BOOST_LOG_API dump_data_char16_t* dump_data_char16 = &dump_data_generic< char16_t >;
-#endif
-#if !defined(BOOST_NO_CXX11_CHAR32_T)
 BOOST_LOG_API dump_data_char32_t* dump_data_char32 = &dump_data_generic< char32_t >;
-#endif
 
 #if defined(BOOST_LOG_USE_SSSE3) || defined(BOOST_LOG_USE_AVX2)
 
-BOOST_LOG_ANONYMOUS_NAMESPACE {
+namespace {
 
 struct function_pointer_initializer
 {
     function_pointer_initializer()
     {
         // First, let's check for the max supported cpuid function
-        uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0;
+        std::uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0;
         cpuid(eax, ebx, ecx, edx);
 
-        const uint32_t max_cpuid_function = eax;
-        const uint32_t cpu_vendor[3u] = { ebx, edx, ecx };
+        const std::uint32_t max_cpuid_function = eax;
+        const std::uint32_t cpu_vendor[3u] = { ebx, edx, ecx };
         if (max_cpuid_function >= 1)
         {
             eax = 1;
@@ -147,8 +132,8 @@ struct function_pointer_initializer
             // Check for SSSE3 support
             if (ecx & (1u << 9))
             {
-                const uint32_t family = ((eax >> 8) & 0x0000000F) + ((eax >> 20) & 0x000000FF);
-                const uint32_t model = ((eax >> 4) & 0x0000000F) | ((eax >> 12) & 0x000000F0);
+                const std::uint32_t family = ((eax >> 8) & 0x0000000F) + ((eax >> 20) & 0x000000FF);
+                const std::uint32_t model = ((eax >> 4) & 0x0000000F) | ((eax >> 12) & 0x000000F0);
 
                 // Check if the CPU has slow pshufb. Some old Intel Atoms prior to Silvermont.
                 if (cpu_vendor[0] == 0x756e6547 && cpu_vendor[1] == 0x49656e69 && cpu_vendor[2] == 0x6c65746e &&
@@ -201,14 +186,14 @@ struct function_pointer_initializer
     }
 
 private:
-    static void cpuid(uint32_t& eax, uint32_t& ebx, uint32_t& ecx, uint32_t& edx)
+    static void cpuid(std::uint32_t& eax, std::uint32_t& ebx, std::uint32_t& ecx, std::uint32_t& edx)
     {
 #if defined(__GNUC__)
 #if (defined(__i386__) || defined(__VXWORKS__)) && (defined(__PIC__) || defined(__PIE__)) && !(defined(__clang__) || (defined(BOOST_GCC) && BOOST_GCC >= 50100))
         // Unless the compiler can do it automatically, we have to backup ebx in 32-bit PIC/PIE code because it is reserved by the ABI.
         // For VxWorks ebx is reserved on 64-bit as well.
 #if defined(__x86_64__)
-        uint64_t rbx = ebx;
+        std::uint64_t rbx = ebx;
         __asm__ __volatile__
         (
             "xchgq %%rbx, %0\n\t"
@@ -216,7 +201,7 @@ private:
             "xchgq %%rbx, %0\n\t"
                 : "+DS" (rbx), "+a" (eax), "+c" (ecx), "+d" (edx)
         );
-        ebx = static_cast< uint32_t >(rbx);
+        ebx = static_cast< std::uint32_t >(rbx);
 #else // defined(__x86_64__)
         __asm__ __volatile__
         (
@@ -249,24 +234,16 @@ private:
     {
         dump_data_char = &dump_data_char_ssse3_slow_pshufb;
         dump_data_wchar = &dump_data_wchar_ssse3_slow_pshufb;
-#if !defined(BOOST_NO_CXX11_CHAR16_T)
         dump_data_char16 = &dump_data_char16_ssse3_slow_pshufb;
-#endif
-#if !defined(BOOST_NO_CXX11_CHAR32_T)
         dump_data_char32 = &dump_data_char32_ssse3_slow_pshufb;
-#endif
     }
 
     static void enable_ssse3()
     {
         dump_data_char = &dump_data_char_ssse3;
         dump_data_wchar = &dump_data_wchar_ssse3;
-#if !defined(BOOST_NO_CXX11_CHAR16_T)
         dump_data_char16 = &dump_data_char16_ssse3;
-#endif
-#if !defined(BOOST_NO_CXX11_CHAR32_T)
         dump_data_char32 = &dump_data_char32_ssse3;
-#endif
     }
 
 #if defined(BOOST_LOG_USE_AVX2)
@@ -274,12 +251,8 @@ private:
     {
         dump_data_char = &dump_data_char_avx2;
         dump_data_wchar = &dump_data_wchar_avx2;
-#if !defined(BOOST_NO_CXX11_CHAR16_T)
         dump_data_char16 = &dump_data_char16_avx2;
-#endif
-#if !defined(BOOST_NO_CXX11_CHAR32_T)
         dump_data_char32 = &dump_data_char32_avx2;
-#endif
     }
 #endif // defined(BOOST_LOG_USE_AVX2)
 };

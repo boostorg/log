@@ -16,12 +16,10 @@
 #ifndef BOOST_LOG_SOURCES_BASIC_LOGGER_HPP_INCLUDED_
 #define BOOST_LOG_SOURCES_BASIC_LOGGER_HPP_INCLUDED_
 
-#include <exception>
 #include <utility>
 #include <ostream>
+#include <exception>
 #include <boost/assert.hpp>
-#include <boost/move/core.hpp>
-#include <boost/move/utility_core.hpp>
 #include <boost/core/addressof.hpp>
 #include <boost/type_traits/is_nothrow_swappable.hpp>
 #include <boost/type_traits/is_nothrow_move_constructible.hpp>
@@ -78,44 +76,44 @@ template< typename CharT, typename FinalT, typename ThreadingModelT >
 class basic_logger :
     public ThreadingModelT
 {
-    typedef basic_logger this_type;
-    BOOST_COPYABLE_AND_MOVABLE_ALT(this_type)
+private:
+    using this_type = basic_logger;
 
 public:
     //! Character type
-    typedef CharT char_type;
+    using char_type = CharT;
     //! Final logger type
-    typedef FinalT final_type;
+    using final_type = FinalT;
     //! Threading model type
-    typedef ThreadingModelT threading_model;
+    using threading_model = ThreadingModelT;
 
 #if !defined(BOOST_LOG_NO_THREADS)
     //! Lock requirement for the swap_unlocked method
-    typedef boost::log::aux::multiple_unique_lock2< threading_model, threading_model > swap_lock;
+    using swap_lock = boost::log::aux::multiple_unique_lock2< threading_model, threading_model >;
     //! Lock requirement for the add_attribute_unlocked method
-    typedef boost::log::aux::exclusive_lock_guard< threading_model > add_attribute_lock;
+    using add_attribute_lock = boost::log::aux::exclusive_lock_guard< threading_model >;
     //! Lock requirement for the remove_attribute_unlocked method
-    typedef boost::log::aux::exclusive_lock_guard< threading_model > remove_attribute_lock;
+    using remove_attribute_lock = boost::log::aux::exclusive_lock_guard< threading_model >;
     //! Lock requirement for the remove_all_attributes_unlocked method
-    typedef boost::log::aux::exclusive_lock_guard< threading_model > remove_all_attributes_lock;
+    using remove_all_attributes_lock = boost::log::aux::exclusive_lock_guard< threading_model >;
     //! Lock requirement for the get_attributes method
-    typedef boost::log::aux::shared_lock_guard< const threading_model > get_attributes_lock;
+    using get_attributes_lock = boost::log::aux::shared_lock_guard< const threading_model >;
     //! Lock requirement for the open_record_unlocked method
-    typedef boost::log::aux::shared_lock_guard< threading_model > open_record_lock;
+    using open_record_lock = boost::log::aux::shared_lock_guard< threading_model >;
     //! Lock requirement for the set_attributes method
-    typedef boost::log::aux::exclusive_lock_guard< threading_model > set_attributes_lock;
+    using set_attributes_lock = boost::log::aux::exclusive_lock_guard< threading_model >;
 #else
-    typedef no_lock< threading_model > swap_lock;
-    typedef no_lock< threading_model > add_attribute_lock;
-    typedef no_lock< threading_model > remove_attribute_lock;
-    typedef no_lock< threading_model > remove_all_attributes_lock;
-    typedef no_lock< const threading_model > get_attributes_lock;
-    typedef no_lock< threading_model > open_record_lock;
-    typedef no_lock< threading_model > set_attributes_lock;
+    using swap_lock = no_lock< threading_model >;
+    using add_attribute_lock = no_lock< threading_model >;
+    using remove_attribute_lock = no_lock< threading_model >;
+    using remove_all_attributes_lock = no_lock< threading_model >;
+    using get_attributes_lock = no_lock< const threading_model >;
+    using open_record_lock = no_lock< threading_model >;
+    using set_attributes_lock = no_lock< threading_model >;
 #endif
 
     //! Lock requirement for the push_record_unlocked method
-    typedef no_lock< threading_model > push_record_lock;
+    using push_record_lock = no_lock< threading_model >;
 
 private:
     //! A pointer to the logging system
@@ -154,12 +152,12 @@ public:
      *
      * \param that Source logger
      */
-    basic_logger(BOOST_RV_REF(basic_logger) that) BOOST_NOEXCEPT_IF(boost::is_nothrow_move_constructible< threading_model >::value &&
-                                                                    boost::is_nothrow_move_constructible< core_ptr >::value &&
-                                                                    boost::is_nothrow_move_constructible< attribute_set >::value) :
-        threading_model(boost::move(static_cast< threading_model& >(that))),
-        m_pCore(boost::move(that.m_pCore)),
-        m_Attributes(boost::move(that.m_Attributes))
+    basic_logger(basic_logger&& that) noexcept(boost::is_nothrow_move_constructible< threading_model >::value &&
+                                               boost::is_nothrow_move_constructible< core_ptr >::value &&
+                                               boost::is_nothrow_move_constructible< attribute_set >::value) :
+        threading_model(std::move(static_cast< threading_model& >(that))),
+        m_pCore(std::move(that.m_pCore)),
+        m_Attributes(std::move(that.m_Attributes))
     {
     }
     /*!
@@ -172,6 +170,9 @@ public:
         m_pCore(core::get())
     {
     }
+
+    //! Assignment is closed (should be implemented through copy and swap in the final class)
+    basic_logger& operator= (basic_logger const&) = delete;
 
 protected:
     /*!
@@ -189,25 +190,25 @@ protected:
     /*!
      * An accessor to the threading model base
      */
-    threading_model& get_threading_model() BOOST_NOEXCEPT { return *this; }
+    threading_model& get_threading_model() noexcept { return *this; }
     /*!
      * An accessor to the threading model base
      */
-    threading_model const& get_threading_model() const BOOST_NOEXCEPT { return *this; }
+    threading_model const& get_threading_model() const noexcept { return *this; }
     /*!
      * An accessor to the final logger
      */
-    final_type* final_this() BOOST_NOEXCEPT
+    final_type* final_this() noexcept
     {
-        BOOST_LOG_ASSUME(this != NULL);
+        BOOST_LOG_ASSUME(this != nullptr);
         return static_cast< final_type* >(this);
     }
     /*!
      * An accessor to the final logger
      */
-    final_type const* final_this() const BOOST_NOEXCEPT
+    final_type const* final_this() const noexcept
     {
-        BOOST_LOG_ASSUME(this != NULL);
+        BOOST_LOG_ASSUME(this != nullptr);
         return static_cast< final_type const* >(this);
     }
 
@@ -263,9 +264,9 @@ protected:
     /*!
      * Unlocked \c push_record
      */
-    void push_record_unlocked(BOOST_RV_REF(record) rec)
+    void push_record_unlocked(record&& rec)
     {
-        m_pCore->push_record(boost::move(rec));
+        m_pCore->push_record(std::move(rec));
     }
 
     /*!
@@ -283,9 +284,6 @@ protected:
     {
         m_Attributes = attrs;
     }
-
-    //! Assignment is closed (should be implemented through copy and swap in the final class)
-    BOOST_DELETED_FUNCTION(basic_logger& operator= (basic_logger const&))
 };
 
 /*!
@@ -294,7 +292,7 @@ protected:
 template< typename CharT, typename FinalT, typename ThreadingModelT >
 inline void swap(
     basic_logger< CharT, FinalT, ThreadingModelT >& left,
-    basic_logger< CharT, FinalT, ThreadingModelT >& right) BOOST_NOEXCEPT_IF(boost::is_nothrow_swappable< FinalT >::value)
+    basic_logger< CharT, FinalT, ThreadingModelT >& right) noexcept(boost::is_nothrow_swappable< FinalT >::value)
 {
     static_cast< FinalT& >(left).swap(static_cast< FinalT& >(right));
 }
@@ -319,22 +317,21 @@ class basic_composite_logger :
 {
 private:
     //! Base type (the hierarchy of features)
-    typedef typename boost::log::sources::aux::inherit_features<
+    using base_type = typename boost::log::sources::aux::inherit_features<
         basic_logger< CharT, FinalT, ThreadingModelT >,
         FeaturesT
-    >::type base_type;
+    >::type;
 
 protected:
     //! The composite logger type (for use in the user's logger class)
-    typedef basic_composite_logger logger_base;
-    BOOST_COPYABLE_AND_MOVABLE_ALT(logger_base)
+    using logger_base = basic_composite_logger;
 
 public:
     //! Threading model being used
-    typedef typename base_type::threading_model threading_model;
+    using threading_model = typename base_type::threading_model;
 
     //! Lock requirement for the swap_unlocked method
-    typedef typename base_type::swap_lock swap_lock;
+    using swap_lock = typename base_type::swap_lock;
 
 #if !defined(BOOST_LOG_NO_THREADS)
 
@@ -357,8 +354,8 @@ public:
     /*!
      * Move constructor
      */
-    basic_composite_logger(BOOST_RV_REF(logger_base) that) BOOST_NOEXCEPT_IF(boost::is_nothrow_move_constructible< base_type >::value) :
-        base_type(boost::move(static_cast< base_type& >(that)))
+    basic_composite_logger(logger_base&& that) noexcept(boost::is_nothrow_move_constructible< base_type >::value) :
+        base_type(std::move(static_cast< base_type& >(that)))
     {
     }
     /*!
@@ -470,10 +467,10 @@ public:
      *
      * \param rec The log record with the formatted message
      */
-    void push_record(BOOST_RV_REF(record) rec)
+    void push_record(record&& rec)
     {
         typename base_type::push_record_lock lock(base_type::get_threading_model());
-        base_type::push_record_unlocked(boost::move(rec));
+        base_type::push_record_unlocked(std::move(rec));
     }
     /*!
      * Thread-safe implementation of swap
@@ -490,7 +487,7 @@ protected:
      */
     FinalT& assign(FinalT const& that)
     {
-        BOOST_LOG_ASSUME(this != NULL);
+        BOOST_LOG_ASSUME(this != nullptr);
         if (static_cast< FinalT* >(this) != boost::addressof(that))
         {
             // We'll have to explicitly create the copy in order to make sure it's unlocked when we attempt to lock *this
@@ -511,17 +508,16 @@ class basic_composite_logger< CharT, FinalT, single_thread_model, FeaturesT > :
     >::type
 {
 private:
-    typedef typename boost::log::sources::aux::inherit_features<
+    using base_type = typename boost::log::sources::aux::inherit_features<
         basic_logger< CharT, FinalT, single_thread_model >,
         FeaturesT
-    >::type base_type;
+    >::type;
 
 protected:
-    typedef basic_composite_logger logger_base;
-    BOOST_COPYABLE_AND_MOVABLE_ALT(logger_base)
+    using logger_base = basic_composite_logger;
 
 public:
-    typedef typename base_type::threading_model threading_model;
+    using threading_model = typename base_type::threading_model;
 
 #endif // !defined(BOOST_LOG_NO_THREADS)
 
@@ -531,8 +527,8 @@ public:
         base_type(static_cast< base_type const& >(that))
     {
     }
-    basic_composite_logger(BOOST_RV_REF(logger_base) that) BOOST_NOEXCEPT_IF(boost::is_nothrow_move_constructible< base_type >::value) :
-        base_type(boost::move(static_cast< base_type& >(that)))
+    basic_composite_logger(logger_base&& that) noexcept(boost::is_nothrow_move_constructible< base_type >::value) :
+        base_type(std::move(static_cast< base_type& >(that)))
     {
     }
     template< typename ArgsT >
@@ -577,9 +573,9 @@ public:
         else
             return record();
     }
-    void push_record(BOOST_RV_REF(record) rec)
+    void push_record(record&& rec)
     {
-        base_type::push_record_unlocked(boost::move(rec));
+        base_type::push_record_unlocked(std::move(rec));
     }
     void swap(basic_composite_logger& that)
     {
@@ -599,11 +595,11 @@ protected:
 
 #define BOOST_LOG_FORWARD_LOGGER_CONSTRUCTORS_IMPL(class_type, typename_keyword)\
     public:\
-        BOOST_DEFAULTED_FUNCTION(class_type(), {})\
+        class_type() = default;\
         class_type(class_type const& that) : class_type::logger_base(\
             static_cast< typename_keyword() class_type::logger_base const& >(that)) {}\
-        class_type(BOOST_RV_REF(class_type) that) BOOST_NOEXCEPT_IF(boost::is_nothrow_move_constructible< typename_keyword() class_type::logger_base >::value) : class_type::logger_base(\
-            ::boost::move(static_cast< typename_keyword() class_type::logger_base& >(that))) {}\
+        class_type(class_type&& that) noexcept(boost::is_nothrow_move_constructible< typename_keyword() class_type::logger_base >::value) : class_type::logger_base(\
+            ::std::move(static_cast< typename_keyword() class_type::logger_base& >(that))) {}\
         BOOST_LOG_PARAMETRIZED_CONSTRUCTORS_FORWARD(class_type, class_type::logger_base)\
 
 #endif // BOOST_LOG_DOXYGEN_PASS
@@ -616,11 +612,11 @@ protected:
 
 #define BOOST_LOG_FORWARD_LOGGER_ASSIGNMENT(class_type)\
     public:\
-        class_type& operator= (BOOST_COPY_ASSIGN_REF(class_type) that)\
+        class_type& operator= (class_type const& that)\
         {\
             return class_type::logger_base::assign(static_cast< class_type const& >(that));\
         }\
-        class_type& operator= (BOOST_RV_REF(class_type) that)\
+        class_type& operator= (class_type&& that)\
         {\
             BOOST_LOG_EXPR_IF_MT(::boost::log::aux::exclusive_lock_guard< class_type::threading_model > lock(this->get_threading_model());)\
             this->swap_unlocked(that);\
@@ -629,11 +625,11 @@ protected:
 
 #define BOOST_LOG_FORWARD_LOGGER_ASSIGNMENT_TEMPLATE(class_type)\
     public:\
-        class_type& operator= (BOOST_COPY_ASSIGN_REF(class_type) that)\
+        class_type& operator= (class_type const& that)\
         {\
             return class_type::logger_base::assign(static_cast< class_type const& >(that));\
         }\
-        class_type& operator= (BOOST_RV_REF(class_type) that)\
+        class_type& operator= (class_type&& that)\
         {\
             BOOST_LOG_EXPR_IF_MT(::boost::log::aux::exclusive_lock_guard< typename class_type::threading_model > lock(this->get_threading_model());)\
             this->swap_unlocked(that);\
@@ -641,12 +637,10 @@ protected:
         }
 
 #define BOOST_LOG_FORWARD_LOGGER_MEMBERS(class_type)\
-    BOOST_COPYABLE_AND_MOVABLE(class_type)\
     BOOST_LOG_FORWARD_LOGGER_CONSTRUCTORS(class_type)\
     BOOST_LOG_FORWARD_LOGGER_ASSIGNMENT(class_type)
 
 #define BOOST_LOG_FORWARD_LOGGER_MEMBERS_TEMPLATE(class_type)\
-    BOOST_COPYABLE_AND_MOVABLE(class_type)\
     BOOST_LOG_FORWARD_LOGGER_CONSTRUCTORS_TEMPLATE(class_type)\
     BOOST_LOG_FORWARD_LOGGER_ASSIGNMENT_TEMPLATE(class_type)
 

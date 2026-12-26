@@ -18,10 +18,6 @@
 
 #include <memory>
 #include <boost/log/detail/config.hpp>
-#if defined(BOOST_NO_CXX11_ALLOCATOR)
-#include <boost/core/allocator_access.hpp>
-#include <boost/core/allocator_traits.hpp>
-#endif
 #include <boost/log/utility/use_std_allocator.hpp>
 #include <boost/log/detail/header.hpp>
 
@@ -35,27 +31,13 @@ BOOST_LOG_OPEN_NAMESPACE
 
 namespace aux {
 
-// A portable name for allocator traits
-#if !defined(BOOST_NO_CXX11_ALLOCATOR)
-using std::allocator_traits;
-#else
-using boost::allocator_traits;
-#endif
-
 /*!
  * \brief A standalone trait to rebind an allocator to another type.
- *
- * This trait mostly exists to hide differences between <tt>std::allocator_traits</tt> and <tt>boost::allocator_traits</tt>
- * in terms of allocator rebinding and also provide custom behavior in some cases.
  */
 template< typename Allocator, typename U >
 struct rebind_alloc
 {
-#if !defined(BOOST_NO_CXX11_ALLOCATOR)
-    typedef typename std::allocator_traits< Allocator >::BOOST_NESTED_TEMPLATE rebind_alloc< U > type;
-#else
-    typedef typename boost::allocator_rebind< Allocator, U >::type type;
-#endif
+    using type = typename std::allocator_traits< Allocator >::template rebind_alloc< U >;
 };
 
 /*!
@@ -67,13 +49,13 @@ struct rebind_alloc
 template< typename T, typename U >
 struct rebind_alloc< std::allocator< T >, U >
 {
-    typedef std::allocator< U > type;
+    using type = std::allocator< U >;
 };
 
 template< typename U >
 struct rebind_alloc< use_std_allocator, U >
 {
-    typedef std::allocator< U > type;
+    using type = std::allocator< U >;
 };
 
 } // namespace aux

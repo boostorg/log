@@ -50,46 +50,46 @@ template< typename DescriptorT, template< typename > class ActorT >
 struct attribute_keyword
 {
     //! Self type
-    typedef attribute_keyword this_type;
+    using this_type = attribute_keyword;
     //! Attribute descriptor type
-    typedef DescriptorT descriptor_type;
+    using descriptor_type = DescriptorT;
 
     BOOST_PROTO_BASIC_EXTENDS(typename proto::terminal< descriptor_type >::type, this_type, phoenix::phoenix_domain)
 
     //! Attribute value type
-    typedef typename descriptor_type::value_type value_type;
+    using value_type = typename descriptor_type::value_type;
 
     //! Returns attribute name
     static attribute_name get_name() { return descriptor_type::get_name(); }
 
     //! Expression with cached attribute name
-    typedef attribute_actor<
+    using or_none_result_type = attribute_actor<
         value_type,
         fallback_to_none,
         descriptor_type,
         ActorT
-    > or_none_result_type;
+    >;
 
     //! Generates an expression that extracts the attribute value or a default value
     static or_none_result_type or_none()
     {
-        typedef typename or_none_result_type::terminal_type result_terminal;
+        using result_terminal = typename or_none_result_type::terminal_type;
         typename or_none_result_type::base_type act = {{ result_terminal(get_name()) }};
         return or_none_result_type(act);
     }
 
     //! Expression with cached attribute name
-    typedef attribute_actor<
+    using or_throw_result_type = attribute_actor<
         value_type,
         fallback_to_throw,
         descriptor_type,
         ActorT
-    > or_throw_result_type;
+    >;
 
     //! Generates an expression that extracts the attribute value or throws an exception
     static or_throw_result_type or_throw()
     {
-        typedef typename or_throw_result_type::terminal_type result_terminal;
+        using result_terminal = typename or_throw_result_type::terminal_type;
         typename or_throw_result_type::base_type act = {{ result_terminal(get_name()) }};
         return or_throw_result_type(act);
     }
@@ -103,13 +103,13 @@ struct attribute_keyword
         ActorT
     > or_default(DefaultT const& def_val)
     {
-        typedef attribute_actor<
+        using or_default_result_type = attribute_actor<
             value_type,
             fallback_to_default< DefaultT >,
             descriptor_type,
             ActorT
-        > or_default_result_type;
-        typedef typename or_default_result_type::terminal_type result_terminal;
+        >;
+        using result_terminal = typename or_default_result_type::terminal_type;
         typename or_default_result_type::base_type act = {{ result_terminal(get_name(), def_val) }};
         return or_default_result_type(act);
     }
@@ -131,8 +131,8 @@ namespace detail {
 template< typename DescriptorT, template< typename > class ActorT, typename DomainT >
 struct protoify< boost::log::expressions::attribute_keyword< DescriptorT, ActorT >, DomainT >
 {
-    typedef boost::log::expressions::attribute_keyword< DescriptorT, ActorT > keyword_type;
-    typedef typename keyword_type::or_none_result_type result_type;
+    using keyword_type = boost::log::expressions::attribute_keyword< DescriptorT, ActorT >;
+    using result_type = typename keyword_type::or_none_result_type;
 
     result_type operator() (keyword_type const& keyword) const
     {
@@ -192,11 +192,11 @@ struct protoify< boost::reference_wrapper< const boost::log::expressions::attrib
         struct keyword_ :\
             public ::boost::log::expressions::keyword_descriptor\
         {\
-            typedef value_type_ value_type;\
+            using value_type = value_type_;\
             static ::boost::log::attribute_name get_name() { return ::boost::log::attribute_name(name_); }\
         };\
     }\
-    typedef ::boost::log::expressions::attribute_keyword< tag_ns_::keyword_ > BOOST_PP_CAT(keyword_, _type);
+    using BOOST_PP_CAT(keyword_, _type) = ::boost::log::expressions::attribute_keyword< tag_ns_::keyword_ >;
 
 #define BOOST_LOG_ATTRIBUTE_KEYWORD_IMPL(keyword_, name_, value_type_, tag_ns_)\
     BOOST_LOG_ATTRIBUTE_KEYWORD_TYPE_IMPL(keyword_, name_, value_type_, tag_ns_)\
@@ -216,12 +216,12 @@ struct protoify< boost::reference_wrapper< const boost::log::expressions::attrib
  *   struct keyword_ :
  *     public boost::log::expressions::keyword_descriptor
  *   {
- *     typedef value_type_ value_type;
+ *     using value_type = value_type_;
  *     static boost::log::attribute_name get_name();
  *   };
  * }
  *
- * typedef boost::log::expressions::attribute_keyword< tag::keyword_ > keyword_type;
+ * using keyword_type = boost::log::expressions::attribute_keyword< tag::keyword_ >;
  * \endcode
  *
  * The \c get_name method returns the attribute name.

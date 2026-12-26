@@ -9,12 +9,12 @@
 #include <string>
 #include <ostream>
 #include <fstream>
+#include <utility>
 #include <boost/smart_ptr/shared_ptr.hpp>
 #include <boost/smart_ptr/make_shared_object.hpp>
-#include <boost/scope_exit.hpp>
+#include <boost/scope/scope_exit.hpp>
 #include <boost/mpl/quote.hpp>
 #include <boost/parameter/keyword.hpp>
-#include <boost/move/utility_core.hpp>
 #include <boost/log/core.hpp>
 #include <boost/log/expressions.hpp>
 #include <boost/log/attributes/constant.hpp>
@@ -50,8 +50,8 @@ class record_tagger_feature :
 public:
     // Let's import some types that we will need. These imports should be public,
     // in order to allow other features that may derive from record_tagger to do the same.
-    typedef typename BaseT::char_type char_type;
-    typedef typename BaseT::threading_model threading_model;
+    using char_type = typename BaseT::char_type;
+    using threading_model = typename BaseT::threading_model;
 
 public:
     // Default constructor. Initializes m_Tag to an invalid value.
@@ -64,12 +64,12 @@ public:
 
     // The method will require locking, so we have to define locking requirements for it.
     // We use the strictest_lock trait in order to choose the most restricting lock type.
-    typedef typename logging::strictest_lock<
+    using open_record_lock = typename logging::strictest_lock<
         std::lock_guard< threading_model >,
         typename BaseT::open_record_lock,
         typename BaseT::add_attribute_lock,
         typename BaseT::remove_attribute_lock
-    >::type open_record_lock;
+    >::type;
 
 protected:
     // Lock-less implementation of operations
@@ -127,12 +127,11 @@ logging::record record_tagger_feature< BaseT >::open_record_unlocked(ArgsT const
     }
 
     // In any case, after opening a record remove the tag from the attributes
-    BOOST_SCOPE_EXIT_TPL((&tag)(&attrs))
+    auto remove_tag_guard = boost::scope::make_scope_exit([&]() noexcept
     {
         if (tag != attrs.end())
             attrs.erase(tag);
-    }
-    BOOST_SCOPE_EXIT_END
+    });
 
     // Forward the call to the base feature
     return BaseT::open_record_unlocked(args);
@@ -195,7 +194,7 @@ void manual_logging()
         logging::record_ostream strm(rec);
         strm << "The user has confirmed his choice";
         strm.flush();
-        logger.push_record(boost::move(rec));
+        logger.push_record(std::move(rec));
     }
 }
 //]
@@ -214,7 +213,7 @@ void logging_function()
 
 void init()
 {
-    typedef sinks::synchronous_sink< sinks::text_ostream_backend > text_sink;
+    using text_sink = sinks::synchronous_sink< sinks::text_ostream_backend >;
     boost::shared_ptr< text_sink > sink = boost::make_shared< text_sink >();
 
     sink->locked_backend()->add_stream(

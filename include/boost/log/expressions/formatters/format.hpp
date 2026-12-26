@@ -46,18 +46,18 @@ class format_terminal
 public:
 #ifndef BOOST_LOG_DOXYGEN_PASS
     //! Internal typedef for type categorization
-    typedef void _is_boost_log_terminal;
+    using _is_boost_log_terminal = void;
 #endif
 
     //! Character type
-    typedef CharT char_type;
+    using char_type = CharT;
     //! Boost.Format formatter type
-    typedef boost::log::aux::basic_format< char_type > format_type;
+    using format_type = boost::log::aux::basic_format< char_type >;
     //! String type
-    typedef std::basic_string< char_type > string_type;
+    using string_type = std::basic_string< char_type >;
 
     //! Terminal result type
-    typedef typename format_type::pump result_type;
+    using result_type = typename format_type::pump;
 
 private:
     //! Formatter object
@@ -73,8 +73,6 @@ public:
     {
         return m_format.make_pump(fusion::at_c< 1 >(phoenix::env(ctx).args()));
     }
-
-    BOOST_DELETED_FUNCTION(format_terminal())
 };
 
 /*!
@@ -84,7 +82,7 @@ public:
 template< typename CharT >
 BOOST_FORCEINLINE phoenix::actor< format_terminal< CharT > > format(const CharT* fmt)
 {
-    typedef format_terminal< CharT > terminal_type;
+    using terminal_type = format_terminal< CharT >;
     phoenix::actor< terminal_type > act = {{ terminal_type(fmt) }};
     return act;
 }
@@ -96,7 +94,7 @@ BOOST_FORCEINLINE phoenix::actor< format_terminal< CharT > > format(const CharT*
 template< typename CharT, typename TraitsT, typename AllocatorT >
 BOOST_FORCEINLINE phoenix::actor< format_terminal< CharT > > format(std::basic_string< CharT, TraitsT, AllocatorT > const& fmt)
 {
-    typedef format_terminal< CharT > terminal_type;
+    using terminal_type = format_terminal< CharT >;
     phoenix::actor< terminal_type > act = {{ terminal_type(fmt.c_str()) }};
     return act;
 }

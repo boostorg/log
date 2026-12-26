@@ -30,9 +30,9 @@ BOOST_LOG_OPEN_NAMESPACE
 template< typename FunT >
 struct as_action_adapter
 {
-    typedef typename FunT::result_type result_type;
+    using result_type = typename FunT::result_type;
 
-    BOOST_DEFAULTED_FUNCTION(as_action_adapter(), {})
+    as_action_adapter() = default;
     explicit as_action_adapter(FunT const& fun) : m_fun(fun) {}
 
     template< typename AttributeT, typename ContextT >

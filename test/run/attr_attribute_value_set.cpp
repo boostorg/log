@@ -38,7 +38,7 @@ namespace {
     template< typename T >
     struct receiver
     {
-        typedef void result_type;
+        using result_type = void;
         receiver(T& val) : m_Val(val) {}
         result_type operator() (T const& val) const
         {
@@ -63,9 +63,9 @@ namespace {
 // The test checks construction and assignment
 BOOST_AUTO_TEST_CASE(construction)
 {
-    typedef logging::attribute_set attr_set;
-    typedef logging::attribute_value_set attr_values;
-    typedef test_data< char > data;
+    using attr_set = logging::attribute_set;
+    using attr_values = logging::attribute_value_set;
+    using data = test_data< char >;
 
     attrs::constant< int > attr1(10);
     attrs::constant< double > attr2(5.5);
@@ -146,10 +146,10 @@ BOOST_AUTO_TEST_CASE(construction)
 // The test checks lookup methods
 BOOST_AUTO_TEST_CASE(lookup)
 {
-    typedef logging::attribute_set attr_set;
-    typedef logging::attribute_value_set attr_values;
-    typedef test_data< char > data;
-    typedef std::basic_string< char > string;
+    using attr_set = logging::attribute_set;
+    using attr_values = logging::attribute_value_set;
+    using data = test_data< char >;
+    using string = std::basic_string< char >;
 
     attrs::constant< int > attr1(10);
     attrs::constant< double > attr2(5.5);
@@ -225,7 +225,7 @@ BOOST_AUTO_TEST_CASE(lookup)
 // The test checks size method
 BOOST_AUTO_TEST_CASE(size)
 {
-    typedef logging::attribute_value_set attr_values;
+    using attr_values = logging::attribute_value_set;
     attrs::constant< int > attr1(10);
 
     attr_values view;

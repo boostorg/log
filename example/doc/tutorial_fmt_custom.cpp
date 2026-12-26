@@ -42,7 +42,7 @@ void my_formatter(logging::record_view const& rec, logging::formatting_ostream& 
 
 void init()
 {
-    typedef sinks::synchronous_sink< sinks::text_ostream_backend > text_sink;
+    using text_sink = sinks::synchronous_sink< sinks::text_ostream_backend >;
     boost::shared_ptr< text_sink > sink = boost::make_shared< text_sink >();
 
     sink->locked_backend()->add_stream(

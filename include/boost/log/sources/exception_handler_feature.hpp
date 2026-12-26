@@ -15,8 +15,7 @@
 #ifndef BOOST_LOG_SOURCES_EXCEPTION_HANDLER_FEATURE_HPP_INCLUDED_
 #define BOOST_LOG_SOURCES_EXCEPTION_HANDLER_FEATURE_HPP_INCLUDED_
 
-#include <boost/move/core.hpp>
-#include <boost/move/utility_core.hpp>
+#include <utility>
 #include <boost/type_traits/is_same.hpp>
 #include <boost/type_traits/is_nothrow_move_constructible.hpp>
 #include <boost/type_traits/conditional.hpp>
@@ -45,41 +44,41 @@ template< typename BaseT >
 class basic_exception_handler_logger :
     public BaseT
 {
+private:
     //! Base type
-    typedef BaseT base_type;
-    typedef basic_exception_handler_logger this_type;
-    BOOST_COPYABLE_AND_MOVABLE_ALT(this_type)
+    using base_type = BaseT;
+    using this_type = basic_exception_handler_logger;
 
 public:
     //! Threading model being used
-    typedef typename base_type::threading_model threading_model;
+    using threading_model = typename base_type::threading_model;
     //! Final logger type
-    typedef typename base_type::final_type final_type;
+    using final_type = typename base_type::final_type;
     //! Exception handler function type
-    typedef boost::log::aux::light_function< void () > exception_handler_type;
+    using exception_handler_type = boost::log::aux::light_function< void () >;
 
 #if defined(BOOST_LOG_DOXYGEN_PASS)
     //! Lock requirement for the open_record_unlocked method
-    typedef typename strictest_lock<
+    using open_record_lock = typename strictest_lock<
         typename base_type::open_record_lock,
         no_lock< threading_model >
-    >::type open_record_lock;
+    >::type;
     //! Lock requirement for the push_record_unlocked method
-    typedef typename strictest_lock<
+    using push_record_lock = typename strictest_lock<
         typename base_type::push_record_lock,
         no_lock< threading_model >
-    >::type push_record_lock;
+    >::type;
 #endif // defined(BOOST_LOG_DOXYGEN_PASS)
 
     //! Lock requirement for the swap_unlocked method
-    typedef typename strictest_lock<
+    using swap_lock = typename strictest_lock<
         typename base_type::swap_lock,
 #ifndef BOOST_LOG_NO_THREADS
         boost::log::aux::multiple_unique_lock2< threading_model, threading_model >
 #else
         no_lock< threading_model >
 #endif // !defined(BOOST_LOG_NO_THREADS)
-    >::type swap_lock;
+    >::type;
 
 private:
     //! Exception handler
@@ -103,9 +102,9 @@ public:
     /*!
      * Move constructor
      */
-    basic_exception_handler_logger(BOOST_RV_REF(basic_exception_handler_logger) that) BOOST_NOEXCEPT_IF(boost::is_nothrow_move_constructible< base_type >::value && boost::is_nothrow_move_constructible< exception_handler_type >::value) :
-        base_type(boost::move(static_cast< base_type& >(that))),
-        m_ExceptionHandler(boost::move(that.m_ExceptionHandler))
+    basic_exception_handler_logger(basic_exception_handler_logger&& that) noexcept(boost::is_nothrow_move_constructible< base_type >::value && boost::is_nothrow_move_constructible< exception_handler_type >::value) :
+        base_type(std::move(static_cast< base_type& >(that))),
+        m_ExceptionHandler(std::move(that.m_ExceptionHandler))
     {
     }
     /*!
@@ -162,11 +161,11 @@ protected:
     /*!
      * Unlocked \c push_record
      */
-    void push_record_unlocked(BOOST_RV_REF(record) rec)
+    void push_record_unlocked(record&& rec)
     {
         try
         {
-            base_type::push_record_unlocked(boost::move(rec));
+            base_type::push_record_unlocked(std::move(rec));
         }
         catch (...)
         {
@@ -196,11 +195,11 @@ private:
         // we shall acquire a read lock here, when an exception is caught.
         // If other features do require locking, the thread model is
         // already locked by now, and we don't do locking at all.
-        typedef typename boost::conditional<
+        using lock_type = typename boost::conditional<
             is_same< no_lock< threading_model >, typename final_type::push_record_lock >::value,
             boost::log::aux::shared_lock_guard< threading_model >,
             no_lock< threading_model >
-        >::type lock_type;
+        >::type;
         lock_type lock(base_type::get_threading_model());
 #endif // !defined(BOOST_LOG_NO_THREADS)
 
@@ -224,7 +223,7 @@ struct exception_handler
     template< typename BaseT >
     struct apply
     {
-        typedef basic_exception_handler_logger< BaseT > type;
+        using type = basic_exception_handler_logger< BaseT >;
     };
 };
 

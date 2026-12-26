@@ -16,8 +16,7 @@
 #define BOOST_LOG_SOURCES_CHANNEL_FEATURE_HPP_INCLUDED_
 
 #include <string>
-#include <boost/move/core.hpp>
-#include <boost/move/utility_core.hpp>
+#include <utility>
 #include <boost/type_traits/is_nothrow_move_constructible.hpp>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/detail/locks.hpp>
@@ -45,49 +44,49 @@ template< typename BaseT, typename ChannelT >
 class basic_channel_logger :
     public BaseT
 {
+private:
     //! Base type
-    typedef BaseT base_type;
-    typedef basic_channel_logger this_type;
-    BOOST_COPYABLE_AND_MOVABLE_ALT(this_type)
+    using base_type = BaseT;
+    using this_type = basic_channel_logger;
 
 public:
     //! Character type
-    typedef typename base_type::char_type char_type;
+    using char_type = typename base_type::char_type;
     //! Final type
-    typedef typename base_type::final_type final_type;
+    using final_type = typename base_type::final_type;
     //! Threading model being used
-    typedef typename base_type::threading_model threading_model;
+    using threading_model = typename base_type::threading_model;
 
     //! Channel type
-    typedef ChannelT channel_type;
+    using channel_type = ChannelT;
     //! Channel attribute type
-    typedef attributes::mutable_constant< channel_type > channel_attribute;
+    using channel_attribute = attributes::mutable_constant< channel_type >;
 
     //! Lock requirement for the \c open_record_unlocked method
-    typedef typename strictest_lock<
+    using open_record_lock = typename strictest_lock<
         typename base_type::open_record_lock,
 #ifndef BOOST_LOG_NO_THREADS
         boost::log::aux::exclusive_lock_guard< threading_model >
 #else
         no_lock< threading_model >
 #endif // !defined(BOOST_LOG_NO_THREADS)
-    >::type open_record_lock;
+    >::type;
 
     //! Lock requirement for the \c swap_unlocked method
-    typedef typename strictest_lock<
+    using swap_lock = typename strictest_lock<
         typename base_type::swap_lock,
 #ifndef BOOST_LOG_NO_THREADS
         boost::log::aux::multiple_unique_lock2< threading_model, threading_model >
 #else
         no_lock< threading_model >
 #endif // !defined(BOOST_LOG_NO_THREADS)
-    >::type swap_lock;
+    >::type;
 
 private:
     //! Default channel name generator
     struct make_default_channel_name
     {
-        typedef channel_type result_type;
+        using result_type = channel_type;
         result_type operator() () const { return result_type(); }
     };
 
@@ -116,9 +115,9 @@ public:
     /*!
      * Move constructor
      */
-    basic_channel_logger(BOOST_RV_REF(basic_channel_logger) that) BOOST_NOEXCEPT_IF(boost::is_nothrow_move_constructible< base_type >::value && boost::is_nothrow_move_constructible< channel_attribute >::value) :
-        base_type(boost::move(static_cast< base_type& >(that))),
-        m_ChannelAttr(boost::move(that.m_ChannelAttr))
+    basic_channel_logger(basic_channel_logger&& that) noexcept(boost::is_nothrow_move_constructible< base_type >::value && boost::is_nothrow_move_constructible< channel_attribute >::value) :
+        base_type(std::move(static_cast< base_type& >(that))),
+        m_ChannelAttr(std::move(that.m_ChannelAttr))
     {
     }
     /*!
@@ -214,10 +213,10 @@ struct channel
     template< typename BaseT >
     struct apply
     {
-        typedef basic_channel_logger<
+        using type = basic_channel_logger<
             BaseT,
             ChannelT
-        > type;
+        >;
     };
 };
 

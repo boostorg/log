@@ -29,13 +29,13 @@ BOOST_LOG_OPEN_NAMESPACE
 //! The \c ends_with functor
 struct ends_with_fun
 {
-    typedef bool result_type;
+    using result_type = bool;
 
     template< typename T, typename U >
     bool operator() (T const& left, U const& right) const
     {
-        typedef typename T::const_reverse_iterator left_iterator;
-        typedef typename U::const_reverse_iterator right_iterator;
+        using left_iterator = typename T::const_reverse_iterator;
+        using right_iterator = typename U::const_reverse_iterator;
 
         left_iterator left_it = left.rbegin(), left_end = left.rend();
         right_iterator right_it = right.rbegin(), right_end = right.rend();

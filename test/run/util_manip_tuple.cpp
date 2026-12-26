@@ -31,7 +31,7 @@ struct my_int_wrapper
 {
     int n;
 
-    my_int_wrapper(int x = 0) BOOST_NOEXCEPT : n(x) {}
+    my_int_wrapper(int x = 0) noexcept : n(x) {}
 };
 
 template< typename CharT, typename TraitsT >
@@ -45,10 +45,10 @@ inline std::basic_ostream< CharT, TraitsT >& operator<< (std::basic_ostream< Cha
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(pair_no_separator, CharT, char_types)
 {
-    typedef CharT char_type;
-    typedef test_data< char_type > test_data_type;
-    typedef std::basic_ostringstream< char_type > ostream_type;
-    typedef std::basic_string< char_type > string_type;
+    using char_type = CharT;
+    using test_data_type = test_data< char_type >;
+    using ostream_type = std::basic_ostringstream< char_type >;
+    using string_type = std::basic_string< char_type >;
 
     std::pair< int, string_type > data(1, test_data_type::abc());
 
@@ -63,10 +63,10 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(pair_no_separator, CharT, char_types)
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(tuple_char_separator, CharT, char_types)
 {
-    typedef CharT char_type;
-    typedef test_data< char_type > test_data_type;
-    typedef std::basic_ostringstream< char_type > ostream_type;
-    typedef std::basic_string< char_type > string_type;
+    using char_type = CharT;
+    using test_data_type = test_data< char_type >;
+    using ostream_type = std::basic_ostringstream< char_type >;
+    using string_type = std::basic_string< char_type >;
 
     boost::tuple< int, my_int_wrapper, string_type > data(1, my_int_wrapper(5), string_type(test_data_type::abc()));
 
@@ -81,10 +81,10 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(tuple_char_separator, CharT, char_types)
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(tuple_string_separator, CharT, char_types)
 {
-    typedef CharT char_type;
-    typedef test_data< char_type > test_data_type;
-    typedef std::basic_ostringstream< char_type > ostream_type;
-    typedef std::basic_string< char_type > string_type;
+    using char_type = CharT;
+    using test_data_type = test_data< char_type >;
+    using ostream_type = std::basic_ostringstream< char_type >;
+    using string_type = std::basic_string< char_type >;
 
     boost::tuple< int, my_int_wrapper, string_type > data(1, my_int_wrapper(5), string_type(test_data_type::abc()));
 
@@ -99,10 +99,10 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(tuple_string_separator, CharT, char_types)
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(tuple_std_string_separator, CharT, char_types)
 {
-    typedef CharT char_type;
-    typedef test_data< char_type > test_data_type;
-    typedef std::basic_ostringstream< char_type > ostream_type;
-    typedef std::basic_string< char_type > string_type;
+    using char_type = CharT;
+    using test_data_type = test_data< char_type >;
+    using ostream_type = std::basic_ostringstream< char_type >;
+    using string_type = std::basic_string< char_type >;
 
     boost::tuple< int, my_int_wrapper, string_type > data(1, my_int_wrapper(5), string_type(test_data_type::abc()));
 
@@ -121,10 +121,10 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(tuple_std_string_separator, CharT, char_types)
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(tie_string_separator, CharT, char_types)
 {
-    typedef CharT char_type;
-    typedef test_data< char_type > test_data_type;
-    typedef std::basic_ostringstream< char_type > ostream_type;
-    typedef std::basic_string< char_type > string_type;
+    using char_type = CharT;
+    using test_data_type = test_data< char_type >;
+    using ostream_type = std::basic_ostringstream< char_type >;
+    using string_type = std::basic_string< char_type >;
 
     int x = 1;
     my_int_wrapper y(5);

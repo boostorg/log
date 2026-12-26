@@ -35,14 +35,14 @@ BOOST_LOG_API void* attribute::impl::operator new (std::size_t size)
     return aux::stateless_allocator< unsigned char >().allocate(size);
 }
 
-BOOST_LOG_API void attribute::impl::operator delete (void* p, std::size_t size) BOOST_NOEXCEPT
+BOOST_LOG_API void attribute::impl::operator delete (void* p, std::size_t size) noexcept
 {
     aux::stateless_allocator< unsigned char >().deallocate(static_cast< unsigned char* >(p), size);
 }
 
 inline attribute_set::node_base::node_base() :
-    m_pPrev(NULL),
-    m_pNext(NULL)
+    m_pPrev(nullptr),
+    m_pNext(nullptr)
 {
 }
 
@@ -65,31 +65,31 @@ BOOST_LOG_API attribute_set::attribute_set(attribute_set const& that) :
 }
 
 //! Destructor
-BOOST_LOG_API attribute_set::~attribute_set() BOOST_NOEXCEPT
+BOOST_LOG_API attribute_set::~attribute_set() noexcept
 {
     delete m_pImpl;
 }
 
 //  Iterator generators
-BOOST_LOG_API attribute_set::iterator attribute_set::begin() BOOST_NOEXCEPT
+BOOST_LOG_API attribute_set::iterator attribute_set::begin() noexcept
 {
     return m_pImpl->begin();
 }
-BOOST_LOG_API attribute_set::iterator attribute_set::end() BOOST_NOEXCEPT
+BOOST_LOG_API attribute_set::iterator attribute_set::end() noexcept
 {
     return m_pImpl->end();
 }
-BOOST_LOG_API attribute_set::const_iterator attribute_set::begin() const BOOST_NOEXCEPT
+BOOST_LOG_API attribute_set::const_iterator attribute_set::begin() const noexcept
 {
     return const_iterator(m_pImpl->begin());
 }
-BOOST_LOG_API attribute_set::const_iterator attribute_set::end() const BOOST_NOEXCEPT
+BOOST_LOG_API attribute_set::const_iterator attribute_set::end() const noexcept
 {
     return const_iterator(m_pImpl->end());
 }
 
 //! The method returns number of elements in the container
-BOOST_LOG_API attribute_set::size_type attribute_set::size() const BOOST_NOEXCEPT
+BOOST_LOG_API attribute_set::size_type attribute_set::size() const noexcept
 {
     return m_pImpl->size();
 }
@@ -102,7 +102,7 @@ attribute_set::insert(key_type key, mapped_type const& data)
 }
 
 //! The method erases all attributes with the specified name
-BOOST_LOG_API attribute_set::size_type attribute_set::erase(key_type key) BOOST_NOEXCEPT
+BOOST_LOG_API attribute_set::size_type attribute_set::erase(key_type key) noexcept
 {
     iterator it = m_pImpl->find(key);
     if (it != end())
@@ -115,13 +115,13 @@ BOOST_LOG_API attribute_set::size_type attribute_set::erase(key_type key) BOOST_
 }
 
 //! The method erases the specified attribute
-BOOST_LOG_API void attribute_set::erase(iterator it) BOOST_NOEXCEPT
+BOOST_LOG_API void attribute_set::erase(iterator it) noexcept
 {
     m_pImpl->erase(it);
 }
 
 //! The method erases all attributes within the specified range
-BOOST_LOG_API void attribute_set::erase(iterator begin, iterator end) BOOST_NOEXCEPT
+BOOST_LOG_API void attribute_set::erase(iterator begin, iterator end) noexcept
 {
     while (begin != end)
     {
@@ -130,13 +130,13 @@ BOOST_LOG_API void attribute_set::erase(iterator begin, iterator end) BOOST_NOEX
 }
 
 //! The method clears the container
-BOOST_LOG_API void attribute_set::clear() BOOST_NOEXCEPT
+BOOST_LOG_API void attribute_set::clear() noexcept
 {
     m_pImpl->clear();
 }
 
 //! Internal lookup implementation
-BOOST_LOG_API attribute_set::iterator attribute_set::find(key_type key) BOOST_NOEXCEPT
+BOOST_LOG_API attribute_set::iterator attribute_set::find(key_type key) noexcept
 {
     return m_pImpl->find(key);
 }

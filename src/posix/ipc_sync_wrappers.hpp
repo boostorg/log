@@ -25,7 +25,6 @@
 // Use Boost.Interprocess to detect if process-shared pthread primitives are supported
 #include <boost/interprocess/detail/workaround.hpp>
 #if !defined(BOOST_INTERPROCESS_POSIX_PROCESS_SHARED)
-#include <boost/core/explicit_operator_bool.hpp>
 #include <boost/interprocess/sync/interprocess_mutex.hpp>
 #include <boost/interprocess/sync/interprocess_condition.hpp>
 #undef BOOST_LOG_HAS_PTHREAD_MUTEX_ROBUST
@@ -64,8 +63,8 @@ struct pthread_mutex_attributes
         BOOST_VERIFY(pthread_mutexattr_destroy(&this->attrs) == 0);
     }
 
-    BOOST_DELETED_FUNCTION(pthread_mutex_attributes(pthread_mutex_attributes const&))
-    BOOST_DELETED_FUNCTION(pthread_mutex_attributes& operator=(pthread_mutex_attributes const&))
+    pthread_mutex_attributes(pthread_mutex_attributes const&) = delete;
+    pthread_mutex_attributes& operator=(pthread_mutex_attributes const&) = delete;
 };
 
 //! Pthread condifion variable attributes
@@ -85,8 +84,8 @@ struct pthread_condition_variable_attributes
         BOOST_VERIFY(pthread_condattr_destroy(&this->attrs) == 0);
     }
 
-    BOOST_DELETED_FUNCTION(pthread_condition_variable_attributes(pthread_condition_variable_attributes const&))
-    BOOST_DELETED_FUNCTION(pthread_condition_variable_attributes& operator=(pthread_condition_variable_attributes const&))
+    pthread_condition_variable_attributes(pthread_condition_variable_attributes const&) = delete;
+    pthread_condition_variable_attributes& operator=(pthread_condition_variable_attributes const&) = delete;
 };
 
 //! Interprocess mutex wrapper
@@ -94,11 +93,11 @@ struct interprocess_mutex
 {
     struct auto_unlock
     {
-        explicit auto_unlock(interprocess_mutex& mutex) BOOST_NOEXCEPT : m_mutex(mutex) {}
+        explicit auto_unlock(interprocess_mutex& mutex) noexcept : m_mutex(mutex) {}
         ~auto_unlock() { m_mutex.unlock(); }
 
-        BOOST_DELETED_FUNCTION(auto_unlock(auto_unlock const&))
-        BOOST_DELETED_FUNCTION(auto_unlock& operator=(auto_unlock const&))
+        auto_unlock(auto_unlock const&) = delete;
+        auto_unlock& operator=(auto_unlock const&) = delete;
 
     private:
         interprocess_mutex& m_mutex;
@@ -131,6 +130,9 @@ struct interprocess_mutex
         BOOST_VERIFY(pthread_mutex_destroy(&this->mutex) == 0);
     }
 
+    interprocess_mutex(interprocess_mutex const&) = delete;
+    interprocess_mutex& operator=(interprocess_mutex const&) = delete;
+
     void lock()
     {
         int err = pthread_mutex_lock(&this->mutex);
@@ -142,7 +144,7 @@ struct interprocess_mutex
             BOOST_LOG_THROW_DESCR_PARAMS(boost::log::system_error, "Failed to lock pthread mutex", (err));
     }
 
-    void unlock() BOOST_NOEXCEPT
+    void unlock() noexcept
     {
         BOOST_VERIFY(pthread_mutex_unlock(&this->mutex) == 0);
     }
@@ -155,9 +157,6 @@ struct interprocess_mutex
             BOOST_LOG_THROW_DESCR_PARAMS(boost::log::system_error, "Failed to recover pthread mutex from a crashed thread", (err));
     }
 #endif
-
-    BOOST_DELETED_FUNCTION(interprocess_mutex(interprocess_mutex const&))
-    BOOST_DELETED_FUNCTION(interprocess_mutex& operator=(interprocess_mutex const&))
 };
 
 //! Interprocess condition variable wrapper
@@ -182,6 +181,9 @@ struct interprocess_condition_variable
         BOOST_VERIFY(pthread_cond_destroy(&this->cond) == 0);
     }
 
+    interprocess_condition_variable(interprocess_condition_variable const&) = delete;
+    interprocess_condition_variable& operator=(interprocess_condition_variable const&) = delete;
+
     void notify_one()
     {
         int err = pthread_cond_signal(&this->cond);
@@ -202,9 +204,6 @@ struct interprocess_condition_variable
         if (BOOST_UNLIKELY(err != 0))
             BOOST_LOG_THROW_DESCR_PARAMS(boost::log::system_error, "Failed to wait on a pthread condition variable", (err));
     }
-
-    BOOST_DELETED_FUNCTION(interprocess_condition_variable(interprocess_condition_variable const&))
-    BOOST_DELETED_FUNCTION(interprocess_condition_variable& operator=(interprocess_condition_variable const&))
 };
 
 #else // defined(BOOST_INTERPROCESS_POSIX_PROCESS_SHARED)
@@ -214,43 +213,42 @@ struct interprocess_mutex
 {
     struct auto_unlock
     {
-        explicit auto_unlock(interprocess_mutex& mutex) BOOST_NOEXCEPT : m_mutex(mutex) {}
+        explicit auto_unlock(interprocess_mutex& mutex) noexcept : m_mutex(mutex) {}
         ~auto_unlock() { m_mutex.unlock(); }
 
-        BOOST_DELETED_FUNCTION(auto_unlock(auto_unlock const&))
-        BOOST_DELETED_FUNCTION(auto_unlock& operator=(auto_unlock const&))
+        auto_unlock(auto_unlock const&) = delete;
+        auto_unlock& operator=(auto_unlock const&) = delete;
 
     private:
         interprocess_mutex& m_mutex;
     };
 
-    BOOST_DEFAULTED_FUNCTION(interprocess_mutex(), {})
+    interprocess_mutex() = default;
+
+    interprocess_mutex(interprocess_mutex const&) = delete;
+    interprocess_mutex& operator=(interprocess_mutex const&) = delete;
 
     // Members to emulate a lock interface
-    typedef boost::interprocess::interprocess_mutex mutex_type;
+    using mutex_type = boost::interprocess::interprocess_mutex;
 
-    BOOST_EXPLICIT_OPERATOR_BOOL_NOEXCEPT()
-    bool operator! () const BOOST_NOEXCEPT { return false; }
-    mutex_type* mutex() BOOST_NOEXCEPT { return &m_mutex; }
+    explicit operator bool () const noexcept { return !this->operator! (); }
+    bool operator! () const noexcept { return false; }
+    mutex_type* mutex() noexcept { return &m_mutex; }
 
     void lock()
     {
         m_mutex.lock();
     }
 
-    void unlock() BOOST_NOEXCEPT
+    void unlock() noexcept
     {
         m_mutex.unlock();
     }
 
     mutex_type m_mutex;
-
-    BOOST_DELETED_FUNCTION(interprocess_mutex(interprocess_mutex const&))
-    BOOST_DELETED_FUNCTION(interprocess_mutex& operator=(interprocess_mutex const&))
 };
 
-
-typedef boost::interprocess::interprocess_condition interprocess_condition_variable;
+using interprocess_condition_variable = boost::interprocess::interprocess_condition;
 
 #endif // defined(BOOST_INTERPROCESS_POSIX_PROCESS_SHARED)
 

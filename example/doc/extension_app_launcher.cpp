@@ -75,7 +75,7 @@ void init_logging()
 {
     boost::shared_ptr< logging::core > core = logging::core::get();
 
-    typedef sinks::synchronous_sink< app_launcher > sink_t;
+    using sink_t = sinks::synchronous_sink< app_launcher >;
     boost::shared_ptr< sink_t > sink(new sink_t());
 
     const std::pair< const char*, const char* > shell_decorations[] =

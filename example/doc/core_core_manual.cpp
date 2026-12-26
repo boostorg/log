@@ -5,8 +5,8 @@
  *          http://www.boost.org/LICENSE_1_0.txt)
  */
 
+#include <utility>
 #include <boost/smart_ptr/shared_ptr.hpp>
-#include <boost/move/utility_core.hpp>
 #include <boost/log/core.hpp>
 #include <boost/log/sources/record_ostream.hpp>
 
@@ -27,7 +27,7 @@ void logging_function(logging::attribute_set const& attrs)
         strm.flush();
 
         // Deliver the record to the sinks.
-        core->push_record(boost::move(rec));
+        core->push_record(std::move(rec));
     }
 }
 //]

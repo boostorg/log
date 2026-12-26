@@ -42,10 +42,10 @@ class basic_string_literal;
 
 //  Convenience typedefs
 #ifdef BOOST_LOG_USE_CHAR
-typedef basic_string_literal< char > string_literal;        //!< String literal type for narrow characters
+using string_literal = basic_string_literal< char >;        //!< String literal type for narrow characters
 #endif
 #ifdef BOOST_LOG_USE_WCHAR_T
-typedef basic_string_literal< wchar_t > wstring_literal;    //!< String literal type for wide characters
+using wstring_literal = basic_string_literal< wchar_t >;    //!< String literal type for wide characters
 #endif
 
 BOOST_LOG_CLOSE_NAMESPACE // namespace log

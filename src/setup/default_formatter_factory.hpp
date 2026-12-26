@@ -33,19 +33,19 @@ class default_formatter_factory :
     public formatter_factory< CharT >
 {
     //! Base type
-    typedef formatter_factory< CharT > base_type;
+    using base_type = formatter_factory< CharT >;
     //! Self type
-    typedef default_formatter_factory< CharT > this_type;
+    using this_type = default_formatter_factory< CharT >;
 
 public:
     //  Type imports
-    typedef typename base_type::char_type char_type;
-    typedef typename base_type::string_type string_type;
-    typedef typename base_type::formatter_type formatter_type;
-    typedef typename base_type::args_map args_map;
+    using char_type = typename base_type::char_type;
+    using string_type = typename base_type::string_type;
+    using formatter_type = typename base_type::formatter_type;
+    using args_map = typename base_type::args_map;
 
     //! The function creates a formatter for the specified attribute.
-    formatter_type create_formatter(attribute_name const& name, args_map const& args) BOOST_OVERRIDE;
+    formatter_type create_formatter(attribute_name const& name, args_map const& args) override;
 };
 
 } // namespace aux

@@ -15,9 +15,8 @@
 #ifndef BOOST_LOG_ATTRIBUTES_MUTABLE_CONSTANT_HPP_INCLUDED_
 #define BOOST_LOG_ATTRIBUTES_MUTABLE_CONSTANT_HPP_INCLUDED_
 
+#include <utility>
 #include <boost/smart_ptr/intrusive_ptr.hpp>
-#include <boost/move/core.hpp>
-#include <boost/move/utility_core.hpp>
 #include <boost/type_traits/is_void.hpp>
 #include <boost/type_traits/conditional.hpp>
 #include <boost/log/detail/config.hpp>
@@ -84,7 +83,7 @@ class mutable_constant :
 {
 public:
     //! The attribute value type
-    typedef T value_type;
+    using value_type = T;
 
 protected:
     //! Factory implementation
@@ -93,14 +92,14 @@ protected:
     {
     private:
         //! Mutex type
-        typedef MutexT mutex_type;
+        using mutex_type = MutexT;
         //! Shared lock type
-        typedef ScopedReadLockT scoped_read_lock;
+        using scoped_read_lock = ScopedReadLockT;
         //! Exclusive lock type
-        typedef ScopedWriteLockT scoped_write_lock;
+        using scoped_write_lock = ScopedWriteLockT;
         static_assert(!(is_void< mutex_type >::value || is_void< scoped_read_lock >::value || is_void< scoped_write_lock >::value), "Boost.Log: Mutex and both lock types either must not be void or must all be void");
         //! Attribute value wrapper
-        typedef attribute_value_impl< value_type > attr_value;
+        using attr_value = attribute_value_impl< value_type >;
 
     private:
         //! Thread protection mutex
@@ -118,7 +117,7 @@ protected:
         /*!
          * Initializing constructor
          */
-        explicit impl(BOOST_RV_REF(value_type) value) : m_Value(new attr_value(boost::move(value)))
+        explicit impl(value_type&& value) : m_Value(new attr_value(std::move(value)))
         {
         }
 
@@ -135,9 +134,9 @@ protected:
             m_Value.swap(p);
         }
 
-        void set(BOOST_RV_REF(value_type) value)
+        void set(value_type&& value)
         {
-            intrusive_ptr< attr_value > p = new attr_value(boost::move(value));
+            intrusive_ptr< attr_value > p = new attr_value(std::move(value));
             scoped_write_lock lock(m_Mutex);
             m_Value.swap(p);
         }
@@ -159,7 +158,7 @@ public:
     /*!
      * Constructor with the stored value initialization
      */
-    explicit mutable_constant(BOOST_RV_REF(value_type) value) : attribute(new impl(boost::move(value)))
+    explicit mutable_constant(value_type&& value) : attribute(new impl(std::move(value)))
     {
     }
     /*!
@@ -181,9 +180,9 @@ public:
     /*!
      * The method sets a new attribute value.
      */
-    void set(BOOST_RV_REF(value_type) value)
+    void set(value_type&& value)
     {
-        get_impl()->set(boost::move(value));
+        get_impl()->set(std::move(value));
     }
 
     /*!
@@ -217,7 +216,7 @@ class mutable_constant< T, void, void, void > :
 {
 public:
     //! The attribute value type
-    typedef T value_type;
+    using value_type = T;
 
 protected:
     //! Factory implementation
@@ -226,7 +225,7 @@ protected:
     {
     private:
         //! Attribute value wrapper
-        typedef attribute_value_impl< value_type > attr_value;
+        using attr_value = attribute_value_impl< value_type >;
 
     private:
         //! The actual value
@@ -242,7 +241,7 @@ protected:
         /*!
          * Initializing constructor
          */
-        explicit impl(BOOST_RV_REF(value_type) value) : m_Value(new attr_value(boost::move(value)))
+        explicit impl(value_type&& value) : m_Value(new attr_value(std::move(value)))
         {
         }
 
@@ -255,9 +254,9 @@ protected:
         {
             m_Value = new attr_value(value);
         }
-        void set(BOOST_RV_REF(value_type) value)
+        void set(value_type&& value)
         {
-            m_Value = new attr_value(boost::move(value));
+            m_Value = new attr_value(std::move(value));
         }
 
         value_type get() const
@@ -276,7 +275,7 @@ public:
     /*!
      * Constructor with the stored value initialization
      */
-    explicit mutable_constant(BOOST_RV_REF(value_type) value) : attribute(new impl(boost::move(value)))
+    explicit mutable_constant(value_type&& value) : attribute(new impl(std::move(value)))
     {
     }
     /*!
@@ -297,9 +296,9 @@ public:
     /*!
      * The method sets a new attribute value.
      */
-    void set(BOOST_RV_REF(value_type) value)
+    void set(value_type&& value)
     {
-        get_impl()->set(boost::move(value));
+        get_impl()->set(std::move(value));
     }
 
     /*!

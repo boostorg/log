@@ -62,9 +62,9 @@ class bounded_fifo_queue :
     private OverflowStrategyT
 {
 private:
-    typedef OverflowStrategyT overflow_strategy;
-    typedef std::queue< record_view > queue_type;
-    typedef std::mutex mutex_type;
+    using overflow_strategy = OverflowStrategyT;
+    using queue_type = std::queue< record_view >;
+    using mutex_type = std::mutex;
 
 private:
     //! Synchronization primitive

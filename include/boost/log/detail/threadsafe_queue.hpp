@@ -24,12 +24,11 @@
 
 #ifndef BOOST_LOG_NO_THREADS
 
+#include <cstddef>
 #include <new>
 #include <memory>
-#include <cstddef>
+#include <utility>
 #include <boost/atomic/atomic.hpp>
-#include <boost/move/core.hpp>
-#include <boost/move/utility_core.hpp>
 #include <boost/type_traits/alignment_of.hpp>
 #include <boost/type_traits/aligned_storage.hpp>
 #include <boost/log/utility/use_std_allocator.hpp>
@@ -56,17 +55,17 @@ protected:
     ~threadsafe_queue_impl();
 
 public:
-    static BOOST_LOG_API threadsafe_queue_impl* create(node_base* first_node);
-    static BOOST_LOG_API void destroy(threadsafe_queue_impl* impl) BOOST_NOEXCEPT;
+    // Copying and assignment is prohibited
+    threadsafe_queue_impl(threadsafe_queue_impl const&) = delete;
+    threadsafe_queue_impl& operator= (threadsafe_queue_impl const&) = delete;
 
-    static BOOST_LOG_API node_base* reset_last_node(threadsafe_queue_impl* impl) BOOST_NOEXCEPT;
-    static BOOST_LOG_API bool unsafe_empty(const threadsafe_queue_impl* impl) BOOST_NOEXCEPT;
+    static BOOST_LOG_API threadsafe_queue_impl* create(node_base* first_node);
+    static BOOST_LOG_API void destroy(threadsafe_queue_impl* impl) noexcept;
+
+    static BOOST_LOG_API node_base* reset_last_node(threadsafe_queue_impl* impl) noexcept;
+    static BOOST_LOG_API bool unsafe_empty(const threadsafe_queue_impl* impl) noexcept;
     static BOOST_LOG_API void push(threadsafe_queue_impl* impl, node_base* p);
     static BOOST_LOG_API bool try_pop(threadsafe_queue_impl* impl, node_base*& node_to_free, node_base*& node_with_value);
-
-    // Copying and assignment is prohibited
-    BOOST_DELETED_FUNCTION(threadsafe_queue_impl(threadsafe_queue_impl const&))
-    BOOST_DELETED_FUNCTION(threadsafe_queue_impl& operator= (threadsafe_queue_impl const&))
 };
 
 //! Thread-safe queue node type
@@ -74,17 +73,18 @@ template< typename T >
 struct threadsafe_queue_node :
     public threadsafe_queue_impl::node_base
 {
-    typedef typename aligned_storage< sizeof(T), alignment_of< T >::value >::type storage_type;
+    using storage_type = typename aligned_storage< sizeof(T), alignment_of< T >::value >::type;
     storage_type storage;
 
-    BOOST_DEFAULTED_FUNCTION(threadsafe_queue_node(), {})
+    threadsafe_queue_node() = default;
     explicit threadsafe_queue_node(T const& val) { new (storage.address()) T(val); }
-    T& value() BOOST_NOEXCEPT { return *static_cast< T* >(storage.address()); }
-    void destroy() BOOST_NOEXCEPT { static_cast< T* >(storage.address())->~T(); }
 
     // Copying and assignment is prohibited
-    BOOST_DELETED_FUNCTION(threadsafe_queue_node(threadsafe_queue_node const&))
-    BOOST_DELETED_FUNCTION(threadsafe_queue_node& operator= (threadsafe_queue_node const&))
+    threadsafe_queue_node(threadsafe_queue_node const&) = delete;
+    threadsafe_queue_node& operator= (threadsafe_queue_node const&) = delete;
+
+    T& value() noexcept { return *static_cast< T* >(storage.address()); }
+    void destroy() noexcept { static_cast< T* >(storage.address())->~T(); }
 };
 
 /*!
@@ -110,33 +110,33 @@ class threadsafe_queue :
     private boost::log::aux::rebind_alloc< AllocatorT, threadsafe_queue_node< T > >::type
 {
 private:
-    typedef threadsafe_queue_node< T > node;
+    using node = threadsafe_queue_node< T >;
 
 public:
-    typedef typename boost::log::aux::rebind_alloc< AllocatorT, node >::type allocator_type;
-    typedef T value_type;
-    typedef T& reference;
-    typedef T const& const_reference;
-    typedef T* pointer;
-    typedef T const* const_pointer;
-    typedef std::ptrdiff_t difference_type;
-    typedef std::size_t size_type;
+    using allocator_type = typename boost::log::aux::rebind_alloc< AllocatorT, node >::type;
+    using value_type = T;
+    using reference = T&;
+    using const_reference = T const&;
+    using pointer = T*;
+    using const_pointer = T const*;
+    using difference_type = std::ptrdiff_t;
+    using size_type = std::size_t;
 
 private:
-    typedef boost::log::aux::allocator_traits< allocator_type > alloc_traits;
+    using alloc_traits = std::allocator_traits< allocator_type >;
 
     //! A simple scope guard to automate memory reclaiming
     struct auto_deallocate;
     friend struct auto_deallocate;
     struct auto_deallocate
     {
-        auto_deallocate(allocator_type* alloc, node* dealloc, node* destr) BOOST_NOEXCEPT :
+        auto_deallocate(allocator_type* alloc, node* dealloc, node* destr) noexcept :
             m_pAllocator(alloc),
             m_pDeallocate(dealloc),
             m_pDestroy(destr)
         {
         }
-        ~auto_deallocate() BOOST_NOEXCEPT
+        ~auto_deallocate() noexcept
         {
             alloc_traits::destroy(*m_pAllocator, m_pDeallocate);
             alloc_traits::deallocate(*m_pAllocator, m_pDeallocate, 1);
@@ -182,12 +182,14 @@ public:
             }
         }
         else
+        {
             throw std::bad_alloc();
+        }
     }
     /*!
      * Destructor
      */
-    ~threadsafe_queue() BOOST_NOEXCEPT
+    ~threadsafe_queue() noexcept
     {
         // Clear the queue
         if (!unsafe_empty())
@@ -204,10 +206,14 @@ public:
         threadsafe_queue_impl::destroy(m_pImpl);
     }
 
+    // Copying and assignment is prohibited
+    threadsafe_queue(threadsafe_queue const&) = delete;
+    threadsafe_queue& operator= (threadsafe_queue const&) = delete;
+
     /*!
      * Checks if the queue is empty. Not thread-safe, the returned result may not be actual.
      */
-    bool unsafe_empty() const BOOST_NOEXCEPT { return threadsafe_queue_impl::unsafe_empty(m_pImpl); }
+    bool unsafe_empty() const noexcept { return threadsafe_queue_impl::unsafe_empty(m_pImpl); }
 
     /*!
      * Puts a new element to the end of the queue. Thread-safe, can be called
@@ -230,7 +236,9 @@ public:
             threadsafe_queue_impl::push(m_pImpl, p);
         }
         else
+        {
             throw std::bad_alloc();
+        }
     }
 
     /*!
@@ -245,20 +253,18 @@ public:
         {
             node* p = static_cast< node* >(destr);
             auto_deallocate guard(static_cast< allocator_type* >(this), static_cast< node* >(dealloc), p);
-            value = boost::move(p->value());
+            value = std::move(p->value());
             return true;
         }
         else
+        {
             return false;
+        }
     }
-
-    // Copying and assignment is prohibited
-    BOOST_DELETED_FUNCTION(threadsafe_queue(threadsafe_queue const&))
-    BOOST_DELETED_FUNCTION(threadsafe_queue& operator= (threadsafe_queue const&))
 
 private:
     //! Returns the allocator instance
-    allocator_type& get_allocator() BOOST_NOEXCEPT { return *static_cast< allocator_type* >(this); }
+    allocator_type& get_allocator() noexcept { return *static_cast< allocator_type* >(this); }
 
 private:
     //! Pointer to the implementation

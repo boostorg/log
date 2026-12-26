@@ -86,6 +86,7 @@ constexpr auto wait_timeout = std::chrono::seconds(10);
  */
 class test_random
 {
+private:
     std::uint32_t m_state;
 
 public:
@@ -116,12 +117,14 @@ class test_sink_backend :
         sinks::flushing
     >::type >
 {
+private:
     //! Base type
-    typedef sinks::basic_sink_backend< sinks::combine_requirements<
+    using base_type = sinks::basic_sink_backend< sinks::combine_requirements<
         sinks::synchronized_feeding,
         sinks::flushing
-    >::type > base_type;
+    >::type >;
 
+private:
     //! The value of the log record that is currently being processed, or 0 if none
     std::atomic< unsigned int > m_in_consume;
     //! Set when the processing of the log record is about to complete
@@ -219,8 +222,8 @@ static bool wait_until(Pred&& pred, std::chrono::steady_clock::time_point const&
 
 BOOST_AUTO_TEST_CASE(sink_async_ordering_flush)
 {
-    typedef logging::attribute_value_ordering< unsigned int > order_t;
-    typedef sinks::asynchronous_sink< test_sink_backend, sinks::unbounded_ordering_queue< order_t > > sink_type;
+    using order_t = logging::attribute_value_ordering< unsigned int >;
+    using sink_type = sinks::asynchronous_sink< test_sink_backend, sinks::unbounded_ordering_queue< order_t > >;
 
     boost::shared_ptr< test_sink_backend > backend = boost::make_shared< test_sink_backend >();
     // The sink is constructed with a dedicated thread that feeds log records to the backend

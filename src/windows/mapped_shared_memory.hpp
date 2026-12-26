@@ -46,7 +46,7 @@ private:
         boost::winapi::ULONG_ section_attributes;
         boost::winapi::LARGE_INTEGER_ section_size;
     };
-    typedef boost::winapi::NTSTATUS_ (__stdcall *nt_query_section_t)(boost::winapi::HANDLE_ h, unsigned int info_class, section_basic_information* pinfo, boost::winapi::ULONG_ info_size, boost::winapi::ULONG_* ret_len);
+    using nt_query_section_t = boost::winapi::NTSTATUS_ (__stdcall *)(boost::winapi::HANDLE_ h, unsigned int info_class, section_basic_information* pinfo, boost::winapi::ULONG_ info_size, boost::winapi::ULONG_* ret_len);
 
 private:
     boost::winapi::HANDLE_ m_handle;
@@ -55,9 +55,9 @@ private:
     static boost::atomic< nt_query_section_t > nt_query_section;
 
 public:
-    BOOST_CONSTEXPR mapped_shared_memory() BOOST_NOEXCEPT :
-        m_handle(NULL),
-        m_mapped_address(NULL),
+    constexpr mapped_shared_memory() noexcept :
+        m_handle(nullptr),
+        m_mapped_address(nullptr),
         m_size(0u)
     {
     }
@@ -77,12 +77,12 @@ public:
     void unmap();
 
     //! Returns the size of the opened shared memory segment
-    std::size_t size() const BOOST_NOEXCEPT { return m_size; }
+    std::size_t size() const noexcept { return m_size; }
     //! Returns the address of the mapped shared memory
-    void* address() const BOOST_NOEXCEPT { return m_mapped_address; }
+    void* address() const noexcept { return m_mapped_address; }
 
-    BOOST_DELETED_FUNCTION(mapped_shared_memory(mapped_shared_memory const&))
-    BOOST_DELETED_FUNCTION(mapped_shared_memory& operator=(mapped_shared_memory const&))
+    mapped_shared_memory(mapped_shared_memory const&) = delete;
+    mapped_shared_memory& operator=(mapped_shared_memory const&) = delete;
 
 private:
     //! Returns the size of the file mapping identified by the handle

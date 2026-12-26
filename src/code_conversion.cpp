@@ -35,7 +35,7 @@ BOOST_LOG_OPEN_NAMESPACE
 
 namespace aux {
 
-BOOST_LOG_ANONYMOUS_NAMESPACE {
+namespace {
 
 //! The function performs character conversion with the specified facet
 template< typename LocalCharT >
@@ -76,7 +76,7 @@ inline std::codecvt_base::result convert(
 template< typename SourceCharT, typename TargetCharT, typename FacetT >
 inline std::size_t code_convert(const SourceCharT* begin, const SourceCharT* end, std::basic_string< TargetCharT >& converted, std::size_t max_size, FacetT const& fac)
 {
-    typedef typename FacetT::state_type state_type;
+    using state_type = typename FacetT::state_type;
     TargetCharT converted_buffer[256];
 
     const SourceCharT* const original_begin = begin;
@@ -164,8 +164,6 @@ BOOST_LOG_API bool code_convert_impl(const char* str1, std::size_t len, std::wst
 
 #if !defined(BOOST_LOG_NO_CXX11_CODECVT_FACETS)
 
-#if !defined(BOOST_NO_CXX11_CHAR16_T)
-
 //! The function converts one string to the character type of another
 BOOST_LOG_API bool code_convert_impl(const char16_t* str1, std::size_t len, std::string& str2, std::size_t max_size, std::locale const& loc)
 {
@@ -187,9 +185,6 @@ BOOST_LOG_API bool code_convert_impl(const char16_t* str1, std::size_t len, std:
     return code_convert(temp_str.c_str(), temp_str.c_str() + temp_size, str2, max_size, std::use_facet< std::codecvt< wchar_t, char, std::mbstate_t > >(loc)) == temp_size;
 }
 
-#endif
-
-#if !defined(BOOST_NO_CXX11_CHAR32_T)
 
 //! The function converts one string to the character type of another
 BOOST_LOG_API bool code_convert_impl(const char32_t* str1, std::size_t len, std::string& str2, std::size_t max_size, std::locale const& loc)
@@ -212,9 +207,6 @@ BOOST_LOG_API bool code_convert_impl(const char32_t* str1, std::size_t len, std:
     return code_convert(temp_str.c_str(), temp_str.c_str() + temp_size, str2, max_size, std::use_facet< std::codecvt< wchar_t, char, std::mbstate_t > >(loc)) == temp_size;
 }
 
-#endif
-
-#if !defined(BOOST_NO_CXX11_CHAR16_T) && !defined(BOOST_NO_CXX11_CHAR32_T)
 
 //! The function converts one string to the character type of another
 BOOST_LOG_API bool code_convert_impl(const char16_t* str1, std::size_t len, std::u32string& str2, std::size_t max_size, std::locale const& loc)
@@ -234,8 +226,6 @@ BOOST_LOG_API bool code_convert_impl(const char32_t* str1, std::size_t len, std:
     return code_convert(temp_str.c_str(), temp_str.c_str() + temp_size, str2, max_size, std::use_facet< std::codecvt< char16_t, char, std::mbstate_t > >(loc)) == temp_size;
 }
 
-#endif
-
 #endif // !defined(BOOST_LOG_NO_CXX11_CODECVT_FACETS)
 
 #if defined(BOOST_WINDOWS)
@@ -249,7 +239,7 @@ std::wstring utf8_to_utf16(const char* str)
     else if (BOOST_UNLIKELY(utf8_len > static_cast< std::size_t >((std::numeric_limits< int >::max)())))
         BOOST_LOG_THROW_DESCR(bad_alloc, "UTF-8 string too long");
 
-    int len = boost::winapi::MultiByteToWideChar(boost::winapi::CP_UTF8_, boost::winapi::MB_ERR_INVALID_CHARS_, str, static_cast< int >(utf8_len), NULL, 0);
+    int len = boost::winapi::MultiByteToWideChar(boost::winapi::CP_UTF8_, boost::winapi::MB_ERR_INVALID_CHARS_, str, static_cast< int >(utf8_len), nullptr, 0);
     if (BOOST_LIKELY(len > 0))
     {
         std::wstring wstr;
@@ -282,13 +272,13 @@ std::string utf16_to_utf8(const wchar_t* wstr)
 #else
         0u;
 #endif
-    int len = boost::winapi::WideCharToMultiByte(boost::winapi::CP_UTF8_, flags, wstr, static_cast< int >(utf16_len), NULL, 0, NULL, NULL);
+    int len = boost::winapi::WideCharToMultiByte(boost::winapi::CP_UTF8_, flags, wstr, static_cast< int >(utf16_len), nullptr, 0, nullptr, nullptr);
     if (BOOST_LIKELY(len > 0))
     {
         std::string str;
         str.resize(len);
 
-        len = boost::winapi::WideCharToMultiByte(boost::winapi::CP_UTF8_, flags, wstr, static_cast< int >(utf16_len), &str[0], len, NULL, NULL);
+        len = boost::winapi::WideCharToMultiByte(boost::winapi::CP_UTF8_, flags, wstr, static_cast< int >(utf16_len), &str[0], len, nullptr, nullptr);
         if (BOOST_LIKELY(len > 0))
         {
             return str;

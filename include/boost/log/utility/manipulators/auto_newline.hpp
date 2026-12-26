@@ -32,7 +32,7 @@ BOOST_LOG_OPEN_NAMESPACE
  * inserted into the stream is already a newline.
  */
 struct auto_newline_manip {}
-BOOST_INLINE_VARIABLE const auto_newline = {};
+BOOST_INLINE_VARIABLE constexpr auto_newline = {};
 
 /*!
  * Stream output operator for the \c auto_newline manipulator
@@ -40,9 +40,9 @@ BOOST_INLINE_VARIABLE const auto_newline = {};
 template< typename CharT, typename TraitsT, typename AllocatorT >
 inline basic_formatting_ostream< CharT, TraitsT, AllocatorT >& operator<< (basic_formatting_ostream< CharT, TraitsT, AllocatorT >& strm, auto_newline_manip)
 {
-    typedef basic_formatting_ostream< CharT, TraitsT, AllocatorT > stream_type;
-    typedef typename stream_type::char_type char_type;
-    typedef typename stream_type::string_type string_type;
+    using stream_type = basic_formatting_ostream< CharT, TraitsT, AllocatorT >;
+    using char_type = typename stream_type::char_type;
+    using string_type = typename stream_type::string_type;
     if (BOOST_LIKELY(strm.good()))
     {
         string_type* str = strm.rdbuf()->storage();

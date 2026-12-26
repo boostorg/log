@@ -44,9 +44,9 @@ class has_attribute
 {
 public:
     //! Function result_type
-    typedef bool result_type;
+    using result_type = bool;
     //! Expected attribute value type
-    typedef T value_type;
+    using value_type = T;
 
 private:
     //! Attribute value name
@@ -85,9 +85,9 @@ class has_attribute< void >
 {
 public:
     //! Function result_type
-    typedef bool result_type;
+    using result_type = bool;
     //! Expected attribute value type
-    typedef void value_type;
+    using value_type = void;
 
 private:
     //! Attribute name
@@ -133,7 +133,7 @@ public:
 template< typename AttributeValueT >
 BOOST_FORCEINLINE phoenix::actor< aux::unary_function_terminal< has_attribute< AttributeValueT > > > has_attr(attribute_name const& name)
 {
-    typedef aux::unary_function_terminal< has_attribute< AttributeValueT > > terminal_type;
+    using terminal_type = aux::unary_function_terminal< has_attribute< AttributeValueT > >;
     phoenix::actor< terminal_type > act = {{ terminal_type(name) }};
     return act;
 }
@@ -144,7 +144,7 @@ BOOST_FORCEINLINE phoenix::actor< aux::unary_function_terminal< has_attribute< A
  */
 BOOST_FORCEINLINE phoenix::actor< aux::unary_function_terminal< has_attribute< void > > > has_attr(attribute_name const& name)
 {
-    typedef aux::unary_function_terminal< has_attribute< void > > terminal_type;
+    using terminal_type = aux::unary_function_terminal< has_attribute< void > >;
     phoenix::actor< terminal_type > act = {{ terminal_type(name) }};
     return act;
 }
@@ -156,7 +156,7 @@ BOOST_FORCEINLINE phoenix::actor< aux::unary_function_terminal< has_attribute< v
 template< typename DescriptorT, template< typename > class ActorT >
 BOOST_FORCEINLINE ActorT< aux::unary_function_terminal< has_attribute< typename DescriptorT::value_type > > > has_attr(attribute_keyword< DescriptorT, ActorT > const&)
 {
-    typedef aux::unary_function_terminal< has_attribute< typename DescriptorT::value_type > > terminal_type;
+    using terminal_type = aux::unary_function_terminal< has_attribute< typename DescriptorT::value_type > >;
     ActorT< terminal_type > act = {{ terminal_type(DescriptorT::get_name()) }};
     return act;
 }

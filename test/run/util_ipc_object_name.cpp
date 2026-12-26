@@ -19,8 +19,8 @@
 #include <boost/log/utility/ipc/object_name.hpp>
 #include <boost/test/unit_test.hpp>
 #include <string>
+#include <utility>
 #include <iostream>
-#include <boost/move/utility_core.hpp>
 #include "char_definitions.hpp"
 
 const char test_object_name1[] = "boost_log_test_object_name1";
@@ -52,7 +52,7 @@ BOOST_AUTO_TEST_CASE(basic_functionality)
     {
         boost::log::ipc::object_name name1(boost::log::ipc::object_name::global, test_object_name1);
         std::string name_str = name1.c_str();
-        boost::log::ipc::object_name name2 = boost::move(name1);
+        boost::log::ipc::object_name name2 = std::move(name1);
         BOOST_CHECK(equal_strings(name2.c_str(), name_str.c_str()));
     }
 
@@ -69,7 +69,7 @@ BOOST_AUTO_TEST_CASE(basic_functionality)
         boost::log::ipc::object_name name1(boost::log::ipc::object_name::global, test_object_name1);
         std::string name_str = name1.c_str();
         boost::log::ipc::object_name name2;
-        name2 = boost::move(name1);
+        name2 = std::move(name1);
         BOOST_CHECK(equal_strings(name2.c_str(), name_str.c_str()));
     }
 

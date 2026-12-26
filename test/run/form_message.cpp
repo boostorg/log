@@ -56,12 +56,12 @@ namespace {
 // The test checks that message formatting work
 BOOST_AUTO_TEST_CASE_TEMPLATE(message_formatting, CharT, char_types)
 {
-    typedef logging::attribute_set attr_set;
-    typedef std::basic_string< CharT > string;
-    typedef logging::basic_formatting_ostream< CharT > osstream;
-    typedef logging::record_view record_view;
-    typedef logging::basic_formatter< CharT > formatter;
-    typedef message_test_data< CharT > data;
+    using attr_set = logging::attribute_set;
+    using string = std::basic_string< CharT >;
+    using osstream = logging::basic_formatting_ostream< CharT >;
+    using record_view = logging::record_view;
+    using formatter = logging::basic_formatter< CharT >;
+    using data = message_test_data< CharT >;
 
     attrs::constant< int > attr1(10);
     attrs::constant< double > attr2(5.5);

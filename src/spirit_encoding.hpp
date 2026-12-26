@@ -40,12 +40,12 @@ struct encoding;
 template< >
 struct encoding< char >
 {
-    typedef spirit::char_encoding::standard type;
+    using type = spirit::char_encoding::standard;
 };
 template< >
 struct encoding< wchar_t >
 {
-    typedef spirit::char_encoding::standard_wide type;
+    using type = spirit::char_encoding::standard_wide;
 };
 
 //! A simple trait that allows to use charset-specific Qi parsers in a generic way
@@ -72,7 +72,7 @@ struct encoding_specific;
     ((uppernum_type, uppernum))
 
 #define BOOST_LOG_DECLARE_CHARSET_PARSER(r, charset, parser)\
-    typedef spirit::charset::BOOST_PP_TUPLE_ELEM(2, 0, parser) BOOST_PP_TUPLE_ELEM(2, 0, parser);\
+    using BOOST_PP_TUPLE_ELEM(2, 0, parser) = spirit::charset::BOOST_PP_TUPLE_ELEM(2, 0, parser);\
     BOOST_LOG_API static BOOST_PP_TUPLE_ELEM(2, 0, parser) const& BOOST_PP_TUPLE_ELEM(2, 1, parser);
 
 #define BOOST_LOG_DECLARE_CHARSET_PARSERS(charset)\

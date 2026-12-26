@@ -29,7 +29,6 @@
 #include <boost/mpl/equal_to.hpp>
 #include <boost/mpl/contains.hpp>
 #include <boost/mpl/index_of.hpp>
-#include <boost/core/explicit_operator_bool.hpp>
 #include <boost/core/addressof.hpp>
 #include <boost/optional/optional_fwd.hpp>
 #include <boost/type_traits/is_void.hpp>
@@ -60,7 +59,7 @@ namespace aux {
 template< typename VisitableT, typename FunT >
 struct vistation_invoker
 {
-    typedef typename FunT::result_type result_type;
+    using result_type = typename FunT::result_type;
 
     vistation_invoker(VisitableT& visitable, result_type const& def_val) : m_visitable(visitable), m_def_val(def_val)
     {
@@ -83,12 +82,12 @@ struct singular_ref_compatibility_traits
     template< typename T, typename U >
     struct is_compatible
     {
-        BOOST_STATIC_CONSTANT(bool, value = false);
+        static constexpr bool value = false;
     };
     template< typename T >
     struct is_compatible< T, T >
     {
-        BOOST_STATIC_CONSTANT(bool, value = true);
+        static constexpr bool value = true;
     };
 };
 
@@ -98,13 +97,13 @@ class singular_ref
 {
 public:
     //! Referenced value type
-    typedef T value_type;
+    using value_type = T;
     //! Tag type
-    typedef TagT tag_type;
+    using tag_type = TagT;
 
 protected:
     //! Traits for testing type compatibility with the reference wrapper
-    typedef singular_ref_compatibility_traits compatibility_traits;
+    using compatibility_traits = singular_ref_compatibility_traits;
 
 protected:
     //! Pointer to the value
@@ -112,73 +111,73 @@ protected:
 
 protected:
     //! Default constructor
-    BOOST_CONSTEXPR singular_ref() BOOST_NOEXCEPT : m_ptr(NULL)
+    constexpr singular_ref() noexcept : m_ptr(nullptr)
     {
     }
 
     //! Initializing constructor
-    explicit singular_ref(const value_type* p) BOOST_NOEXCEPT : m_ptr(p)
+    explicit singular_ref(const value_type* p) noexcept : m_ptr(p)
     {
     }
 
 public:
     //! Returns a pointer to the referred value
-    const value_type* operator-> () const BOOST_NOEXCEPT
+    const value_type* operator-> () const noexcept
     {
-        BOOST_ASSERT(m_ptr != NULL);
+        BOOST_ASSERT(m_ptr != nullptr);
         return m_ptr;
     }
 
     //! Returns a pointer to the referred value
-    const value_type* get_ptr() const BOOST_NOEXCEPT
+    const value_type* get_ptr() const noexcept
     {
         return m_ptr;
     }
 
     //! Returns a pointer to the referred value
     template< typename U >
-    typename boost::enable_if_c< compatibility_traits::is_compatible< value_type, U >::value, const U* >::type get_ptr() const BOOST_NOEXCEPT
+    typename boost::enable_if_c< compatibility_traits::is_compatible< value_type, U >::value, const U* >::type get_ptr() const noexcept
     {
         return m_ptr;
     }
 
     //! Returns a reference to the value
-    value_type const& operator* () const BOOST_NOEXCEPT
+    value_type const& operator* () const noexcept
     {
-        BOOST_ASSERT(m_ptr != NULL);
+        BOOST_ASSERT(m_ptr != nullptr);
         return *m_ptr;
     }
 
     //! Returns a reference to the value
-    value_type const& get() const BOOST_NOEXCEPT
+    value_type const& get() const noexcept
     {
-        BOOST_ASSERT(m_ptr != NULL);
+        BOOST_ASSERT(m_ptr != nullptr);
         return *m_ptr;
     }
 
     //! Returns a reference to the value
     template< typename U >
-    typename boost::enable_if_c< compatibility_traits::is_compatible< value_type, U >::value, U const& >::type get() const BOOST_NOEXCEPT
+    typename boost::enable_if_c< compatibility_traits::is_compatible< value_type, U >::value, U const& >::type get() const noexcept
     {
-        BOOST_ASSERT(m_ptr != NULL);
+        BOOST_ASSERT(m_ptr != nullptr);
         return *m_ptr;
     }
 
 
     //! Resets the reference
-    void reset() BOOST_NOEXCEPT
+    void reset() noexcept
     {
-        m_ptr = NULL;
+        m_ptr = nullptr;
     }
 
     //! Returns the stored type index
-    static BOOST_CONSTEXPR unsigned int which()
+    static constexpr unsigned int which()
     {
         return 0u;
     }
 
     //! Swaps two reference wrappers
-    void swap(singular_ref& that) BOOST_NOEXCEPT
+    void swap(singular_ref& that) noexcept
     {
         const void* p = m_ptr;
         m_ptr = that.m_ptr;
@@ -189,7 +188,7 @@ public:
     template< typename VisitorT >
     typename VisitorT::result_type apply_visitor(VisitorT visitor) const
     {
-        BOOST_ASSERT(m_ptr != NULL);
+        BOOST_ASSERT(m_ptr != nullptr);
         return visitor(*m_ptr);
     }
 
@@ -210,7 +209,7 @@ public:
     template< typename VisitorT >
     typename boost::disable_if_c< is_void< typename VisitorT::result_type >::value, optional< typename VisitorT::result_type > >::type apply_visitor_optional(VisitorT visitor) const
     {
-        typedef optional< typename VisitorT::result_type > result_type;
+        using result_type = optional< typename VisitorT::result_type >;
         if (m_ptr)
             return result_type(visitor(*m_ptr));
         else
@@ -244,7 +243,7 @@ struct variant_ref_compatibility_traits
     template< typename T, typename U >
     struct is_compatible
     {
-        BOOST_STATIC_CONSTANT(bool, value = (mpl::contains< T, U >::type::value));
+        static constexpr bool value = mpl::contains< T, U >::type::value;
     };
 };
 
@@ -254,14 +253,14 @@ class variant_ref
 {
 public:
     //! Referenced value type
-    typedef T value_type;
+    using value_type = T;
     static_assert(mpl::size< value_type >::value > 0, "Boost.Log: List of types referenced by value_ref must not be empty");
     //! Tag type
-    typedef TagT tag_type;
+    using tag_type = TagT;
 
 protected:
     //! Traits for testing type compatibility with the reference wrapper
-    typedef variant_ref_compatibility_traits compatibility_traits;
+    using compatibility_traits = variant_ref_compatibility_traits;
 
 protected:
     //! Pointer to the value
@@ -271,51 +270,51 @@ protected:
 
 protected:
     //! Default constructor
-    BOOST_CONSTEXPR variant_ref() BOOST_NOEXCEPT : m_ptr(NULL), m_type_idx(0u)
+    constexpr variant_ref() noexcept : m_ptr(nullptr), m_type_idx(0u)
     {
     }
 
     //! Initializing constructor
     template< typename U >
-    explicit variant_ref(const U* p) BOOST_NOEXCEPT : m_ptr(p), m_type_idx(mpl::index_of< value_type, U >::type::value)
+    explicit variant_ref(const U* p) noexcept : m_ptr(p), m_type_idx(mpl::index_of< value_type, U >::type::value)
     {
     }
 
 public:
     //! Resets the reference
-    void reset() BOOST_NOEXCEPT
+    void reset() noexcept
     {
-        m_ptr = NULL;
+        m_ptr = nullptr;
         m_type_idx = 0;
     }
 
     //! Returns a pointer to the referred value
     template< typename U >
-    typename boost::enable_if_c< compatibility_traits::is_compatible< value_type, U >::value, const U* >::type get_ptr() const BOOST_NOEXCEPT
+    typename boost::enable_if_c< compatibility_traits::is_compatible< value_type, U >::value, const U* >::type get_ptr() const noexcept
     {
         if (m_type_idx == static_cast< unsigned int >(mpl::index_of< value_type, U >::type::value))
             return static_cast< const U* >(m_ptr);
         else
-            return NULL;
+            return nullptr;
     }
 
     //! Returns a reference to the value
     template< typename U >
-    typename boost::enable_if_c< compatibility_traits::is_compatible< value_type, U >::value, U const& >::type get() const BOOST_NOEXCEPT
+    typename boost::enable_if_c< compatibility_traits::is_compatible< value_type, U >::value, U const& >::type get() const noexcept
     {
         const U* const p = get_ptr< U >();
-        BOOST_ASSERT(p != NULL);
+        BOOST_ASSERT(p != nullptr);
         return *p;
     }
 
     //! Returns the stored type index
-    unsigned int which() const BOOST_NOEXCEPT
+    unsigned int which() const noexcept
     {
         return m_type_idx;
     }
 
     //! Swaps two reference wrappers
-    void swap(variant_ref& that) BOOST_NOEXCEPT
+    void swap(variant_ref& that) noexcept
     {
         const void* p = m_ptr;
         m_ptr = that.m_ptr;
@@ -329,7 +328,7 @@ public:
     template< typename VisitorT >
     typename VisitorT::result_type apply_visitor(VisitorT visitor) const
     {
-        BOOST_ASSERT(m_ptr != NULL);
+        BOOST_ASSERT(m_ptr != nullptr);
         return do_apply_visitor(visitor);
     }
 
@@ -350,7 +349,7 @@ public:
     template< typename VisitorT >
     typename boost::disable_if_c< is_void< typename VisitorT::result_type >::value, optional< typename VisitorT::result_type > >::type apply_visitor_optional(VisitorT visitor) const
     {
-        typedef optional< typename VisitorT::result_type > result_type;
+        using result_type = optional< typename VisitorT::result_type >;
         if (m_ptr)
             return result_type(do_apply_visitor(visitor));
         else
@@ -389,17 +388,17 @@ private:
 template< typename T, typename TagT >
 struct value_ref_base
 {
-    typedef typename mpl::eval_if<
+    using value_type = typename mpl::eval_if<
         mpl::and_< mpl::is_sequence< T >, mpl::equal_to< mpl::size< T >, mpl::int_< 1 > > >,
         mpl::front< T >,
         mpl::identity< T >
-    >::type value_type;
+    >::type;
 
-    typedef typename mpl::if_<
+    using type = typename mpl::if_<
         mpl::is_sequence< value_type >,
         variant_ref< value_type, TagT >,
         singular_ref< value_type, TagT >
-    >::type type;
+    >::type;
 };
 
 } // namespace aux
@@ -424,31 +423,31 @@ class value_ref :
 {
 #ifndef BOOST_LOG_DOXYGEN_PASS
 public:
-    typedef void _has_basic_formatting_ostream_insert_operator;
+    using _has_basic_formatting_ostream_insert_operator = void;
 #endif
 
 private:
     //! Base implementation type
-    typedef typename aux::value_ref_base< T, TagT >::type base_type;
+    using base_type = typename aux::value_ref_base< T, TagT >::type;
     //! Traits for testing type compatibility with the reference wrapper
-    typedef typename base_type::compatibility_traits compatibility_traits;
+    using compatibility_traits = typename base_type::compatibility_traits;
 
 public:
 #ifndef BOOST_LOG_DOXYGEN_PASS
     //! Referenced value type
-    typedef typename base_type::value_type value_type;
+    using value_type = typename base_type::value_type;
 #else
     //! Referenced value type
-    typedef T value_type;
+    using value_type = T;
     //! Tag type
-    typedef TagT tag_type;
+    using tag_type = TagT;
 #endif
 
 public:
     /*!
      * Default constructor. Creates a reference wrapper that does not refer to a value.
      */
-    BOOST_DEFAULTED_FUNCTION(BOOST_CONSTEXPR value_ref(), BOOST_NOEXCEPT {})
+    constexpr value_ref() = default;
 
     /*!
      * Initializing constructor. Creates a reference wrapper that refers to the specified value.
@@ -458,10 +457,10 @@ public:
 #ifndef BOOST_LOG_DOXYGEN_PASS
 // MSVC-8 can't handle SFINAE in this case properly and often wrongly disables this constructor
 #if !defined(BOOST_MSVC) || BOOST_MSVC >= 1500
-        , typename boost::enable_if_c< compatibility_traits::BOOST_NESTED_TEMPLATE is_compatible< value_type, U >::value, boost::log::aux::sfinae_dummy >::type = boost::log::aux::sfinae_dummy()
+        , typename boost::enable_if_c< compatibility_traits::template is_compatible< value_type, U >::value, boost::log::aux::sfinae_dummy >::type = boost::log::aux::sfinae_dummy()
 #endif
 #endif
-    ) BOOST_NOEXCEPT :
+    ) noexcept :
         base_type(boost::addressof(val))
     {
     }
@@ -469,12 +468,15 @@ public:
     /*!
      * The operator verifies if the wrapper refers to a value.
      */
-    BOOST_EXPLICIT_OPERATOR_BOOL_NOEXCEPT()
+    explicit operator bool () const noexcept
+    {
+        return !this->operator! ();
+    }
 
     /*!
      * The operator verifies if the wrapper does not refer to a value.
      */
-    bool operator! () const BOOST_NOEXCEPT
+    bool operator! () const noexcept
     {
         return !this->m_ptr;
     }
@@ -482,7 +484,7 @@ public:
     /*!
      * \return \c true if the wrapper does not refer to a value.
      */
-    bool empty() const BOOST_NOEXCEPT
+    bool empty() const noexcept
     {
         return !this->m_ptr;
     }
@@ -490,7 +492,7 @@ public:
     /*!
      * Swaps two reference wrappers
      */
-    void swap(value_ref& that) BOOST_NOEXCEPT
+    void swap(value_ref& that) noexcept
     {
         base_type::swap(that);
     }

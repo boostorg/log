@@ -51,27 +51,27 @@ class add_value_manip
 {
 public:
     //! Stored reference type
-    typedef RefT reference_type;
+    using reference_type = RefT;
     //! Attribute value type
-    typedef typename remove_cv< typename remove_reference< reference_type >::type >::type value_type;
+    using value_type = typename remove_cv< typename remove_reference< reference_type >::type >::type;
 
 private:
     //  The stored reference type is an lvalue reference since apparently different compilers (GCC and MSVC) have different quirks when rvalue references are stored as members.
     //  Additionally, MSVC (at least 11.0) has a bug which causes a dangling reference to be stored in the manipulator, if a scalar rvalue is passed to the add_value generator.
     //  To work around this problem we save the value inside the manipulator in this case.
-    typedef typename remove_reference< reference_type >::type& lvalue_reference_type;
+    using lvalue_reference_type = typename remove_reference< reference_type >::type&;
 
-    typedef typename conditional<
+    using stored_type = typename conditional<
         is_scalar< value_type >::value,
         value_type,
         lvalue_reference_type
-    >::type stored_type;
+    >::type;
 
-    typedef typename conditional<
+    using get_value_result_type = typename conditional<
         is_scalar< value_type >::value,
         value_type,
         reference_type
-    >::type get_value_result_type;
+    >::type;
 
 private:
     //! Attribute value
@@ -95,14 +95,13 @@ public:
 template< typename CharT, typename RefT >
 inline basic_record_ostream< CharT >& operator<< (basic_record_ostream< CharT >& strm, add_value_manip< RefT > const& manip)
 {
-    typedef typename aux::make_embedded_string_type< typename add_value_manip< RefT >::value_type >::type value_type;
+    using value_type = typename aux::make_embedded_string_type< typename add_value_manip< RefT >::value_type >::type;
     attribute_value value(new attributes::attribute_value_impl< value_type >(manip.get_value()));
     strm.get_record().attribute_values().insert(manip.get_name(), value);
     return strm;
 }
 
 //! The function creates a manipulator that attaches an attribute value to a log record
-#if !defined(BOOST_NO_CXX11_RVALUE_REFERENCES)
 
 template< typename T >
 inline add_value_manip< T&& > add_value(attribute_name const& name, T&& value)
@@ -115,7 +114,7 @@ template< typename DescriptorT, template< typename > class ActorT >
 inline add_value_manip< typename DescriptorT::value_type&& >
 add_value(expressions::attribute_keyword< DescriptorT, ActorT > const&, typename DescriptorT::value_type&& value)
 {
-    typedef typename DescriptorT::value_type value_type;
+    using value_type = typename DescriptorT::value_type;
     return add_value_manip< value_type&& >(DescriptorT::get_name(), static_cast< value_type&& >(value));
 }
 
@@ -135,22 +134,6 @@ add_value(expressions::attribute_keyword< DescriptorT, ActorT > const&, typename
     return add_value_manip< typename DescriptorT::value_type const& >(DescriptorT::get_name(), value);
 }
 
-#else // !defined(BOOST_NO_CXX11_RVALUE_REFERENCES)
-
-template< typename T >
-inline add_value_manip< T const& > add_value(attribute_name const& name, T const& value)
-{
-    return add_value_manip< T const& >(name, value);
-}
-
-template< typename DescriptorT, template< typename > class ActorT >
-inline add_value_manip< typename DescriptorT::value_type const& >
-add_value(expressions::attribute_keyword< DescriptorT, ActorT > const&, typename DescriptorT::value_type const& value)
-{
-    return add_value_manip< typename DescriptorT::value_type const& >(DescriptorT::get_name(), value);
-}
-
-#endif // !defined(BOOST_NO_CXX11_RVALUE_REFERENCES)
 
 BOOST_LOG_CLOSE_NAMESPACE // namespace log
 

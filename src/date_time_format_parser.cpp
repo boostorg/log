@@ -14,6 +14,7 @@
  */
 
 #include <boost/log/detail/config.hpp>
+#include <cstdint>
 #include <cstring>
 #include <string>
 #include <algorithm>
@@ -32,7 +33,7 @@ BOOST_LOG_OPEN_NAMESPACE
 
 namespace aux {
 
-BOOST_LOG_ANONYMOUS_NAMESPACE {
+namespace {
 
 template< typename CharT >
 struct string_constants;
@@ -42,7 +43,7 @@ struct string_constants;
 template< >
 struct string_constants< char >
 {
-    typedef char char_type;
+    using char_type = char;
 
     static const char_type* iso_date_format() { return "%Y%m%d"; }
     static const char_type* extended_iso_date_format() { return "%Y-%m-%d"; }
@@ -59,7 +60,7 @@ struct string_constants< char >
 template< >
 struct string_constants< wchar_t >
 {
-    typedef wchar_t char_type;
+    using char_type = wchar_t;
 
     static const char_type* iso_date_format() { return L"%Y%m%d"; }
     static const char_type* extended_iso_date_format() { return L"%Y-%m-%d"; }
@@ -74,9 +75,9 @@ struct string_constants< wchar_t >
 template< typename CallbackT >
 struct common_flags
 {
-    typedef CallbackT callback_type;
-    typedef typename callback_type::char_type char_type;
-    typedef std::basic_string< char_type > string_type;
+    using callback_type = CallbackT;
+    using char_type = typename callback_type::char_type;
+    using string_type = std::basic_string< char_type >;
 
     const char_type* parse(const char_type* begin, const char_type* end, callback_type& callback)
     {
@@ -118,12 +119,12 @@ template< typename BaseT >
 struct date_flags :
     public BaseT
 {
-    typedef typename BaseT::callback_type callback_type;
-    typedef typename BaseT::char_type char_type;
+    using callback_type = typename BaseT::callback_type;
+    using char_type = typename BaseT::char_type;
 
     const char_type* parse(const char_type* begin, const char_type* end, callback_type& callback)
     {
-        typedef string_constants< char_type > constants;
+        using constants = string_constants< char_type >;
 
         switch (begin[1])
         {
@@ -206,12 +207,12 @@ template< typename BaseT >
 struct time_flags :
     public BaseT
 {
-    typedef typename BaseT::callback_type callback_type;
-    typedef typename BaseT::char_type char_type;
+    using callback_type = typename BaseT::callback_type;
+    using char_type = typename BaseT::char_type;
 
     const char_type* parse(const char_type* begin, const char_type* end, callback_type& callback)
     {
-        typedef string_constants< char_type > constants;
+        using constants = string_constants< char_type >;
 
         switch (begin[1])
         {
@@ -319,7 +320,7 @@ struct time_flags :
 template< typename CharT, typename ParserT, typename CallbackT >
 inline void parse_format(const CharT* begin, const CharT* end, ParserT& parser, CallbackT& callback)
 {
-    typedef CharT char_type;
+    using char_type = CharT;
 
     while (begin != end)
     {
@@ -347,8 +348,8 @@ inline void parse_format(const CharT* begin, const CharT* end, ParserT& parser, 
 template< typename CharT >
 BOOST_LOG_API void parse_date_format(const CharT* begin, const CharT* end, date_format_parser_callback< CharT >& callback)
 {
-    typedef CharT char_type;
-    typedef date_format_parser_callback< char_type > callback_type;
+    using char_type = CharT;
+    using callback_type = date_format_parser_callback< char_type >;
     date_flags< common_flags< callback_type > > parser;
     parse_format(begin, end, parser, callback);
 }
@@ -357,8 +358,8 @@ BOOST_LOG_API void parse_date_format(const CharT* begin, const CharT* end, date_
 template< typename CharT >
 BOOST_LOG_API void parse_time_format(const CharT* begin, const CharT* end, time_format_parser_callback< CharT >& callback)
 {
-    typedef CharT char_type;
-    typedef time_format_parser_callback< char_type > callback_type;
+    using char_type = CharT;
+    using callback_type = time_format_parser_callback< char_type >;
     time_flags< common_flags< callback_type > > parser;
     parse_format(begin, end, parser, callback);
 }
@@ -367,20 +368,20 @@ BOOST_LOG_API void parse_time_format(const CharT* begin, const CharT* end, time_
 template< typename CharT >
 BOOST_LOG_API void parse_date_time_format(const CharT* begin, const CharT* end, date_time_format_parser_callback< CharT >& callback)
 {
-    typedef CharT char_type;
-    typedef date_time_format_parser_callback< char_type > callback_type;
+    using char_type = CharT;
+    using callback_type = date_time_format_parser_callback< char_type >;
     date_flags< time_flags< common_flags< callback_type > > > parser;
     parse_format(begin, end, parser, callback);
 }
 
 template< typename CharT >
-BOOST_LOG_API void put_integer(boost::log::aux::basic_ostringstreambuf< CharT >& strbuf, uint32_t value, unsigned int width, CharT fill_char)
+BOOST_LOG_API void put_integer(boost::log::aux::basic_ostringstreambuf< CharT >& strbuf, std::uint32_t value, unsigned int width, CharT fill_char)
 {
-    typedef CharT char_type;
-    char_type buf[std::numeric_limits< uint32_t >::digits10 + 2];
+    using char_type = CharT;
+    char_type buf[std::numeric_limits< std::uint32_t >::digits10 + 2];
     char_type* p = buf;
 
-    typedef karma::uint_generator< uint32_t, 10 > uint_gen;
+    using uint_gen = karma::uint_generator< std::uint32_t, 10 >;
     karma::generate(p, uint_gen(), value);
     const std::size_t len = p - buf;
     if (len < width)
@@ -397,7 +398,7 @@ void parse_time_format(const char* begin, const char* end, time_format_parser_ca
 template BOOST_LOG_API
 void parse_date_time_format(const char* begin, const char* end, date_time_format_parser_callback< char >& callback);
 template BOOST_LOG_API
-void put_integer(boost::log::aux::basic_ostringstreambuf< char >& strbuf, uint32_t value, unsigned int width, char fill_char);
+void put_integer(boost::log::aux::basic_ostringstreambuf< char >& strbuf, std::uint32_t value, unsigned int width, char fill_char);
 
 #endif // BOOST_LOG_USE_CHAR
 
@@ -410,7 +411,7 @@ void parse_time_format(const wchar_t* begin, const wchar_t* end, time_format_par
 template BOOST_LOG_API
 void parse_date_time_format(const wchar_t* begin, const wchar_t* end, date_time_format_parser_callback< wchar_t >& callback);
 template BOOST_LOG_API
-void put_integer(boost::log::aux::basic_ostringstreambuf< wchar_t >& strbuf, uint32_t value, unsigned int width, wchar_t fill_char);
+void put_integer(boost::log::aux::basic_ostringstreambuf< wchar_t >& strbuf, std::uint32_t value, unsigned int width, wchar_t fill_char);
 
 #endif // BOOST_LOG_USE_WCHAR_T
 

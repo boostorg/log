@@ -62,7 +62,7 @@ private:
         explicit callback_impl(VisitorT const& visitor) : m_Visitor(visitor)
         {
             this->m_pVisitor = (void*)boost::addressof(m_Visitor);
-            typedef void (*trampoline_t)(void*, T const&);
+            using trampoline_t = void (*)(void*, T const&);
             static_assert(sizeof(trampoline_t) == sizeof(void*), "Boost.Log: Unsupported platform, the size of a function pointer differs from the size of a pointer");
             union
             {
@@ -77,7 +77,7 @@ private:
 #endif // BOOST_LOG_DOXYGEN_PASS
 
     //! The dispatching map
-    typedef std::map< typeindex::type_index, shared_ptr< callback_base > > dispatching_map;
+    using dispatching_map = std::map< typeindex::type_index, shared_ptr< callback_base > >;
     dispatching_map m_DispatchingMap;
 
 public:

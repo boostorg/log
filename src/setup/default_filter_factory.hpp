@@ -34,7 +34,7 @@ namespace aux {
 template< typename ValueT, typename PredicateT >
 struct predicate_wrapper
 {
-    typedef typename PredicateT::result_type result_type;
+    using result_type = typename PredicateT::result_type;
 
     explicit predicate_wrapper(attribute_name const& name, PredicateT const& pred) : m_name(name), m_visitor(pred)
     {
@@ -60,30 +60,30 @@ class default_filter_factory :
 {
 private:
     //! Base type
-    typedef filter_factory< CharT > base_type;
+    using base_type = filter_factory< CharT >;
     //! Self type
-    typedef default_filter_factory< CharT > this_type;
+    using this_type = default_filter_factory< CharT >;
 
 public:
     //  Type imports
-    typedef typename base_type::char_type char_type;
-    typedef typename base_type::string_type string_type;
+    using char_type = typename base_type::char_type;
+    using string_type = typename base_type::string_type;
 
     //! The callback for equality relation filter
-    filter on_equality_relation(attribute_name const& name, string_type const& arg) BOOST_OVERRIDE;
+    filter on_equality_relation(attribute_name const& name, string_type const& arg) override;
     //! The callback for inequality relation filter
-    filter on_inequality_relation(attribute_name const& name, string_type const& arg) BOOST_OVERRIDE;
+    filter on_inequality_relation(attribute_name const& name, string_type const& arg) override;
     //! The callback for less relation filter
-    filter on_less_relation(attribute_name const& name, string_type const& arg) BOOST_OVERRIDE;
+    filter on_less_relation(attribute_name const& name, string_type const& arg) override;
     //! The callback for greater relation filter
-    filter on_greater_relation(attribute_name const& name, string_type const& arg) BOOST_OVERRIDE;
+    filter on_greater_relation(attribute_name const& name, string_type const& arg) override;
     //! The callback for less or equal relation filter
-    filter on_less_or_equal_relation(attribute_name const& name, string_type const& arg) BOOST_OVERRIDE;
+    filter on_less_or_equal_relation(attribute_name const& name, string_type const& arg) override;
     //! The callback for greater or equal relation filter
-    filter on_greater_or_equal_relation(attribute_name const& name, string_type const& arg) BOOST_OVERRIDE;
+    filter on_greater_or_equal_relation(attribute_name const& name, string_type const& arg) override;
 
     //! The callback for custom relation filter
-    filter on_custom_relation(attribute_name const& name, string_type const& rel, string_type const& arg) BOOST_OVERRIDE;
+    filter on_custom_relation(attribute_name const& name, string_type const& rel, string_type const& arg) override;
 
 private:
     //! The function parses the argument value for a binary relation and constructs the corresponding filter

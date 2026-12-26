@@ -53,9 +53,9 @@ class eh_root
 {
 public:
     //! The exception handler type
-    typedef HandlerT handler_type;
+    using handler_type = HandlerT;
     //! The handler result type
-    typedef void result_type;
+    using result_type = void;
 
 protected:
     //! Exception handler
@@ -79,12 +79,13 @@ template< typename ExceptionT, typename BaseT >
 class eh_cons :
     public BaseT
 {
+private:
     //! Base type
-    typedef BaseT base_type;
+    using base_type = BaseT;
 
 public:
     //! The exception handler type
-    typedef typename base_type::handler_type handler_type;
+    using handler_type = typename base_type::handler_type;
 
 public:
     //! Initializing constructor
@@ -109,7 +110,7 @@ public:
 template< template< typename, typename > class EHT, typename HandlerT >
 struct make_self_contained_exception_handler
 {
-    typedef EHT< typename HandlerT::exception_types, HandlerT > type;
+    using type = EHT< typename HandlerT::exception_types, HandlerT >;
 };
 
 } // namespace aux
@@ -127,21 +128,22 @@ class exception_handler :
         mpl::bind< mpl::quote2< aux::eh_cons >, mpl::_2, mpl::_1 >
     >::type
 {
+private:
     //! Base type
-    typedef typename mpl::fold<
+    using base_type = typename mpl::fold<
         SequenceT,
         aux::eh_root< HandlerT >,
         mpl::bind< mpl::quote2< aux::eh_cons >, mpl::_2, mpl::_1 >
-    >::type base_type;
+    >::type;
 
 public:
 #ifndef BOOST_LOG_DOXYGEN_PASS
-    typedef typename base_type::handler_type handler_type;
+    using handler_type = typename base_type::handler_type;
 #else
     //! The exception handler type
-    typedef HandlerT handler_type;
+    using handler_type = HandlerT;
     //! The handler result type
-    typedef void result_type;
+    using result_type = void;
 #endif
 
 public:
@@ -175,17 +177,18 @@ template< typename SequenceT, typename HandlerT >
 class nothrow_exception_handler :
     public exception_handler< SequenceT, HandlerT >
 {
+private:
     //! Base type
-    typedef exception_handler< SequenceT, HandlerT > base_type;
+    using base_type = exception_handler< SequenceT, HandlerT >;
 
 public:
 #ifndef BOOST_LOG_DOXYGEN_PASS
-    typedef typename base_type::handler_type handler_type;
+    using handler_type = typename base_type::handler_type;
 #else
     //! The exception handler type
-    typedef HandlerT handler_type;
+    using handler_type = HandlerT;
     //! The handler result type
-    typedef void result_type;
+    using result_type = void;
 #endif
 
 public:
@@ -233,7 +236,7 @@ inline typename boost::lazy_enable_if_c<
     aux::make_self_contained_exception_handler< exception_handler, HandlerT >
 >::type make_exception_handler(HandlerT const& handler)
 {
-    typedef typename aux::make_self_contained_exception_handler< exception_handler, HandlerT >::type eh_t;
+    using eh_t = typename aux::make_self_contained_exception_handler< exception_handler, HandlerT >::type;
     return eh_t(handler);
 }
 
@@ -243,7 +246,7 @@ inline typename boost::lazy_enable_if_c<
     aux::make_self_contained_exception_handler< nothrow_exception_handler, HandlerT >
 >::type make_exception_handler(HandlerT const& handler, std::nothrow_t const&)
 {
-    typedef typename aux::make_self_contained_exception_handler< nothrow_exception_handler, HandlerT >::type eh_t;
+    using eh_t = typename aux::make_self_contained_exception_handler< nothrow_exception_handler, HandlerT >::type;
     return eh_t(handler);
 }
 
@@ -254,10 +257,10 @@ inline typename boost::lazy_enable_if_c<
         HandlerT\
     > make_exception_handler(HandlerT const& handler)\
     {\
-        typedef exception_handler<\
+        using eh_t = exception_handler<\
             BOOST_PP_CAT(mpl::vector, n)< BOOST_PP_ENUM_PARAMS_Z(z, n, T) >,\
             HandlerT\
-        > eh_t;\
+        >;\
         return eh_t(handler);\
     }\
     template< BOOST_PP_ENUM_PARAMS_Z(z, n, typename T), typename HandlerT >\
@@ -266,10 +269,10 @@ inline typename boost::lazy_enable_if_c<
         HandlerT\
     > make_exception_handler(HandlerT const& handler, std::nothrow_t const&)\
     {\
-        typedef nothrow_exception_handler<\
+        using eh_t = nothrow_exception_handler<\
             BOOST_PP_CAT(mpl::vector, n)< BOOST_PP_ENUM_PARAMS_Z(z, n, T) >,\
             HandlerT\
-        > eh_t;\
+        >;\
         return eh_t(handler);\
     }
 

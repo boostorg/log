@@ -19,6 +19,7 @@
 
 #include <boost/log/detail/config.hpp>
 #include <cstddef>
+#include <cstdint>
 #include <cstring>
 #include <new>
 #include <limits>
@@ -26,7 +27,6 @@
 #include <algorithm>
 #include <stdexcept>
 #include <boost/assert.hpp>
-#include <boost/cstdint.hpp>
 #include <boost/memory_order.hpp>
 #include <boost/atomic/ipc_atomic.hpp>
 #include <boost/atomic/capabilities.hpp>
@@ -70,13 +70,13 @@ private:
         size_type m_size;
 
         //! Returns the block header overhead, in bytes
-        static BOOST_CONSTEXPR size_type get_header_overhead() BOOST_NOEXCEPT
+        static constexpr size_type get_header_overhead() noexcept
         {
             return static_cast< size_type >(boost::alignment::align_up(sizeof(block_header), data_alignment));
         }
 
         //! Returns a pointer to the element data
-        void* get_data() const BOOST_NOEXCEPT
+        void* get_data() const noexcept
         {
             return const_cast< unsigned char* >(reinterpret_cast< const unsigned char* >(this)) + get_header_overhead();
         }
@@ -91,13 +91,13 @@ private:
         // !!! Whenever you add/remove members in this structure, also modify get_abi_tag() function accordingly !!!
 
         //! A tag value to ensure the correct binary layout of the message queue data structures. Must be placed first and always have a fixed size and alignment.
-        uint32_t m_abi_tag;
+        std::uint32_t m_abi_tag;
         //! Padding to protect against alignment changes in Boost.Atomic. Don't use BOOST_ALIGNMENT to ensure portability.
-        unsigned char m_padding[BOOST_LOG_CPU_CACHE_LINE_SIZE - sizeof(uint32_t)];
+        unsigned char m_padding[BOOST_LOG_CPU_CACHE_LINE_SIZE - sizeof(std::uint32_t)];
         //! A flag indicating that the queue is constructed (i.e. the queue is constructed when the value is not 0).
-        boost::ipc_atomic< uint32_t > m_initialized;
+        boost::ipc_atomic< std::uint32_t > m_initialized;
         //! Number of allocation blocks in the queue.
-        const uint32_t m_capacity;
+        const std::uint32_t m_capacity;
         //! Size of an allocation block, in bytes.
         const size_type m_block_size;
         //! Shared state of the mutex for protecting queue data structures.
@@ -105,13 +105,13 @@ private:
         //! Shared state of the condition variable used to block writers when the queue is full.
         boost::log::ipc::aux::interprocess_condition_variable::shared_state m_nonfull_queue_state;
         //! The current number of allocated blocks in the queue.
-        uint32_t m_size;
+        std::uint32_t m_size;
         //! The current writing position (allocation block index).
-        uint32_t m_put_pos;
+        std::uint32_t m_put_pos;
         //! The current reading position (allocation block index).
-        uint32_t m_get_pos;
+        std::uint32_t m_get_pos;
 
-        header(uint32_t capacity, size_type block_size) :
+        header(std::uint32_t capacity, size_type block_size) :
             m_abi_tag(get_abi_tag()),
             m_capacity(capacity),
             m_block_size(block_size),
@@ -123,8 +123,11 @@ private:
             m_initialized.opaque_add(1u, boost::memory_order_release);
         }
 
+        header(header const&) = delete;
+        header& operator=(header const&) = delete;
+
         //! Returns the header structure ABI tag
-        static uint32_t get_abi_tag() BOOST_NOEXCEPT
+        static std::uint32_t get_abi_tag() noexcept
         {
             // This FOURCC identifies the queue type
             boost::log::aux::murmur3_32 hash(boost::log::aux::make_fourcc('r', 'e', 'l', 'q'));
@@ -141,8 +144,8 @@ private:
             // The ABI tag is supposed change whenever a member changes size or offset from the beginning of the header.
 
 #define BOOST_LOG_MIX_HEADER_MEMBER(name)\
-            hash.mix(static_cast< uint32_t >(sizeof(((header*)NULL)->name)));\
-            hash.mix(static_cast< uint32_t >(offsetof(header, name)))
+            hash.mix(static_cast< std::uint32_t >(sizeof(((header*)nullptr)->name)));\
+            hash.mix(static_cast< std::uint32_t >(offsetof(header, name)))
 
             BOOST_LOG_MIX_HEADER_MEMBER(m_abi_tag);
             BOOST_LOG_MIX_HEADER_MEMBER(m_padding);
@@ -161,16 +164,13 @@ private:
         }
 
         //! Returns an element header at the specified index
-        block_header* get_block(uint32_t index) const BOOST_NOEXCEPT
+        block_header* get_block(std::uint32_t index) const noexcept
         {
             BOOST_ASSERT(index < m_capacity);
             unsigned char* p = const_cast< unsigned char* >(reinterpret_cast< const unsigned char* >(this)) + boost::alignment::align_up(sizeof(header), BOOST_LOG_CPU_CACHE_LINE_SIZE);
             p += static_cast< std::size_t >(m_block_size) * static_cast< std::size_t >(index);
             return reinterpret_cast< block_header* >(p);
         }
-
-        BOOST_DELETED_FUNCTION(header(header const&))
-        BOOST_DELETED_FUNCTION(header& operator=(header const&))
     };
 
 private:
@@ -181,7 +181,7 @@ private:
     //! The mask for selecting bits that constitute size values from 0 to (block_size - 1)
     size_type m_block_size_mask;
     //! The number of the bit set in block_size (i.e. log base 2 of block_size)
-    uint32_t m_block_size_log2;
+    std::uint32_t m_block_size_log2;
 
     //! Mutex for protecting queue data structures.
     boost::log::ipc::aux::interprocess_mutex m_mutex;
@@ -201,7 +201,7 @@ public:
     (
         open_mode::create_only_tag,
         object_name const& name,
-        uint32_t capacity,
+        std::uint32_t capacity,
         size_type block_size,
         overflow_policy oflow_policy,
         permissions const& perms
@@ -225,7 +225,7 @@ public:
     (
         open_mode::open_or_create_tag,
         object_name const& name,
-        uint32_t capacity,
+        std::uint32_t capacity,
         size_type block_size,
         overflow_policy oflow_policy,
         permissions const& perms
@@ -267,24 +267,24 @@ public:
         adopt_queue(wname, m_shared_memory.size(), perms);
     }
 
-    object_name const& name() const BOOST_NOEXCEPT
+    object_name const& name() const noexcept
     {
         return m_name;
     }
 
-    uint32_t capacity() const BOOST_NOEXCEPT
+    std::uint32_t capacity() const noexcept
     {
         return get_header()->m_capacity;
     }
 
-    size_type block_size() const BOOST_NOEXCEPT
+    size_type block_size() const noexcept
     {
         return get_header()->m_block_size;
     }
 
     operation_result send(void const* message_data, size_type message_size)
     {
-        const uint32_t block_count = estimate_block_count(message_size);
+        const std::uint32_t block_count = estimate_block_count(message_size);
 
         header* const hdr = get_header();
 
@@ -318,7 +318,7 @@ public:
 
     bool try_send(void const* message_data, size_type message_size)
     {
-        const uint32_t block_count = estimate_block_count(message_size);
+        const std::uint32_t block_count = estimate_block_count(message_size);
 
         header* const hdr = get_header();
 
@@ -400,12 +400,12 @@ public:
     }
 
 private:
-    header* get_header() const BOOST_NOEXCEPT
+    header* get_header() const noexcept
     {
         return static_cast< header* >(m_shared_memory.address());
     }
 
-    static std::size_t estimate_region_size(uint32_t capacity, size_type block_size) BOOST_NOEXCEPT
+    static std::size_t estimate_region_size(std::uint32_t capacity, size_type block_size) noexcept
     {
         return boost::alignment::align_up(sizeof(header), BOOST_LOG_CPU_CACHE_LINE_SIZE) + static_cast< std::size_t >(capacity) * static_cast< std::size_t >(block_size);
     }
@@ -415,21 +415,21 @@ private:
 #if BOOST_USE_WINAPI_VERSION >= BOOST_WINAPI_VERSION_WIN6
         boost::winapi::HANDLE_ h = boost::winapi::CreateEventExW
         (
-            NULL, // permissions
-            NULL, // name
+            nullptr, // permissions
+            nullptr, // name
             boost::winapi::CREATE_EVENT_MANUAL_RESET_,
             boost::winapi::SYNCHRONIZE_ | boost::winapi::EVENT_MODIFY_STATE_
         );
 #else
         boost::winapi::HANDLE_ h = boost::winapi::CreateEventW
         (
-            NULL, // permissions
+            nullptr, // permissions
             true, // manual reset
             false, // initial state
-            NULL // name
+            nullptr // name
         );
 #endif
-        if (BOOST_UNLIKELY(h == NULL))
+        if (BOOST_UNLIKELY(h == nullptr))
         {
             boost::winapi::DWORD_ err = boost::winapi::GetLastError();
             BOOST_LOG_THROW_DESCR_PARAMS(boost::log::system_error, "Failed to create an stop event object", (err));
@@ -438,7 +438,7 @@ private:
         m_stop.init(h);
     }
 
-    void create_queue(std::wstring const& name, uint32_t capacity, size_type block_size, permissions const& perms)
+    void create_queue(std::wstring const& name, std::uint32_t capacity, size_type block_size, permissions const& perms)
     {
         // Initialize synchronization primitives before initializing the header as the openers will wait for it to be initialized
         header* const hdr = get_header();
@@ -459,10 +459,10 @@ private:
 
         // Wait until the mapped region becomes initialized
         header* const hdr = get_header();
-        BOOST_CONSTEXPR_OR_CONST unsigned int wait_loops = 1000u, spin_loops = 16u, spins = 16u;
+        constexpr unsigned int wait_loops = 1000u, spin_loops = 16u, spins = 16u;
         for (unsigned int i = 0; i < wait_loops; ++i)
         {
-            uint32_t initialized = hdr->m_initialized.load(boost::memory_order_acquire);
+            std::uint32_t initialized = hdr->m_initialized.load(boost::memory_order_acquire);
             if (initialized)
             {
                 goto done;
@@ -503,7 +503,7 @@ private:
     {
         m_block_size_mask = block_size - 1u;
 
-        uint32_t block_size_log2 = 0u;
+        std::uint32_t block_size_log2 = 0u;
         if ((block_size & 0x0000ffff) == 0u)
         {
             block_size >>= 16u;
@@ -546,20 +546,20 @@ private:
     }
 
     //! Returns the number of allocation blocks that are required to store user's payload of the specified size
-    uint32_t estimate_block_count(size_type size) const BOOST_NOEXCEPT
+    std::uint32_t estimate_block_count(size_type size) const noexcept
     {
         // ceil((size + get_header_overhead()) / block_size)
-        return static_cast< uint32_t >((size + block_header::get_header_overhead() + m_block_size_mask) >> m_block_size_log2);
+        return static_cast< std::uint32_t >((size + block_header::get_header_overhead() + m_block_size_mask) >> m_block_size_log2);
     }
 
     //! Puts the message to the back of the queue
-    void enqueue_message(void const* message_data, size_type message_size, uint32_t block_count)
+    void enqueue_message(void const* message_data, size_type message_size, std::uint32_t block_count)
     {
         header* const hdr = get_header();
 
-        const uint32_t capacity = hdr->m_capacity;
+        const std::uint32_t capacity = hdr->m_capacity;
         const size_type block_size = hdr->m_block_size;
-        uint32_t pos = hdr->m_put_pos;
+        std::uint32_t pos = hdr->m_put_pos;
         BOOST_ASSERT(pos < capacity);
 
         block_header* block = hdr->get_block(pos);
@@ -581,7 +581,7 @@ private:
 
         hdr->m_put_pos = pos;
 
-        const uint32_t old_queue_size = hdr->m_size;
+        const std::uint32_t old_queue_size = hdr->m_size;
         hdr->m_size = old_queue_size + block_count;
         if (old_queue_size == 0u)
             m_nonempty_queue.set();
@@ -592,14 +592,14 @@ private:
     {
         header* const hdr = get_header();
 
-        const uint32_t capacity = hdr->m_capacity;
+        const std::uint32_t capacity = hdr->m_capacity;
         const size_type block_size = hdr->m_block_size;
-        uint32_t pos = hdr->m_get_pos;
+        std::uint32_t pos = hdr->m_get_pos;
         BOOST_ASSERT(pos < capacity);
 
         block_header* block = hdr->get_block(pos);
         size_type message_size = block->m_size;
-        uint32_t block_count = estimate_block_count(message_size);
+        std::uint32_t block_count = estimate_block_count(message_size);
 
         BOOST_ASSERT(block_count <= hdr->m_size);
 
@@ -623,9 +623,9 @@ private:
     }
 };
 
-BOOST_LOG_API void reliable_message_queue::create(object_name const& name, uint32_t capacity, size_type block_size, overflow_policy oflow_policy, permissions const& perms)
+BOOST_LOG_API void reliable_message_queue::create(object_name const& name, std::uint32_t capacity, size_type block_size, overflow_policy oflow_policy, permissions const& perms)
 {
-    BOOST_ASSERT(m_impl == NULL);
+    BOOST_ASSERT(m_impl == nullptr);
     if (!boost::log::aux::is_power_of_2(block_size))
         BOOST_THROW_EXCEPTION(std::invalid_argument("Interprocess message queue block size is not a power of 2"));
     try
@@ -639,9 +639,9 @@ BOOST_LOG_API void reliable_message_queue::create(object_name const& name, uint3
     }
 }
 
-BOOST_LOG_API void reliable_message_queue::open_or_create(object_name const& name, uint32_t capacity, size_type block_size, overflow_policy oflow_policy, permissions const& perms)
+BOOST_LOG_API void reliable_message_queue::open_or_create(object_name const& name, std::uint32_t capacity, size_type block_size, overflow_policy oflow_policy, permissions const& perms)
 {
-    BOOST_ASSERT(m_impl == NULL);
+    BOOST_ASSERT(m_impl == nullptr);
     if (!boost::log::aux::is_power_of_2(block_size))
         BOOST_THROW_EXCEPTION(std::invalid_argument("Interprocess message queue block size is not a power of 2"));
     try
@@ -657,7 +657,7 @@ BOOST_LOG_API void reliable_message_queue::open_or_create(object_name const& nam
 
 BOOST_LOG_API void reliable_message_queue::open(object_name const& name, overflow_policy oflow_policy, permissions const& perms)
 {
-    BOOST_ASSERT(m_impl == NULL);
+    BOOST_ASSERT(m_impl == nullptr);
     try
     {
         m_impl = new implementation(open_mode::open_only, name, oflow_policy, perms);
@@ -671,7 +671,7 @@ BOOST_LOG_API void reliable_message_queue::open(object_name const& name, overflo
 
 BOOST_LOG_API void reliable_message_queue::clear()
 {
-    BOOST_ASSERT(m_impl != NULL);
+    BOOST_ASSERT(m_impl != nullptr);
     try
     {
         m_impl->clear();
@@ -685,25 +685,25 @@ BOOST_LOG_API void reliable_message_queue::clear()
 
 BOOST_LOG_API object_name const& reliable_message_queue::name() const
 {
-    BOOST_ASSERT(m_impl != NULL);
+    BOOST_ASSERT(m_impl != nullptr);
     return m_impl->name();
 }
 
-BOOST_LOG_API uint32_t reliable_message_queue::capacity() const
+BOOST_LOG_API std::uint32_t reliable_message_queue::capacity() const
 {
-    BOOST_ASSERT(m_impl != NULL);
+    BOOST_ASSERT(m_impl != nullptr);
     return m_impl->capacity();
 }
 
 BOOST_LOG_API reliable_message_queue::size_type reliable_message_queue::block_size() const
 {
-    BOOST_ASSERT(m_impl != NULL);
+    BOOST_ASSERT(m_impl != nullptr);
     return m_impl->block_size();
 }
 
 BOOST_LOG_API void reliable_message_queue::stop_local()
 {
-    BOOST_ASSERT(m_impl != NULL);
+    BOOST_ASSERT(m_impl != nullptr);
     try
     {
         m_impl->stop_local();
@@ -717,7 +717,7 @@ BOOST_LOG_API void reliable_message_queue::stop_local()
 
 BOOST_LOG_API void reliable_message_queue::reset_local()
 {
-    BOOST_ASSERT(m_impl != NULL);
+    BOOST_ASSERT(m_impl != nullptr);
     try
     {
         m_impl->reset_local();
@@ -729,15 +729,15 @@ BOOST_LOG_API void reliable_message_queue::reset_local()
     }
 }
 
-BOOST_LOG_API void reliable_message_queue::do_close() BOOST_NOEXCEPT
+BOOST_LOG_API void reliable_message_queue::do_close() noexcept
 {
     delete m_impl;
-    m_impl = NULL;
+    m_impl = nullptr;
 }
 
 BOOST_LOG_API reliable_message_queue::operation_result reliable_message_queue::send(void const* message_data, size_type message_size)
 {
-    BOOST_ASSERT(m_impl != NULL);
+    BOOST_ASSERT(m_impl != nullptr);
     try
     {
         return m_impl->send(message_data, message_size);
@@ -751,7 +751,7 @@ BOOST_LOG_API reliable_message_queue::operation_result reliable_message_queue::s
 
 BOOST_LOG_API bool reliable_message_queue::try_send(void const* message_data, size_type message_size)
 {
-    BOOST_ASSERT(m_impl != NULL);
+    BOOST_ASSERT(m_impl != nullptr);
     try
     {
         return m_impl->try_send(message_data, message_size);
@@ -765,7 +765,7 @@ BOOST_LOG_API bool reliable_message_queue::try_send(void const* message_data, si
 
 BOOST_LOG_API reliable_message_queue::operation_result reliable_message_queue::do_receive(receive_handler handler, void* state)
 {
-    BOOST_ASSERT(m_impl != NULL);
+    BOOST_ASSERT(m_impl != nullptr);
     try
     {
         return m_impl->receive(handler, state);
@@ -779,7 +779,7 @@ BOOST_LOG_API reliable_message_queue::operation_result reliable_message_queue::d
 
 BOOST_LOG_API bool reliable_message_queue::do_try_receive(receive_handler handler, void* state)
 {
-    BOOST_ASSERT(m_impl != NULL);
+    BOOST_ASSERT(m_impl != nullptr);
     try
     {
         return m_impl->try_receive(handler, state);

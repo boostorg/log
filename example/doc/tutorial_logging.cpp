@@ -5,7 +5,7 @@
  *          http://www.boost.org/LICENSE_1_0.txt)
  */
 
-#include <boost/move/utility_core.hpp>
+#include <utility>
 #include <boost/log/sources/logger.hpp>
 #include <boost/log/sources/record_ostream.hpp>
 #include <boost/log/sources/global_logger_storage.hpp>
@@ -29,7 +29,7 @@ void logging_function1()
         logging::record_ostream strm(rec);
         strm << "Hello, World!";
         strm.flush();
-        lg.push_record(boost::move(rec));
+        lg.push_record(std::move(rec));
     }
 //]
 }

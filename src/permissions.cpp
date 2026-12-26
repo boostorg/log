@@ -29,10 +29,10 @@ namespace boost {
 
 BOOST_LOG_OPEN_NAMESPACE
 
-BOOST_LOG_ANONYMOUS_NAMESPACE {
+namespace {
 
-static ::SECURITY_DESCRIPTOR g_unrestricted_security_descriptor;
-static ::SECURITY_ATTRIBUTES g_unrestricted_security_attributes;
+::SECURITY_DESCRIPTOR g_unrestricted_security_descriptor = {};
+::SECURITY_ATTRIBUTES g_unrestricted_security_attributes = {};
 
 } // namespace
 
@@ -46,7 +46,7 @@ BOOST_LOG_API permissions::native_type permissions::get_unrestricted_security_at
             BOOST_LOG_THROW_DESCR_PARAMS(system_error, "Failed to initialize security descriptor", (err));
         }
 
-        if (!SetSecurityDescriptorDacl(&g_unrestricted_security_descriptor, TRUE, NULL, FALSE))
+        if (!SetSecurityDescriptorDacl(&g_unrestricted_security_descriptor, TRUE, nullptr, FALSE))
         {
             DWORD err = GetLastError();
             BOOST_LOG_THROW_DESCR_PARAMS(system_error, "Failed to set null DACL to a security descriptor", (err));
@@ -61,7 +61,7 @@ BOOST_LOG_API permissions::native_type permissions::get_unrestricted_security_at
 }
 
 //! Initializing constructor
-BOOST_LOG_API permissions::permissions(boost::interprocess::permissions const& perms) BOOST_NOEXCEPT :
+BOOST_LOG_API permissions::permissions(boost::interprocess::permissions const& perms) noexcept :
     m_perms(reinterpret_cast< native_type >(perms.get_permissions()))
 {
 }
@@ -80,7 +80,7 @@ namespace boost {
 BOOST_LOG_OPEN_NAMESPACE
 
 //! Initializing constructor
-BOOST_LOG_API permissions::permissions(boost::interprocess::permissions const& perms) BOOST_NOEXCEPT :
+BOOST_LOG_API permissions::permissions(boost::interprocess::permissions const& perms) noexcept :
     m_perms(static_cast< native_type >(perms.get_permissions()))
 {
 }

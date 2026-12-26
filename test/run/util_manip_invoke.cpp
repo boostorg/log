@@ -27,7 +27,7 @@ namespace logging = boost::log;
 
 struct my_function0
 {
-    typedef void result_type;
+    using result_type = void;
 
     template< typename StreamT >
     result_type operator() (StreamT& stream) const
@@ -38,7 +38,7 @@ struct my_function0
 
 struct my_function1
 {
-    typedef void result_type;
+    using result_type = void;
 
     template< typename StreamT >
     result_type operator() (StreamT& stream, int n) const
@@ -55,8 +55,8 @@ void free_function(StreamT& stream, int n)
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(invoke_my_function0, CharT, char_types)
 {
-    typedef CharT char_type;
-    typedef std::basic_ostringstream< char_type > ostream_type;
+    using char_type = CharT;
+    using ostream_type = std::basic_ostringstream< char_type >;
 
     ostream_type strm_dump;
     strm_dump << logging::invoke_manip(my_function0());
@@ -69,8 +69,8 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(invoke_my_function0, CharT, char_types)
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(invoke_boost_bind, CharT, char_types)
 {
-    typedef CharT char_type;
-    typedef std::basic_ostringstream< char_type > ostream_type;
+    using char_type = CharT;
+    using ostream_type = std::basic_ostringstream< char_type >;
 
     {
         ostream_type strm_dump;
@@ -92,12 +92,10 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(invoke_boost_bind, CharT, char_types)
     }
 }
 
-#if !defined(BOOST_NO_CXX11_LAMBDAS)
-
 BOOST_AUTO_TEST_CASE_TEMPLATE(invoke_lambda, CharT, char_types)
 {
-    typedef CharT char_type;
-    typedef std::basic_ostringstream< char_type > ostream_type;
+    using char_type = CharT;
+    using ostream_type = std::basic_ostringstream< char_type >;
 
     ostream_type strm_dump;
     strm_dump << logging::invoke_manip([](ostream_type& strm) { strm << "lambda"; });
@@ -108,17 +106,13 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(invoke_lambda, CharT, char_types)
     BOOST_CHECK(equal_strings(strm_dump.str(), strm_correct.str()));
 }
 
-#endif // !defined(BOOST_NO_CXX11_LAMBDAS)
-
 // This list of config macros matches the similar list in boost/log/utility/manipulators/invoke.hpp
-#if !defined(BOOST_NO_CXX11_VARIADIC_TEMPLATES) && \
-    !defined(BOOST_NO_CXX14_GENERIC_LAMBDAS) && \
-    !defined(BOOST_NO_CXX14_RETURN_TYPE_DEDUCTION)
+#if !defined(BOOST_NO_CXX14_GENERIC_LAMBDAS) && !defined(BOOST_NO_CXX14_RETURN_TYPE_DEDUCTION)
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(invoke_lambda_args, CharT, char_types)
 {
-    typedef CharT char_type;
-    typedef std::basic_ostringstream< char_type > ostream_type;
+    using char_type = CharT;
+    using ostream_type = std::basic_ostringstream< char_type >;
 
     ostream_type strm_dump;
     strm_dump << logging::invoke_manip([](ostream_type& strm, int x, int y) { strm << "lambda(" << x << ", " << y << ")"; }, 10, 20);
@@ -131,8 +125,8 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(invoke_lambda_args, CharT, char_types)
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(invoke_lambda_args_ref, CharT, char_types)
 {
-    typedef CharT char_type;
-    typedef std::basic_ostringstream< char_type > ostream_type;
+    using char_type = CharT;
+    using ostream_type = std::basic_ostringstream< char_type >;
 
     int external_var = 30;
     ostream_type strm_dump;
@@ -149,4 +143,4 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(invoke_lambda_args_ref, CharT, char_types)
     BOOST_CHECK_EQUAL(external_var, 31);
 }
 
-#endif // !defined(BOOST_NO_CXX11_VARIADIC_TEMPLATES) ...
+#endif // !defined(BOOST_NO_CXX14_GENERIC_LAMBDAS) && !defined(BOOST_NO_CXX14_RETURN_TYPE_DEDUCTION)

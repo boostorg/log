@@ -25,8 +25,6 @@
 #include <boost/range/size.hpp>
 #include <boost/range/const_iterator.hpp>
 #include <boost/range/value_type.hpp>
-#include <boost/move/core.hpp>
-#include <boost/move/utility_core.hpp>
 #include <boost/core/addressof.hpp>
 #include <boost/phoenix/core/actor.hpp>
 #include <boost/phoenix/core/meta_grammar.hpp>
@@ -60,13 +58,13 @@ namespace aux {
 template< typename RangeT >
 struct string_const_iterator : range_const_iterator< RangeT > {};
 template< >
-struct string_const_iterator< char* > { typedef char* type; };
+struct string_const_iterator< char* > { using type = char*; };
 template< >
-struct string_const_iterator< const char* > { typedef const char* type; };
+struct string_const_iterator< const char* > { using type = const char*; };
 template< >
-struct string_const_iterator< wchar_t* > { typedef wchar_t* type; };
+struct string_const_iterator< wchar_t* > { using type = wchar_t*; };
 template< >
-struct string_const_iterator< const wchar_t* > { typedef const wchar_t* type; };
+struct string_const_iterator< const wchar_t* > { using type = const wchar_t*; };
 
 } // namespace aux
 
@@ -79,12 +77,12 @@ class pattern_replacer
 {
 public:
     //! Result type
-    typedef void result_type;
+    using result_type = void;
 
     //! Character type
-    typedef CharT char_type;
+    using char_type = CharT;
     //! String type
-    typedef std::basic_string< char_type > string_type;
+    using string_type = std::basic_string< char_type >;
 
 private:
     //! Lengths of source pattern and replacement
@@ -94,7 +92,7 @@ private:
     };
 
     //! List of the decorations to apply
-    typedef std::vector< string_lengths > string_lengths_list;
+    using string_lengths_list = std::vector< string_lengths >;
 
 private:
     //! Characters of the interleaved source patterns and replacements
@@ -116,18 +114,18 @@ public:
 #endif
     )
     {
-        typedef typename range_const_iterator< RangeT >::type iterator;
+        using iterator = typename range_const_iterator< RangeT >::type;
         for (iterator it = boost::begin(decorations), end_ = boost::end(decorations); it != end_; ++it)
         {
             string_lengths lens;
             {
-                typedef typename aux::string_const_iterator< typename range_value< RangeT >::type::first_type >::type first_iterator;
+                using first_iterator = typename aux::string_const_iterator< typename range_value< RangeT >::type::first_type >::type;
                 first_iterator b = string_begin(it->first), e = string_end(it->first);
                 lens.from_len = static_cast< unsigned int >(std::distance(b, e));
                 m_decoration_chars.append(b, e);
             }
             {
-                typedef typename aux::string_const_iterator< typename range_value< RangeT >::type::second_type >::type second_iterator;
+                using second_iterator = typename aux::string_const_iterator< typename range_value< RangeT >::type::second_type >::type;
                 second_iterator b = string_begin(it->second), e = string_end(it->second);
                 lens.to_len = static_cast< unsigned int >(std::distance(b, e));
                 m_decoration_chars.append(b, e);
@@ -143,21 +141,21 @@ public:
     template< typename FromRangeT, typename ToRangeT >
     pattern_replacer(FromRangeT const& from, ToRangeT const& to)
     {
-        typedef typename range_const_iterator< FromRangeT >::type iterator1;
-        typedef typename range_const_iterator< ToRangeT >::type iterator2;
+        using iterator1 = typename range_const_iterator< FromRangeT >::type;
+        using iterator2 = typename range_const_iterator< ToRangeT >::type;
         iterator1 it1 = boost::begin(from), end1 = boost::end(from);
         iterator2 it2 = boost::begin(to), end2 = boost::end(to);
         for (; it1 != end1 && it2 != end2; ++it1, ++it2)
         {
             string_lengths lens;
             {
-                typedef typename aux::string_const_iterator< typename range_value< FromRangeT >::type >::type from_iterator;
+                using from_iterator = typename aux::string_const_iterator< typename range_value< FromRangeT >::type >::type;
                 from_iterator b = string_begin(*it1), e = string_end(*it1);
                 lens.from_len = static_cast< unsigned int >(std::distance(b, e));
                 m_decoration_chars.append(b, e);
             }
             {
-                typedef typename aux::string_const_iterator< typename range_value< ToRangeT >::type >::type to_iterator;
+                using to_iterator = typename aux::string_const_iterator< typename range_value< ToRangeT >::type >::type;
                 to_iterator b = string_begin(*it2), e = string_end(*it2);
                 lens.to_len = static_cast< unsigned int >(std::distance(b, e));
                 m_decoration_chars.append(b, e);
@@ -177,7 +175,7 @@ public:
     //! Applies string replacements starting from the specified position
     result_type operator() (string_type& str, typename string_type::size_type start_pos = 0) const
     {
-        typedef typename string_type::size_type size_type;
+        using size_type = typename string_type::size_type;
 
         const char_type* from_chars = m_decoration_chars.c_str();
         for (typename string_lengths_list::const_iterator it = m_string_lengths.begin(), end = m_string_lengths.end(); it != end; ++it)
@@ -231,23 +229,23 @@ class char_decorator_output_terminal
 {
 private:
     //! Self type
-    typedef char_decorator_output_terminal< LeftT, SubactorT, ImplT > this_type;
+    using this_type = char_decorator_output_terminal< LeftT, SubactorT, ImplT >;
 
 public:
 #ifndef BOOST_LOG_DOXYGEN_PASS
     //! Internal typedef for type categorization
-    typedef void _is_boost_log_terminal;
+    using _is_boost_log_terminal = void;
 #endif
 
     //! Implementation type
-    typedef ImplT impl_type;
+    using impl_type = ImplT;
 
     //! Character type
-    typedef typename impl_type::char_type char_type;
+    using char_type = typename impl_type::char_type;
     //! String type
-    typedef typename impl_type::string_type string_type;
+    using string_type = typename impl_type::string_type;
     //! Adopted actor type
-    typedef SubactorT subactor_type;
+    using subactor_type = SubactorT;
 
     //! Result type definition
     template< typename >
@@ -256,12 +254,12 @@ public:
     template< typename ThisT, typename ContextT >
     struct result< ThisT(ContextT) >
     {
-        typedef typename remove_cv< typename remove_reference< ContextT >::type >::type context_type;
-        typedef typename phoenix::evaluator::impl<
+        using context_type = typename remove_cv< typename remove_reference< ContextT >::type >::type;
+        using type = typename phoenix::evaluator::impl<
             typename LeftT::proto_base_expr&,
             context_type,
             phoenix::unused
-        >::result_type type;
+        >::result_type;
     };
 
 private:
@@ -295,7 +293,7 @@ public:
     typename result< this_type(ContextT const&) >::type operator() (ContextT const& ctx)
     {
         // Flush the stream and keep the current write position in the target string
-        typedef typename result< this_type(ContextT const&) >::type result_type;
+        using result_type = typename result< this_type(ContextT const&) >::type;
         result_type strm = phoenix::eval(m_left, ctx);
         strm.flush();
         typename string_type::size_type const start_pos = strm.rdbuf()->storage()->size();
@@ -318,7 +316,7 @@ public:
     typename result< const this_type(ContextT const&) >::type operator() (ContextT const& ctx) const
     {
         // Flush the stream and keep the current write position in the target string
-        typedef typename result< const this_type(ContextT const&) >::type result_type;
+        using result_type = typename result< const this_type(ContextT const&) >::type;
         result_type strm = phoenix::eval(m_left, ctx);
         strm.flush();
         typename string_type::size_type const start_pos = strm.rdbuf()->storage()->size();
@@ -333,8 +331,6 @@ public:
 
         return strm;
     }
-
-    BOOST_DELETED_FUNCTION(char_decorator_output_terminal())
 };
 
 } // namespace aux
@@ -355,27 +351,27 @@ class char_decorator_terminal
 {
 private:
     //! Self type
-    typedef char_decorator_terminal< SubactorT, ImplT > this_type;
+    using this_type = char_decorator_terminal< SubactorT, ImplT >;
 
 public:
 #ifndef BOOST_LOG_DOXYGEN_PASS
     //! Internal typedef for type categorization
-    typedef void _is_boost_log_terminal;
+    using _is_boost_log_terminal = void;
 #endif
 
     //! Implementation type
-    typedef ImplT impl_type;
+    using impl_type = ImplT;
     //! Character type
-    typedef typename impl_type::char_type char_type;
+    using char_type = typename impl_type::char_type;
     //! String type
-    typedef typename impl_type::string_type string_type;
+    using string_type = typename impl_type::string_type;
     //! Stream type
-    typedef basic_formatting_ostream< char_type > stream_type;
+    using stream_type = basic_formatting_ostream< char_type >;
     //! Adopted actor type
-    typedef SubactorT subactor_type;
+    using subactor_type = SubactorT;
 
     //! Result type definition
-    typedef string_type result_type;
+    using result_type = string_type;
 
 private:
     //! Adopted formatter actor
@@ -423,7 +419,7 @@ public:
         stream_type strm(str);
 
         // Invoke the adopted formatter
-        typedef phoenix::vector3<
+        using env_type = phoenix::vector3<
             subactor_type*,
             typename fusion::result_of::at_c<
                 typename remove_cv<
@@ -434,7 +430,7 @@ public:
                 0
             >::type,
             stream_type&
-        > env_type;
+        >;
         env_type env = { boost::addressof(m_subactor), fusion::at_c< 0 >(phoenix::env(ctx).args()), strm };
         phoenix::eval(m_subactor, phoenix::make_context(env, phoenix::actions(ctx)));
 
@@ -442,7 +438,7 @@ public:
         strm.flush();
         m_impl(*strm.rdbuf()->storage());
 
-        return BOOST_LOG_NRVO_RESULT(str);
+        return str;
     }
 
     /*!
@@ -455,7 +451,7 @@ public:
         stream_type strm(str);
 
         // Invoke the adopted formatter
-        typedef phoenix::vector3<
+        using env_type = phoenix::vector3<
             const subactor_type*,
             typename fusion::result_of::at_c<
                 typename remove_cv<
@@ -466,7 +462,7 @@ public:
                 0
             >::type,
             stream_type&
-        > env_type;
+        >;
         env_type env = { boost::addressof(m_subactor), fusion::at_c< 0 >(phoenix::env(ctx).args()), strm };
         phoenix::eval(m_subactor, phoenix::make_context(env, phoenix::actions(ctx)));
 
@@ -474,10 +470,8 @@ public:
         strm.flush();
         m_impl(*strm.rdbuf()->storage());
 
-        return BOOST_LOG_NRVO_RESULT(str);
+        return str;
     }
-
-    BOOST_DELETED_FUNCTION(char_decorator_terminal())
 };
 
 /*!
@@ -489,12 +483,12 @@ class char_decorator_actor :
 {
 public:
     //! Base terminal type
-    typedef char_decorator_terminal< SubactorT, ImplT > terminal_type;
+    using terminal_type = char_decorator_terminal< SubactorT, ImplT >;
     //! Character type
-    typedef typename terminal_type::char_type char_type;
+    using char_type = typename terminal_type::char_type;
 
     //! Base actor type
-    typedef ActorT< terminal_type > base_type;
+    using base_type = ActorT< terminal_type >;
 
 public:
     //! Initializing constructor
@@ -516,7 +510,7 @@ public:
     BOOST_FORCEINLINE phoenix::actor< aux::char_decorator_output_terminal< phoenix::actor< LeftExprT >, SubactorT, ImplT > >\
     operator<< (phoenix::actor< LeftExprT > left_ref left, char_decorator_actor< SubactorT, ImplT, ActorT > right_ref right)\
     {\
-        typedef aux::char_decorator_output_terminal< phoenix::actor< LeftExprT >, SubactorT, ImplT > terminal_type;\
+        using terminal_type = aux::char_decorator_output_terminal< phoenix::actor< LeftExprT >, SubactorT, ImplT >;\
         phoenix::actor< terminal_type > actor = {{ terminal_type(left, right.get_terminal().get_subactor(), right.get_terminal().get_impl()) }};\
         return actor;\
     }
@@ -534,7 +528,7 @@ class char_decorator_gen1
 {
     RangeT const& m_decorations;
 
-    typedef typename boost::log::aux::deduce_char_type< typename range_value< RangeT >::type::first_type >::type char_type;
+    using char_type = typename boost::log::aux::deduce_char_type< typename range_value< RangeT >::type::first_type >::type;
 
 public:
     explicit char_decorator_gen1(RangeT const& decorations) : m_decorations(decorations)
@@ -544,9 +538,9 @@ public:
     template< typename SubactorT >
     BOOST_FORCEINLINE char_decorator_actor< SubactorT, pattern_replacer< char_type > > operator[] (SubactorT const& subactor) const
     {
-        typedef pattern_replacer< char_type > replacer_type;
-        typedef char_decorator_actor< SubactorT, replacer_type > result_type;
-        typedef typename result_type::terminal_type terminal_type;
+        using replacer_type = pattern_replacer< char_type >;
+        using result_type = char_decorator_actor< SubactorT, replacer_type >;
+        using terminal_type = typename result_type::terminal_type;
         typename result_type::base_type act = {{ terminal_type(subactor, replacer_type(m_decorations)) }};
         return result_type(act);
     }
@@ -558,8 +552,8 @@ class char_decorator_gen2
     FromRangeT const& m_from;
     ToRangeT const& m_to;
 
-    typedef typename boost::log::aux::deduce_char_type< typename range_value< FromRangeT >::type >::type from_char_type;
-    typedef typename boost::log::aux::deduce_char_type< typename range_value< ToRangeT >::type >::type to_char_type;
+    using from_char_type = typename boost::log::aux::deduce_char_type< typename range_value< FromRangeT >::type >::type;
+    using to_char_type = typename boost::log::aux::deduce_char_type< typename range_value< ToRangeT >::type >::type;
     static_assert(is_same< from_char_type, to_char_type >::value, "Boost.Log: character decorator cannot be instantiated with different character types for source and replacement strings");
 
 public:
@@ -570,9 +564,9 @@ public:
     template< typename SubactorT >
     BOOST_FORCEINLINE char_decorator_actor< SubactorT, pattern_replacer< from_char_type > > operator[] (SubactorT const& subactor) const
     {
-        typedef pattern_replacer< from_char_type > replacer_type;
-        typedef char_decorator_actor< SubactorT, replacer_type > result_type;
-        typedef typename result_type::terminal_type terminal_type;
+        using replacer_type = pattern_replacer< from_char_type >;
+        using result_type = char_decorator_actor< SubactorT, replacer_type >;
+        using terminal_type = typename result_type::terminal_type;
         typename result_type::base_type act = {{ terminal_type(subactor, replacer_type(m_from, m_to)) }};
         return result_type(act);
     }

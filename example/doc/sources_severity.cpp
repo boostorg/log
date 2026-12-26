@@ -9,7 +9,7 @@
 #include <string>
 #include <ostream>
 #include <fstream>
-#include <boost/move/utility_core.hpp>
+#include <utility>
 #include <boost/smart_ptr/shared_ptr.hpp>
 #include <boost/smart_ptr/make_shared_object.hpp>
 #include <boost/log/core.hpp>
@@ -74,7 +74,7 @@ void manual_logging()
         logging::record_ostream strm(rec);
         strm << "A regular message";
         strm.flush();
-        slg.push_record(boost::move(rec));
+        slg.push_record(std::move(rec));
     }
 }
 //]
@@ -101,7 +101,7 @@ std::ostream& operator<< (std::ostream& strm, severity_level level)
 
 void init()
 {
-    typedef sinks::synchronous_sink< sinks::text_ostream_backend > text_sink;
+    using text_sink = sinks::synchronous_sink< sinks::text_ostream_backend >;
     boost::shared_ptr< text_sink > sink = boost::make_shared< text_sink >();
 
     sink->locked_backend()->add_stream(

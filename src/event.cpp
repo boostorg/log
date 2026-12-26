@@ -18,7 +18,6 @@
 #ifndef BOOST_LOG_NO_THREADS
 
 #include <boost/assert.hpp>
-#include <boost/cstdint.hpp>
 #include <boost/throw_exception.hpp>
 #include <boost/log/detail/event.hpp>
 #include <boost/log/exceptions.hpp>

@@ -35,9 +35,10 @@ BOOST_LOG_ATTRIBUTE_KEYWORD(change, "Change", int)
 class my_stat_accumulator :
     public sinks::basic_sink_backend< sinks::synchronized_feeding >
 {
+private:
     // A map of accumulated statistic values,
     // ordered by the statistic information stream name
-    typedef std::map< std::string, int > stat_info_map;
+    using stat_info_map = std::map< std::string, int >;
     stat_info_map m_stat_info;
 
 public:
@@ -85,7 +86,7 @@ void init()
         boost::shared_ptr< std::ostream >(new std::ofstream("test.log")));
 
     // Create a frontend and setup filtering
-    typedef sinks::synchronous_sink< sinks::text_ostream_backend > log_sink_type;
+    using log_sink_type = sinks::synchronous_sink< sinks::text_ostream_backend >;
     boost::shared_ptr< log_sink_type > log_sink(new log_sink_type(backend));
     // All records that don't have a "StatisticStream" attribute attached
     // will go to the "test.log" file
@@ -94,7 +95,7 @@ void init()
     core->add_sink(log_sink);
 
     // Create another sink that will receive all statistic data
-    typedef sinks::synchronous_sink< my_stat_accumulator > stat_sink_type;
+    using stat_sink_type = sinks::synchronous_sink< my_stat_accumulator >;
     boost::shared_ptr< stat_sink_type > stat_sink(new stat_sink_type());
     // All records with a "StatisticStream" string attribute attached
     // will go to the my_stat_accumulator sink

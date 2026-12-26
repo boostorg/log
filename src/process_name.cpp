@@ -68,9 +68,9 @@ BOOST_LOG_CLOSE_NAMESPACE // namespace log
 
 #elif defined(macintosh) || defined(__APPLE__) || defined(__APPLE_CC__)
 
+#include <cstdint>
 #include <cstring>
 #include <mach-o/dyld.h>
-#include <boost/cstdint.hpp>
 #include <boost/log/detail/header.hpp>
 
 namespace boost {
@@ -86,7 +86,7 @@ BOOST_LOG_API std::string get_process_name()
     buf.resize(PATH_MAX);
     while (true)
     {
-        uint32_t size = static_cast< uint32_t >(buf.size());
+        std::uint32_t size = static_cast< std::uint32_t >(buf.size());
         if (_NSGetExecutablePath(&buf[0], &size) == 0)
         {
             buf.resize(std::strlen(&buf[0]));

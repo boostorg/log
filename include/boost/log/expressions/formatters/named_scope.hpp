@@ -19,8 +19,6 @@
 #include <iterator>
 #include <utility>
 #include <boost/type_traits/is_same.hpp>
-#include <boost/move/core.hpp>
-#include <boost/move/utility_core.hpp>
 #include <boost/parameter/binding.hpp>
 #include <boost/preprocessor/iteration/iterate.hpp>
 #include <boost/preprocessor/repetition/enum_params.hpp>
@@ -115,18 +113,18 @@ class format_named_scope_impl
 {
 public:
     //! Function result type
-    typedef void result_type;
+    using result_type = void;
 
     //! Character type
-    typedef CharT char_type;
+    using char_type = CharT;
     //! String type
-    typedef std::basic_string< char_type > string_type;
+    using string_type = std::basic_string< char_type >;
     //! Formatting stream type
-    typedef basic_formatting_ostream< char_type > stream_type;
+    using stream_type = basic_formatting_ostream< char_type >;
     //! Attribute value type
-    typedef attributes::named_scope::value_type value_type;
+    using value_type = attributes::named_scope::value_type;
     //! Named scope formatter
-    typedef boost::log::aux::light_function< void (stream_type&, value_type::value_type const&) > element_formatter_type;
+    using element_formatter_type = boost::log::aux::light_function< void (stream_type&, value_type::value_type const&) >;
 
 private:
     //! Element formatting function
@@ -258,28 +256,28 @@ class format_named_scope_terminal
 public:
 #ifndef BOOST_LOG_DOXYGEN_PASS
     //! Internal typedef for type categorization
-    typedef void _is_boost_log_terminal;
+    using _is_boost_log_terminal = void;
 #endif
 
     //! Attribute value type
-    typedef attributes::named_scope::value_type value_type;
+    using value_type = attributes::named_scope::value_type;
     //! Fallback policy
-    typedef FallbackPolicyT fallback_policy;
+    using fallback_policy = FallbackPolicyT;
     //! Character type
-    typedef CharT char_type;
+    using char_type = CharT;
     //! String type
-    typedef std::basic_string< char_type > string_type;
+    using string_type = std::basic_string< char_type >;
     //! Formatting stream type
-    typedef basic_formatting_ostream< char_type > stream_type;
+    using stream_type = basic_formatting_ostream< char_type >;
     //! Formatter function
-    typedef aux::format_named_scope_impl< char_type > formatter_function_type;
+    using formatter_function_type = aux::format_named_scope_impl< char_type >;
 
     //! Function result type
-    typedef string_type result_type;
+    using result_type = string_type;
 
 private:
     //! Attribute value visitor invoker
-    typedef value_visitor_invoker< value_type, fallback_policy > visitor_invoker_type;
+    using visitor_invoker_type = value_visitor_invoker< value_type, fallback_policy >;
 
 private:
     //! Attribute name
@@ -338,7 +336,7 @@ public:
         stream_type strm(str);
         m_visitor_invoker(m_name, fusion::at_c< 0 >(phoenix::env(ctx).args()), binder1st< formatter_function_type&, stream_type& >(m_formatter, strm));
         strm.flush();
-        return BOOST_LOG_NRVO_RESULT(str);
+        return str;
     }
 
     //! Invokation operator
@@ -349,10 +347,8 @@ public:
         stream_type strm(str);
         m_visitor_invoker(m_name, fusion::at_c< 0 >(phoenix::env(ctx).args()), binder1st< formatter_function_type const&, stream_type& >(m_formatter, strm));
         strm.flush();
-        return BOOST_LOG_NRVO_RESULT(str);
+        return str;
     }
-
-    BOOST_DELETED_FUNCTION(format_named_scope_terminal())
 };
 
 /*!
@@ -364,18 +360,18 @@ class format_named_scope_actor :
 {
 public:
     //! Character type
-    typedef CharT char_type;
+    using char_type = CharT;
     //! Fallback policy
-    typedef FallbackPolicyT fallback_policy;
+    using fallback_policy = FallbackPolicyT;
     //! Base terminal type
-    typedef format_named_scope_terminal< fallback_policy, char_type > terminal_type;
+    using terminal_type = format_named_scope_terminal< fallback_policy, char_type >;
     //! Attribute value type
-    typedef typename terminal_type::value_type value_type;
+    using value_type = typename terminal_type::value_type;
     //! Formatter function
-    typedef typename terminal_type::formatter_function_type formatter_function_type;
+    using formatter_function_type = typename terminal_type::formatter_function_type;
 
     //! Base actor type
-    typedef ActorT< terminal_type > base_type;
+    using base_type = ActorT< terminal_type >;
 
 public:
     //! Initializing constructor
@@ -415,7 +411,7 @@ public:
     BOOST_FORCEINLINE phoenix::actor< aux::attribute_output_terminal< phoenix::actor< LeftExprT >, attributes::named_scope::value_type, FallbackPolicyT, typename format_named_scope_actor< FallbackPolicyT, CharT >::formatter_function_type > >\
     operator<< (phoenix::actor< LeftExprT > left_ref left, format_named_scope_actor< FallbackPolicyT, CharT > right_ref right)\
     {\
-        typedef aux::attribute_output_terminal< phoenix::actor< LeftExprT >, attributes::named_scope::value_type, FallbackPolicyT, typename format_named_scope_actor< FallbackPolicyT, CharT >::formatter_function_type > terminal_type;\
+        using terminal_type = aux::attribute_output_terminal< phoenix::actor< LeftExprT >, attributes::named_scope::value_type, FallbackPolicyT, typename format_named_scope_actor< FallbackPolicyT, CharT >::formatter_function_type >;\
         phoenix::actor< terminal_type > actor = {{ terminal_type(left, right.get_name(), right.get_formatter_function(), right.get_fallback_policy()) }};\
         return actor;\
     }
@@ -456,9 +452,9 @@ struct default_named_scope_params< wchar_t >
 template< typename CharT, template< typename > class ActorT, typename FallbackPolicyT, typename ArgsT >
 BOOST_FORCEINLINE format_named_scope_actor< FallbackPolicyT, CharT, ActorT > format_named_scope(attribute_name const& name, FallbackPolicyT const& fallback, ArgsT const& args)
 {
-    typedef format_named_scope_actor< FallbackPolicyT, CharT, ActorT > actor_type;
-    typedef typename actor_type::terminal_type terminal_type;
-    typedef default_named_scope_params< CharT > default_params;
+    using actor_type = format_named_scope_actor< FallbackPolicyT, CharT, ActorT >;
+    using terminal_type = typename actor_type::terminal_type;
+    using default_params = default_named_scope_params< CharT >;
     scope_iteration_direction dir = args[keywords::iteration | expressions::forward];
     const CharT* default_delimiter = (dir == expressions::forward ? default_params::forward_delimiter() : default_params::reverse_delimiter());
     typename actor_type::base_type act =
@@ -490,8 +486,8 @@ BOOST_FORCEINLINE format_named_scope_actor< FallbackPolicyT, CharT, ActorT > for
 template< typename CharT >
 BOOST_FORCEINLINE format_named_scope_actor< fallback_to_none, CharT > format_named_scope(attribute_name const& name, const CharT* element_format)
 {
-    typedef format_named_scope_actor< fallback_to_none, CharT > actor_type;
-    typedef typename actor_type::terminal_type terminal_type;
+    using actor_type = format_named_scope_actor< fallback_to_none, CharT >;
+    using terminal_type = typename actor_type::terminal_type;
     typename actor_type::base_type act = {{ terminal_type(name, fallback_to_none(), element_format) }};
     return actor_type(act);
 }
@@ -506,8 +502,8 @@ BOOST_FORCEINLINE format_named_scope_actor< fallback_to_none, CharT > format_nam
 template< typename CharT >
 BOOST_FORCEINLINE format_named_scope_actor< fallback_to_none, CharT > format_named_scope(attribute_name const& name, std::basic_string< CharT > const& element_format)
 {
-    typedef format_named_scope_actor< fallback_to_none, CharT > actor_type;
-    typedef typename actor_type::terminal_type terminal_type;
+    using actor_type = format_named_scope_actor< fallback_to_none, CharT >;
+    using terminal_type = typename actor_type::terminal_type;
     typename actor_type::base_type act = {{ terminal_type(name, fallback_to_none(), element_format) }};
     return actor_type(act);
 }
@@ -526,8 +522,8 @@ format_named_scope(attribute_keyword< DescriptorT, ActorT > const& keyword, cons
     static_assert(is_same< typename DescriptorT::value_type, attributes::named_scope::value_type >::value,
         "Boost.Log: Named scope formatter only accepts attribute values of type attributes::named_scope::value_type.");
 
-    typedef format_named_scope_actor< fallback_to_none, CharT, ActorT > actor_type;
-    typedef typename actor_type::terminal_type terminal_type;
+    using actor_type = format_named_scope_actor< fallback_to_none, CharT, ActorT >;
+    using terminal_type = typename actor_type::terminal_type;
     typename actor_type::base_type act = {{ terminal_type(keyword.get_name(), fallback_to_none(), element_format) }};
     return actor_type(act);
 }
@@ -546,8 +542,8 @@ format_named_scope(attribute_keyword< DescriptorT, ActorT > const& keyword, std:
     static_assert(is_same< typename DescriptorT::value_type, attributes::named_scope::value_type >::value,
         "Boost.Log: Named scope formatter only accepts attribute values of type attributes::named_scope::value_type.");
 
-    typedef format_named_scope_actor< fallback_to_none, CharT, ActorT > actor_type;
-    typedef typename actor_type::terminal_type terminal_type;
+    using actor_type = format_named_scope_actor< fallback_to_none, CharT, ActorT >;
+    using terminal_type = typename actor_type::terminal_type;
     typename actor_type::base_type act = {{ terminal_type(keyword.get_name(), fallback_to_none(), element_format) }};
     return actor_type(act);
 }
@@ -566,8 +562,8 @@ format_named_scope(attribute_actor< T, FallbackPolicyT, TagT, ActorT > const& pl
     static_assert(is_same< T, attributes::named_scope::value_type >::value,
         "Boost.Log: Named scope formatter only accepts attribute values of type attributes::named_scope::value_type.");
 
-    typedef format_named_scope_actor< FallbackPolicyT, CharT, ActorT > actor_type;
-    typedef typename actor_type::terminal_type terminal_type;
+    using actor_type = format_named_scope_actor< FallbackPolicyT, CharT, ActorT >;
+    using terminal_type = typename actor_type::terminal_type;
     typename actor_type::base_type act = {{ terminal_type(placeholder.get_name(), placeholder.get_fallback_policy(), element_format) }};
     return actor_type(act);
 }
@@ -586,8 +582,8 @@ format_named_scope(attribute_actor< T, FallbackPolicyT, TagT, ActorT > const& pl
     static_assert(is_same< T, attributes::named_scope::value_type >::value,
         "Boost.Log: Named scope formatter only accepts attribute values of type attributes::named_scope::value_type.");
 
-    typedef format_named_scope_actor< FallbackPolicyT, CharT, ActorT > actor_type;
-    typedef typename actor_type::terminal_type terminal_type;
+    using actor_type = format_named_scope_actor< FallbackPolicyT, CharT, ActorT >;
+    using terminal_type = typename actor_type::terminal_type;
     typename actor_type::base_type act = {{ terminal_type(placeholder.get_name(), placeholder.get_fallback_policy(), element_format) }};
     return actor_type(act);
 }

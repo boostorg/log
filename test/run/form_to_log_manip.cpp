@@ -71,11 +71,11 @@ operator<< (logging::basic_formatting_ostream< CharT, TraitsT, AllocatorT >& str
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(operator_overrides, CharT, char_types)
 {
-    typedef logging::record_view record_view;
-    typedef logging::attribute_set attr_set;
-    typedef std::basic_string< CharT > string;
-    typedef logging::basic_formatting_ostream< CharT > osstream;
-    typedef logging::basic_formatter< CharT > formatter;
+    using record_view = logging::record_view;
+    using attr_set = logging::attribute_set;
+    using string = std::basic_string< CharT >;
+    using osstream = logging::basic_formatting_ostream< CharT >;
+    using formatter = logging::basic_formatter< CharT >;
 
     attrs::constant< my_class > attr1(my_class(77));
     attrs::constant< std::string > attr2("Hello");

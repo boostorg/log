@@ -73,15 +73,15 @@ int main(int argc, char* argv[])
             throw std::runtime_error("Failed to open a text log file");
 
         // Create a text file sink
-        typedef sinks::text_ostream_backend backend_t;
-        typedef sinks::asynchronous_sink<
+        using backend_t = sinks::text_ostream_backend;
+        using sink_t = sinks::asynchronous_sink<
             backend_t,
             sinks::bounded_ordering_queue<
                 logging::attribute_value_ordering< unsigned int, std::less< unsigned int > >,
                 128,                        // queue no more than 128 log records
                 sinks::block_on_overflow    // wait until records are processed
             >
-        > sink_t;
+        >;
         shared_ptr< sink_t > sink(new sink_t(
             boost::make_shared< backend_t >(),
             // We'll apply record ordering to ensure that records from different threads go sequentially in the file

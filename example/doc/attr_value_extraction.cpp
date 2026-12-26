@@ -35,7 +35,7 @@ void print_value(logging::attribute_value const& attr)
 void print_value_multiple_types(logging::attribute_value const& attr)
 {
     // Define the set of expected types of the stored value
-    typedef boost::mpl::vector< int, std::string > types;
+    using types = boost::mpl::vector< int, std::string >;
 
     // Extract a reference to the stored value
     logging::value_ref< types > val = logging::extract< types >(attr);
@@ -63,7 +63,7 @@ void print_value_multiple_types(logging::attribute_value const& attr)
 //[ example_attr_value_extraction_visitor
 struct hash_visitor
 {
-    typedef std::size_t result_type;
+    using result_type = std::size_t;
 
     result_type operator() (int val) const
     {
@@ -88,7 +88,7 @@ struct hash_visitor
 void hash_value(logging::attribute_value const& attr)
 {
     // Define the set of expected types of the stored value
-    typedef boost::mpl::vector< int, std::string > types;
+    using types = boost::mpl::vector< int, std::string >;
 
     // Extract the stored value
     logging::value_ref< types > val = logging::extract< types >(attr);
@@ -106,7 +106,7 @@ void hash_value(logging::attribute_value const& attr)
 void hash_value(logging::record_view const& rec, logging::attribute_name name)
 {
     // Define the set of expected types of the stored value
-    typedef boost::mpl::vector< int, std::string > types;
+    using types = boost::mpl::vector< int, std::string >;
 
     // Extract the stored value
     logging::value_ref< types > val = logging::extract< types >(name, rec);

@@ -27,7 +27,7 @@ namespace keywords = boost::log::keywords;
 
 //[ example_sinks_syslog
 // Complete sink type
-typedef sinks::synchronous_sink< sinks::syslog_backend > sink_t;
+using sink_t = sinks::synchronous_sink< sinks::syslog_backend >;
 
 //<-
 #if defined(BOOST_LOG_USE_NATIVE_SYSLOG)

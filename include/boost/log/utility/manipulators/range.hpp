@@ -41,11 +41,11 @@ template< typename RangeT, typename DelimiterT >
 class range_manipulator
 {
 private:
-    typedef typename conditional<
+    using stored_delimiter_type = typename conditional<
         is_scalar< DelimiterT >::value,
         DelimiterT,
         DelimiterT const&
-    >::type stored_delimiter_type;
+    >::type;
 
 private:
     RangeT const& m_range;
@@ -53,7 +53,7 @@ private:
 
 public:
     //! Initializing constructor
-    range_manipulator(RangeT const& range, stored_delimiter_type delimiter) BOOST_NOEXCEPT :
+    range_manipulator(RangeT const& range, stored_delimiter_type delimiter) noexcept :
         m_range(range),
         m_delimiter(delimiter)
     {
@@ -63,7 +63,7 @@ public:
     template< typename StreamT >
     void output(StreamT& stream) const
     {
-        typedef typename boost::range_const_iterator< RangeT >::type const_iterator;
+        using const_iterator = typename boost::range_const_iterator< RangeT >::type;
         const_iterator it = boost::begin(m_range);
         const const_iterator end = boost::end(m_range);
         if (BOOST_LIKELY(it != end))
@@ -90,7 +90,7 @@ private:
 
 public:
     //! Initializing constructor
-    explicit range_manipulator(RangeT const& range) BOOST_NOEXCEPT :
+    explicit range_manipulator(RangeT const& range) noexcept :
         m_range(range)
     {
     }
@@ -99,7 +99,7 @@ public:
     template< typename StreamT >
     void output(StreamT& stream) const
     {
-        typedef typename boost::range_const_iterator< RangeT >::type const_iterator;
+        using const_iterator = typename boost::range_const_iterator< RangeT >::type;
         const_iterator it = boost::begin(m_range);
         const const_iterator end = boost::end(m_range);
         for (; it != end; ++it)
@@ -134,7 +134,7 @@ template< typename RangeT, typename DelimiterT >
 inline typename boost::enable_if_c<
     is_scalar< DelimiterT >::value,
     range_manipulator< RangeT, DelimiterT >
->::type range_manip(RangeT const& range, DelimiterT delimiter) BOOST_NOEXCEPT
+>::type range_manip(RangeT const& range, DelimiterT delimiter) noexcept
 {
     return range_manipulator< RangeT, DelimiterT >(range, delimiter);
 }
@@ -152,7 +152,7 @@ template< typename RangeT, typename DelimiterT >
 inline typename boost::disable_if_c<
     is_scalar< DelimiterT >::value,
     range_manipulator< RangeT, DelimiterT >
->::type range_manip(RangeT const& range, DelimiterT const& delimiter) BOOST_NOEXCEPT
+>::type range_manip(RangeT const& range, DelimiterT const& delimiter) noexcept
 {
     return range_manipulator< RangeT, DelimiterT >(range, delimiter);
 }
@@ -167,7 +167,7 @@ inline typename boost::disable_if_c<
  * \note Both \a range and \a delimiter objects must outlive the created manipulator object.
  */
 template< typename RangeT, typename DelimiterElementT, std::size_t N >
-inline range_manipulator< RangeT, DelimiterElementT* > range_manip(RangeT const& range, DelimiterElementT (&delimiter)[N]) BOOST_NOEXCEPT
+inline range_manipulator< RangeT, DelimiterElementT* > range_manip(RangeT const& range, DelimiterElementT (&delimiter)[N]) noexcept
 {
     return range_manipulator< RangeT, DelimiterElementT* >(range, delimiter);
 }
@@ -181,7 +181,7 @@ inline range_manipulator< RangeT, DelimiterElementT* > range_manip(RangeT const&
  * \note \a delimiter object must outlive the created manipulator object.
  */
 template< typename RangeT >
-inline range_manipulator< RangeT, void > range_manip(RangeT const& range) BOOST_NOEXCEPT
+inline range_manipulator< RangeT, void > range_manip(RangeT const& range) noexcept
 {
     return range_manipulator< RangeT, void >(range);
 }

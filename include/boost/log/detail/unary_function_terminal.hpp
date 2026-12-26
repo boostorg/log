@@ -51,13 +51,13 @@ class unary_function_terminal
 {
 private:
     //! Adopted function type
-    typedef FunT function_type;
+    using function_type = FunT;
     //! Self type
-    typedef unary_function_terminal< function_type > this_type;
+    using this_type = unary_function_terminal< function_type >;
 
 public:
     //! Internal typedef for type categorization
-    typedef void _is_boost_log_terminal;
+    using _is_boost_log_terminal = void;
 
     //! Function result type
     template< typename >
@@ -66,13 +66,13 @@ public:
     template< typename ThisT, typename ContextT >
     struct result< ThisT(ContextT) >
     {
-        typedef typename remove_cv<
+        using env_type = typename remove_cv<
             typename remove_reference< typename phoenix::result_of::env< ContextT >::type >::type
-        >::type env_type;
-        typedef typename env_type::args_type args_type;
-        typedef typename boost::log::aux::copy_cv< ThisT, function_type >::type cv_function_type;
+        >::type;
+        using args_type = typename env_type::args_type;
+        using cv_function_type = typename boost::log::aux::copy_cv< ThisT, function_type >::type;
 
-        typedef typename boost::result_of< cv_function_type(typename fusion::result_of::at_c< args_type, 0 >::type) >::type type;
+        using type = typename boost::result_of< cv_function_type(typename fusion::result_of::at_c< args_type, 0 >::type) >::type;
     };
 
 private:
@@ -81,7 +81,7 @@ private:
 
 public:
     //! Default constructor
-    BOOST_DEFAULTED_FUNCTION(unary_function_terminal(), {})
+    unary_function_terminal() = default;
     //! Copy constructor
     unary_function_terminal(unary_function_terminal const& that) : m_fun(that.m_fun) {}
     //! Initializing constructor

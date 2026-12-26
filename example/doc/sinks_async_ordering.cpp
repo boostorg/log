@@ -37,7 +37,7 @@ enum severity_level
 
 //[ example_sinks_ordering_async_init
 // Complete sink type
-typedef sinks::asynchronous_sink<
+using sink_t = sinks::asynchronous_sink<
     sinks::text_ostream_backend,
     sinks::unbounded_ordering_queue<                                             /*< log record queueing strategy >*/
         logging::attribute_value_ordering<                                       /*< log record ordering predicate type >*/
@@ -45,7 +45,7 @@ typedef sinks::asynchronous_sink<
             std::less< unsigned int >                                            /*< optional, attribute value comparison predicate; `std::less` equivalent is used by default >*/
         >
     >
-> sink_t;
+>;
 
 boost::shared_ptr< sink_t > init_logging()
 {

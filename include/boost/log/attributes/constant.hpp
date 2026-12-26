@@ -15,8 +15,7 @@
 #ifndef BOOST_LOG_ATTRIBUTES_CONSTANT_HPP_INCLUDED_
 #define BOOST_LOG_ATTRIBUTES_CONSTANT_HPP_INCLUDED_
 
-#include <boost/move/core.hpp>
-#include <boost/move/utility_core.hpp>
+#include <utility>
 #include <boost/type_traits/remove_reference.hpp>
 #include <boost/type_traits/is_nothrow_move_constructible.hpp>
 #include <boost/log/detail/config.hpp>
@@ -49,7 +48,7 @@ class constant :
 {
 public:
     //! Attribute value type
-    typedef T value_type;
+    using value_type = T;
 
 protected:
     //! Factory implementation
@@ -57,7 +56,7 @@ protected:
         public attribute_value_impl< value_type >
     {
         //! Base type
-        typedef attribute_value_impl< value_type > base_type;
+        using base_type = attribute_value_impl< value_type >;
 
     public:
         /*!
@@ -67,8 +66,8 @@ protected:
         /*!
          * Constructor with the stored value initialization
          */
-        explicit impl(BOOST_RV_REF(value_type) value) BOOST_NOEXCEPT_IF(boost::is_nothrow_move_constructible< value_type >::value) :
-            base_type(boost::move(value))
+        explicit impl(value_type&& value) noexcept(boost::is_nothrow_move_constructible< value_type >::value) :
+            base_type(std::move(value))
         {
         }
     };
@@ -81,7 +80,7 @@ public:
     /*!
      * Constructor with the stored value initialization
      */
-    explicit constant(BOOST_RV_REF(value_type) value) : attribute(new impl(boost::move(value))) {}
+    explicit constant(value_type&& value) : attribute(new impl(std::move(value))) {}
     /*!
      * Constructor for casting support
      */
@@ -107,12 +106,12 @@ inline constant<
     typename boost::log::aux::make_embedded_string_type<
         typename remove_reference< T >::type
     >::type
-> make_constant(BOOST_FWD_REF(T) val)
+> make_constant(T&& val)
 {
-    typedef typename boost::log::aux::make_embedded_string_type<
+    using value_type = typename boost::log::aux::make_embedded_string_type<
         typename remove_reference< T >::type
-    >::type value_type;
-    return constant< value_type >(boost::forward< T >(val));
+    >::type;
+    return constant< value_type >(std::forward< T >(val));
 }
 
 } // namespace attributes

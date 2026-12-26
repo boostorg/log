@@ -31,7 +31,7 @@ BOOST_LOG_OPEN_NAMESPACE
 //! The function object that assigns its second operand to the first one
 struct assign_fun
 {
-    typedef void result_type;
+    using result_type = void;
 
     template< typename LeftT, typename RightT >
     void operator() (LeftT& assignee, RightT const& val) const

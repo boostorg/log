@@ -23,7 +23,6 @@
 #include <boost/log/attributes/attribute_value.hpp>
 #include <boost/log/attributes/named_scope.hpp>
 #include <boost/log/utility/type_dispatch/type_dispatcher.hpp>
-#include <boost/log/detail/allocator_traits.hpp>
 #include <boost/log/detail/singleton.hpp>
 #if !defined(BOOST_LOG_NO_THREADS)
 #include <boost/thread/tss.hpp>
@@ -36,92 +35,92 @@ BOOST_LOG_OPEN_NAMESPACE
 
 namespace attributes {
 
-BOOST_LOG_ANONYMOUS_NAMESPACE {
+namespace {
 
-    //! Actual implementation of the named scope list
-    class writeable_named_scope_list :
-        public named_scope_list
+//! Actual implementation of the named scope list
+class writeable_named_scope_list :
+    public named_scope_list
+{
+    //! Base type
+    using base_type = named_scope_list;
+
+public:
+    //! Const reference type
+    using const_reference = base_type::const_reference;
+
+public:
+    //! The method pushes the scope to the back of the list
+    BOOST_FORCEINLINE void push_back(const_reference entry) noexcept
     {
-        //! Base type
-        typedef named_scope_list base_type;
+        aux::named_scope_list_node* top = this->m_RootNode._m_pPrev;
+        entry._m_pPrev = top;
+        entry._m_pNext = &this->m_RootNode;
 
-    public:
-        //! Const reference type
-        typedef base_type::const_reference const_reference;
+        this->m_RootNode._m_pPrev = top->_m_pNext =
+            const_cast< aux::named_scope_list_node* >(
+                static_cast< const aux::named_scope_list_node* >(&entry));
 
-    public:
-        //! The method pushes the scope to the back of the list
-        BOOST_FORCEINLINE void push_back(const_reference entry) BOOST_NOEXCEPT
-        {
-            aux::named_scope_list_node* top = this->m_RootNode._m_pPrev;
-            entry._m_pPrev = top;
-            entry._m_pNext = &this->m_RootNode;
-
-            this->m_RootNode._m_pPrev = top->_m_pNext =
-                const_cast< aux::named_scope_list_node* >(
-                    static_cast< const aux::named_scope_list_node* >(&entry));
-
-            ++this->m_Size;
-        }
-        //! The method removes the top scope entry from the list
-        BOOST_FORCEINLINE void pop_back() BOOST_NOEXCEPT
-        {
-            aux::named_scope_list_node* top = this->m_RootNode._m_pPrev;
-            top->_m_pPrev->_m_pNext = top->_m_pNext;
-            top->_m_pNext->_m_pPrev = top->_m_pPrev;
-            --this->m_Size;
-        }
-    };
-
-    //! Named scope attribute value
-    class named_scope_value :
-        public attribute_value::impl
+        ++this->m_Size;
+    }
+    //! The method removes the top scope entry from the list
+    BOOST_FORCEINLINE void pop_back() noexcept
     {
-        //! Scope names stack
-        typedef named_scope_list scope_stack;
+        aux::named_scope_list_node* top = this->m_RootNode._m_pPrev;
+        top->_m_pPrev->_m_pNext = top->_m_pNext;
+        top->_m_pNext->_m_pPrev = top->_m_pPrev;
+        --this->m_Size;
+    }
+};
 
-        //! Pointer to the actual scope value
-        scope_stack* m_pValue;
-        //! A thread-independent value
-        optional< scope_stack > m_DetachedValue;
+//! Named scope attribute value
+class named_scope_value :
+    public attribute_value::impl
+{
+    //! Scope names stack
+    using scope_stack = named_scope_list;
 
-    public:
-        //! Constructor
-        explicit named_scope_value(scope_stack* p) : m_pValue(p) {}
+    //! Pointer to the actual scope value
+    scope_stack* m_pValue;
+    //! A thread-independent value
+    optional< scope_stack > m_DetachedValue;
 
-        //! The method dispatches the value to the given object. It returns true if the
-        //! object was capable to consume the real attribute value type and false otherwise.
-        bool dispatch(type_dispatcher& dispatcher) BOOST_OVERRIDE
+public:
+    //! Constructor
+    explicit named_scope_value(scope_stack* p) : m_pValue(p) {}
+
+    //! The method dispatches the value to the given object. It returns true if the
+    //! object was capable to consume the real attribute value type and false otherwise.
+    bool dispatch(type_dispatcher& dispatcher) override
+    {
+        type_dispatcher::callback< scope_stack > callback =
+            dispatcher.get_callback< scope_stack >();
+        if (callback)
         {
-            type_dispatcher::callback< scope_stack > callback =
-                dispatcher.get_callback< scope_stack >();
-            if (callback)
-            {
-                callback(*m_pValue);
-                return true;
-            }
-            else
-                return false;
+            callback(*m_pValue);
+            return true;
+        }
+        else
+            return false;
+    }
+
+    /*!
+     * \return The attribute value type
+     */
+    typeindex::type_index get_type() const override { return typeindex::type_id< scope_stack >(); }
+
+    //! The method is called when the attribute value is passed to another thread (e.g.
+    //! in case of asynchronous logging). The value should ensure it properly owns all thread-specific data.
+    intrusive_ptr< attribute_value::impl > detach_from_thread() override
+    {
+        if (!m_DetachedValue)
+        {
+            m_DetachedValue = *m_pValue;
+            m_pValue = m_DetachedValue.get_ptr();
         }
 
-        /*!
-         * \return The attribute value type
-         */
-        typeindex::type_index get_type() const BOOST_OVERRIDE { return typeindex::type_id< scope_stack >(); }
-
-        //! The method is called when the attribute value is passed to another thread (e.g.
-        //! in case of asynchronous logging). The value should ensure it properly owns all thread-specific data.
-        intrusive_ptr< attribute_value::impl > detach_from_thread() BOOST_OVERRIDE
-        {
-            if (!m_DetachedValue)
-            {
-                m_DetachedValue = *m_pValue;
-                m_pValue = m_DetachedValue.get_ptr();
-            }
-
-            return this;
-        }
-    };
+        return this;
+    }
+};
 
 } // namespace
 
@@ -134,13 +133,13 @@ struct BOOST_SYMBOL_VISIBLE named_scope::impl :
     >
 {
     //! Singleton base type
-    typedef log::aux::singleton<
+    using singleton_base_type = log::aux::singleton<
         impl,
         intrusive_ptr< impl >
-    > singleton_base_type;
+    >;
 
     //! Writable scope list type
-    typedef writeable_named_scope_list scope_list;
+    using scope_list = writeable_named_scope_list;
 
 #if !defined(BOOST_LOG_NO_THREADS)
     //! Pointer to the thread-specific scope stack
@@ -184,20 +183,20 @@ struct BOOST_SYMBOL_VISIBLE named_scope::impl :
         singleton_base_type::get_instance().reset(new impl());
     }
 
-    //! The method returns the actual attribute value. It must not return NULL.
-    attribute_value get_value() BOOST_OVERRIDE
+    //! The method returns the actual attribute value. It must not return nullptr.
+    attribute_value get_value() override
     {
         return attribute_value(new named_scope_value(&get_scope_list()));
     }
 
 private:
-    impl() {}
+    impl() = default;
 };
 
 #if defined(BOOST_LOG_USE_COMPILER_TLS)
 //! Cached pointer to the thread-specific scope stack
 BOOST_LOG_TLS named_scope::impl::scope_list*
-named_scope::impl::pScopesCache = NULL;
+named_scope::impl::pScopesCache = nullptr;
 #endif // defined(BOOST_LOG_USE_COMPILER_TLS)
 
 
@@ -210,11 +209,11 @@ BOOST_LOG_API named_scope_list::named_scope_list(named_scope_list const& that) :
     if (m_Size > 0)
     {
         // Copy the container contents
-        pointer p = log::aux::allocator_traits< allocator_type >::allocate(*static_cast< allocator_type* >(this), that.size());
+        pointer p = std::allocator_traits< allocator_type >::allocate(*static_cast< allocator_type* >(this), that.size());
         aux::named_scope_list_node* prev = &m_RootNode;
         for (const_iterator src = that.begin(), end = that.end(); src != end; ++src, ++p)
         {
-            log::aux::allocator_traits< allocator_type >::construct(*static_cast< allocator_type* >(this), p, *src); // won't throw
+            std::allocator_traits< allocator_type >::construct(*static_cast< allocator_type* >(this), p, *src); // won't throw
             p->_m_pPrev = prev;
             prev->_m_pNext = p;
             prev = p;
@@ -232,8 +231,8 @@ BOOST_LOG_API named_scope_list::~named_scope_list()
         iterator it(m_RootNode._m_pNext);
         iterator end(&m_RootNode);
         while (it != end)
-            log::aux::allocator_traits< allocator_type >::destroy(*static_cast< allocator_type* >(this), &*(it++));
-        log::aux::allocator_traits< allocator_type >::deallocate(*static_cast< allocator_type* >(this), static_cast< pointer >(m_RootNode._m_pNext), m_Size);
+            std::allocator_traits< allocator_type >::destroy(*static_cast< allocator_type* >(this), &*(it++));
+        std::allocator_traits< allocator_type >::deallocate(*static_cast< allocator_type* >(this), static_cast< pointer >(m_RootNode._m_pNext), m_Size);
     }
 }
 
@@ -285,14 +284,14 @@ named_scope::named_scope(cast_source const& source) :
 }
 
 //! The method pushes the scope to the stack
-void named_scope::push_scope(scope_entry const& entry) BOOST_NOEXCEPT
+void named_scope::push_scope(scope_entry const& entry) noexcept
 {
     impl::scope_list& s = impl::instance->get_scope_list();
     s.push_back(entry);
 }
 
 //! The method pops the top scope
-void named_scope::pop_scope() BOOST_NOEXCEPT
+void named_scope::pop_scope() noexcept
 {
     impl::scope_list& s = impl::instance->get_scope_list();
     s.pop_back();

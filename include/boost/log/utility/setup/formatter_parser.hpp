@@ -46,26 +46,29 @@ template< typename CharT >
 struct formatter_factory
 {
     //! Character type
-    typedef CharT char_type;
+    using char_type = CharT;
     //! String type
-    typedef std::basic_string< char_type > string_type;
+    using string_type = std::basic_string< char_type >;
     //! The formatter function object
-    typedef basic_formatter< char_type > formatter_type;
+    using formatter_type = basic_formatter< char_type >;
     /*!
      * Type of the map of formatter factory arguments [argument name -> argument value].
      * This type of maps will be passed to formatter factories on attempt to create a formatter.
      */
-    typedef std::map< string_type, string_type > args_map;
+    using args_map = std::map< string_type, string_type >;
 
     /*!
      * Default constructor
      */
-    BOOST_DEFAULTED_FUNCTION(formatter_factory(), {})
+    formatter_factory() = default;
 
     /*!
      * Virtual destructor
      */
-    virtual ~formatter_factory() {}
+    virtual ~formatter_factory() = default;
+
+    formatter_factory(formatter_factory const&) = delete;
+    formatter_factory& operator= (formatter_factory const&) = delete;
 
     /*!
      * The function creates a formatter for the specified attribute.
@@ -74,9 +77,6 @@ struct formatter_factory
      * \param args Formatter arguments
      */
     virtual formatter_type create_formatter(attribute_name const& name, args_map const& args) = 0;
-
-    BOOST_DELETED_FUNCTION(formatter_factory(formatter_factory const&))
-    BOOST_DELETED_FUNCTION(formatter_factory& operator= (formatter_factory const&))
 };
 
 /*!
@@ -88,14 +88,14 @@ class basic_formatter_factory :
     public formatter_factory< CharT >
 {
 private:
-    typedef formatter_factory< CharT > base_type;
+    using base_type = formatter_factory< CharT >;
 
 public:
     //! Attribute value type
-    typedef AttributeValueT value_type;
+    using value_type = AttributeValueT;
     //  Type imports from the base class
-    typedef typename base_type::formatter_type formatter_type;
-    typedef typename base_type::args_map args_map;
+    using formatter_type = typename base_type::formatter_type;
+    using args_map = typename base_type::args_map;
 
     /*!
      * The function creates a formatter for the specified attribute.
@@ -140,7 +140,7 @@ inline typename boost::enable_if_c<
     is_base_and_derived< formatter_factory< typename FactoryT::char_type >, FactoryT >::value
 >::type register_formatter_factory(attribute_name const& attr_name, shared_ptr< FactoryT > const& factory)
 {
-    typedef formatter_factory< typename FactoryT::char_type > factory_base;
+    using factory_base = formatter_factory< typename FactoryT::char_type >;
     register_formatter_factory(attr_name, boost::static_pointer_cast< factory_base >(factory));
 }
 
@@ -167,7 +167,7 @@ inline void register_simple_formatter_factory(attribute_name const& attr_name)
 /*!
  * The function parses a formatter from the sequence of characters
  *
- * \pre <tt>begin <= end</tt>, both pointers must not be NULL
+ * \pre <tt>begin <= end</tt>, both pointers must not be nullptr
  * \param begin Pointer to the first character of the sequence
  * \param end Pointer to the after-the-last character of the sequence
  * \return The parsed formatter.
@@ -195,7 +195,7 @@ inline basic_formatter< CharT > parse_formatter(std::basic_string< CharT, Traits
 /*!
  * The function parses a formatter from the string
  *
- * \pre <tt>str != NULL</tt>, <tt>str</tt> points to a zero-terminated string
+ * \pre <tt>str != nullptr</tt>, <tt>str</tt> points to a zero-terminated string
  * \param str A string that contains format description.
  * \return The parsed formatter.
  *

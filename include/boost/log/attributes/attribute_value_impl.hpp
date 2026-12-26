@@ -15,17 +15,14 @@
 #ifndef BOOST_LOG_ATTRIBUTES_ATTRIBUTE_VALUE_IMPL_HPP_INCLUDED_
 #define BOOST_LOG_ATTRIBUTES_ATTRIBUTE_VALUE_IMPL_HPP_INCLUDED_
 
+#include <utility>
 #include <boost/type_index.hpp>
-#include <boost/move/core.hpp>
-#include <boost/move/utility_core.hpp>
 #include <boost/type_traits/remove_cv.hpp>
 #include <boost/type_traits/is_nothrow_move_constructible.hpp>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/attributes/attribute_value.hpp>
 #include <boost/log/utility/type_dispatch/type_dispatcher.hpp>
-#if !defined(BOOST_NO_CXX11_RVALUE_REFERENCES)
 #include <boost/type_traits/remove_reference.hpp>
-#endif
 #include <boost/log/detail/header.hpp>
 
 #ifdef BOOST_HAS_PRAGMA_ONCE
@@ -51,7 +48,7 @@ class attribute_value_impl :
 {
 public:
     //! Value type
-    typedef T value_type;
+    using value_type = T;
 
 private:
     //! Attribute value
@@ -65,8 +62,8 @@ public:
     /*!
      * Constructor with initialization of the stored value
      */
-    explicit attribute_value_impl(BOOST_RV_REF(value_type) v) BOOST_NOEXCEPT_IF(boost::is_nothrow_move_constructible< value_type >::value) :
-        m_value(boost::move(v))
+    explicit attribute_value_impl(value_type&& v) noexcept(boost::is_nothrow_move_constructible< value_type >::value) :
+        m_value(std::move(v))
     {
     }
 
@@ -77,7 +74,7 @@ public:
      *
      * \return \c true if the value has been dispatched, \c false otherwise
      */
-    bool dispatch(type_dispatcher& dispatcher) BOOST_OVERRIDE
+    bool dispatch(type_dispatcher& dispatcher) override
     {
         type_dispatcher::callback< value_type > callback = dispatcher.get_callback< value_type >();
         if (callback)
@@ -92,7 +89,7 @@ public:
     /*!
      * \return The attribute value type
      */
-    typeindex::type_index get_type() const BOOST_OVERRIDE { return typeindex::type_id< value_type >(); }
+    typeindex::type_index get_type() const override { return typeindex::type_id< value_type >(); }
 
     /*!
      * \return Reference to the contained value.
@@ -103,32 +100,14 @@ public:
 /*!
  * The function creates an attribute value from the specified object.
  */
-#if !defined(BOOST_NO_CXX11_RVALUE_REFERENCES)
 
 template< typename T >
 inline attribute_value make_attribute_value(T&& v)
 {
-    typedef typename remove_cv< typename remove_reference< T >::type >::type value_type;
-    return attribute_value(new attribute_value_impl< value_type >(boost::forward< T >(v)));
+    using value_type = typename remove_cv< typename remove_reference< T >::type >::type;
+    return attribute_value(new attribute_value_impl< value_type >(std::forward< T >(v)));
 }
 
-#else // !defined(BOOST_NO_CXX11_RVALUE_REFERENCES)
-
-template< typename T >
-inline attribute_value make_attribute_value(T const& v)
-{
-    typedef typename remove_cv< T >::type value_type;
-    return attribute_value(new attribute_value_impl< value_type >(v));
-}
-
-template< typename T >
-inline attribute_value make_attribute_value(rv< T > const& v)
-{
-    typedef typename remove_cv< T >::type value_type;
-    return attribute_value(new attribute_value_impl< value_type >(v));
-}
-
-#endif // !defined(BOOST_NO_CXX11_RVALUE_REFERENCES)
 
 } // namespace attributes
 

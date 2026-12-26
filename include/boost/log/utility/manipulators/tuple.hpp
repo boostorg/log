@@ -41,18 +41,18 @@ template< typename TupleT, typename DelimiterT >
 class tuple_manipulator
 {
 private:
-    typedef typename conditional<
+    using stored_delimiter_type = typename conditional<
         is_scalar< DelimiterT >::value,
         DelimiterT,
         DelimiterT const&
-    >::type stored_delimiter_type;
+    >::type;
 
     template< typename StreamT >
     struct output_visitor
     {
-        typedef boost::true_type result_type;
+        using result_type = boost::true_type;
 
-        output_visitor(StreamT& stream, stored_delimiter_type delimiter) BOOST_NOEXCEPT :
+        output_visitor(StreamT& stream, stored_delimiter_type delimiter) noexcept :
             m_stream(stream),
             m_delimiter(delimiter)
         {
@@ -83,7 +83,7 @@ private:
 
 public:
     //! Initializing constructor
-    tuple_manipulator(TupleT const& tuple, stored_delimiter_type delimiter) BOOST_NOEXCEPT :
+    tuple_manipulator(TupleT const& tuple, stored_delimiter_type delimiter) noexcept :
         m_tuple(tuple),
         m_delimiter(delimiter)
     {
@@ -107,9 +107,9 @@ private:
     template< typename StreamT >
     struct output_visitor
     {
-        typedef void result_type;
+        using result_type = void;
 
-        explicit output_visitor(StreamT& stream) BOOST_NOEXCEPT :
+        explicit output_visitor(StreamT& stream) noexcept :
             m_stream(stream)
         {
         }
@@ -129,7 +129,7 @@ private:
 
 public:
     //! Initializing constructor
-    explicit tuple_manipulator(TupleT const& tuple) BOOST_NOEXCEPT :
+    explicit tuple_manipulator(TupleT const& tuple) noexcept :
         m_tuple(tuple)
     {
     }
@@ -167,7 +167,7 @@ template< typename TupleT, typename DelimiterT >
 inline typename boost::enable_if_c<
     is_scalar< DelimiterT >::value,
     tuple_manipulator< TupleT, DelimiterT >
->::type tuple_manip(TupleT const& tuple, DelimiterT delimiter) BOOST_NOEXCEPT
+>::type tuple_manip(TupleT const& tuple, DelimiterT delimiter) noexcept
 {
     return tuple_manipulator< TupleT, DelimiterT >(tuple, delimiter);
 }
@@ -185,7 +185,7 @@ template< typename TupleT, typename DelimiterT >
 inline typename boost::disable_if_c<
     is_scalar< DelimiterT >::value,
     tuple_manipulator< TupleT, DelimiterT >
->::type tuple_manip(TupleT const& tuple, DelimiterT const& delimiter) BOOST_NOEXCEPT
+>::type tuple_manip(TupleT const& tuple, DelimiterT const& delimiter) noexcept
 {
     return tuple_manipulator< TupleT, DelimiterT >(tuple, delimiter);
 }
@@ -200,7 +200,7 @@ inline typename boost::disable_if_c<
  * \note Both \a tuple and \a delimiter objects must outlive the created manipulator object.
  */
 template< typename TupleT, typename DelimiterElementT, std::size_t N >
-inline tuple_manipulator< TupleT, DelimiterElementT* > tuple_manip(TupleT const& tuple, DelimiterElementT (&delimiter)[N]) BOOST_NOEXCEPT
+inline tuple_manipulator< TupleT, DelimiterElementT* > tuple_manip(TupleT const& tuple, DelimiterElementT (&delimiter)[N]) noexcept
 {
     return tuple_manipulator< TupleT, DelimiterElementT* >(tuple, delimiter);
 }
@@ -214,7 +214,7 @@ inline tuple_manipulator< TupleT, DelimiterElementT* > tuple_manip(TupleT const&
  * \note \a tuple object must outlive the created manipulator object.
  */
 template< typename TupleT >
-inline tuple_manipulator< TupleT, void > tuple_manip(TupleT const& tuple) BOOST_NOEXCEPT
+inline tuple_manipulator< TupleT, void > tuple_manip(TupleT const& tuple) noexcept
 {
     return tuple_manipulator< TupleT, void >(tuple);
 }

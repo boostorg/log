@@ -15,10 +15,8 @@
 #ifndef BOOST_LOG_CORE_RECORD_VIEW_HPP_INCLUDED_
 #define BOOST_LOG_CORE_RECORD_VIEW_HPP_INCLUDED_
 
+#include <utility>
 #include <boost/smart_ptr/intrusive_ptr.hpp>
-#include <boost/move/core.hpp>
-#include <boost/move/utility_core.hpp>
-#include <boost/core/explicit_operator_bool.hpp>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/attributes/attribute_value_set.hpp>
 #include <boost/log/expressions/keyword_fwd.hpp>
@@ -50,8 +48,6 @@ class record;
  */
 class record_view
 {
-    BOOST_COPYABLE_AND_MOVABLE(record_view)
-
     friend class core;
     friend class record;
 
@@ -69,11 +65,11 @@ private:
 #ifndef BOOST_LOG_NO_THREADS
         mutable boost::atomic< unsigned int > m_ref_counter;
 
-        friend void intrusive_ptr_add_ref(const public_data* p) BOOST_NOEXCEPT
+        friend void intrusive_ptr_add_ref(const public_data* p) noexcept
         {
             p->m_ref_counter.opaque_add(1u, boost::memory_order_relaxed);
         }
-        friend void intrusive_ptr_release(const public_data* p) BOOST_NOEXCEPT
+        friend void intrusive_ptr_release(const public_data* p) noexcept
         {
             if (!p->m_ref_counter.sub_and_test(1u, boost::memory_order_acq_rel))
                 public_data::destroy(p);
@@ -81,8 +77,8 @@ private:
 #else
         mutable unsigned int m_ref_counter;
 
-        friend void intrusive_ptr_add_ref(const public_data* p) BOOST_NOEXCEPT { ++p->m_ref_counter; }
-        friend void intrusive_ptr_release(const public_data* p) BOOST_NOEXCEPT { if (--p->m_ref_counter == 0u) public_data::destroy(p); }
+        friend void intrusive_ptr_add_ref(const public_data* p) noexcept { ++p->m_ref_counter; }
+        friend void intrusive_ptr_release(const public_data* p) noexcept { if (--p->m_ref_counter == 0u) public_data::destroy(p); }
 #endif // BOOST_LOG_NO_THREADS
 
     public:
@@ -90,20 +86,20 @@ private:
         attribute_value_set m_attribute_values;
 
         //! Constructor from the attribute value set
-        explicit public_data(BOOST_RV_REF(attribute_value_set) values) BOOST_NOEXCEPT :
+        explicit public_data(attribute_value_set&& values) noexcept :
             m_ref_counter(1u),
-            m_attribute_values(boost::move(values))
+            m_attribute_values(std::move(values))
         {
         }
 
         //! Destructor
-        BOOST_LOG_API static void destroy(const public_data* p) BOOST_NOEXCEPT;
+        BOOST_LOG_API static void destroy(const public_data* p) noexcept;
 
     protected:
         ~public_data() {}
 
-        BOOST_DELETED_FUNCTION(public_data(public_data const&))
-        BOOST_DELETED_FUNCTION(public_data& operator= (public_data const&))
+        public_data(public_data const&) = delete;
+        public_data& operator= (public_data const&) = delete;
     };
 
 private:
@@ -112,7 +108,7 @@ private:
 
 private:
     //  A private constructor, accessible from record
-    explicit record_view(public_data* impl) BOOST_NOEXCEPT : m_impl(impl, false) {}
+    explicit record_view(public_data* impl) noexcept : m_impl(impl, false) {}
 
 #endif // BOOST_LOG_DOXYGEN_PASS
 
@@ -122,35 +118,25 @@ public:
      *
      * \post <tt>!*this == true</tt>
      */
-    BOOST_CONSTEXPR record_view() BOOST_NOEXCEPT
-#if !defined(BOOST_LOG_NO_CXX11_DEFAULTED_NOEXCEPT_FUNCTIONS) && !defined(BOOST_LOG_NO_CXX11_DEFAULTED_CONSTEXPR_CONSTRUCTORS)
-        = default;
-#else
-    {}
-#endif
+    constexpr record_view() noexcept = default;
 
     /*!
      * Copy constructor
      */
-    record_view(record_view const& that) BOOST_NOEXCEPT : m_impl(that.m_impl) {}
+    record_view(record_view const& that) noexcept : m_impl(that.m_impl) {}
 
     /*!
      * Move constructor. Source record contents unspecified after the operation.
      */
-    record_view(BOOST_RV_REF(record_view) that) BOOST_NOEXCEPT
+    record_view(record_view&& that) noexcept
     {
         m_impl.swap(that.m_impl);
     }
 
     /*!
-     * Destructor. Destroys the record, releases any sinks and attribute values that were involved in processing this record.
-     */
-    ~record_view() BOOST_NOEXCEPT {}
-
-    /*!
      * Copy assignment
      */
-    record_view& operator= (BOOST_COPY_ASSIGN_REF(record_view) that) BOOST_NOEXCEPT
+    record_view& operator= (record_view const& that) noexcept
     {
         m_impl = that.m_impl;
         return *this;
@@ -159,7 +145,7 @@ public:
     /*!
      * Move assignment. Source record contents unspecified after the operation.
      */
-    record_view& operator= (BOOST_RV_REF(record_view) that) BOOST_NOEXCEPT
+    record_view& operator= (record_view&& that) noexcept
     {
         m_impl.swap(that.m_impl);
         return *this;
@@ -170,7 +156,7 @@ public:
      *
      * \pre <tt>!!*this</tt>
      */
-    attribute_value_set const& attribute_values() const BOOST_NOEXCEPT
+    attribute_value_set const& attribute_values() const noexcept
     {
         return m_impl->m_attribute_values;
     }
@@ -182,7 +168,7 @@ public:
      * \return \c true if both <tt>*this</tt> and \a that identify the same log record or both do not
      *         identify any record, \c false otherwise.
      */
-    bool operator== (record_view const& that) const BOOST_NOEXCEPT
+    bool operator== (record_view const& that) const noexcept
     {
         return m_impl == that.m_impl;
     }
@@ -193,24 +179,27 @@ public:
      * \param that Comparand
      * \return <tt>!(*this == that)</tt>
      */
-    bool operator!= (record_view const& that) const BOOST_NOEXCEPT
+    bool operator!= (record_view const& that) const noexcept
     {
         return !operator== (that);
     }
 
     /*!
-     * Conversion to an unspecified boolean type
+     * Checks if the log record view is valid.
      *
      * \return \c true, if the <tt>*this</tt> identifies a log record, \c false, if the <tt>*this</tt> is not valid
      */
-    BOOST_EXPLICIT_OPERATOR_BOOL_NOEXCEPT()
+    explicit operator bool () const noexcept
+    {
+        return !this->operator! ();
+    }
 
     /*!
-     * Inverted conversion to an unspecified boolean type
+     * Checks if the log record view is invalid.
      *
      * \return \c false, if the <tt>*this</tt> identifies a log record, \c true, if the <tt>*this</tt> is not valid
      */
-    bool operator! () const BOOST_NOEXCEPT
+    bool operator! () const noexcept
     {
         return !m_impl;
     }
@@ -221,7 +210,7 @@ public:
      * \param that Another record to swap with
      * <b>Throws:</b> Nothing
      */
-    void swap(record_view& that) BOOST_NOEXCEPT
+    void swap(record_view& that) noexcept
     {
         m_impl.swap(that.m_impl);
     }
@@ -232,7 +221,7 @@ public:
      *
      * \post <tt>!*this == true</tt>
      */
-    void reset() BOOST_NOEXCEPT
+    void reset() noexcept
     {
         m_impl.reset();
     }
@@ -265,7 +254,7 @@ public:
 /*!
  * A free-standing swap function overload for \c record_view
  */
-inline void swap(record_view& left, record_view& right) BOOST_NOEXCEPT
+inline void swap(record_view& left, record_view& right) noexcept
 {
     left.swap(right);
 }

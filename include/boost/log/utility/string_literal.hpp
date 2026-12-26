@@ -50,22 +50,23 @@ BOOST_LOG_OPEN_NAMESPACE
 template< typename CharT, typename TraitsT >
 class basic_string_literal
 {
+private:
     //! Self type
-    typedef basic_string_literal< CharT, TraitsT > this_type;
+    using this_type = basic_string_literal< CharT, TraitsT >;
 
 public:
-    typedef CharT value_type;
-    typedef TraitsT traits_type;
+    using value_type = CharT;
+    using traits_type = TraitsT;
 
-    typedef std::size_t size_type;
-    typedef std::ptrdiff_t difference_type;
-    typedef const value_type* const_pointer;
-    typedef value_type const& const_reference;
-    typedef const value_type* const_iterator;
-    typedef std::reverse_iterator< const_iterator > const_reverse_iterator;
+    using size_type = std::size_t;
+    using difference_type = std::ptrdiff_t;
+    using const_pointer = const value_type*;
+    using const_reference = value_type const&;
+    using const_iterator = const value_type*;
+    using const_reverse_iterator = std::reverse_iterator< const_iterator >;
 
     //! Corresponding STL string type
-    typedef std::basic_string< value_type, traits_type > string_type;
+    using string_type = std::basic_string< value_type, traits_type >;
 
 private:
     //! Pointer to the beginning of the literal
@@ -74,11 +75,7 @@ private:
     size_type m_Len;
 
     //! Empty string literal to support \c clear
-#if !defined(BOOST_LOG_NO_CXX11_CONSTEXPR_DATA_MEMBER_BRACE_INITIALIZERS)
     static constexpr value_type g_EmptyString[1] = { 0 };
-#else
-    static const value_type g_EmptyString[1];
-#endif
 
 public:
     /*!
@@ -86,7 +83,7 @@ public:
      *
      * \post <tt>empty() == true</tt>
      */
-    BOOST_CONSTEXPR basic_string_literal() BOOST_NOEXCEPT : m_pStart(g_EmptyString), m_Len(0) { }
+    constexpr basic_string_literal() noexcept : m_pStart(g_EmptyString), m_Len(0) { }
 
     /*!
      * Constructor from a string literal
@@ -95,11 +92,11 @@ public:
      * \param p A zero-terminated constant sequence of characters
      */
     template< typename T, size_type LenV >
-    BOOST_CONSTEXPR basic_string_literal(T(&p)[LenV]
+    constexpr basic_string_literal(T(&p)[LenV]
         //! \cond
         , typename boost::enable_if_c< is_same< T, const value_type >::value, boost::log::aux::sfinae_dummy >::type = boost::log::aux::sfinae_dummy()
         //! \endcond
-        ) BOOST_NOEXCEPT
+        ) noexcept
         : m_pStart(p), m_Len(LenV - 1)
     {
     }
@@ -110,7 +107,7 @@ public:
      * \post <tt>*this == that</tt>
      * \param that Source literal to copy string from
      */
-    BOOST_CONSTEXPR basic_string_literal(basic_string_literal const& that) BOOST_NOEXCEPT : m_pStart(that.m_pStart), m_Len(that.m_Len) {}
+    constexpr basic_string_literal(basic_string_literal const& that) noexcept : m_pStart(that.m_pStart), m_Len(that.m_Len) {}
 
     /*!
      * Assignment operator
@@ -118,7 +115,7 @@ public:
      * \post <tt>*this == that</tt>
      * \param that Source literal to copy string from
      */
-    BOOST_CXX14_CONSTEXPR this_type& operator= (this_type const& that) BOOST_NOEXCEPT
+    BOOST_CXX14_CONSTEXPR this_type& operator= (this_type const& that) noexcept
     {
         return assign(that);
     }
@@ -138,7 +135,7 @@ public:
 #else
     this_type&
 #endif // BOOST_LOG_DOXYGEN_PASS
-    operator= (T(&p)[LenV]) BOOST_NOEXCEPT
+    operator= (T(&p)[LenV]) noexcept
     {
         return assign(p);
     }
@@ -149,17 +146,17 @@ public:
      * \param that Comparand
      * \return \c true if the comparand string equals to this string, \c false otherwise
      */
-    bool operator== (this_type const& that) const BOOST_NOEXCEPT
+    bool operator== (this_type const& that) const noexcept
     {
         return (compare_internal(m_pStart, m_Len, that.m_pStart, that.m_Len) == 0);
     }
     /*!
      * Lexicographical comparison (equality)
      *
-     * \param str Comparand. Must point to a zero-terminated sequence of characters, must not be NULL.
+     * \param str Comparand. Must point to a zero-terminated sequence of characters, must not be nullptr.
      * \return \c true if the comparand string equals to this string, \c false otherwise
      */
-    bool operator== (const_pointer str) const BOOST_NOEXCEPT
+    bool operator== (const_pointer str) const noexcept
     {
         return (compare_internal(m_pStart, m_Len, str, traits_type::length(str)) == 0);
     }
@@ -169,7 +166,7 @@ public:
      * \param that Comparand
      * \return \c true if the comparand string equals to this string, \c false otherwise
      */
-    bool operator== (string_type const& that) const BOOST_NOEXCEPT
+    bool operator== (string_type const& that) const noexcept
     {
         return (compare_internal(m_pStart, m_Len, that.c_str(), that.size()) == 0);
     }
@@ -180,17 +177,17 @@ public:
      * \param that Comparand
      * \return \c true if the comparand string is not equal to this string, \c false otherwise
      */
-    bool operator!= (this_type const& that) const BOOST_NOEXCEPT
+    bool operator!= (this_type const& that) const noexcept
     {
         return (compare_internal(m_pStart, m_Len, that.m_pStart, that.m_Len) != 0);
     }
     /*!
      * Lexicographical comparison (inequality)
      *
-     * \param str Comparand. Must point to a zero-terminated sequence of characters, must not be NULL.
+     * \param str Comparand. Must point to a zero-terminated sequence of characters, must not be nullptr.
      * \return \c true if the comparand string is not equal to this string, \c false otherwise
      */
-    bool operator!= (const_pointer str) const BOOST_NOEXCEPT
+    bool operator!= (const_pointer str) const noexcept
     {
         return (compare_internal(m_pStart, m_Len, str, traits_type::length(str)) != 0);
     }
@@ -200,7 +197,7 @@ public:
      * \param that Comparand
      * \return \c true if the comparand string is not equal to this string, \c false otherwise
      */
-    bool operator!= (string_type const& that) const BOOST_NOEXCEPT
+    bool operator!= (string_type const& that) const noexcept
     {
         return (compare_internal(m_pStart, m_Len, that.c_str(), that.size()) != 0);
     }
@@ -211,17 +208,17 @@ public:
      * \param that Comparand
      * \return \c true if this string is less than the comparand, \c false otherwise
      */
-    bool operator< (this_type const& that) const BOOST_NOEXCEPT
+    bool operator< (this_type const& that) const noexcept
     {
         return (compare_internal(m_pStart, m_Len, that.m_pStart, that.m_Len) < 0);
     }
     /*!
      * Lexicographical comparison (less ordering)
      *
-     * \param str Comparand. Must point to a zero-terminated sequence of characters, must not be NULL.
+     * \param str Comparand. Must point to a zero-terminated sequence of characters, must not be nullptr.
      * \return \c true if this string is less than the comparand, \c false otherwise
      */
-    bool operator< (const_pointer str) const BOOST_NOEXCEPT
+    bool operator< (const_pointer str) const noexcept
     {
         return (compare_internal(m_pStart, m_Len, str, traits_type::length(str)) < 0);
     }
@@ -231,7 +228,7 @@ public:
      * \param that Comparand
      * \return \c true if this string is less than the comparand, \c false otherwise
      */
-    bool operator< (string_type const& that) const BOOST_NOEXCEPT
+    bool operator< (string_type const& that) const noexcept
     {
         return (compare_internal(m_pStart, m_Len, that.c_str(), that.size()) < 0);
     }
@@ -242,17 +239,17 @@ public:
      * \param that Comparand
      * \return \c true if this string is less or equal to the comparand, \c false otherwise
      */
-    bool operator<= (this_type const& that) const BOOST_NOEXCEPT
+    bool operator<= (this_type const& that) const noexcept
     {
         return (compare_internal(m_pStart, m_Len, that.m_pStart, that.m_Len) <= 0);
     }
     /*!
      * Lexicographical comparison (less or equal ordering)
      *
-     * \param str Comparand. Must point to a zero-terminated sequence of characters, must not be NULL.
+     * \param str Comparand. Must point to a zero-terminated sequence of characters, must not be nullptr.
      * \return \c true if this string is less or equal to the comparand, \c false otherwise
      */
-    bool operator<= (const_pointer str) const BOOST_NOEXCEPT
+    bool operator<= (const_pointer str) const noexcept
     {
         return (compare_internal(m_pStart, m_Len, str, traits_type::length(str)) <= 0);
     }
@@ -262,7 +259,7 @@ public:
      * \param that Comparand
      * \return \c true if this string is less or equal to the comparand, \c false otherwise
      */
-    bool operator<= (string_type const& that) const BOOST_NOEXCEPT
+    bool operator<= (string_type const& that) const noexcept
     {
         return (compare_internal(m_pStart, m_Len, that.c_str(), that.size()) <= 0);
     }
@@ -273,17 +270,17 @@ public:
      * \param that Comparand
      * \return \c true if this string is greater than the comparand, \c false otherwise
      */
-    bool operator> (this_type const& that) const BOOST_NOEXCEPT
+    bool operator> (this_type const& that) const noexcept
     {
         return (compare_internal(m_pStart, m_Len, that.m_pStart, that.m_Len) > 0);
     }
     /*!
      * Lexicographical comparison (greater ordering)
      *
-     * \param str Comparand. Must point to a zero-terminated sequence of characters, must not be NULL.
+     * \param str Comparand. Must point to a zero-terminated sequence of characters, must not be nullptr.
      * \return \c true if this string is greater than the comparand, \c false otherwise
      */
-    bool operator> (const_pointer str) const BOOST_NOEXCEPT
+    bool operator> (const_pointer str) const noexcept
     {
         return (compare_internal(m_pStart, m_Len, str, traits_type::length(str)) > 0);
     }
@@ -293,7 +290,7 @@ public:
      * \param that Comparand
      * \return \c true if this string is greater than the comparand, \c false otherwise
      */
-    bool operator> (string_type const& that) const BOOST_NOEXCEPT
+    bool operator> (string_type const& that) const noexcept
     {
         return (compare_internal(m_pStart, m_Len, that.c_str(), that.size()) > 0);
     }
@@ -304,17 +301,17 @@ public:
      * \param that Comparand
      * \return \c true if this string is greater or equal to the comparand, \c false otherwise
      */
-    bool operator>= (this_type const& that) const BOOST_NOEXCEPT
+    bool operator>= (this_type const& that) const noexcept
     {
         return (compare_internal(m_pStart, m_Len, that.m_pStart, that.m_Len) >= 0);
     }
     /*!
      * Lexicographical comparison (greater or qual ordering)
      *
-     * \param str Comparand. Must point to a zero-terminated sequence of characters, must not be NULL.
+     * \param str Comparand. Must point to a zero-terminated sequence of characters, must not be nullptr.
      * \return \c true if this string is greater or equal to the comparand, \c false otherwise
      */
-    bool operator>= (const_pointer str) const BOOST_NOEXCEPT
+    bool operator>= (const_pointer str) const noexcept
     {
         return (compare_internal(m_pStart, m_Len, str, traits_type::length(str)) >= 0);
     }
@@ -324,7 +321,7 @@ public:
      * \param that Comparand
      * \return \c true if this string is greater or equal to the comparand, \c false otherwise
      */
-    bool operator>= (string_type const& that) const BOOST_NOEXCEPT
+    bool operator>= (string_type const& that) const noexcept
     {
         return (compare_internal(m_pStart, m_Len, that.c_str(), that.size()) >= 0);
     }
@@ -336,7 +333,7 @@ public:
      * \param i Requested character index
      * \return Constant reference to the requested character
      */
-    BOOST_CONSTEXPR const_reference operator[] (size_type i) const BOOST_NOEXCEPT
+    constexpr const_reference operator[] (size_type i) const noexcept
     {
         return m_pStart[i];
     }
@@ -358,24 +355,24 @@ public:
     /*!
      * \return Pointer to the beginning of the literal
      */
-    BOOST_CONSTEXPR const_pointer c_str() const BOOST_NOEXCEPT { return m_pStart; }
+    constexpr const_pointer c_str() const noexcept { return m_pStart; }
     /*!
      * \return Pointer to the beginning of the literal
      */
-    BOOST_CONSTEXPR const_pointer data() const BOOST_NOEXCEPT { return m_pStart; }
+    constexpr const_pointer data() const noexcept { return m_pStart; }
     /*!
      * \return Length of the literal
      */
-    BOOST_CONSTEXPR size_type size() const BOOST_NOEXCEPT { return m_Len; }
+    constexpr size_type size() const noexcept { return m_Len; }
     /*!
      * \return Length of the literal
      */
-    BOOST_CONSTEXPR size_type length() const BOOST_NOEXCEPT { return m_Len; }
+    constexpr size_type length() const noexcept { return m_Len; }
 
     /*!
      * \return \c true if the literal is an empty string, \c false otherwise
      */
-    BOOST_CONSTEXPR bool empty() const BOOST_NOEXCEPT
+    constexpr bool empty() const noexcept
     {
         return (m_Len == 0);
     }
@@ -383,19 +380,19 @@ public:
     /*!
      * \return Iterator that points to the first character of the literal
      */
-    BOOST_CONSTEXPR const_iterator begin() const BOOST_NOEXCEPT { return m_pStart; }
+    constexpr const_iterator begin() const noexcept { return m_pStart; }
     /*!
      * \return Iterator that points after the last character of the literal
      */
-    BOOST_CONSTEXPR const_iterator end() const BOOST_NOEXCEPT { return m_pStart + m_Len; }
+    constexpr const_iterator end() const noexcept { return m_pStart + m_Len; }
     /*!
      * \return Reverse iterator that points to the last character of the literal
      */
-    const_reverse_iterator rbegin() const BOOST_NOEXCEPT { return const_reverse_iterator(end()); }
+    const_reverse_iterator rbegin() const noexcept { return const_reverse_iterator(end()); }
     /*!
      * \return Reverse iterator that points before the first character of the literal
      */
-    const_reverse_iterator rend() const BOOST_NOEXCEPT { return const_reverse_iterator(begin()); }
+    const_reverse_iterator rend() const noexcept { return const_reverse_iterator(begin()); }
 
     /*!
      * \return STL string constructed from the literal
@@ -410,7 +407,7 @@ public:
      *
      * \post <tt>empty() == true</tt>
      */
-    BOOST_CXX14_CONSTEXPR void clear() BOOST_NOEXCEPT
+    BOOST_CXX14_CONSTEXPR void clear() noexcept
     {
         m_pStart = g_EmptyString;
         m_Len = 0;
@@ -418,7 +415,7 @@ public:
     /*!
      * The method swaps two literals
      */
-    BOOST_CXX14_CONSTEXPR void swap(this_type& that) BOOST_NOEXCEPT
+    BOOST_CXX14_CONSTEXPR void swap(this_type& that) noexcept
     {
         const_pointer p = m_pStart;
         m_pStart = that.m_pStart;
@@ -435,7 +432,7 @@ public:
      * \post <tt>*this == that</tt>
      * \param that Source literal to copy string from
      */
-    BOOST_CXX14_CONSTEXPR this_type& assign(this_type const& that) BOOST_NOEXCEPT
+    BOOST_CXX14_CONSTEXPR this_type& assign(this_type const& that) noexcept
     {
         m_pStart = that.m_pStart;
         m_Len = that.m_Len;
@@ -457,7 +454,7 @@ public:
 #else
     this_type&
 #endif // BOOST_LOG_DOXYGEN_PASS
-    assign(T(&p)[LenV]) BOOST_NOEXCEPT
+    assign(T(&p)[LenV]) noexcept
     {
         m_pStart = p;
         m_Len = LenV - 1;
@@ -468,7 +465,7 @@ public:
      * The method copies the literal or its portion to an external buffer
      *
      * \pre <tt>pos <= size()</tt>
-     * \param str Pointer to the external buffer beginning. Must not be NULL.
+     * \param str Pointer to the external buffer beginning. Must not be nullptr.
      *            The buffer must have enough capacity to accommodate the requested number of characters.
      * \param n Maximum number of characters to copy
      * \param pos Starting position to start copying from
@@ -494,7 +491,7 @@ public:
      * \pre <tt>pos <= size()</tt>
      * \param pos Starting position within this string to perform comparison to
      * \param n Length of the substring of this string to perform comparison to
-     * \param str Comparand. Must point to a sequence of characters, must not be NULL.
+     * \param str Comparand. Must point to a sequence of characters, must not be nullptr.
      * \param len Number of characters in the sequence \a str.
      * \return Zero if the comparand equals this string, a negative value if this string is less than the comparand,
      *         a positive value if this string is greater than the comparand.
@@ -519,13 +516,13 @@ public:
      * \pre <tt>pos <= size()</tt>
      * \param pos Starting position within this string to perform comparison to
      * \param n Length of the substring of this string to perform comparison to
-     * \param str Comparand. Must point to a zero-terminated sequence of characters, must not be NULL.
+     * \param str Comparand. Must point to a zero-terminated sequence of characters, must not be nullptr.
      * \return Zero if the comparand equals this string, a negative value if this string is less than the comparand,
      *         a positive value if this string is greater than the comparand.
      *
      * \b Throws: An <tt>std::exception</tt>-based exception if \a pos is out of range.
      */
-    int compare(size_type pos, size_type n, const_pointer str) const BOOST_NOEXCEPT
+    int compare(size_type pos, size_type n, const_pointer str) const noexcept
     {
         return compare(pos, n, str, traits_type::length(str));
     }
@@ -541,30 +538,30 @@ public:
      *
      * \b Throws: An <tt>std::exception</tt>-based exception if \a pos is out of range.
      */
-    int compare(size_type pos, size_type n, this_type const& that) const BOOST_NOEXCEPT
+    int compare(size_type pos, size_type n, this_type const& that) const noexcept
     {
         return compare(pos, n, that.c_str(), that.size());
     }
     /*!
      * Lexicographically compares the argument string to this string
      *
-     * \param str Comparand. Must point to a sequence of characters, must not be NULL.
+     * \param str Comparand. Must point to a sequence of characters, must not be nullptr.
      * \param len Number of characters in the sequence \a str.
      * \return Zero if the comparand equals this string, a negative value if this string is less than the comparand,
      *         a positive value if this string is greater than the comparand.
      */
-    int compare(const_pointer str, size_type len) const BOOST_NOEXCEPT
+    int compare(const_pointer str, size_type len) const noexcept
     {
         return compare(0, m_Len, str, len);
     }
     /*!
      * Lexicographically compares the argument string to this string
      *
-     * \param str Comparand. Must point to a zero-terminated sequence of characters, must not be NULL.
+     * \param str Comparand. Must point to a zero-terminated sequence of characters, must not be nullptr.
      * \return Zero if the comparand equals this string, a negative value if this string is less than the comparand,
      *         a positive value if this string is greater than the comparand.
      */
-    int compare(const_pointer str) const BOOST_NOEXCEPT
+    int compare(const_pointer str) const noexcept
     {
         return compare(0, m_Len, str, traits_type::length(str));
     }
@@ -575,7 +572,7 @@ public:
      * \return Zero if the comparand equals this string, a negative value if this string is less than the comparand,
      *         a positive value if this string is greater than the comparand.
      */
-    int compare(this_type const& that) const BOOST_NOEXCEPT
+    int compare(this_type const& that) const noexcept
     {
         return compare(0, m_Len, that.c_str(), that.size());
     }
@@ -583,7 +580,7 @@ public:
 private:
 #ifndef BOOST_LOG_DOXYGEN_PASS
     //! Internal comparison implementation
-    static int compare_internal(const_pointer pLeft, size_type LeftLen, const_pointer pRight, size_type RightLen) BOOST_NOEXCEPT
+    static int compare_internal(const_pointer pLeft, size_type LeftLen, const_pointer pRight, size_type RightLen) noexcept
     {
         if (pLeft != pRight)
         {
@@ -596,15 +593,11 @@ private:
 #endif // BOOST_LOG_DOXYGEN_PASS
 };
 
-#if !defined(BOOST_LOG_NO_CXX11_CONSTEXPR_DATA_MEMBER_BRACE_INITIALIZERS)
+#if defined(BOOST_NO_CXX17_INLINE_VARIABLES)
 template< typename CharT, typename TraitsT >
 constexpr typename basic_string_literal< CharT, TraitsT >::value_type
 basic_string_literal< CharT, TraitsT >::g_EmptyString[1];
-#else
-template< typename CharT, typename TraitsT >
-const typename basic_string_literal< CharT, TraitsT >::value_type
-basic_string_literal< CharT, TraitsT >::g_EmptyString[1] = { 0 };
-#endif
+#endif // defined(BOOST_NO_CXX17_INLINE_VARIABLES)
 
 namespace aux {
 
@@ -663,7 +656,7 @@ inline std::basic_ostream< CharT, StrmTraitsT >& operator<< (
 
 //! External swap
 template< typename CharT, typename TraitsT >
-inline BOOST_CXX14_CONSTEXPR void swap(basic_string_literal< CharT, TraitsT >& left, basic_string_literal< CharT, TraitsT >& right) BOOST_NOEXCEPT
+inline BOOST_CXX14_CONSTEXPR void swap(basic_string_literal< CharT, TraitsT >& left, basic_string_literal< CharT, TraitsT >& right) noexcept
 {
     left.swap(right);
 }
@@ -671,7 +664,7 @@ inline BOOST_CXX14_CONSTEXPR void swap(basic_string_literal< CharT, TraitsT >& l
 //! Creates a string literal wrapper from a constant string literal
 #ifdef BOOST_LOG_USE_CHAR
 template< typename T, std::size_t LenV >
-inline BOOST_CONSTEXPR
+inline constexpr
 #ifndef BOOST_LOG_DOXYGEN_PASS
 typename boost::enable_if_c<
     is_same< T, const char >::value,
@@ -680,7 +673,7 @@ typename boost::enable_if_c<
 #else
 basic_string_literal< T >
 #endif // BOOST_LOG_DOXYGEN_PASS
-str_literal(T(&p)[LenV]) BOOST_NOEXCEPT
+str_literal(T(&p)[LenV]) noexcept
 {
     return string_literal(p);
 }
@@ -690,11 +683,11 @@ str_literal(T(&p)[LenV]) BOOST_NOEXCEPT
 
 #ifdef BOOST_LOG_USE_WCHAR_T
 template< typename T, std::size_t LenV >
-inline BOOST_CONSTEXPR typename boost::enable_if_c<
+inline constexpr typename boost::enable_if_c<
     is_same< T, const wchar_t >::value,
     wstring_literal
 >::type
-str_literal(T(&p)[LenV]) BOOST_NOEXCEPT
+str_literal(T(&p)[LenV]) noexcept
 {
     return wstring_literal(p);
 }

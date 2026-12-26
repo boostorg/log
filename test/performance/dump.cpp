@@ -12,6 +12,8 @@
  * \brief  This code measures performance dumping binary data
  */
 
+#include <cstddef>
+#include <cstdint>
 #include <cstdlib>
 #include <iomanip>
 #include <string>
@@ -19,7 +21,6 @@
 #include <iostream>
 #include <algorithm>
 
-#include <boost/cstdint.hpp>
 #include <boost/date_time/microsec_time_clock.hpp>
 #include <boost/date_time/posix_time/posix_time_types.hpp>
 
@@ -34,16 +35,16 @@ void test(std::size_t block_size)
 {
     std::cout << "Block size: " << block_size << " bytes.";
 
-    std::vector< boost::uint8_t > data;
+    std::vector< std::uint8_t > data;
     data.resize(block_size);
     std::generate_n(data.begin(), block_size, &std::rand);
 
     std::string str;
     logging::formatting_ostream strm(str);
 
-    const boost::uint8_t* const p = &data[0];
+    const std::uint8_t* const p = &data[0];
 
-    boost::uint64_t data_processed = 0, duration = 0;
+    std::uint64_t data_processed = 0, duration = 0;
     boost::posix_time::ptime start, end;
     start = boost::date_time::microsec_clock< boost::posix_time::ptime >::universal_time();
     do

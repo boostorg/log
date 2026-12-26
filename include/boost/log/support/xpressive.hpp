@@ -40,14 +40,14 @@ struct boost_xpressive_expression_tag;
 template< typename T >
 struct matching_expression_kind< xpressive::basic_regex< T > >
 {
-    typedef boost_xpressive_expression_tag type;
+    using type = boost_xpressive_expression_tag;
 };
 
 //! The matching function implementation
 template< typename ExpressionT >
 struct match_traits< ExpressionT, boost_xpressive_expression_tag >
 {
-    typedef ExpressionT compiled_type;
+    using compiled_type = ExpressionT;
     static compiled_type compile(ExpressionT const& expr) { return expr; }
 
     template< typename StringT, typename T >

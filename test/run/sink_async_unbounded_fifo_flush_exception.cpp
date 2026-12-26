@@ -55,6 +55,7 @@ class test_sink_backend :
         sinks::flushing
     >::type >
 {
+private:
     //! Number of log records received without throwing
     unsigned int m_record_count;
     //! Whether the next received log record must throw

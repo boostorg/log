@@ -21,7 +21,7 @@
 
 namespace mpl = boost::mpl;
 
-typedef mpl::vector<
+using char_types = mpl::vector<
 #ifdef BOOST_LOG_USE_CHAR
     char
 #endif
@@ -31,7 +31,7 @@ typedef mpl::vector<
 #ifdef BOOST_LOG_USE_WCHAR_T
     wchar_t
 #endif
->::type char_types;
+>::type;
 
 template< typename >
 struct test_data;

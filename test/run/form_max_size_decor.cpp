@@ -68,12 +68,12 @@ struct test_strings< wchar_t > : public test_data< wchar_t >
 
 BOOST_AUTO_TEST_CASE_TEMPLATE(decorator_formatting, CharT, char_types)
 {
-    typedef logging::record_view record_view;
-    typedef logging::attribute_set attr_set;
-    typedef std::basic_string< CharT > string;
-    typedef logging::basic_formatting_ostream< CharT > osstream;
-    typedef logging::basic_formatter< CharT > formatter;
-    typedef test_strings< CharT > data;
+    using record_view = logging::record_view;
+    using attr_set = logging::attribute_set;
+    using string = std::basic_string< CharT >;
+    using osstream = logging::basic_formatting_ostream< CharT >;
+    using formatter = logging::basic_formatter< CharT >;
+    using data = test_strings< CharT >;
 
     attrs::constant< string > attr1(data::printable_chars());
 
@@ -135,12 +135,12 @@ const char narrow_chars[] = "\xd0\x9f\xd1\x80\xd0\xb8\xd0\xb2\xd0\xb5\xd1\x82, \
 
 BOOST_AUTO_TEST_CASE(character_boundary_maintenance)
 {
-    typedef logging::record_view record_view;
-    typedef logging::attribute_set attr_set;
-    typedef std::basic_string< char > string;
-    typedef logging::basic_formatting_ostream< char > osstream;
-    typedef logging::basic_formatter< char > formatter;
-    typedef test_strings< char > data;
+    using record_view = logging::record_view;
+    using attr_set = logging::attribute_set;
+    using string = std::basic_string< char >;
+    using osstream = logging::basic_formatting_ostream< char >;
+    using formatter = logging::basic_formatter< char >;
+    using data = test_strings< char >;
 
     std::locale loc(std::locale::classic(), new utf8_codecvt_facet());
 

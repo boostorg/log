@@ -47,10 +47,10 @@ namespace expr = logging::expressions;
 // The test checks that general conditions work
 BOOST_AUTO_TEST_CASE(general_conditions)
 {
-    typedef logging::attribute_set attr_set;
-    typedef logging::attribute_value_set attr_values;
-    typedef logging::filter filter;
-    typedef test_data< char > data;
+    using attr_set = logging::attribute_set;
+    using attr_values = logging::attribute_value_set;
+    using filter = logging::filter;
+    using data = test_data< char >;
 
     attrs::constant< int > attr1(10);
     attrs::constant< double > attr2(5.5);
@@ -96,10 +96,10 @@ BOOST_AUTO_TEST_CASE(general_conditions)
 // The test checks that is_in_range condition works
 BOOST_AUTO_TEST_CASE(in_range_check)
 {
-    typedef logging::attribute_set attr_set;
-    typedef logging::attribute_value_set attr_values;
-    typedef logging::filter filter;
-    typedef test_data< char > data;
+    using attr_set = logging::attribute_set;
+    using attr_values = logging::attribute_value_set;
+    using filter = logging::filter;
+    using data = test_data< char >;
 
     attrs::constant< int > attr1(10);
     attrs::constant< double > attr2(5.5);
@@ -151,7 +151,7 @@ namespace {
 
     struct predicate
     {
-        typedef bool result_type;
+        using result_type = bool;
 
         explicit predicate(unsigned int& present_counter, bool& result) :
             m_PresentCounter(present_counter),
@@ -176,10 +176,10 @@ namespace {
 // The test checks that phoenix::bind interaction works
 BOOST_AUTO_TEST_CASE(bind_support_check)
 {
-    typedef logging::attribute_set attr_set;
-    typedef logging::attribute_value_set attr_values;
-    typedef logging::filter filter;
-    typedef test_data< char > data;
+    using attr_set = logging::attribute_set;
+    using attr_values = logging::attribute_value_set;
+    using filter = logging::filter;
+    using data = test_data< char >;
 
     attrs::constant< int > attr1(10);
     attrs::constant< double > attr2(5.5);
@@ -224,10 +224,10 @@ BOOST_AUTO_TEST_CASE(bind_support_check)
 // The test checks that begins_with condition works
 BOOST_AUTO_TEST_CASE(begins_with_check)
 {
-    typedef logging::attribute_set attr_set;
-    typedef logging::attribute_value_set attr_values;
-    typedef logging::filter filter;
-    typedef test_data< char > data;
+    using attr_set = logging::attribute_set;
+    using attr_values = logging::attribute_value_set;
+    using filter = logging::filter;
+    using data = test_data< char >;
 
     attrs::constant< int > attr1(10);
     attrs::constant< double > attr2(5.5);
@@ -263,10 +263,10 @@ BOOST_AUTO_TEST_CASE(begins_with_check)
 // The test checks that ends_with condition works
 BOOST_AUTO_TEST_CASE(ends_with_check)
 {
-    typedef logging::attribute_set attr_set;
-    typedef logging::attribute_value_set attr_values;
-    typedef logging::filter filter;
-    typedef test_data< char > data;
+    using attr_set = logging::attribute_set;
+    using attr_values = logging::attribute_value_set;
+    using filter = logging::filter;
+    using data = test_data< char >;
 
     attrs::constant< int > attr1(10);
     attrs::constant< double > attr2(5.5);
@@ -302,10 +302,10 @@ BOOST_AUTO_TEST_CASE(ends_with_check)
 // The test checks that contains condition works
 BOOST_AUTO_TEST_CASE(contains_check)
 {
-    typedef logging::attribute_set attr_set;
-    typedef logging::attribute_value_set attr_values;
-    typedef logging::filter filter;
-    typedef test_data< char > data;
+    using attr_set = logging::attribute_set;
+    using attr_values = logging::attribute_value_set;
+    using filter = logging::filter;
+    using data = test_data< char >;
 
     attrs::constant< int > attr1(10);
     attrs::constant< double > attr2(5.5);
@@ -341,10 +341,10 @@ BOOST_AUTO_TEST_CASE(contains_check)
 // The test checks that matches condition works
 BOOST_AUTO_TEST_CASE(matches_check)
 {
-    typedef logging::attribute_set attr_set;
-    typedef logging::attribute_value_set attr_values;
-    typedef logging::filter filter;
-    typedef test_data< char > data;
+    using attr_set = logging::attribute_set;
+    using attr_values = logging::attribute_value_set;
+    using filter = logging::filter;
+    using data = test_data< char >;
 
     attrs::constant< int > attr1(10);
     attrs::constant< double > attr2(5.5);
@@ -377,10 +377,10 @@ BOOST_AUTO_TEST_CASE(matches_check)
 // The test checks that the filter composition works
 BOOST_AUTO_TEST_CASE(composition_check)
 {
-    typedef logging::attribute_set attr_set;
-    typedef logging::attribute_value_set attr_values;
-    typedef logging::filter filter;
-    typedef test_data< char > data;
+    using attr_set = logging::attribute_set;
+    using attr_values = logging::attribute_value_set;
+    using filter = logging::filter;
+    using data = test_data< char >;
 
     attrs::constant< int > attr1(10);
     attrs::constant< double > attr2(5.5);

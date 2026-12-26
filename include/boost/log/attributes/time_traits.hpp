@@ -34,13 +34,13 @@ namespace attributes {
 struct basic_time_traits
 {
     //! Time type
-    typedef posix_time::ptime time_type;
+    using time_type = posix_time::ptime;
 
     //! Current time source
 #if defined(BOOST_DATE_TIME_HAS_HIGH_PRECISION_CLOCK)
-    typedef posix_time::microsec_clock clock_source;
+    using clock_source = posix_time::microsec_clock;
 #else
-    typedef posix_time::second_clock clock_source;
+    using clock_source = posix_time::second_clock;
 #endif // defined(BOOST_DATE_TIME_HAS_HIGH_PRECISION_CLOCK)
 };
 

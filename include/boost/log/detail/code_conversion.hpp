@@ -43,28 +43,22 @@ BOOST_LOG_API bool code_convert_impl(const wchar_t* str1, std::size_t len, std::
 BOOST_LOG_API bool code_convert_impl(const char* str1, std::size_t len, std::wstring& str2, std::size_t max_size, std::locale const& loc = std::locale());
 
 #if !defined(BOOST_LOG_NO_CXX11_CODECVT_FACETS)
-#if !defined(BOOST_NO_CXX11_CHAR16_T)
 //! The function converts one string to the character type of another
 BOOST_LOG_API bool code_convert_impl(const char16_t* str1, std::size_t len, std::string& str2, std::size_t max_size, std::locale const& loc = std::locale());
 //! The function converts one string to the character type of another
 BOOST_LOG_API bool code_convert_impl(const char* str1, std::size_t len, std::u16string& str2, std::size_t max_size, std::locale const& loc = std::locale());
 //! The function converts one string to the character type of another
 BOOST_LOG_API bool code_convert_impl(const char16_t* str1, std::size_t len, std::wstring& str2, std::size_t max_size, std::locale const& loc = std::locale());
-#endif
-#if !defined(BOOST_NO_CXX11_CHAR32_T)
 //! The function converts one string to the character type of another
 BOOST_LOG_API bool code_convert_impl(const char32_t* str1, std::size_t len, std::string& str2, std::size_t max_size, std::locale const& loc = std::locale());
 //! The function converts one string to the character type of another
 BOOST_LOG_API bool code_convert_impl(const char* str1, std::size_t len, std::u32string& str2, std::size_t max_size, std::locale const& loc = std::locale());
 //! The function converts one string to the character type of another
 BOOST_LOG_API bool code_convert_impl(const char32_t* str1, std::size_t len, std::wstring& str2, std::size_t max_size, std::locale const& loc = std::locale());
-#endif
-#if !defined(BOOST_NO_CXX11_CHAR16_T) && !defined(BOOST_NO_CXX11_CHAR32_T)
 //! The function converts one string to the character type of another
 BOOST_LOG_API bool code_convert_impl(const char16_t* str1, std::size_t len, std::u32string& str2, std::size_t max_size, std::locale const& loc = std::locale());
 //! The function converts one string to the character type of another
 BOOST_LOG_API bool code_convert_impl(const char32_t* str1, std::size_t len, std::u16string& str2, std::size_t max_size, std::locale const& loc = std::locale());
-#endif
 #endif // !defined(BOOST_LOG_NO_CXX11_CODECVT_FACETS)
 
 //! The function converts one string to the character type of another
@@ -150,11 +144,7 @@ inline std::string to_narrow(std::wstring const& str, std::locale const& loc = s
 {
     std::string res;
     aux::code_convert_impl(str.c_str(), str.size(), res, res.max_size(), loc);
-#if !defined(BOOST_NO_CXX11_RVALUE_REFERENCES) && !defined(BOOST_HAS_NRVO)
-    return static_cast< std::string&& >(res);
-#else
     return res;
-#endif
 }
 
 //! The function converts the passed string to the wide-character encoding
@@ -174,11 +164,7 @@ inline std::wstring to_wide(std::string const& str, std::locale const& loc = std
 {
     std::wstring res;
     aux::code_convert_impl(str.c_str(), str.size(), res, res.max_size(), loc);
-#if !defined(BOOST_NO_CXX11_RVALUE_REFERENCES) && !defined(BOOST_HAS_NRVO)
-    return static_cast< std::wstring&& >(res);
-#else
     return res;
-#endif
 }
 
 } // namespace aux

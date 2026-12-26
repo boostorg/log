@@ -25,7 +25,7 @@ namespace sinks = boost::log::sinks;
 namespace expr = boost::log::expressions;
 namespace keywords = boost::log::keywords;
 
-typedef sinks::synchronous_sink< sinks::text_file_backend > file_sink;
+using file_sink = sinks::synchronous_sink< sinks::text_file_backend >;
 
 //[ example_sinks_xml_file_collecting
 void init_file_collecting(boost::shared_ptr< file_sink > sink)
@@ -42,7 +42,7 @@ void init_file_collecting(boost::shared_ptr< file_sink > sink)
 #if 0
 //[ example_sinks_xml_file
 // Complete file sink type
-typedef sinks::synchronous_sink< sinks::text_file_backend > file_sink;
+using file_sink = sinks::synchronous_sink< sinks::text_file_backend >;
 
 void write_header(sinks::text_file_backend::stream_type& file)
 {

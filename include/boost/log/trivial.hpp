@@ -49,11 +49,11 @@ enum severity_level
     fatal
 };
 
-//! Returns stringized enumeration value or \c NULL, if the value is not valid
+//! Returns stringized enumeration value or \c nullptr, if the value is not valid
 template< typename CharT >
 BOOST_LOG_API const CharT* to_string(severity_level lvl);
 
-//! Returns stringized enumeration value or \c NULL, if the value is not valid
+//! Returns stringized enumeration value or \c nullptr, if the value is not valid
 inline const char* to_string(severity_level lvl)
 {
     return boost::log::trivial::to_string< char >(lvl);
@@ -83,9 +83,9 @@ BOOST_LOG_API std::basic_istream< CharT, TraitsT >& operator>> (
 
 //! Trivial logger type
 #if !defined(BOOST_LOG_NO_THREADS)
-typedef sources::severity_logger_mt< severity_level > logger_type;
+using logger_type = sources::severity_logger_mt< severity_level >;
 #else
-typedef sources::severity_logger< severity_level > logger_type;
+using logger_type = sources::severity_logger< severity_level >;
 #endif
 
 /*!
@@ -97,7 +97,7 @@ typedef sources::severity_logger< severity_level > logger_type;
 struct logger
 {
     //! Logger type
-    typedef trivial::logger_type logger_type;
+    using logger_type = trivial::logger_type;
 
     /*!
      * Returns a reference to the trivial logger instance

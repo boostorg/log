@@ -35,14 +35,14 @@ namespace sources {
 
 namespace aux {
 
-BOOST_LOG_ANONYMOUS_NAMESPACE {
+namespace {
 
 //! The loggers repository singleton
 struct loggers_repository :
     public log::aux::lazy_singleton< loggers_repository >
 {
     //! Repository map type
-    typedef std::map< typeindex::type_index, shared_ptr< logger_holder_base > > loggers_map_t;
+    using loggers_map_t = std::map< typeindex::type_index, shared_ptr< logger_holder_base > >;
 
 #if !defined(BOOST_LOG_NO_THREADS)
     //! Synchronization primitive
@@ -57,7 +57,7 @@ struct loggers_repository :
 //! Finds or creates the logger and returns its holder
 BOOST_LOG_API shared_ptr< logger_holder_base > global_storage::get_or_init(typeindex::type_index key, initializer_t initializer)
 {
-    typedef loggers_repository::loggers_map_t loggers_map_t;
+    using loggers_map_t = loggers_repository::loggers_map_t;
     loggers_repository& repo = loggers_repository::get();
 
     BOOST_LOG_EXPR_IF_MT(std::lock_guard< std::mutex > lock(repo.m_Mutex);)

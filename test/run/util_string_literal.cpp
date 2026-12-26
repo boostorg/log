@@ -33,7 +33,7 @@ BOOST_AUTO_TEST_CASE(string_literal_ctors)
         logging::string_literal lit;
         BOOST_CHECK(lit.empty());
         BOOST_CHECK_EQUAL(lit.size(), 0UL);
-        BOOST_CHECK(lit.c_str() != NULL);
+        BOOST_CHECK(lit.c_str() != nullptr);
     }
 
     // Construction from a literal

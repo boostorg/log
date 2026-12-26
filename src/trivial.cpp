@@ -41,9 +41,9 @@ BOOST_LOG_API logger::logger_type& logger::get()
     return log::sources::aux::logger_singleton< logger >::get();
 }
 
-BOOST_LOG_ANONYMOUS_NAMESPACE {
+namespace {
 
-BOOST_CONSTEXPR_OR_CONST unsigned int names_count = 6;
+BOOST_INLINE_VARIABLE constexpr unsigned int names_count = 6;
 
 template< typename CharT >
 struct severity_level_names
@@ -67,18 +67,18 @@ const CharT severity_level_names< CharT >::names[names_count][8] =
 template< typename CharT >
 BOOST_LOG_API const CharT* to_string(severity_level lvl)
 {
-    typedef severity_level_names< CharT > level_names;
+    using level_names = severity_level_names< CharT >;
     if (BOOST_LIKELY(static_cast< unsigned int >(lvl) < names_count))
         return level_names::names[static_cast< unsigned int >(lvl)];
-    return NULL;
+    return nullptr;
 }
 
 //! Parses enumeration value from string and returns \c true on success and \c false otherwise
 template< typename CharT >
 BOOST_LOG_API bool from_string(const CharT* str, std::size_t len, severity_level& lvl)
 {
-    typedef severity_level_names< CharT > level_names;
-    typedef std::char_traits< CharT > char_traits;
+    using level_names = severity_level_names< CharT >;
+    using char_traits = std::char_traits< CharT >;
 
     if (len == 5u)
     {
@@ -121,7 +121,7 @@ BOOST_LOG_API std::basic_istream< CharT, TraitsT >& operator>> (
 {
     if (BOOST_LIKELY(strm.good()))
     {
-        typedef std::basic_string< CharT, TraitsT > string_type;
+        using string_type = std::basic_string< CharT, TraitsT >;
         string_type str;
         strm >> str;
         if (BOOST_UNLIKELY(!boost::log::trivial::from_string(str.data(), str.size(), lvl)))

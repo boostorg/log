@@ -83,7 +83,7 @@ void init_logging()
 
     //<-
     // Initialize the sink
-    typedef sinks::synchronous_sink< sinks::text_ostream_backend > sink_t;
+    using sink_t = sinks::synchronous_sink< sinks::text_ostream_backend >;
     boost::shared_ptr< sink_t > sink(new sink_t());
     sink->locked_backend()->add_stream(boost::shared_ptr< std::ostream >(&std::clog, boost::null_deleter()));
     sink->set_formatter(expr::stream << expr::attr< unsigned int >("SystemUptime") << ": " << expr::smessage);
@@ -109,9 +109,9 @@ unsigned int get_uptime()
     struct timeval boottime;
     std::size_t len = sizeof(boottime);
     int mib[2] = { CTL_KERN, KERN_BOOTTIME };
-    if (sysctl(mib, 2, &boottime, &len, NULL, 0) < 0)
+    if (sysctl(mib, 2, &boottime, &len, nullptr, 0) < 0)
         BOOST_THROW_EXCEPTION(std::runtime_error("Could not acquire uptime"));
-    return time(NULL) - boottime.tv_sec;
+    return time(nullptr) - boottime.tv_sec;
 #elif (defined(__FreeBSD__) || defined(__NetBSD__) || defined(__OpenBSD__) || defined(__DragonFly__)) && defined(CLOCK_UPTIME)
     struct timespec ts;
     if (clock_gettime(CLOCK_UPTIME, &ts) != 0)

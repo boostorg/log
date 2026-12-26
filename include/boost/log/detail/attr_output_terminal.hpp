@@ -49,15 +49,15 @@ class attribute_output_terminal
 {
 private:
     //! Self type
-    typedef attribute_output_terminal< LeftT, T, FallbackPolicyT, ImplT > this_type;
+    using this_type = attribute_output_terminal< LeftT, T, FallbackPolicyT, ImplT >;
     //! Attribute value visitor invoker
-    typedef value_visitor_invoker< T, FallbackPolicyT > visitor_invoker_type;
+    using visitor_invoker_type = value_visitor_invoker< T, FallbackPolicyT >;
     //! Manipulator implementation
-    typedef ImplT impl_type;
+    using impl_type = ImplT;
 
 public:
     //! Internal typedef for type categorization
-    typedef void _is_boost_log_terminal;
+    using _is_boost_log_terminal = void;
 
     //! Result type definition
     template< typename >
@@ -66,12 +66,12 @@ public:
     template< typename ThisT, typename ContextT >
     struct result< ThisT(ContextT) >
     {
-        typedef typename remove_cv< typename remove_reference< ContextT >::type >::type context_type;
-        typedef typename phoenix::evaluator::impl<
+        using context_type = typename remove_cv< typename remove_reference< ContextT >::type >::type;
+        using type = typename phoenix::evaluator::impl<
             typename LeftT::proto_base_expr&,
             context_type,
             phoenix::unused
-        >::result_type type;
+        >::result_type;
     };
 
 private:
@@ -112,7 +112,7 @@ public:
     template< typename ContextT >
     typename result< this_type(ContextT const&) >::type operator() (ContextT const& ctx)
     {
-        typedef typename result< this_type(ContextT const&) >::type result_type;
+        using result_type = typename result< this_type(ContextT const&) >::type;
         result_type strm = phoenix::eval(m_left, ctx);
         m_visitor_invoker(m_name, fusion::at_c< 0 >(phoenix::env(ctx).args()), binder1st< impl_type&, result_type >(m_impl, strm));
         return strm;
@@ -122,13 +122,11 @@ public:
     template< typename ContextT >
     typename result< const this_type(ContextT const&) >::type operator() (ContextT const& ctx) const
     {
-        typedef typename result< const this_type(ContextT const&) >::type result_type;
+        using result_type = typename result< const this_type(ContextT const&) >::type;
         result_type strm = phoenix::eval(m_left, ctx);
         m_visitor_invoker(m_name, fusion::at_c< 0 >(phoenix::env(ctx).args()), binder1st< impl_type const&, result_type >(m_impl, strm));
         return strm;
     }
-
-    BOOST_DELETED_FUNCTION(attribute_output_terminal())
 };
 
 } // namespace aux

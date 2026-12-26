@@ -34,27 +34,25 @@ namespace aux {
 
 #ifdef BOOST_LOG_USE_CHAR
 
-#ifndef BOOST_LOG_BROKEN_STATIC_CONSTANTS_LINKAGE
-
-const char_constants< char >::char_type char_constants< char >::char_comment;
-const char_constants< char >::char_type char_constants< char >::char_comma;
-const char_constants< char >::char_type char_constants< char >::char_dot;
-const char_constants< char >::char_type char_constants< char >::char_quote;
-const char_constants< char >::char_type char_constants< char >::char_percent;
-const char_constants< char >::char_type char_constants< char >::char_exclamation;
-const char_constants< char >::char_type char_constants< char >::char_and;
-const char_constants< char >::char_type char_constants< char >::char_or;
-const char_constants< char >::char_type char_constants< char >::char_equal;
-const char_constants< char >::char_type char_constants< char >::char_greater;
-const char_constants< char >::char_type char_constants< char >::char_less;
-const char_constants< char >::char_type char_constants< char >::char_underline;
-const char_constants< char >::char_type char_constants< char >::char_backslash;
-const char_constants< char >::char_type char_constants< char >::char_section_bracket_left;
-const char_constants< char >::char_type char_constants< char >::char_section_bracket_right;
-const char_constants< char >::char_type char_constants< char >::char_paren_bracket_left;
-const char_constants< char >::char_type char_constants< char >::char_paren_bracket_right;
-
-#endif // BOOST_LOG_BROKEN_STATIC_CONSTANTS_LINKAGE
+#if defined(BOOST_NO_CXX17_INLINE_VARIABLES)
+constexpr char_constants< char >::char_type char_constants< char >::char_comment;
+constexpr char_constants< char >::char_type char_constants< char >::char_comma;
+constexpr char_constants< char >::char_type char_constants< char >::char_dot;
+constexpr char_constants< char >::char_type char_constants< char >::char_quote;
+constexpr char_constants< char >::char_type char_constants< char >::char_percent;
+constexpr char_constants< char >::char_type char_constants< char >::char_exclamation;
+constexpr char_constants< char >::char_type char_constants< char >::char_and;
+constexpr char_constants< char >::char_type char_constants< char >::char_or;
+constexpr char_constants< char >::char_type char_constants< char >::char_equal;
+constexpr char_constants< char >::char_type char_constants< char >::char_greater;
+constexpr char_constants< char >::char_type char_constants< char >::char_less;
+constexpr char_constants< char >::char_type char_constants< char >::char_underline;
+constexpr char_constants< char >::char_type char_constants< char >::char_backslash;
+constexpr char_constants< char >::char_type char_constants< char >::char_section_bracket_left;
+constexpr char_constants< char >::char_type char_constants< char >::char_section_bracket_right;
+constexpr char_constants< char >::char_type char_constants< char >::char_paren_bracket_left;
+constexpr char_constants< char >::char_type char_constants< char >::char_paren_bracket_right;
+#endif // defined(BOOST_NO_CXX17_INLINE_VARIABLES)
 
 //! Skips spaces in the beginning of the input
 const char* char_constants< char >::trim_spaces_left(const char_type* begin, const char_type* end)
@@ -207,27 +205,25 @@ void char_constants< char >::translate_escape_sequences(string_type& str)
 
 #ifdef BOOST_LOG_USE_WCHAR_T
 
-#ifndef BOOST_LOG_BROKEN_STATIC_CONSTANTS_LINKAGE
-
-const char_constants< wchar_t >::char_type char_constants< wchar_t >::char_comment;
-const char_constants< wchar_t >::char_type char_constants< wchar_t >::char_comma;
-const char_constants< wchar_t >::char_type char_constants< wchar_t >::char_dot;
-const char_constants< wchar_t >::char_type char_constants< wchar_t >::char_quote;
-const char_constants< wchar_t >::char_type char_constants< wchar_t >::char_percent;
-const char_constants< wchar_t >::char_type char_constants< wchar_t >::char_exclamation;
-const char_constants< wchar_t >::char_type char_constants< wchar_t >::char_and;
-const char_constants< wchar_t >::char_type char_constants< wchar_t >::char_or;
-const char_constants< wchar_t >::char_type char_constants< wchar_t >::char_equal;
-const char_constants< wchar_t >::char_type char_constants< wchar_t >::char_greater;
-const char_constants< wchar_t >::char_type char_constants< wchar_t >::char_less;
-const char_constants< wchar_t >::char_type char_constants< wchar_t >::char_underline;
-const char_constants< wchar_t >::char_type char_constants< wchar_t >::char_backslash;
-const char_constants< wchar_t >::char_type char_constants< wchar_t >::char_section_bracket_left;
-const char_constants< wchar_t >::char_type char_constants< wchar_t >::char_section_bracket_right;
-const char_constants< wchar_t >::char_type char_constants< wchar_t >::char_paren_bracket_left;
-const char_constants< wchar_t >::char_type char_constants< wchar_t >::char_paren_bracket_right;
-
-#endif // BOOST_LOG_BROKEN_STATIC_CONSTANTS_LINKAGE
+#if defined(BOOST_NO_CXX17_INLINE_VARIABLES)
+constexpr char_constants< wchar_t >::char_type char_constants< wchar_t >::char_comment;
+constexpr char_constants< wchar_t >::char_type char_constants< wchar_t >::char_comma;
+constexpr char_constants< wchar_t >::char_type char_constants< wchar_t >::char_dot;
+constexpr char_constants< wchar_t >::char_type char_constants< wchar_t >::char_quote;
+constexpr char_constants< wchar_t >::char_type char_constants< wchar_t >::char_percent;
+constexpr char_constants< wchar_t >::char_type char_constants< wchar_t >::char_exclamation;
+constexpr char_constants< wchar_t >::char_type char_constants< wchar_t >::char_and;
+constexpr char_constants< wchar_t >::char_type char_constants< wchar_t >::char_or;
+constexpr char_constants< wchar_t >::char_type char_constants< wchar_t >::char_equal;
+constexpr char_constants< wchar_t >::char_type char_constants< wchar_t >::char_greater;
+constexpr char_constants< wchar_t >::char_type char_constants< wchar_t >::char_less;
+constexpr char_constants< wchar_t >::char_type char_constants< wchar_t >::char_underline;
+constexpr char_constants< wchar_t >::char_type char_constants< wchar_t >::char_backslash;
+constexpr char_constants< wchar_t >::char_type char_constants< wchar_t >::char_section_bracket_left;
+constexpr char_constants< wchar_t >::char_type char_constants< wchar_t >::char_section_bracket_right;
+constexpr char_constants< wchar_t >::char_type char_constants< wchar_t >::char_paren_bracket_left;
+constexpr char_constants< wchar_t >::char_type char_constants< wchar_t >::char_paren_bracket_right;
+#endif // defined(BOOST_NO_CXX17_INLINE_VARIABLES)
 
 //! Skips spaces in the beginning of the input
 const wchar_t* char_constants< wchar_t >::trim_spaces_left(const char_type* begin, const char_type* end)

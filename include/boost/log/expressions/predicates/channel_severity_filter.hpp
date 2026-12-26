@@ -61,39 +61,39 @@ class channel_severity_filter_terminal
 public:
 #ifndef BOOST_LOG_DOXYGEN_PASS
     //! Internal typedef for type categorization
-    typedef void _is_boost_log_terminal;
+    using _is_boost_log_terminal = void;
 #endif
 
     //! Function result type
-    typedef bool result_type;
+    using result_type = bool;
 
     //! Channel attribute value type
-    typedef ChannelT channel_value_type;
+    using channel_value_type = ChannelT;
     //! Channel fallback policy
-    typedef ChannelFallbackT channel_fallback_policy;
+    using channel_fallback_policy = ChannelFallbackT;
     //! Severity level attribute value type
-    typedef SeverityT severity_value_type;
+    using severity_value_type = SeverityT;
     //! Severity level fallback policy
-    typedef SeverityFallbackT severity_fallback_policy;
+    using severity_fallback_policy = SeverityFallbackT;
 
 private:
     //! Channel to severity mapping type
-    typedef std::map<
+    using mapping_type = std::map<
         channel_value_type,
         severity_value_type,
         ChannelOrderT,
         typename boost::log::aux::rebind_alloc< AllocatorT, std::pair< const channel_value_type, severity_value_type > >::type
-    > mapping_type;
+    >;
     //! Attribute value visitor invoker for channel
-    typedef value_visitor_invoker< channel_value_type, channel_fallback_policy > channel_visitor_invoker_type;
+    using channel_visitor_invoker_type = value_visitor_invoker< channel_value_type, channel_fallback_policy >;
     //! Attribute value visitor invoker for severity level
-    typedef value_visitor_invoker< severity_value_type, severity_fallback_policy > severity_visitor_invoker_type;
+    using severity_visitor_invoker_type = value_visitor_invoker< severity_value_type, severity_fallback_policy >;
 
     //! Channel visitor
     template< typename ArgT >
     struct channel_visitor
     {
-        typedef void result_type;
+        using result_type = void;
 
         channel_visitor(channel_severity_filter_terminal const& self, ArgT arg, bool& res) : m_self(self), m_arg(arg), m_res(res)
         {
@@ -113,7 +113,7 @@ private:
     //! Severity level visitor
     struct severity_visitor
     {
-        typedef void result_type;
+        using result_type = void;
 
         severity_visitor(channel_severity_filter_terminal const& self, severity_value_type const& severity, bool& res) : m_self(self), m_severity(severity), m_res(res)
         {
@@ -172,7 +172,7 @@ public:
     //! Adds a new element to the mapping
     void add(channel_value_type const& channel, severity_value_type const& severity)
     {
-        typedef typename mapping_type::iterator iterator;
+        using iterator = typename mapping_type::iterator;
         std::pair< iterator, bool > res = m_mapping.insert(typename mapping_type::value_type(channel, severity));
         if (!res.second)
             res.first->second = severity;
@@ -190,11 +190,11 @@ public:
     {
         result_type res = m_default;
 
-        typedef typename remove_cv<
+        using env_type = typename remove_cv<
             typename remove_reference< typename phoenix::result_of::env< ContextT >::type >::type
-        >::type env_type;
-        typedef typename env_type::args_type args_type;
-        typedef typename fusion::result_of::at_c< args_type, 0 >::type arg_type;
+        >::type;
+        using args_type = typename env_type::args_type;
+        using arg_type = typename fusion::result_of::at_c< args_type, 0 >::type;
         arg_type arg = fusion::at_c< 0 >(phoenix::env(ctx).args());
 
         m_channel_visitor_invoker(m_channel_name, arg, channel_visitor< arg_type >(*this, arg, res));
@@ -236,22 +236,22 @@ class channel_severity_filter_actor :
 {
 private:
     //! Self type
-    typedef channel_severity_filter_actor this_type;
+    using this_type = channel_severity_filter_actor;
 
 public:
     //! Terminal type
-    typedef channel_severity_filter_terminal< ChannelT, SeverityT, ChannelFallbackT, SeverityFallbackT, ChannelOrderT, SeverityCompareT, AllocatorT > terminal_type;
+    using terminal_type = channel_severity_filter_terminal< ChannelT, SeverityT, ChannelFallbackT, SeverityFallbackT, ChannelOrderT, SeverityCompareT, AllocatorT >;
     //! Base actor type
-    typedef ActorT< terminal_type > base_type;
+    using base_type = ActorT< terminal_type >;
 
     //! Channel attribute value type
-    typedef typename terminal_type::channel_value_type channel_value_type;
+    using channel_value_type = typename terminal_type::channel_value_type;
     //! Channel fallback policy
-    typedef typename terminal_type::channel_fallback_policy channel_fallback_policy;
+    using channel_fallback_policy = typename terminal_type::channel_fallback_policy;
     //! Severity level attribute value type
-    typedef typename terminal_type::severity_value_type severity_value_type;
+    using severity_value_type = typename terminal_type::severity_value_type;
     //! Severity level fallback policy
-    typedef typename terminal_type::severity_fallback_policy severity_fallback_policy;
+    using severity_fallback_policy = typename terminal_type::severity_fallback_policy;
 
 private:
     //! An auxiliary pseudo-reference to implement insertion through subscript operator
@@ -311,8 +311,8 @@ template< typename ChannelT, typename SeverityT >
 BOOST_FORCEINLINE channel_severity_filter_actor< ChannelT, SeverityT >
 channel_severity_filter(attribute_name const& channel_name, attribute_name const& severity_name)
 {
-    typedef channel_severity_filter_actor< ChannelT, SeverityT > result_type;
-    typedef typename result_type::terminal_type terminal_type;
+    using result_type = channel_severity_filter_actor< ChannelT, SeverityT >;
+    using terminal_type = typename result_type::terminal_type;
     typename result_type::base_type act = {{ terminal_type(channel_name, severity_name) }};
     return result_type(act);
 }
@@ -322,8 +322,8 @@ template< typename SeverityT, typename ChannelDescriptorT, template< typename > 
 BOOST_FORCEINLINE channel_severity_filter_actor< typename ChannelDescriptorT::value_type, SeverityT, fallback_to_none, fallback_to_none, less, greater_equal, use_std_allocator, ActorT >
 channel_severity_filter(attribute_keyword< ChannelDescriptorT, ActorT > const& channel_keyword, attribute_name const& severity_name)
 {
-    typedef channel_severity_filter_actor< typename ChannelDescriptorT::value_type, SeverityT, fallback_to_none, fallback_to_none, less, greater_equal, use_std_allocator, ActorT > result_type;
-    typedef typename result_type::terminal_type terminal_type;
+    using result_type = channel_severity_filter_actor< typename ChannelDescriptorT::value_type, SeverityT, fallback_to_none, fallback_to_none, less, greater_equal, use_std_allocator, ActorT >;
+    using terminal_type = typename result_type::terminal_type;
     typename result_type::base_type act = {{ terminal_type(channel_keyword.get_name(), severity_name) }};
     return result_type(act);
 }
@@ -333,8 +333,8 @@ template< typename ChannelT, typename SeverityDescriptorT, template< typename > 
 BOOST_FORCEINLINE channel_severity_filter_actor< ChannelT, typename SeverityDescriptorT::value_type, fallback_to_none, fallback_to_none, less, greater_equal, use_std_allocator, ActorT >
 channel_severity_filter(attribute_name const& channel_name, attribute_keyword< SeverityDescriptorT, ActorT > const& severity_keyword)
 {
-    typedef channel_severity_filter_actor< ChannelT, typename SeverityDescriptorT::value_type, fallback_to_none, fallback_to_none, less, greater_equal, use_std_allocator, ActorT > result_type;
-    typedef typename result_type::terminal_type terminal_type;
+    using result_type = channel_severity_filter_actor< ChannelT, typename SeverityDescriptorT::value_type, fallback_to_none, fallback_to_none, less, greater_equal, use_std_allocator, ActorT >;
+    using terminal_type = typename result_type::terminal_type;
     typename result_type::base_type act = {{ terminal_type(channel_name, severity_keyword.get_name()) }};
     return result_type(act);
 }
@@ -344,8 +344,8 @@ template< typename ChannelDescriptorT, typename SeverityDescriptorT, template< t
 BOOST_FORCEINLINE channel_severity_filter_actor< typename ChannelDescriptorT::value_type, typename SeverityDescriptorT::value_type, fallback_to_none, fallback_to_none, less, greater_equal, use_std_allocator, ActorT >
 channel_severity_filter(attribute_keyword< ChannelDescriptorT, ActorT > const& channel_keyword, attribute_keyword< SeverityDescriptorT, ActorT > const& severity_keyword)
 {
-    typedef channel_severity_filter_actor< typename ChannelDescriptorT::value_type, typename SeverityDescriptorT::value_type, fallback_to_none, fallback_to_none, less, greater_equal, use_std_allocator, ActorT > result_type;
-    typedef typename result_type::terminal_type terminal_type;
+    using result_type = channel_severity_filter_actor< typename ChannelDescriptorT::value_type, typename SeverityDescriptorT::value_type, fallback_to_none, fallback_to_none, less, greater_equal, use_std_allocator, ActorT >;
+    using terminal_type = typename result_type::terminal_type;
     typename result_type::base_type act = {{ terminal_type(channel_keyword.get_name(), severity_keyword.get_name()) }};
     return result_type(act);
 }
@@ -355,8 +355,8 @@ template< typename SeverityT, typename ChannelT, typename ChannelFallbackT, type
 BOOST_FORCEINLINE channel_severity_filter_actor< ChannelT, SeverityT, ChannelFallbackT, fallback_to_none, less, greater_equal, use_std_allocator, ActorT >
 channel_severity_filter(attribute_actor< ChannelT, ChannelFallbackT, ChannelTagT, ActorT > const& channel_placeholder, attribute_name const& severity_name)
 {
-    typedef channel_severity_filter_actor< ChannelT, SeverityT, ChannelFallbackT, fallback_to_none, less, greater_equal, use_std_allocator, ActorT > result_type;
-    typedef typename result_type::terminal_type terminal_type;
+    using result_type = channel_severity_filter_actor< ChannelT, SeverityT, ChannelFallbackT, fallback_to_none, less, greater_equal, use_std_allocator, ActorT >;
+    using terminal_type = typename result_type::terminal_type;
     typename result_type::base_type act = {{ terminal_type(channel_placeholder.get_name(), severity_name, channel_placeholder.get_fallback_policy()) }};
     return result_type(act);
 }
@@ -366,8 +366,8 @@ template< typename ChannelT, typename SeverityT, typename SeverityFallbackT, typ
 BOOST_FORCEINLINE channel_severity_filter_actor< ChannelT, SeverityT, fallback_to_none, SeverityFallbackT, less, greater_equal, use_std_allocator, ActorT >
 channel_severity_filter(attribute_name const& channel_name, attribute_actor< SeverityT, SeverityFallbackT, SeverityTagT, ActorT > const& severity_placeholder)
 {
-    typedef channel_severity_filter_actor< ChannelT, SeverityT, fallback_to_none, SeverityFallbackT, less, greater_equal, use_std_allocator, ActorT > result_type;
-    typedef typename result_type::terminal_type terminal_type;
+    using result_type = channel_severity_filter_actor< ChannelT, SeverityT, fallback_to_none, SeverityFallbackT, less, greater_equal, use_std_allocator, ActorT >;
+    using terminal_type = typename result_type::terminal_type;
     typename result_type::base_type act = {{ terminal_type(channel_name, severity_placeholder.get_name(), fallback_to_none(), severity_placeholder.get_fallback_policy()) }};
     return result_type(act);
 }
@@ -377,8 +377,8 @@ template< typename ChannelT, typename ChannelFallbackT, typename ChannelTagT, ty
 BOOST_FORCEINLINE channel_severity_filter_actor< ChannelT, SeverityT, ChannelFallbackT, SeverityFallbackT, less, greater_equal, use_std_allocator, ActorT >
 channel_severity_filter(attribute_actor< ChannelT, ChannelFallbackT, ChannelTagT, ActorT > const& channel_placeholder, attribute_actor< SeverityT, SeverityFallbackT, SeverityTagT, ActorT > const& severity_placeholder)
 {
-    typedef channel_severity_filter_actor< ChannelT, SeverityT, ChannelFallbackT, SeverityFallbackT, less, greater_equal, use_std_allocator, ActorT > result_type;
-    typedef typename result_type::terminal_type terminal_type;
+    using result_type = channel_severity_filter_actor< ChannelT, SeverityT, ChannelFallbackT, SeverityFallbackT, less, greater_equal, use_std_allocator, ActorT >;
+    using terminal_type = typename result_type::terminal_type;
     typename result_type::base_type act = {{ terminal_type(channel_placeholder.get_name(), severity_placeholder.get_name(), channel_placeholder.get_fallback_policy(), severity_placeholder.get_fallback_policy()) }};
     return result_type(act);
 }
@@ -389,8 +389,8 @@ template< typename ChannelT, typename SeverityT, typename SeverityCompareT >
 BOOST_FORCEINLINE channel_severity_filter_actor< ChannelT, SeverityT, fallback_to_none, fallback_to_none, less, SeverityCompareT >
 channel_severity_filter(attribute_name const& channel_name, attribute_name const& severity_name, SeverityCompareT const& severity_compare)
 {
-    typedef channel_severity_filter_actor< ChannelT, SeverityT, fallback_to_none, fallback_to_none, less, SeverityCompareT > result_type;
-    typedef typename result_type::terminal_type terminal_type;
+    using result_type = channel_severity_filter_actor< ChannelT, SeverityT, fallback_to_none, fallback_to_none, less, SeverityCompareT >;
+    using terminal_type = typename result_type::terminal_type;
     typename result_type::base_type act = {{ terminal_type(channel_name, severity_name, fallback_to_none(), fallback_to_none(), less(), severity_compare) }};
     return result_type(act);
 }
@@ -400,8 +400,8 @@ template< typename SeverityT, typename ChannelDescriptorT, template< typename > 
 BOOST_FORCEINLINE channel_severity_filter_actor< typename ChannelDescriptorT::value_type, SeverityT, fallback_to_none, fallback_to_none, less, SeverityCompareT, use_std_allocator, ActorT >
 channel_severity_filter(attribute_keyword< ChannelDescriptorT, ActorT > const& channel_keyword, attribute_name const& severity_name, SeverityCompareT const& severity_compare)
 {
-    typedef channel_severity_filter_actor< typename ChannelDescriptorT::value_type, SeverityT, fallback_to_none, fallback_to_none, less, SeverityCompareT, use_std_allocator, ActorT > result_type;
-    typedef typename result_type::terminal_type terminal_type;
+    using result_type = channel_severity_filter_actor< typename ChannelDescriptorT::value_type, SeverityT, fallback_to_none, fallback_to_none, less, SeverityCompareT, use_std_allocator, ActorT >;
+    using terminal_type = typename result_type::terminal_type;
     typename result_type::base_type act = {{ terminal_type(channel_keyword.get_name(), severity_name, fallback_to_none(), fallback_to_none(), less(), severity_compare) }};
     return result_type(act);
 }
@@ -411,8 +411,8 @@ template< typename ChannelT, typename SeverityDescriptorT, template< typename > 
 BOOST_FORCEINLINE channel_severity_filter_actor< ChannelT, typename SeverityDescriptorT::value_type, fallback_to_none, fallback_to_none, less, SeverityCompareT, use_std_allocator, ActorT >
 channel_severity_filter(attribute_name const& channel_name, attribute_keyword< SeverityDescriptorT, ActorT > const& severity_keyword, SeverityCompareT const& severity_compare)
 {
-    typedef channel_severity_filter_actor< ChannelT, typename SeverityDescriptorT::value_type, fallback_to_none, fallback_to_none, less, SeverityCompareT, use_std_allocator, ActorT > result_type;
-    typedef typename result_type::terminal_type terminal_type;
+    using result_type = channel_severity_filter_actor< ChannelT, typename SeverityDescriptorT::value_type, fallback_to_none, fallback_to_none, less, SeverityCompareT, use_std_allocator, ActorT >;
+    using terminal_type = typename result_type::terminal_type;
     typename result_type::base_type act = {{ terminal_type(channel_name, severity_keyword.get_name(), fallback_to_none(), fallback_to_none(), less(), severity_compare) }};
     return result_type(act);
 }
@@ -422,8 +422,8 @@ template< typename ChannelDescriptorT, typename SeverityDescriptorT, template< t
 BOOST_FORCEINLINE channel_severity_filter_actor< typename ChannelDescriptorT::value_type, typename SeverityDescriptorT::value_type, fallback_to_none, fallback_to_none, less, SeverityCompareT, use_std_allocator, ActorT >
 channel_severity_filter(attribute_keyword< ChannelDescriptorT, ActorT > const& channel_keyword, attribute_keyword< SeverityDescriptorT, ActorT > const& severity_keyword, SeverityCompareT const& severity_compare)
 {
-    typedef channel_severity_filter_actor< typename ChannelDescriptorT::value_type, typename SeverityDescriptorT::value_type, fallback_to_none, fallback_to_none, less, SeverityCompareT, use_std_allocator, ActorT > result_type;
-    typedef typename result_type::terminal_type terminal_type;
+    using result_type = channel_severity_filter_actor< typename ChannelDescriptorT::value_type, typename SeverityDescriptorT::value_type, fallback_to_none, fallback_to_none, less, SeverityCompareT, use_std_allocator, ActorT >;
+    using terminal_type = typename result_type::terminal_type;
     typename result_type::base_type act = {{ terminal_type(channel_keyword.get_name(), severity_keyword.get_name(), fallback_to_none(), fallback_to_none(), less(), severity_compare) }};
     return result_type(act);
 }
@@ -433,8 +433,8 @@ template< typename SeverityT, typename ChannelT, typename ChannelFallbackT, type
 BOOST_FORCEINLINE channel_severity_filter_actor< ChannelT, SeverityT, ChannelFallbackT, fallback_to_none, less, SeverityCompareT, use_std_allocator, ActorT >
 channel_severity_filter(attribute_actor< ChannelT, ChannelFallbackT, ChannelTagT, ActorT > const& channel_placeholder, attribute_name const& severity_name, SeverityCompareT const& severity_compare)
 {
-    typedef channel_severity_filter_actor< ChannelT, SeverityT, ChannelFallbackT, fallback_to_none, less, SeverityCompareT, use_std_allocator, ActorT > result_type;
-    typedef typename result_type::terminal_type terminal_type;
+    using result_type = channel_severity_filter_actor< ChannelT, SeverityT, ChannelFallbackT, fallback_to_none, less, SeverityCompareT, use_std_allocator, ActorT >;
+    using terminal_type = typename result_type::terminal_type;
     typename result_type::base_type act = {{ terminal_type(channel_placeholder.get_name(), severity_name, channel_placeholder.get_fallback_policy(), fallback_to_none(), less(), severity_compare) }};
     return result_type(act);
 }
@@ -444,8 +444,8 @@ template< typename ChannelT, typename SeverityT, typename SeverityFallbackT, typ
 BOOST_FORCEINLINE channel_severity_filter_actor< ChannelT, SeverityT, fallback_to_none, SeverityFallbackT, less, SeverityCompareT, use_std_allocator, ActorT >
 channel_severity_filter(attribute_name const& channel_name, attribute_actor< SeverityT, SeverityFallbackT, SeverityTagT, ActorT > const& severity_placeholder, SeverityCompareT const& severity_compare)
 {
-    typedef channel_severity_filter_actor< ChannelT, SeverityT, fallback_to_none, SeverityFallbackT, less, SeverityCompareT, use_std_allocator, ActorT > result_type;
-    typedef typename result_type::terminal_type terminal_type;
+    using result_type = channel_severity_filter_actor< ChannelT, SeverityT, fallback_to_none, SeverityFallbackT, less, SeverityCompareT, use_std_allocator, ActorT >;
+    using terminal_type = typename result_type::terminal_type;
     typename result_type::base_type act = {{ terminal_type(channel_name, severity_placeholder.get_name(), fallback_to_none(), severity_placeholder.get_fallback_policy(), less(), severity_compare) }};
     return result_type(act);
 }
@@ -455,8 +455,8 @@ template< typename ChannelT, typename ChannelFallbackT, typename ChannelTagT, ty
 BOOST_FORCEINLINE channel_severity_filter_actor< ChannelT, SeverityT, ChannelFallbackT, SeverityFallbackT, less, SeverityCompareT, use_std_allocator, ActorT >
 channel_severity_filter(attribute_actor< ChannelT, ChannelFallbackT, ChannelTagT, ActorT > const& channel_placeholder, attribute_actor< SeverityT, SeverityFallbackT, SeverityTagT, ActorT > const& severity_placeholder, SeverityCompareT const& severity_compare)
 {
-    typedef channel_severity_filter_actor< ChannelT, SeverityT, ChannelFallbackT, SeverityFallbackT, less, SeverityCompareT, use_std_allocator, ActorT > result_type;
-    typedef typename result_type::terminal_type terminal_type;
+    using result_type = channel_severity_filter_actor< ChannelT, SeverityT, ChannelFallbackT, SeverityFallbackT, less, SeverityCompareT, use_std_allocator, ActorT >;
+    using terminal_type = typename result_type::terminal_type;
     typename result_type::base_type act = {{ terminal_type(channel_placeholder.get_name(), severity_placeholder.get_name(), channel_placeholder.get_fallback_policy(), severity_placeholder.get_fallback_policy(), less(), severity_compare) }};
     return result_type(act);
 }
@@ -467,8 +467,8 @@ template< typename ChannelT, typename SeverityT, typename SeverityCompareT, type
 BOOST_FORCEINLINE channel_severity_filter_actor< ChannelT, SeverityT, fallback_to_none, fallback_to_none, ChannelOrderT, SeverityCompareT >
 channel_severity_filter(attribute_name const& channel_name, attribute_name const& severity_name, SeverityCompareT const& severity_compare, ChannelOrderT const& channel_order)
 {
-    typedef channel_severity_filter_actor< ChannelT, SeverityT, fallback_to_none, fallback_to_none, ChannelOrderT, SeverityCompareT > result_type;
-    typedef typename result_type::terminal_type terminal_type;
+    using result_type = channel_severity_filter_actor< ChannelT, SeverityT, fallback_to_none, fallback_to_none, ChannelOrderT, SeverityCompareT >;
+    using terminal_type = typename result_type::terminal_type;
     typename result_type::base_type act = {{ terminal_type(channel_name, severity_name, fallback_to_none(), fallback_to_none(), channel_order, severity_compare) }};
     return result_type(act);
 }
@@ -478,8 +478,8 @@ template< typename SeverityT, typename ChannelDescriptorT, template< typename > 
 BOOST_FORCEINLINE channel_severity_filter_actor< typename ChannelDescriptorT::value_type, SeverityT, fallback_to_none, fallback_to_none, ChannelOrderT, SeverityCompareT, use_std_allocator, ActorT >
 channel_severity_filter(attribute_keyword< ChannelDescriptorT, ActorT > const& channel_keyword, attribute_name const& severity_name, SeverityCompareT const& severity_compare, ChannelOrderT const& channel_order)
 {
-    typedef channel_severity_filter_actor< typename ChannelDescriptorT::value_type, SeverityT, fallback_to_none, fallback_to_none, ChannelOrderT, SeverityCompareT, use_std_allocator, ActorT > result_type;
-    typedef typename result_type::terminal_type terminal_type;
+    using result_type = channel_severity_filter_actor< typename ChannelDescriptorT::value_type, SeverityT, fallback_to_none, fallback_to_none, ChannelOrderT, SeverityCompareT, use_std_allocator, ActorT >;
+    using terminal_type = typename result_type::terminal_type;
     typename result_type::base_type act = {{ terminal_type(channel_keyword.get_name(), severity_name, fallback_to_none(), fallback_to_none(), channel_order, severity_compare) }};
     return result_type(act);
 }
@@ -489,8 +489,8 @@ template< typename ChannelT, typename SeverityDescriptorT, template< typename > 
 BOOST_FORCEINLINE channel_severity_filter_actor< ChannelT, typename SeverityDescriptorT::value_type, fallback_to_none, fallback_to_none, ChannelOrderT, SeverityCompareT, use_std_allocator, ActorT >
 channel_severity_filter(attribute_name const& channel_name, attribute_keyword< SeverityDescriptorT, ActorT > const& severity_keyword, SeverityCompareT const& severity_compare, ChannelOrderT const& channel_order)
 {
-    typedef channel_severity_filter_actor< ChannelT, typename SeverityDescriptorT::value_type, fallback_to_none, fallback_to_none, ChannelOrderT, SeverityCompareT, use_std_allocator, ActorT > result_type;
-    typedef typename result_type::terminal_type terminal_type;
+    using result_type = channel_severity_filter_actor< ChannelT, typename SeverityDescriptorT::value_type, fallback_to_none, fallback_to_none, ChannelOrderT, SeverityCompareT, use_std_allocator, ActorT >;
+    using terminal_type = typename result_type::terminal_type;
     typename result_type::base_type act = {{ terminal_type(channel_name, severity_keyword.get_name(), fallback_to_none(), fallback_to_none(), channel_order, severity_compare) }};
     return result_type(act);
 }
@@ -500,8 +500,8 @@ template< typename ChannelDescriptorT, typename SeverityDescriptorT, template< t
 BOOST_FORCEINLINE channel_severity_filter_actor< typename ChannelDescriptorT::value_type, typename SeverityDescriptorT::value_type, fallback_to_none, fallback_to_none, ChannelOrderT, SeverityCompareT, use_std_allocator, ActorT >
 channel_severity_filter(attribute_keyword< ChannelDescriptorT, ActorT > const& channel_keyword, attribute_keyword< SeverityDescriptorT, ActorT > const& severity_keyword, SeverityCompareT const& severity_compare, ChannelOrderT const& channel_order)
 {
-    typedef channel_severity_filter_actor< typename ChannelDescriptorT::value_type, typename SeverityDescriptorT::value_type, fallback_to_none, fallback_to_none, ChannelOrderT, SeverityCompareT, use_std_allocator, ActorT > result_type;
-    typedef typename result_type::terminal_type terminal_type;
+    using result_type = channel_severity_filter_actor< typename ChannelDescriptorT::value_type, typename SeverityDescriptorT::value_type, fallback_to_none, fallback_to_none, ChannelOrderT, SeverityCompareT, use_std_allocator, ActorT >;
+    using terminal_type = typename result_type::terminal_type;
     typename result_type::base_type act = {{ terminal_type(channel_keyword.get_name(), severity_keyword.get_name(), fallback_to_none(), fallback_to_none(), channel_order, severity_compare) }};
     return result_type(act);
 }
@@ -511,8 +511,8 @@ template< typename SeverityT, typename ChannelT, typename ChannelFallbackT, type
 BOOST_FORCEINLINE channel_severity_filter_actor< ChannelT, SeverityT, ChannelFallbackT, fallback_to_none, ChannelOrderT, SeverityCompareT, use_std_allocator, ActorT >
 channel_severity_filter(attribute_actor< ChannelT, ChannelFallbackT, ChannelTagT, ActorT > const& channel_placeholder, attribute_name const& severity_name, SeverityCompareT const& severity_compare, ChannelOrderT const& channel_order)
 {
-    typedef channel_severity_filter_actor< ChannelT, SeverityT, ChannelFallbackT, fallback_to_none, ChannelOrderT, SeverityCompareT, use_std_allocator, ActorT > result_type;
-    typedef typename result_type::terminal_type terminal_type;
+    using result_type = channel_severity_filter_actor< ChannelT, SeverityT, ChannelFallbackT, fallback_to_none, ChannelOrderT, SeverityCompareT, use_std_allocator, ActorT >;
+    using terminal_type = typename result_type::terminal_type;
     typename result_type::base_type act = {{ terminal_type(channel_placeholder.get_name(), severity_name, channel_placeholder.get_fallback_policy(), fallback_to_none(), channel_order, severity_compare) }};
     return result_type(act);
 }
@@ -522,8 +522,8 @@ template< typename ChannelT, typename SeverityT, typename SeverityFallbackT, typ
 BOOST_FORCEINLINE channel_severity_filter_actor< ChannelT, SeverityT, fallback_to_none, SeverityFallbackT, ChannelOrderT, SeverityCompareT, use_std_allocator, ActorT >
 channel_severity_filter(attribute_name const& channel_name, attribute_actor< SeverityT, SeverityFallbackT, SeverityTagT, ActorT > const& severity_placeholder, SeverityCompareT const& severity_compare, ChannelOrderT const& channel_order)
 {
-    typedef channel_severity_filter_actor< ChannelT, SeverityT, fallback_to_none, SeverityFallbackT, ChannelOrderT, SeverityCompareT, use_std_allocator, ActorT > result_type;
-    typedef typename result_type::terminal_type terminal_type;
+    using result_type = channel_severity_filter_actor< ChannelT, SeverityT, fallback_to_none, SeverityFallbackT, ChannelOrderT, SeverityCompareT, use_std_allocator, ActorT >;
+    using terminal_type = typename result_type::terminal_type;
     typename result_type::base_type act = {{ terminal_type(channel_name, severity_placeholder.get_name(), fallback_to_none(), severity_placeholder.get_fallback_policy(), channel_order, severity_compare) }};
     return result_type(act);
 }
@@ -533,8 +533,8 @@ template< typename ChannelT, typename ChannelFallbackT, typename ChannelTagT, ty
 BOOST_FORCEINLINE channel_severity_filter_actor< ChannelT, SeverityT, ChannelFallbackT, SeverityFallbackT, ChannelOrderT, SeverityCompareT, use_std_allocator, ActorT >
 channel_severity_filter(attribute_actor< ChannelT, ChannelFallbackT, ChannelTagT, ActorT > const& channel_placeholder, attribute_actor< SeverityT, SeverityFallbackT, SeverityTagT, ActorT > const& severity_placeholder, SeverityCompareT const& severity_compare, ChannelOrderT const& channel_order)
 {
-    typedef channel_severity_filter_actor< ChannelT, SeverityT, ChannelFallbackT, SeverityFallbackT, ChannelOrderT, SeverityCompareT, use_std_allocator, ActorT > result_type;
-    typedef typename result_type::terminal_type terminal_type;
+    using result_type = channel_severity_filter_actor< ChannelT, SeverityT, ChannelFallbackT, SeverityFallbackT, ChannelOrderT, SeverityCompareT, use_std_allocator, ActorT >;
+    using terminal_type = typename result_type::terminal_type;
     typename result_type::base_type act = {{ terminal_type(channel_placeholder.get_name(), severity_placeholder.get_name(), channel_placeholder.get_fallback_policy(), severity_placeholder.get_fallback_policy(), channel_order, severity_compare) }};
     return result_type(act);
 }

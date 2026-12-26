@@ -62,12 +62,12 @@ shared_ptr<
 {
     shared_ptr< std::basic_ostream< CharT > > pStream(&strm, boost::null_deleter());
 
-    typedef sinks::basic_text_ostream_backend< CharT > backend_t;
+    using backend_t = sinks::basic_text_ostream_backend< CharT >;
     shared_ptr< backend_t > pBackend = boost::make_shared< backend_t >(args);
 
     pBackend->add_stream(pStream);
 
-    typedef BOOST_LOG_CONSOLE_SINK_FRONTEND_INTERNAL< backend_t > sink_t;
+    using sink_t = BOOST_LOG_CONSOLE_SINK_FRONTEND_INTERNAL< backend_t >;
     shared_ptr< sink_t > pSink = boost::make_shared< sink_t >(pBackend);
 
     aux::setup_filter(*pSink, args,

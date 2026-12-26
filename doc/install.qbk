@@ -13,7 +13,7 @@
 
 The library should build and work with a reasonably compliant C++11 compiler. The library was successfully built and tested on the following platforms:
 
-* Windows 10. MSVC 14.0 and newer. MinGW32 with gcc 5.x and MinGW-w64 with gcc 6.x and newer.
+* Windows 10. MSVC 14.0 and newer. MinGW-w64 with gcc 6.x and newer.
 * Cygwin and Cygwin64 with gcc 7.x and newer.
 * Linux. GCC 5.x and newer.
 * Linux. Clang 3.5 and newer.
@@ -21,11 +21,9 @@ The library should build and work with a reasonably compliant C++11 compiler. Th
 The following compilers/platforms are not supported and will likely fail to compile the library:
 
 * Compilers that do not support C++11.
-* C++11 compilers with non-C++11 standard libraries (like Clang with libstdc++ from GCC 4.2). Please, use a C++11 standard library in C++11 mode.
 * MSVC 12.0 and older.
-* GCC 4.4 and older.
-* Borland C++ 5.5.1 (free version). Newer versions might or might not work.
-* Solaris Studio 12.3 and older.
+* GCC 4.8 and older.
+* Legacy MinGW32 will likely fail due to incomplete C++11 support.
 * Windows 9x, ME, NT4, 2000 and older are not supported.
 
 Boost.Log should be compatible with all hardware architectures supported by Boost. However, in case of 32 bit x86 architecture the library requires at least i586 class CPU to run.
@@ -38,7 +36,7 @@ There is a GCC [@http://gcc.gnu.org/bugzilla/show_bug.cgi?id=60607 bug] which ma
 
 [heading Notes for MinGW, Cygwin and Visual Studio Express Edition users]
 
-In order to compile the library with these compilers special preparations are needed. First, in case of MinGW or Cygwin make sure you have installed the latest GCC version. The library will most likely fail to compile with GCC 3.x.
+In order to compile the library with these compilers special preparations are needed. First, in case of MinGW or Cygwin make sure you have installed the latest GCC version.
 
 Second, at some point the library will require a Message Compiler tool (`mc.exe`), which is not available in MinGW, Cygwin and some versions of MSVC Express Edition. Typically the library build scripts will automatically detect if message compiler is present on the system and disable Event log related portion of the library if it's not. If Event log support is required and it is not found on the system, you have three options to settle the problem. The recommended solution is to obtain the original `mc.exe`. This tool is available in Windows SDK, which can be downloaded from the Microsoft site freely (for example, [@http://www.microsoft.com/downloads/details.aspx?FamilyID=71deb800-c591-4f97-a900-bea146e4fae1&displaylang=en here]). Also, this tool should be available in Visual Studio 2010 Express Edition. During the compilation, `mc.exe` should be accessible through one of the directories in your `PATH` environment variable.
 

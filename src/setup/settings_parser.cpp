@@ -27,8 +27,6 @@
 #include <boost/exception/info.hpp>
 #include <boost/exception/errinfo_at_line.hpp>
 #include <boost/io/ios_state.hpp>
-#include <boost/move/core.hpp>
-#include <boost/move/utility_core.hpp>
 #include <boost/log/detail/code_conversion.hpp>
 #include <boost/log/utility/setup/settings_parser.hpp>
 #include <boost/log/exceptions.hpp>
@@ -40,22 +38,22 @@ namespace boost {
 
 BOOST_LOG_OPEN_NAMESPACE
 
-BOOST_LOG_ANONYMOUS_NAMESPACE {
+namespace {
 
 //! Settings parser
 template< typename CharT >
 class settings_parser
 {
 private:
-    typedef CharT char_type;
-    typedef const char_type* iterator_type;
-    typedef typename log::aux::encoding< char_type >::type encoding;
-    typedef typename encoding::classify_type char_classify_type;
-    typedef settings_parser< char_type > this_type;
+    using char_type = CharT;
+    using iterator_type = const char_type*;
+    using encoding = typename log::aux::encoding< char_type >::type;
+    using char_classify_type = typename encoding::classify_type;
+    using this_type = settings_parser< char_type >;
 
-    typedef std::basic_string< char_type > string_type;
-    typedef log::aux::char_constants< char_type > constants;
-    typedef basic_settings< char_type > settings_type;
+    using string_type = std::basic_string< char_type >;
+    using constants = log::aux::char_constants< char_type >;
+    using settings_type = basic_settings< char_type >;
 
 private:
     //! Current section name
@@ -77,6 +75,10 @@ public:
         m_LineCounter(line_counter)
     {
     }
+
+    //  Assignment and copying are prohibited
+    settings_parser(settings_parser const&) = delete;
+    settings_parser& operator= (settings_parser const&) = delete;
 
     //! Parses a line of the input
     void parse_line(iterator_type& begin, iterator_type end)
@@ -202,10 +204,6 @@ private:
         m_Settings[m_SectionName][m_ParameterName] = value;
         m_ParameterName.clear();
     }
-
-    //  Assignment and copying are prohibited
-    BOOST_DELETED_FUNCTION(settings_parser(settings_parser const&))
-    BOOST_DELETED_FUNCTION(settings_parser& operator= (settings_parser const&))
 };
 
 } // namespace
@@ -214,10 +212,10 @@ private:
 template< typename CharT >
 BOOST_LOG_SETUP_API basic_settings< CharT > parse_settings(std::basic_istream< CharT >& strm)
 {
-    typedef CharT char_type;
-    typedef std::basic_string< char_type > string_type;
-    typedef settings_parser< char_type > settings_parser_type;
-    typedef basic_settings< char_type > settings_type;
+    using char_type = CharT;
+    using string_type = std::basic_string< char_type >;
+    using settings_parser_type = settings_parser< char_type >;
+    using settings_type = basic_settings< char_type >;
 
     if (!strm.good())
         BOOST_THROW_EXCEPTION(std::invalid_argument("The input stream for parsing settings is not valid"));
@@ -242,7 +240,7 @@ BOOST_LOG_SETUP_API basic_settings< CharT > parse_settings(std::basic_istream< C
         ++line_number;
     }
 
-    return BOOST_LOG_NRVO_RESULT(settings);
+    return settings;
 }
 
 

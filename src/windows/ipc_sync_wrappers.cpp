@@ -14,6 +14,7 @@
  */
 
 #include <boost/log/detail/config.hpp>
+#include <cstdint>
 #include <boost/winapi/access_rights.hpp>
 #include <boost/winapi/handles.hpp>
 #include <boost/winapi/event.hpp>
@@ -72,7 +73,7 @@ void interprocess_event::create(const wchar_t* name, bool manual_reset, permissi
         name
     );
 #endif
-    if (BOOST_UNLIKELY(h == NULL))
+    if (BOOST_UNLIKELY(h == nullptr))
     {
         boost::winapi::DWORD_ err = boost::winapi::GetLastError();
         BOOST_LOG_THROW_DESCR_PARAMS(boost::log::system_error, "Failed to create an interprocess event object", (err));
@@ -100,7 +101,7 @@ void interprocess_event::create_or_open(const wchar_t* name, bool manual_reset, 
         name
     );
 #endif
-    if (h == NULL)
+    if (h == nullptr)
     {
         const boost::winapi::DWORD_ err = boost::winapi::GetLastError();
         if (BOOST_LIKELY(err == ERROR_ALREADY_EXISTS))
@@ -120,7 +121,7 @@ void interprocess_event::create_or_open(const wchar_t* name, bool manual_reset, 
 void interprocess_event::open(const wchar_t* name)
 {
     boost::winapi::HANDLE_ h = boost::winapi::OpenEventW(boost::winapi::SYNCHRONIZE_ | boost::winapi::EVENT_MODIFY_STATE_, false, name);
-    if (BOOST_UNLIKELY(h == NULL))
+    if (BOOST_UNLIKELY(h == nullptr))
     {
         const boost::winapi::DWORD_ err = boost::winapi::GetLastError();
         BOOST_LOG_THROW_DESCR_PARAMS(boost::log::system_error, "Failed to open an interprocess event object", (err));
@@ -154,7 +155,7 @@ void interprocess_semaphore::create_or_open(const wchar_t* name, permissions con
         name
     );
 #endif
-    if (h == NULL)
+    if (h == nullptr)
     {
         boost::winapi::DWORD_ err = boost::winapi::GetLastError();
         if (BOOST_LIKELY(err == ERROR_ALREADY_EXISTS))
@@ -179,7 +180,7 @@ void interprocess_semaphore::open(const wchar_t* name)
         false,
         name
     );
-    if (BOOST_UNLIKELY(h == NULL))
+    if (BOOST_UNLIKELY(h == nullptr))
     {
         const boost::winapi::DWORD_ err = boost::winapi::GetLastError();
         BOOST_LOG_THROW_DESCR_PARAMS(boost::log::system_error, "Failed to open an interprocess semaphore object", (err));
@@ -256,22 +257,24 @@ bool interprocess_semaphore::is_semaphore_zero_count_emulated(boost::winapi::HAN
     }
 
     // Restore the decremented counter
-    BOOST_VERIFY(!!boost::winapi::ReleaseSemaphore(h, 1, NULL));
+    BOOST_VERIFY(!!boost::winapi::ReleaseSemaphore(h, 1, nullptr));
 
     return false;
 }
 
 #if !defined(BOOST_MSVC) || _MSC_VER >= 1800
-BOOST_CONSTEXPR_OR_CONST uint32_t interprocess_mutex::lock_flag_bit;
-BOOST_CONSTEXPR_OR_CONST uint32_t interprocess_mutex::event_set_flag_bit;
-BOOST_CONSTEXPR_OR_CONST uint32_t interprocess_mutex::lock_flag_value;
-BOOST_CONSTEXPR_OR_CONST uint32_t interprocess_mutex::event_set_flag_value;
-BOOST_CONSTEXPR_OR_CONST uint32_t interprocess_mutex::waiter_count_mask;
+#if defined(BOOST_NO_CXX17_INLINE_VARIABLES)
+constexpr std::uint32_t interprocess_mutex::lock_flag_bit;
+constexpr std::uint32_t interprocess_mutex::event_set_flag_bit;
+constexpr std::uint32_t interprocess_mutex::lock_flag_value;
+constexpr std::uint32_t interprocess_mutex::event_set_flag_value;
+constexpr std::uint32_t interprocess_mutex::waiter_count_mask;
+#endif // BOOST_NO_CXX17_INLINE_VARIABLES
 #endif
 
 void interprocess_mutex::lock_slow()
 {
-    uint32_t old_state = m_shared_state->m_lock_state.load(boost::memory_order_relaxed);
+    std::uint32_t old_state = m_shared_state->m_lock_state.load(boost::memory_order_relaxed);
     mark_waiting_and_try_lock(old_state);
 
     if ((old_state & lock_flag_value) != 0u) try
@@ -292,7 +295,7 @@ void interprocess_mutex::lock_slow()
 
 bool interprocess_mutex::lock_slow(boost::winapi::HANDLE_ abort_handle)
 {
-    uint32_t old_state = m_shared_state->m_lock_state.load(boost::memory_order_relaxed);
+    std::uint32_t old_state = m_shared_state->m_lock_state.load(boost::memory_order_relaxed);
     mark_waiting_and_try_lock(old_state);
 
     if ((old_state & lock_flag_value) != 0u) try
@@ -319,12 +322,12 @@ bool interprocess_mutex::lock_slow(boost::winapi::HANDLE_ abort_handle)
     return true;
 }
 
-inline void interprocess_mutex::mark_waiting_and_try_lock(uint32_t& old_state)
+inline void interprocess_mutex::mark_waiting_and_try_lock(std::uint32_t& old_state)
 {
-    uint32_t new_state;
+    std::uint32_t new_state;
     do
     {
-        uint32_t was_locked = (old_state & lock_flag_value);
+        std::uint32_t was_locked = (old_state & lock_flag_value);
         if (was_locked)
         {
             // Avoid integer overflows
@@ -341,11 +344,11 @@ inline void interprocess_mutex::mark_waiting_and_try_lock(uint32_t& old_state)
     while (!m_shared_state->m_lock_state.compare_exchange_weak(old_state, new_state, boost::memory_order_acq_rel, boost::memory_order_relaxed));
 }
 
-inline void interprocess_mutex::clear_waiting_and_try_lock(uint32_t& old_state)
+inline void interprocess_mutex::clear_waiting_and_try_lock(std::uint32_t& old_state)
 {
     old_state &= ~lock_flag_value;
     old_state |= event_set_flag_value;
-    uint32_t new_state;
+    std::uint32_t new_state;
     do
     {
         new_state = ((old_state & lock_flag_value) ? old_state : ((old_state - 1u) | lock_flag_value)) & ~event_set_flag_value;
@@ -358,7 +361,7 @@ bool interprocess_condition_variable::wait(interprocess_mutex::optional_unlock& 
 {
     m_current_semaphore->recover_local_waiters();
 
-    int32_t waiters = m_shared_state->m_waiters;
+    std::int32_t waiters = m_shared_state->m_waiters;
     if (waiters < 0)
     {
         // We need to select a new semaphore to block on
@@ -370,17 +373,17 @@ bool interprocess_condition_variable::wait(interprocess_mutex::optional_unlock& 
     else
     {
         // Avoid integer overflow
-        if (BOOST_UNLIKELY(waiters >= ((std::numeric_limits< int32_t >::max)() - 1)))
+        if (BOOST_UNLIKELY(waiters >= ((std::numeric_limits< std::int32_t >::max)() - 1)))
             BOOST_LOG_THROW_DESCR(limitation_error, "Too many waiters on an interprocess condition variable");
 
         // Make sure we use the right semaphore to block on
-        const uint32_t id = m_shared_state->m_semaphore_id;
+        const std::uint32_t id = m_shared_state->m_semaphore_id;
         if (m_current_semaphore->m_id != id)
             m_current_semaphore = get_semaphore(id);
     }
 
     m_shared_state->m_waiters = waiters + 1;
-    const uint32_t generation = m_shared_state->m_generation;
+    const std::uint32_t generation = m_shared_state->m_generation;
 
     semaphore_info* const sem_info = m_current_semaphore;
     ++sem_info->m_local_waiters;
@@ -426,7 +429,7 @@ bool interprocess_condition_variable::wait(interprocess_mutex::optional_unlock& 
 }
 
 //! Finds or opens a semaphore with the specified id
-interprocess_condition_variable::semaphore_info* interprocess_condition_variable::get_semaphore(uint32_t id)
+interprocess_condition_variable::semaphore_info* interprocess_condition_variable::get_semaphore(std::uint32_t id)
 {
     semaphore_info_set::insert_commit_data insert_state;
     std::pair< semaphore_info_set::iterator, bool > res = m_semaphore_info_set.insert_check(id, semaphore_info::order_by_id(), insert_state);
@@ -493,7 +496,7 @@ interprocess_condition_variable::semaphore_info* interprocess_condition_variable
     }
 
     // No semaphore found, create a new one
-    for (uint32_t semaphore_id = m_next_semaphore_id, semaphore_id_end = semaphore_id - 1u; semaphore_id != semaphore_id_end; ++semaphore_id)
+    for (std::uint32_t semaphore_id = m_next_semaphore_id, semaphore_id_end = semaphore_id - 1u; semaphore_id != semaphore_id_end; ++semaphore_id)
     {
         interprocess_semaphore sem;
         try
@@ -509,7 +512,7 @@ interprocess_condition_variable::semaphore_info* interprocess_condition_variable
             continue;
         }
 
-        semaphore_info* p = NULL;
+        semaphore_info* p = nullptr;
         semaphore_info_set::insert_commit_data insert_state;
         std::pair< semaphore_info_set::iterator, bool > res = m_semaphore_info_set.insert_check(semaphore_id, semaphore_info::order_by_id(), insert_state);
         if (res.second)
@@ -533,11 +536,11 @@ interprocess_condition_variable::semaphore_info* interprocess_condition_variable
     }
 
     BOOST_LOG_THROW_DESCR(limitation_error, "Too many semaphores are actively used for an interprocess condition variable");
-    BOOST_LOG_UNREACHABLE_RETURN(NULL);
+    BOOST_LOG_UNREACHABLE_RETURN(nullptr);
 }
 
 //! Marks the semaphore info as unused and moves to the end of list
-inline void interprocess_condition_variable::mark_unused(semaphore_info& info) BOOST_NOEXCEPT
+inline void interprocess_condition_variable::mark_unused(semaphore_info& info) noexcept
 {
     // Restart the timeout for non-zero state next time we search for an unused semaphore
     info.m_checked_for_zero = false;
@@ -547,7 +550,7 @@ inline void interprocess_condition_variable::mark_unused(semaphore_info& info) B
 }
 
 //! Generates semaphore name according to id
-inline void interprocess_condition_variable::generate_semaphore_name(uint32_t id) BOOST_NOEXCEPT
+inline void interprocess_condition_variable::generate_semaphore_name(std::uint32_t id) noexcept
 {
     // Note: avoid anything that involves locale to make semaphore names as stable as possible
     BOOST_ASSERT(m_semaphore_name.size() >= 8u);

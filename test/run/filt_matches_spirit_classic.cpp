@@ -40,10 +40,10 @@ namespace spirit = boost::spirit::classic;
 // The test checks that string matching works
 BOOST_AUTO_TEST_CASE(matching_check)
 {
-    typedef logging::attribute_set attr_set;
-    typedef logging::attribute_value_set attr_values;
-    typedef logging::filter filter;
-    typedef test_data< char > data;
+    using attr_set = logging::attribute_set;
+    using attr_values = logging::attribute_value_set;
+    using filter = logging::filter;
+    using data = test_data< char >;
 
     attrs::constant< std::string > attr1("127.0.0.1");
     attrs::constant< logging::string_literal > attr2(logging::str_literal("BIG brown FoX"));
@@ -81,10 +81,10 @@ BOOST_AUTO_TEST_CASE(matching_check)
 // The test checks that the filter composition works
 BOOST_AUTO_TEST_CASE(composition_check)
 {
-    typedef logging::attribute_set attr_set;
-    typedef logging::attribute_value_set attr_values;
-    typedef logging::filter filter;
-    typedef test_data< char > data;
+    using attr_set = logging::attribute_set;
+    using attr_values = logging::attribute_value_set;
+    using filter = logging::filter;
+    using data = test_data< char >;
 
     attrs::constant< std::string > attr1("127.0.0.1");
     attrs::constant< logging::string_literal > attr2(logging::str_literal("BIG brown FoX"));
