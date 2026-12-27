@@ -17,7 +17,7 @@
 #include <boost/log/attributes/timer.hpp>
 #include <boost/log/attributes/attribute_value_impl.hpp>
 
-#if defined(BOOST_WINDOWS) && !defined(BOOST_LOG_NO_QUERY_PERFORMANCE_COUNTER)
+#if defined(BOOST_WINDOWS)
 
 #include <cstdint>
 #if !defined(BOOST_LOG_NO_THREADS)
@@ -102,7 +102,7 @@ BOOST_LOG_CLOSE_NAMESPACE // namespace log
 
 #include <boost/log/detail/footer.hpp>
 
-#else // defined(BOOST_WINDOWS) && !defined(BOOST_LOG_NO_QUERY_PERFORMANCE_COUNTER)
+#else // defined(BOOST_WINDOWS)
 
 #include <boost/log/detail/header.hpp>
 
@@ -155,4 +155,4 @@ BOOST_LOG_CLOSE_NAMESPACE // namespace log
 
 #include <boost/log/detail/footer.hpp>
 
-#endif // defined(BOOST_WINDOWS) && !defined(BOOST_LOG_NO_QUERY_PERFORMANCE_COUNTER)
+#endif // defined(BOOST_WINDOWS)
