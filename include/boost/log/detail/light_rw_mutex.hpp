@@ -28,7 +28,7 @@
 
 #if defined(BOOST_THREAD_POSIX) // This one can be defined by users, so it should go first
 #define BOOST_LOG_LWRWMUTEX_USE_PTHREAD
-#elif defined(BOOST_WINDOWS) && (BOOST_USE_WINAPI_VERSION+0) >= (BOOST_WINAPI_VERSION_WIN6+0)
+#elif defined(BOOST_WINDOWS)
 #define BOOST_LOG_LWRWMUTEX_USE_SRWLOCK
 #elif defined(BOOST_HAS_PTHREADS)
 #define BOOST_LOG_LWRWMUTEX_USE_PTHREAD
@@ -130,39 +130,6 @@ public:
     {
         pthread_rwlock_unlock(&m_Mutex);
     }
-};
-
-} // namespace aux
-
-BOOST_LOG_CLOSE_NAMESPACE // namespace log
-
-} // namespace boost
-
-#else
-
-namespace boost {
-
-BOOST_LOG_OPEN_NAMESPACE
-
-namespace aux {
-
-//! A light read/write mutex
-class light_rw_mutex
-{
-    struct BOOST_LOG_MAY_ALIAS mutex_state { void* p; } m_Mutex;
-
-public:
-    BOOST_LOG_API light_rw_mutex();
-    BOOST_LOG_API ~light_rw_mutex();
-
-    // Noncopyable
-    light_rw_mutex(light_rw_mutex const&) = delete;
-    light_rw_mutex& operator= (light_rw_mutex const&) = delete;
-
-    BOOST_LOG_API void lock_shared();
-    BOOST_LOG_API void unlock_shared();
-    BOOST_LOG_API void lock();
-    BOOST_LOG_API void unlock();
 };
 
 } // namespace aux

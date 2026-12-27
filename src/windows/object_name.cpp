@@ -39,8 +39,6 @@ namespace ipc {
 
 namespace {
 
-#if BOOST_USE_WINAPI_VERSION >= BOOST_WINAPI_VERSION_WIN6
-
 class auto_boundary_descriptor
 {
 private:
@@ -146,8 +144,6 @@ bool init_user_namespace()
     return !!h;
 }
 
-#endif // BOOST_USE_WINAPI_VERSION >= BOOST_WINAPI_VERSION_WIN6
-
 //! Returns a prefix string for a shared resource according to the scope
 std::string get_scope_prefix(object_name::scope ns)
 {
@@ -170,13 +166,11 @@ std::string get_scope_prefix(object_name::scope ns)
 
     case object_name::user:
         {
-#if BOOST_USE_WINAPI_VERSION >= BOOST_WINAPI_VERSION_WIN6
             if (init_user_namespace())
             {
                 prefix = "User\\boost.log.user";
             }
             else
-#endif // BOOST_USE_WINAPI_VERSION >= BOOST_WINAPI_VERSION_WIN6
             {
                 wchar_t buf[UNLEN + 1u];
                 ULONG len = sizeof(buf) / sizeof(*buf);

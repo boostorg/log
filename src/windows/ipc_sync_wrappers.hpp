@@ -344,19 +344,11 @@ private:
 //! A simple clock that corresponds to GetTickCount/GetTickCount64 timeline
 struct tick_count_clock
 {
-#if BOOST_USE_WINAPI_VERSION >= BOOST_WINAPI_VERSION_WIN6
     using time_point = boost::winapi::ULONGLONG_;
-#else
-    using time_point = boost::winapi::DWORD_;
-#endif
 
     static time_point now() noexcept
     {
-#if BOOST_USE_WINAPI_VERSION >= BOOST_WINAPI_VERSION_WIN6
         return boost::winapi::GetTickCount64();
-#else
-        return boost::winapi::GetTickCount();
-#endif
     }
 };
 

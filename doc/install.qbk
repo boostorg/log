@@ -24,7 +24,7 @@ The following compilers/platforms are not supported and will likely fail to comp
 * MSVC 12.0 and older.
 * GCC 4.8 and older.
 * Legacy MinGW32 will likely fail due to incomplete C++11 support.
-* Windows 9x, ME, NT4, 2000 and older are not supported.
+* Windows versions older than Windows 10 are not supported.
 
 Boost.Log should be compatible with all hardware architectures supported by Boost. However, in case of 32 bit x86 architecture the library requires at least i586 class CPU to run.
 
@@ -43,8 +43,6 @@ Second, at some point the library will require a Message Compiler tool (`mc.exe`
 Another way is to attempt to use the `windmc.exe` tool distributed with MinGW and Cygwin, which is the analogue of the original `mc.exe`. In order to do that you will have to patch Boost.Build files (in particular, the `tools/build/tools/mc.jam` file) as described in [@https://svn.boost.org/trac/boost/ticket/4111 this] ticket. After that you will be able to specify the `mc-compiler=windmc` option to b2 to build the library.
 
 In case if message compiler detection fails for some reason, you can explicitly disable support for event log backend by defining the `BOOST_LOG_WITHOUT_EVENT_LOG` configuration macro when building the library. This will remove the need for the message compiler. See [link log.installation.config this section] for more configuration options.
-
-MinGW users on Windows XP may be affected by the [@http://sourceforge.net/p/mingw-w64/bugs/307/ bug] in msvcrt.dll that is bundled with the operating system. The bug manifests itself as crashes while the library formats log records. This problem is not specific to Boost.Log and may also show in different contexts related to locale and IO-streams management.
 
 [heading Additional notes for Cygwin users]
 

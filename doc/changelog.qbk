@@ -13,6 +13,7 @@
 
 * Added missing defines in CMakeLists.txt, fixing linking with the `boost_log_setup` library. ([pull_request 264])
 * Dropped support for pre-C++11 compilers. The library implementation now unconditionally uses C++11 language features.
+* Since Windows 10 is required by Boost.Log dependencies, dropped support for Windows versions older than Windows 10. The workarounds for the older Windows versions are removed: the library now uses the Windows SDK APIs directly. On Windows, the library version namespace now always uses the `nt62` tag.
 
 [heading 2.35, Boost 1.93]
 

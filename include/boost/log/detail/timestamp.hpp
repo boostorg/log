@@ -19,7 +19,7 @@
 #include <cstdint>
 #include <boost/log/detail/config.hpp>
 #if defined(BOOST_WINDOWS)
-#include <boost/winapi/basic_types.hpp>
+#include <boost/winapi/time.hpp>
 #endif
 #include <boost/log/detail/header.hpp>
 
@@ -78,12 +78,9 @@ public:
  */
 #if defined(BOOST_WINDOWS)
 
-using get_tick_count_t = std::uint64_t (BOOST_WINAPI_WINAPI_CC*)();
-extern BOOST_LOG_API get_tick_count_t get_tick_count;
-
 inline timestamp get_timestamp()
 {
-    return timestamp(get_tick_count());
+    return timestamp(boost::winapi::GetTickCount64());
 }
 
 #else

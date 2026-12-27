@@ -174,11 +174,13 @@ project
         <threading>multi:<library>/boost/thread//boost_thread
 
         <target-os>windows:<define>BOOST_USE_WINDOWS_H
+        <target-os>windows:<define>_WIN32_WINNT=0x0A00
         <target-os>windows:<library>ws2_32
         <target-os>windows:<library>mswsock
         <target-os>windows:<library>advapi32
 
         <target-os>cygwin:<define>BOOST_USE_WINDOWS_H
+        <target-os>cygwin:<define>_WIN32_WINNT=0x0A00
         <target-os>cygwin:<library>ws2_32
         <target-os>cygwin:<library>mswsock
         <target-os>cygwin:<library>advapi32
@@ -204,6 +206,9 @@ project
         <threading>single:<define>BOOST_LOG_NO_THREADS
         <threading>multi:<library>/boost/atomic//boost_atomic
         <threading>multi:<library>/boost/thread//boost_thread
+
+        <target-os>windows:<define>_WIN32_WINNT=0x0A00
+        <target-os>cygwin:<define>_WIN32_WINNT=0x0A00
     ;
 
 local BOOST_LOG_COMMON_SRC =
@@ -228,7 +233,6 @@ local BOOST_LOG_COMMON_SRC =
     text_multifile_backend.cpp
     thread_specific.cpp
     once_block.cpp
-    timestamp.cpp
     threadsafe_queue.cpp
     event.cpp
     trivial.cpp
@@ -314,7 +318,6 @@ rule select-platform-specific-sources ( properties * )
 
     if <target-os>windows in $(properties)
     {
-        result += <source>windows/light_rw_mutex.cpp ;
         result += <source>windows/is_debugger_present.cpp ;
 
         if ! [ log-build-config.has-config-flag BOOST_LOG_WITHOUT_IPC : $(properties) ]
@@ -344,6 +347,8 @@ rule select-platform-specific-sources ( properties * )
     {
         result += <define>BOOST_LOG_WITHOUT_EVENT_LOG ;
         result += <define>BOOST_LOG_WITHOUT_DEBUG_OUTPUT ;
+
+        result += <source>posix/timestamp.cpp ;
 
         if ! [ log-build-config.has-config-flag BOOST_LOG_WITHOUT_IPC : $(properties) ]
         {

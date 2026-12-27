@@ -17,17 +17,6 @@
 #include <cstdint>
 #include <boost/log/detail/timestamp.hpp>
 
-#if defined(BOOST_WINDOWS)
-#include <cstddef>
-#include <cstdlib>
-#include <boost/memory_order.hpp>
-#include <boost/atomic/atomic.hpp>
-#include <boost/winapi/dll.hpp>
-#include <boost/winapi/time.hpp>
-#include <boost/winapi/event.hpp>
-#include <boost/winapi/handles.hpp>
-#include <boost/winapi/thread_pool.hpp>
-#else
 #include <unistd.h> // for config macros
 #if defined(macintosh) || defined(__APPLE__) || defined(__APPLE_CC__)
 #include <mach/mach_time.h>
@@ -39,7 +28,6 @@
 #include <errno.h>
 #include <boost/throw_exception.hpp>
 #include <boost/log/exceptions.hpp>
-#endif
 #include <boost/log/detail/header.hpp>
 
 namespace boost {
@@ -48,121 +36,7 @@ BOOST_LOG_OPEN_NAMESPACE
 
 namespace aux {
 
-#if defined(BOOST_WINDOWS)
-
-#if BOOST_USE_WINAPI_VERSION >= BOOST_WINAPI_VERSION_WIN6
-
-// Directly use API from Vista and later
-BOOST_LOG_API get_tick_count_t get_tick_count = &boost::winapi::GetTickCount64;
-
-#else // BOOST_USE_WINAPI_VERSION >= BOOST_WINAPI_VERSION_WIN6
-
-namespace {
-
-enum init_state
-{
-    uninitialized = 0,
-    in_progress,
-    initialized
-};
-
-struct get_tick_count64_state
-{
-    boost::atomic< std::uint64_t > ticks;
-    boost::atomic< init_state > init;
-    boost::winapi::HANDLE_ wait_event;
-    boost::winapi::HANDLE_ wait_handle;
-};
-
-// Zero-initialized initially
-BOOST_ALIGNMENT(BOOST_LOG_CPU_CACHE_LINE_SIZE) get_tick_count64_state g_state{};
-
-//! Artifical implementation of GetTickCount64
-std::uint64_t BOOST_WINAPI_WINAPI_CC get_tick_count64()
-{
-    // Note: Even in single-threaded builds we have to implement get_tick_count64 in a thread-safe way because
-    //       it can be called in the system thread pool during refreshes concurrently with user's calls.
-    std::uint64_t old_state = g_state.ticks.load(boost::memory_order_acquire);
-
-    std::uint32_t new_ticks = boost::winapi::GetTickCount();
-
-    std::uint32_t old_ticks = static_cast< std::uint32_t >(old_state & UINT64_C(0x00000000ffffffff));
-    std::uint64_t new_state = ((old_state & UINT64_C(0xffffffff00000000)) + (static_cast< std::uint64_t >(new_ticks < old_ticks) << 32)) | static_cast< std::uint64_t >(new_ticks);
-
-    g_state.ticks.store(new_state, boost::memory_order_release);
-
-    return new_state;
-}
-
-//! The function is called periodically in the system thread pool to make sure g_state.ticks is timely updated
-void BOOST_WINAPI_NTAPI_CC refresh_get_tick_count64(boost::winapi::PVOID_, boost::winapi::BOOLEAN_)
-{
-    get_tick_count64();
-}
-
-//! Cleanup function to stop get_tick_count64 refreshes
-void cleanup_get_tick_count64()
-{
-    if (g_state.wait_handle)
-    {
-        boost::winapi::UnregisterWait(g_state.wait_handle);
-        g_state.wait_handle = nullptr;
-    }
-
-    if (g_state.wait_event)
-    {
-        boost::winapi::CloseHandle(g_state.wait_event);
-        g_state.wait_event = nullptr;
-    }
-}
-
-std::uint64_t BOOST_WINAPI_WINAPI_CC get_tick_count_init()
-{
-    boost::winapi::HMODULE_ hKernel32 = boost::winapi::GetModuleHandleW(L"kernel32.dll");
-    if (hKernel32)
-    {
-        get_tick_count_t p = (get_tick_count_t)boost::winapi::get_proc_address(hKernel32, "GetTickCount64");
-        if (p)
-        {
-            // Use native API
-            const_cast< get_tick_count_t volatile& >(get_tick_count) = p;
-            return p();
-        }
-    }
-
-    // No native API available. Use emulation with periodic refreshes to make sure the GetTickCount wrap arounds are properly counted.
-    init_state old_init = uninitialized;
-    if (g_state.init.compare_exchange_strong(old_init, in_progress, boost::memory_order_acq_rel, boost::memory_order_relaxed))
-    {
-        if (!g_state.wait_event)
-            g_state.wait_event = boost::winapi::create_anonymous_event(nullptr, false, false);
-        if (g_state.wait_event)
-        {
-            boost::winapi::BOOL_ res = boost::winapi::RegisterWaitForSingleObject(&g_state.wait_handle, g_state.wait_event, &refresh_get_tick_count64, nullptr, 0x7fffffff, boost::winapi::WT_EXECUTEINWAITTHREAD_);
-            if (res)
-            {
-                std::atexit(&cleanup_get_tick_count64);
-
-                const_cast< get_tick_count_t volatile& >(get_tick_count) = &get_tick_count64;
-                g_state.init.store(initialized, boost::memory_order_release);
-                goto finish;
-            }
-        }
-
-        g_state.init.store(uninitialized, boost::memory_order_release);
-    }
-
-finish:
-    return get_tick_count64();
-}
-
-} // namespace
-
-BOOST_LOG_API get_tick_count_t get_tick_count = &get_tick_count_init;
-
-#endif // BOOST_USE_WINAPI_VERSION >= BOOST_WINAPI_VERSION_WIN6
-
-#elif (defined(_POSIX_TIMERS) && (_POSIX_TIMERS+0) > 0)  /* POSIX timers supported */ \
+#if (defined(_POSIX_TIMERS) && (_POSIX_TIMERS+0) > 0)  /* POSIX timers supported */ \
       || defined(__GNU__) || defined(__OpenBSD__) || defined(__CloudABI__)  /* GNU Hurd, OpenBSD and Nuxi CloudABI don't support POSIX timers fully but do provide clock_gettime() */
 
 BOOST_LOG_API std::int64_t duration::milliseconds() const

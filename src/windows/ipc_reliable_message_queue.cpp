@@ -412,7 +412,6 @@ private:
 
     void create_stop_event()
     {
-#if BOOST_USE_WINAPI_VERSION >= BOOST_WINAPI_VERSION_WIN6
         boost::winapi::HANDLE_ h = boost::winapi::CreateEventExW
         (
             nullptr, // permissions
@@ -420,15 +419,6 @@ private:
             boost::winapi::CREATE_EVENT_MANUAL_RESET_,
             boost::winapi::SYNCHRONIZE_ | boost::winapi::EVENT_MODIFY_STATE_
         );
-#else
-        boost::winapi::HANDLE_ h = boost::winapi::CreateEventW
-        (
-            nullptr, // permissions
-            true, // manual reset
-            false, // initial state
-            nullptr // name
-        );
-#endif
         if (BOOST_UNLIKELY(h == nullptr))
         {
             boost::winapi::DWORD_ err = boost::winapi::GetLastError();

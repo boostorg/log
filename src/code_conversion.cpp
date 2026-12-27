@@ -266,19 +266,13 @@ std::string utf16_to_utf8(const wchar_t* wstr)
     else if (BOOST_UNLIKELY(utf16_len > static_cast< std::size_t >((std::numeric_limits< int >::max)())))
         BOOST_LOG_THROW_DESCR(bad_alloc, "UTF-16 string too long");
 
-    const boost::winapi::DWORD_ flags =
-#if BOOST_USE_WINAPI_VERSION >= BOOST_WINAPI_VERSION_WIN6
-        boost::winapi::WC_ERR_INVALID_CHARS_;
-#else
-        0u;
-#endif
-    int len = boost::winapi::WideCharToMultiByte(boost::winapi::CP_UTF8_, flags, wstr, static_cast< int >(utf16_len), nullptr, 0, nullptr, nullptr);
+    int len = boost::winapi::WideCharToMultiByte(boost::winapi::CP_UTF8_, boost::winapi::WC_ERR_INVALID_CHARS_, wstr, static_cast< int >(utf16_len), nullptr, 0, nullptr, nullptr);
     if (BOOST_LIKELY(len > 0))
     {
         std::string str;
         str.resize(len);
 
-        len = boost::winapi::WideCharToMultiByte(boost::winapi::CP_UTF8_, flags, wstr, static_cast< int >(utf16_len), &str[0], len, nullptr, nullptr);
+        len = boost::winapi::WideCharToMultiByte(boost::winapi::CP_UTF8_, boost::winapi::WC_ERR_INVALID_CHARS_, wstr, static_cast< int >(utf16_len), &str[0], len, nullptr, nullptr);
         if (BOOST_LIKELY(len > 0))
         {
             return str;

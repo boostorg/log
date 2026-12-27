@@ -153,7 +153,6 @@ set(boost_log_sources
     src/text_multifile_backend.cpp
     src/thread_specific.cpp
     src/once_block.cpp
-    src/timestamp.cpp
     src/threadsafe_queue.cpp
     src/event.cpp
     src/trivial.cpp
@@ -186,7 +185,6 @@ endif()
 
 if (WIN32)
     list(APPEND boost_log_sources
-        src/windows/light_rw_mutex.cpp
         src/windows/is_debugger_present.cpp
     )
     list(APPEND boost_log_common_private_defines
@@ -301,6 +299,7 @@ else()
             src/posix/object_name.cpp
             src/posix/ipc_sync_wrappers.hpp
             src/posix/ipc_reliable_message_queue.cpp
+            src/posix/timestamp.cpp
         )
     endif()
 endif()
@@ -313,6 +312,9 @@ if (CYGWIN)
 endif()
 
 if (WIN32 OR CYGWIN)
+    list(APPEND boost_log_common_public_defines
+        _WIN32_WINNT=0x0A00
+    )
     list(APPEND boost_log_common_private_defines
         BOOST_USE_WINDOWS_H
         WIN32_LEAN_AND_MEAN

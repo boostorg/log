@@ -56,7 +56,6 @@ namespace aux {
 
 void interprocess_event::create(const wchar_t* name, bool manual_reset, permissions const& perms)
 {
-#if BOOST_USE_WINAPI_VERSION >= BOOST_WINAPI_VERSION_WIN6
     boost::winapi::HANDLE_ h = boost::winapi::CreateEventExW
     (
         reinterpret_cast< boost::winapi::SECURITY_ATTRIBUTES_* >(perms.get_native()),
@@ -64,15 +63,6 @@ void interprocess_event::create(const wchar_t* name, bool manual_reset, permissi
         boost::winapi::CREATE_EVENT_MANUAL_RESET_ * manual_reset,
         boost::winapi::SYNCHRONIZE_ | boost::winapi::EVENT_MODIFY_STATE_
     );
-#else
-    boost::winapi::HANDLE_ h = boost::winapi::CreateEventW
-    (
-        reinterpret_cast< boost::winapi::SECURITY_ATTRIBUTES_* >(perms.get_native()),
-        manual_reset,
-        false,
-        name
-    );
-#endif
     if (BOOST_UNLIKELY(h == nullptr))
     {
         boost::winapi::DWORD_ err = boost::winapi::GetLastError();
@@ -84,7 +74,6 @@ void interprocess_event::create(const wchar_t* name, bool manual_reset, permissi
 
 void interprocess_event::create_or_open(const wchar_t* name, bool manual_reset, permissions const& perms)
 {
-#if BOOST_USE_WINAPI_VERSION >= BOOST_WINAPI_VERSION_WIN6
     boost::winapi::HANDLE_ h = boost::winapi::CreateEventExW
     (
         reinterpret_cast< boost::winapi::SECURITY_ATTRIBUTES_* >(perms.get_native()),
@@ -92,15 +81,6 @@ void interprocess_event::create_or_open(const wchar_t* name, bool manual_reset, 
         boost::winapi::CREATE_EVENT_MANUAL_RESET_ * manual_reset,
         boost::winapi::SYNCHRONIZE_ | boost::winapi::EVENT_MODIFY_STATE_
     );
-#else
-    boost::winapi::HANDLE_ h = boost::winapi::CreateEventW
-    (
-        reinterpret_cast< boost::winapi::SECURITY_ATTRIBUTES_* >(perms.get_native()),
-        manual_reset,
-        false,
-        name
-    );
-#endif
     if (h == nullptr)
     {
         const boost::winapi::DWORD_ err = boost::winapi::GetLastError();
@@ -136,7 +116,6 @@ boost::atomic< interprocess_semaphore::nt_query_semaphore_t >
 
 void interprocess_semaphore::create_or_open(const wchar_t* name, permissions const& perms)
 {
-#if BOOST_USE_WINAPI_VERSION >= BOOST_WINAPI_VERSION_WIN6
     boost::winapi::HANDLE_ h = boost::winapi::CreateSemaphoreExW
     (
         reinterpret_cast< boost::winapi::SECURITY_ATTRIBUTES_* >(perms.get_native()),
@@ -146,15 +125,6 @@ void interprocess_semaphore::create_or_open(const wchar_t* name, permissions con
         0u, // flags
         boost::winapi::SYNCHRONIZE_ | boost::winapi::SEMAPHORE_MODIFY_STATE_ | boost::winapi::SEMAPHORE_QUERY_STATE_
     );
-#else
-    boost::winapi::HANDLE_ h = boost::winapi::CreateSemaphoreW
-    (
-        reinterpret_cast< boost::winapi::SECURITY_ATTRIBUTES_* >(perms.get_native()),
-        0, // initial count
-        (std::numeric_limits< boost::winapi::LONG_ >::max)(), // max count
-        name
-    );
-#endif
     if (h == nullptr)
     {
         boost::winapi::DWORD_ err = boost::winapi::GetLastError();
