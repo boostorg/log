@@ -38,7 +38,6 @@
 #if !defined(BOOST_LOG_NO_THREADS)
 #include <boost/memory_order.hpp>
 #include <boost/atomic/atomic.hpp>
-#include <boost/thread/tss.hpp>
 #include <boost/log/detail/locks.hpp>
 #include <boost/log/detail/light_rw_mutex.hpp>
 #include <boost/log/detail/thread_id.hpp>
@@ -286,13 +285,9 @@ public:
     attribute_set m_global_attributes;
 #if !defined(BOOST_LOG_NO_THREADS)
     //! Thread-specific data
-    thread_specific_ptr< thread_data > m_thread_data;
-
-#if defined(BOOST_LOG_USE_COMPILER_TLS)
-    //! Cached pointer to the thread-specific data
-    static BOOST_LOG_TLS thread_data* m_thread_data_cache;
-#endif
-
+    static thread_local std::unique_ptr< thread_data > m_thread_data;
+    //! Cached pointer to the thread-specific data. Optimizes access to the thread-specific data.
+    static BOOST_LOG_CONSTINIT thread_local thread_data* m_thread_data_cache;
 #else
     //! Thread-specific data
     std::unique_ptr< thread_data > m_thread_data;
@@ -410,20 +405,13 @@ public:
     //! The method returns the current thread-specific data
     thread_data* get_thread_data()
     {
-#if defined(BOOST_LOG_USE_COMPILER_TLS)
+#if !defined(BOOST_LOG_NO_THREADS)
         thread_data* p = m_thread_data_cache;
 #else
         thread_data* p = m_thread_data.get();
 #endif
         if (BOOST_UNLIKELY(!p))
-        {
-            init_thread_data();
-#if defined(BOOST_LOG_USE_COMPILER_TLS)
-            p = m_thread_data_cache;
-#else
-            p = m_thread_data.get();
-#endif
-        }
+            p = init_thread_data();
         return p;
     }
 
@@ -435,19 +423,17 @@ public:
 
 private:
     //! The method initializes thread-specific data
-    void init_thread_data()
+    thread_data* init_thread_data()
     {
-        BOOST_LOG_EXPR_IF_MT(scoped_write_lock lock(m_mutex);)
-        if (!m_thread_data.get())
-        {
-            std::unique_ptr< thread_data > p(new thread_data());
-            m_thread_data.reset(p.get());
-#if defined(BOOST_LOG_USE_COMPILER_TLS)
-            m_thread_data_cache = p.release();
-#else
-            p.release();
+        // Note: In multi-thread mode we don't need to protect m_thread_data and m_thread_data_cache from concurrent
+        //       access because these are TLS variables that are only accessed in their respective threads.
+        //       In single-thread mode we don't need to protect anything by definition.
+        thread_data* p = new thread_data();
+        m_thread_data.reset(p);
+#if !defined(BOOST_LOG_NO_THREADS)
+        m_thread_data_cache = p;
 #endif
-        }
+        return p;
     }
 
     //! Invokes sink-specific filter and adds the sink to the record if the filter passes the log record
@@ -477,10 +463,12 @@ private:
     }
 };
 
-#if defined(BOOST_LOG_USE_COMPILER_TLS)
-//! Cached pointer to the thread-specific data
-BOOST_LOG_TLS core::implementation::thread_data* core::implementation::m_thread_data_cache = nullptr;
-#endif // defined(BOOST_LOG_USE_COMPILER_TLS)
+#if !defined(BOOST_LOG_NO_THREADS)
+//! Thread-specific data
+thread_local std::unique_ptr< core::implementation::thread_data > core::implementation::m_thread_data;
+//! Cached pointer to the thread-specific data. Optimizes access to the thread-specific data.
+BOOST_LOG_CONSTINIT thread_local core::implementation::thread_data* core::implementation::m_thread_data_cache = nullptr;
+#endif // defined(BOOST_LOG_NO_THREADS)
 
 //! Logging system constructor
 core::core() :

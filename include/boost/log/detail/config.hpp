@@ -248,19 +248,14 @@
 #if !defined(BOOST_LOG_NO_THREADS)
 #   define BOOST_LOG_EXPR_IF_MT(expr) expr
 #else
-#   undef BOOST_LOG_USE_COMPILER_TLS
 #   define BOOST_LOG_EXPR_IF_MT(expr)
 #endif // !defined(BOOST_LOG_NO_THREADS)
 
-#if defined(BOOST_LOG_USE_COMPILER_TLS)
-#   if defined(__GNUC__) || defined(__SUNPRO_CC)
-#       define BOOST_LOG_TLS __thread
-#   elif defined(BOOST_MSVC)
-#       define BOOST_LOG_TLS __declspec(thread)
-#   else
-#       undef BOOST_LOG_USE_COMPILER_TLS
-#   endif
-#endif // defined(BOOST_LOG_USE_COMPILER_TLS)
+#if defined(__cpp_constinit) && (__cpp_constinit >= 201907l)
+#define BOOST_LOG_CONSTINIT constinit
+#else
+#define BOOST_LOG_CONSTINIT
+#endif
 
 #ifndef BOOST_LOG_CPU_CACHE_LINE_SIZE
 //! The macro defines the CPU cache line size for the target architecture. This is mostly used for optimization.

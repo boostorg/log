@@ -24,9 +24,6 @@
 #include <boost/log/attributes/named_scope.hpp>
 #include <boost/log/utility/type_dispatch/type_dispatcher.hpp>
 #include <boost/log/detail/singleton.hpp>
-#if !defined(BOOST_LOG_NO_THREADS)
-#include <boost/thread/tss.hpp>
-#endif
 #include <boost/log/detail/header.hpp>
 
 namespace boost {
@@ -143,13 +140,9 @@ struct BOOST_SYMBOL_VISIBLE named_scope::impl :
 
 #if !defined(BOOST_LOG_NO_THREADS)
     //! Pointer to the thread-specific scope stack
-    thread_specific_ptr< scope_list > pScopes;
-
-#if defined(BOOST_LOG_USE_COMPILER_TLS)
-    //! Cached pointer to the thread-specific scope stack
-    static BOOST_LOG_TLS scope_list* pScopesCache;
-#endif
-
+    static thread_local std::unique_ptr< scope_list > pScopes;
+    //! Cached pointer to the thread-specific scope stack. Optimizes access to the thread-specific data.
+    static BOOST_LOG_CONSTINIT thread_local scope_list* pScopesCache;
 #else
     //! Pointer to the scope stack
     std::unique_ptr< scope_list > pScopes;
@@ -158,21 +151,13 @@ struct BOOST_SYMBOL_VISIBLE named_scope::impl :
     //! The method returns current thread scope stack
     scope_list& get_scope_list()
     {
-#if defined(BOOST_LOG_USE_COMPILER_TLS)
+#if !defined(BOOST_LOG_NO_THREADS)
         scope_list* p = pScopesCache;
 #else
         scope_list* p = pScopes.get();
 #endif
-        if (!p)
-        {
-            std::unique_ptr< scope_list > pNew(new scope_list());
-            pScopes.reset(pNew.get());
-#if defined(BOOST_LOG_USE_COMPILER_TLS)
-            pScopesCache = p = pNew.release();
-#else
-            p = pNew.release();
-#endif
-        }
+        if (BOOST_UNLIKELY(!p))
+            p = init_scope_list();
 
         return *p;
     }
@@ -191,13 +176,25 @@ struct BOOST_SYMBOL_VISIBLE named_scope::impl :
 
 private:
     impl() = default;
+
+    //! The method initializes current thread scope stack
+    scope_list* init_scope_list()
+    {
+        scope_list* p = new scope_list();
+        pScopes.reset(p);
+#if !defined(BOOST_LOG_NO_THREADS)
+        pScopesCache = p;
+#endif
+        return p;
+    }
 };
 
-#if defined(BOOST_LOG_USE_COMPILER_TLS)
-//! Cached pointer to the thread-specific scope stack
-BOOST_LOG_TLS named_scope::impl::scope_list*
-named_scope::impl::pScopesCache = nullptr;
-#endif // defined(BOOST_LOG_USE_COMPILER_TLS)
+#if !defined(BOOST_LOG_NO_THREADS)
+//! Pointer to the thread-specific scope stack
+thread_local std::unique_ptr< named_scope::impl::scope_list > named_scope::impl::pScopes;
+//! Cached pointer to the thread-specific scope stack. Optimizes access to the thread-specific data.
+BOOST_LOG_CONSTINIT thread_local named_scope::impl::scope_list* named_scope::impl::pScopesCache = nullptr;
+#endif // defined(BOOST_LOG_NO_THREADS)
 
 
 //! Copy constructor

@@ -23,71 +23,28 @@
 #include <iostream>
 #include <boost/throw_exception.hpp>
 #if !defined(BOOST_WINDOWS)
+#include <pthread.h>
 #include <cstring>
 #include <boost/predef/other/endian.h>
-#endif
+#else // !defined(BOOST_WINDOWS)
+#include <boost/winapi/get_current_thread_id.hpp>
+#endif // !defined(BOOST_WINDOWS)
 #include <boost/log/detail/thread_id.hpp>
-#if defined(BOOST_LOG_USE_COMPILER_TLS)
-#include <boost/aligned_storage.hpp>
-#include <boost/type_traits/alignment_of.hpp>
-#elif defined(BOOST_WINDOWS)
-#include <boost/thread/thread.hpp> // at_thread_exit
-#include <boost/log/detail/thread_specific.hpp>
-#else
-#include <boost/log/exceptions.hpp>
-#include <boost/log/utility/once_block.hpp>
-#endif
-#if !defined(BOOST_LOG_USE_COMPILER_TLS)
-#include <boost/log/detail/singleton.hpp>
-#endif
 #include "id_formatting.hpp"
 #include <boost/log/detail/header.hpp>
 
-#if defined(BOOST_WINDOWS)
-
-#include <windows.h>
-
 namespace boost {
 
 BOOST_LOG_OPEN_NAMESPACE
 
 namespace aux {
 
-enum { tid_size = sizeof(GetCurrentThreadId()) };
-
 namespace {
 
-//! The function returns current process identifier
-inline thread::id get_id_impl()
-{
-    return thread::id(GetCurrentThreadId());
-}
+#if !defined(BOOST_WINDOWS)
 
-} // namespace
-
-} // namespace aux
-
-BOOST_LOG_CLOSE_NAMESPACE // namespace log
-
-} // namespace boost
-
-#else // defined(BOOST_WINDOWS)
-
-#include <pthread.h>
-
-namespace boost {
-
-BOOST_LOG_OPEN_NAMESPACE
-
-namespace aux {
-
-enum
-{
-    headroom_size = sizeof(pthread_t) > sizeof(std::uintmax_t) ? 0u : (sizeof(std::uintmax_t) - sizeof(pthread_t)),
-    tid_size = sizeof(std::uintmax_t) - headroom_size
-};
-
-namespace {
+BOOST_INLINE_VARIABLE constexpr std::size_t headroom_size = sizeof(pthread_t) > sizeof(std::uintmax_t) ? 0u : (sizeof(std::uintmax_t) - sizeof(pthread_t));
+BOOST_INLINE_VARIABLE constexpr std::size_t tid_size = sizeof(std::uintmax_t) - headroom_size;
 
 //! The function returns current thread identifier
 inline thread::id get_id_impl()
@@ -105,36 +62,31 @@ inline thread::id get_id_impl()
     return thread::id(int_id);
 }
 
+#else // !defined(BOOST_WINDOWS)
+
+BOOST_INLINE_VARIABLE constexpr std::size_t tid_size = sizeof(boost::winapi::GetCurrentThreadId());
+
+//! The function returns current process identifier
+inline thread::id get_id_impl()
+{
+    return thread::id(boost::winapi::GetCurrentThreadId());
+}
+
+#endif // !defined(BOOST_WINDOWS)
+
 } // namespace
 
-} // namespace aux
-
-BOOST_LOG_CLOSE_NAMESPACE // namespace log
-
-} // namespace boost
-
-#endif // defined(BOOST_WINDOWS)
-
-
-namespace boost {
-
-BOOST_LOG_OPEN_NAMESPACE
-
-namespace aux {
-
 namespace this_thread {
-
-#if defined(BOOST_LOG_USE_COMPILER_TLS)
 
 namespace {
 
 struct id_storage
 {
-    aligned_storage< sizeof(thread::id), alignment_of< thread::id >::value >::type m_storage;
+    alignas(thread::id) unsigned char m_storage[sizeof(thread::id)];
     bool m_initialized;
 };
 
-BOOST_LOG_TLS id_storage g_id_storage = {};
+BOOST_LOG_CONSTINIT thread_local id_storage g_id_storage = {};
 
 } // namespace
 
@@ -144,90 +96,12 @@ BOOST_LOG_API thread::id const& get_id()
     id_storage& s = g_id_storage;
     if (BOOST_UNLIKELY(!s.m_initialized))
     {
-        new (s.m_storage.address()) thread::id(get_id_impl());
+        new (s.m_storage) thread::id(get_id_impl());
         s.m_initialized = true;
     }
 
-    return *static_cast< thread::id const* >(s.m_storage.address());
+    return *reinterpret_cast< thread::id const* >(s.m_storage);
 }
-
-#elif defined(BOOST_WINDOWS)
-
-namespace {
-
-struct id_storage :
-    lazy_singleton< id_storage >
-{
-    struct deleter
-    {
-        using result_type = void;
-
-        explicit deleter(thread::id const* p) : m_p(p) {}
-
-        result_type operator() () const
-        {
-            delete m_p;
-        }
-
-    private:
-        thread::id const* m_p;
-    };
-
-    thread_specific< thread::id const* > m_id;
-};
-
-} // namespace
-
-//! The function returns current thread identifier
-BOOST_LOG_API thread::id const& get_id()
-{
-    id_storage& s = id_storage::get();
-    thread::id const* p = s.m_id.get();
-    if (BOOST_UNLIKELY(!p))
-    {
-        p = new thread::id(get_id_impl());
-        s.m_id.set(p);
-        boost::this_thread::at_thread_exit(id_storage::deleter(p));
-    }
-
-    return *p;
-}
-
-#else
-
-namespace {
-
-pthread_key_t g_key;
-
-void deleter(void* p)
-{
-    delete static_cast< thread::id* >(p);
-}
-
-} // namespace
-
-//! The function returns current thread identifier
-BOOST_LOG_API thread::id const& get_id()
-{
-    BOOST_LOG_ONCE_BLOCK()
-    {
-        if (int err = pthread_key_create(&g_key, &deleter))
-        {
-            BOOST_LOG_THROW_DESCR_PARAMS(system_error, "Failed to create a thread-specific storage for thread id", (err));
-        }
-    }
-
-    thread::id* p = static_cast< thread::id* >(pthread_getspecific(g_key));
-    if (BOOST_UNLIKELY(!p))
-    {
-        p = new thread::id(get_id_impl());
-        pthread_setspecific(g_key, p);
-    }
-
-    return *p;
-}
-
-#endif
 
 } // namespace this_thread
 
