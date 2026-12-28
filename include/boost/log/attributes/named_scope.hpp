@@ -25,7 +25,6 @@
 #include <boost/log/detail/config.hpp>
 #include <boost/log/utility/string_literal.hpp>
 #include <boost/log/utility/unique_identifier_name.hpp>
-#include <boost/log/utility/unused_variable.hpp>
 #include <boost/log/attributes/attribute.hpp>
 #include <boost/log/attributes/attribute_cast.hpp>
 #include <boost/log/detail/header.hpp>
@@ -435,7 +434,7 @@ BOOST_LOG_CLOSE_NAMESPACE // namespace log
 #ifndef BOOST_LOG_DOXYGEN_PASS
 
 #define BOOST_LOG_NAMED_SCOPE_INTERNAL(var, name, file, line, type)\
-    BOOST_LOG_UNUSED_VARIABLE(::boost::log::attributes::named_scope::sentry, var, (name, file, line, type));
+    BOOST_ATTRIBUTE_UNUSED ::boost::log::attributes::named_scope::sentry var(name, file, line, type);
 
 #endif // BOOST_LOG_DOXYGEN_PASS
 

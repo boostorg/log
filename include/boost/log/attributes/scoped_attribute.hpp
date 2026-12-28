@@ -25,7 +25,6 @@
 #include <boost/log/attributes/attribute_set.hpp>
 #include <boost/log/attributes/attribute_name.hpp>
 #include <boost/log/attributes/constant.hpp>
-#include <boost/log/utility/unused_variable.hpp>
 #include <boost/log/utility/unique_identifier_name.hpp>
 #include <boost/log/detail/header.hpp>
 
@@ -127,8 +126,8 @@ BOOST_FORCEINLINE aux::scoped_logger_attribute< LoggerT > add_scoped_logger_attr
 #ifndef BOOST_LOG_DOXYGEN_PASS
 
 #define BOOST_LOG_SCOPED_LOGGER_ATTR_INTERNAL(logger, attr_name, attr, sentry_var_name)\
-    BOOST_LOG_UNUSED_VARIABLE(::boost::log::scoped_attribute, sentry_var_name,\
-        = ::boost::log::add_scoped_logger_attribute(logger, attr_name, (attr)));
+    BOOST_ATTRIBUTE_UNUSED ::boost::log::scoped_attribute sentry_var_name\
+        = ::boost::log::add_scoped_logger_attribute(logger, attr_name, (attr));
 
 #endif // BOOST_LOG_DOXYGEN_PASS
 
@@ -213,8 +212,8 @@ BOOST_FORCEINLINE aux::scoped_thread_attribute add_scoped_thread_attribute(attri
 #ifndef BOOST_LOG_DOXYGEN_PASS
 
 #define BOOST_LOG_SCOPED_THREAD_ATTR_INTERNAL(attr_name, attr, sentry_var_name)\
-    BOOST_LOG_UNUSED_VARIABLE(::boost::log::scoped_attribute, sentry_var_name,\
-        = ::boost::log::add_scoped_thread_attribute(attr_name, (attr)));
+    BOOST_ATTRIBUTE_UNUSED ::boost::log::scoped_attribute sentry_var_name\
+        = ::boost::log::add_scoped_thread_attribute(attr_name, (attr));
 
 #endif // BOOST_LOG_DOXYGEN_PASS
 
