@@ -164,7 +164,6 @@ project
         <toolset>intel-linux:<cxxflags>"-wd177,780,2196,1782,193,304,981,1418,411,734,279"
         <toolset>intel-darwin:<cxxflags>"-wd177,780,2196,1782,193,304,981,1418,411,734,279"
 
-        <toolset>gcc:<cxxflags>-fno-strict-aliasing  # avoids strict aliasing violations in other Boost components
         <toolset>gcc,<target-os>windows:<linkflags>-Wl,--enable-auto-import
         <toolset>gcc,<target-os>cygwin:<linkflags>-Wl,--enable-auto-import
 
