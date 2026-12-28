@@ -16,10 +16,13 @@
 #define BOOST_LOG_UTILITY_UNUSED_VARIABLE_HPP_INCLUDED_
 
 #include <boost/log/detail/config.hpp>
+#include <boost/config/header_deprecated.hpp>
 
 #ifdef BOOST_HAS_PRAGMA_ONCE
 #pragma once
 #endif
+
+BOOST_HEADER_DEPRECATED("BOOST_ATTRIBUTE_UNUSED or <boost/core/ignore_unused.hpp>")
 
 #if defined(__GNUC__)
 
