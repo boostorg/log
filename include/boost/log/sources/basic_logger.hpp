@@ -200,7 +200,6 @@ protected:
      */
     final_type* final_this() noexcept
     {
-        BOOST_LOG_ASSUME(this != nullptr);
         return static_cast< final_type* >(this);
     }
     /*!
@@ -208,7 +207,6 @@ protected:
      */
     final_type const* final_this() const noexcept
     {
-        BOOST_LOG_ASSUME(this != nullptr);
         return static_cast< final_type const* >(this);
     }
 
@@ -487,7 +485,6 @@ protected:
      */
     FinalT& assign(FinalT const& that)
     {
-        BOOST_LOG_ASSUME(this != nullptr);
         if (static_cast< FinalT* >(this) != boost::addressof(that))
         {
             // We'll have to explicitly create the copy in order to make sure it's unlocked when we attempt to lock *this
