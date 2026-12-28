@@ -16,6 +16,7 @@ set(BOOST_LOG_WITHOUT_SETTINGS_PARSERS OFF CACHE BOOL "Disable settings, filter 
 if (WIN32)
     set(BOOST_LOG_WITHOUT_DEBUG_OUTPUT OFF CACHE BOOL "Disable support for debugger output on Windows in Boost.Log")
     set(BOOST_LOG_WITHOUT_EVENT_LOG OFF CACHE BOOL "Disable support for event log on Windows in Boost.Log")
+    set(BOOST_LOG_NO_WINDOWS_CXA_THREAD_ATEXIT_WORKAROUND OFF CACHE BOOL "Disable workaround for TLS destructor calls in 32-bit MinGW-w64 builds on Windows in Boost.Log")
 endif()
 set(BOOST_LOG_WITHOUT_IPC OFF CACHE BOOL "Disable support for inter-process communication in Boost.Log")
 set(BOOST_LOG_WITHOUT_ASIO OFF CACHE BOOL "Disable support for Boost.ASIO in Boost.Log")
@@ -182,6 +183,12 @@ if (NOT BOOST_LOG_WITHOUT_SYSLOG)
 endif()
 
 if (WIN32)
+    if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_SIZEOF_VOID_P EQUAL 4 AND NOT BOOST_LOG_NO_WINDOWS_CXA_THREAD_ATEXIT_WORKAROUND)
+        list(APPEND boost_log_sources
+            src/windows/cxa_thread_atexit.cpp
+        )
+    endif()
+
     list(APPEND boost_log_sources
         src/windows/is_debugger_present.cpp
     )

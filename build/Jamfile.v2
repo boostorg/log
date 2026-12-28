@@ -320,6 +320,12 @@ rule select-platform-specific-sources ( properties * )
     {
         result += <source>windows/is_debugger_present.cpp ;
 
+        if <toolset>gcc in $(properties) && <address-model>32 in $(properties) &&
+            ! [ log-build-config.has-config-flag BOOST_LOG_NO_WINDOWS_CXA_THREAD_ATEXIT_WORKAROUND : $(properties) ]
+        {
+            result += <source>windows/cxa_thread_atexit.cpp ;
+        }
+
         if ! [ log-build-config.has-config-flag BOOST_LOG_WITHOUT_IPC : $(properties) ]
         {
             result += <source>windows/object_name.cpp ;

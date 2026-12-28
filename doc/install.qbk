@@ -1,5 +1,5 @@
 [/
-                 Copyright Andrey Semashev 2024.
+              Copyright Andrey Semashev 2024-2026.
      Distributed under the Boost Software License, Version 1.0.
         (See accompanying file LICENSE_1_0.txt or copy at
               http://www.boost.org/LICENSE_1_0.txt)
@@ -73,6 +73,7 @@ The library supports a number of configuration macros:
     [[`BOOST_LOG_WITHOUT_IPC`]                  [Affects only compilation of the library. If defined, the support for [link log.detailed.utilities.ipc interprocess queues] and the related [link log.detailed.sink_backends.text_ipc_message_queue backend] will not be built.] []]
     [[`BOOST_LOG_WITHOUT_ASIO`]                 [Affects compilation of both the library and users' code. If defined, the support for Boost.ASIO-dependent functionality will not be built. In particular, this disables socket-based [link log.detailed.sink_backends.syslog syslog backend] implementation.] []]
     [[`BOOST_LOG_NO_SHORTHAND_NAMES`]           [Affects only compilation of users' code. If defined, some deprecated shorthand macro names will not be available.] [Not a CMake configuration option.]]
+    [[`BOOST_LOG_NO_WINDOWS_CXA_THREAD_ATEXIT_WORKAROUND`]] [Affects only compilation of the library and only 32-bit MinGW-w64 (GCC) builds on Windows. If defined, disables the workaround for a bug in the compiler and runtime that causes a crash when TLS destructors are called. See below for details.] []]
     [[`BOOST_LOG_USE_STD_REGEX`, `BOOST_LOG_USE_BOOST_REGEX` or `BOOST_LOG_USE_BOOST_XPRESSIVE`] [Affects only compilation of the library. By defining one of these macros the user can instruct Boost.Log to use `std::regex`, __boost_regex__ or __boost_xpressive__ internally for string matching filters parsed from strings and settings. If none of these macros is defined then Boost.Log uses __boost_regex__ by default. Using `std::regex` or __boost_regex__ typically produces smaller executables, __boost_regex__ usually also being the fastest in run time. Using __boost_xpressive__ allows to eliminate the dependency on __boost_regex__ compiled binary. Note that these macros do not affect [link log.detailed.expressions.predicates.advanced_string_matching filtering expressions] created by users.] [Instead of definitng one of these macros, use `BOOST_LOG_USE_REGEX_BACKEND` string option with one of the following values: "std::regex", "Boost.Regex" or "Boost.Xpressive". The macros will be defined accordingly by CMake.]]
 ]
 
@@ -93,6 +94,12 @@ However, it may be more convenient to define configuration macros in the "boost/
 The logging library uses several other Boost libraries that require building too. These are __boost_filesystem__, __boost_system__, __boost_date_time__, __boost_thread__ and in some configurations __boost_regex__. Refer to their documentation for detailed instructions on the building procedure.
 
 One final thing should be added. The library requires run-time type information (RTTI) to be enabled for both the library compilation and user's code compilation. Normally, this won't need anything from you except to verify that RTTI support is not disabled in your project.
+
+[heading Notes about TLS support in MinGW-w64 on Windows]
+
+There is a known [@https://gcc.gnu.org/bugzilla/show_bug.cgi?id=83562 bug] in `thread_local` implementation in MinGW-w64 GCC versions older than 11.1 and MinGW-w64 C runtime library versions older than 9 that affects 32-bit builds on Windows. The bug manifests as a crash during TLS destructor calls, when a thread that accessed one of the `thread_local` objects with a non-trivial destructor terminates. The bug does not affect 64-bit builds of the library.
+
+Boost.Log contains a workaround for this issue, enabled by default on the affected targets, where it redefines the `__cxa_thread_atexit` function that is used for registering TLS destructors to be called on thread termination. This custom `__cxa_thread_atexit` implementation is used by all `thread_local` objects defined in the module, which is the Boost.Log shared library or, if the user is linking with Boost.Log statically, the shared library or executable that is linked with Boost.Log. In the latter case, if the user's code already defines `__cxa_thread_atexit`, for example as a workaround for the same issue, linking with Boost.Log static library will fail due to duplicate definitions of `__cxa_thread_atexit`. In that case, the user can disable the workaround in Boost.Log by defining `BOOST_LOG_NO_WINDOWS_CXA_THREAD_ATEXIT_WORKAROUND` when building Boost.Log. This way, Boost.Log will rely on the user-provided `__cxa_thread_atexit` implementation.
 
 [heading Notes about native `wchar_t` support]
 

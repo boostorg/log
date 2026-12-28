@@ -16,6 +16,7 @@
 * Since Windows 10 is required by Boost.Log dependencies, dropped support for Windows versions older than Windows 10. The workarounds for the older Windows versions are removed: the library now uses the Windows SDK APIs directly. On Windows, the library version namespace now always uses the `nt62` tag.
 * Removed support for the `BOOST_LOG_NO_QUERY_PERFORMANCE_COUNTER` configuration option. This option was intended to work around incorrect behavior of `QueryPerformanceCounter` API on older Windows versions and AMD CPUs, which is no longer relevant on Windows 10 and newer.
 * Removed support for the `BOOST_LOG_USE_COMPILER_TLS` configuration option. This option used to enable use of compiler-based thread-local storage. Thread-local storage is now part of C++11 core language and is being unconditionally used internally in multi-threaded builds.
+* Added a new `BOOST_LOG_NO_WINDOWS_CXA_THREAD_ATEXIT_WORKAROUND` configuration option to disable the workaround for thread-local destructor crashes in 32-bit MinGW-w64 builds on Windows.
 
 [heading 2.35, Boost 1.93]
 
