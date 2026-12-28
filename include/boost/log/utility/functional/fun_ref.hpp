@@ -33,21 +33,21 @@ struct function_reference_wrapper
 {
     using result_type = typename FunT::result_type;
 
-    explicit function_reference_wrapper(FunT& fun) : m_Fun(fun) {}
+    explicit function_reference_wrapper(FunT& fun) : m_fun(fun) {}
 
     result_type operator() () const
     {
-        return m_Fun();
+        return m_fun();
     }
 
     template< typename... ArgsT >
     result_type operator() (ArgsT const&... args) const
     {
-        return m_Fun(args...);
+        return m_fun(args...);
     }
 
 private:
-    FunT& m_Fun;
+    FunT& m_fun;
 };
 
 template< typename FunT >

@@ -42,12 +42,12 @@ template< typename LocalCharT >
 inline std::codecvt_base::result convert(
     std::codecvt< LocalCharT, char, std::mbstate_t > const& fac,
     std::mbstate_t& state,
-    const char*& pSrcBegin,
-    const char* pSrcEnd,
-    LocalCharT*& pDstBegin,
-    LocalCharT* pDstEnd)
+    const char*& src_begin,
+    const char* src_end,
+    LocalCharT*& dst_begin,
+    LocalCharT* dst_end)
 {
-    return fac.in(state, pSrcBegin, pSrcEnd, pSrcBegin, pDstBegin, pDstEnd, pDstBegin);
+    return fac.in(state, src_begin, src_end, src_begin, dst_begin, dst_end, dst_begin);
 }
 
 //! The function performs character conversion with the specified facet
@@ -55,12 +55,12 @@ template< typename LocalCharT >
 inline std::codecvt_base::result convert(
     std::codecvt< LocalCharT, char, std::mbstate_t > const& fac,
     std::mbstate_t& state,
-    const LocalCharT*& pSrcBegin,
-    const LocalCharT* pSrcEnd,
-    char*& pDstBegin,
-    char* pDstEnd)
+    const LocalCharT*& src_begin,
+    const LocalCharT* src_end,
+    char*& dst_begin,
+    char* dst_end)
 {
-    return fac.out(state, pSrcBegin, pSrcEnd, pSrcBegin, pDstBegin, pDstEnd, pDstBegin);
+    return fac.out(state, src_begin, src_end, src_begin, dst_begin, dst_end, dst_begin);
 }
 
 } // namespace

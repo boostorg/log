@@ -43,39 +43,39 @@ namespace {
             string_expected
         };
 
-        my_dispatcher() : base_type(*this), m_Expected(none_expected), m_Int(0) {}
+        my_dispatcher() : base_type(*this), m_expected(none_expected), m_int(0) {}
 
         void set_expected()
         {
-            m_Expected = none_expected;
+            m_expected = none_expected;
         }
         void set_expected(int value)
         {
-            m_Expected = int_expected;
-            m_Int = value;
+            m_expected = int_expected;
+            m_int = value;
         }
         void set_expected(std::string const& value)
         {
-            m_Expected = string_expected;
-            m_String = value;
+            m_expected = string_expected;
+            m_string = value;
         }
 
         // Implement visitation logic for all supported types
         void operator() (int const& value) const
         {
-            BOOST_CHECK_EQUAL(m_Expected, int_expected);
-            BOOST_CHECK_EQUAL(m_Int, value);
+            BOOST_CHECK_EQUAL(m_expected, int_expected);
+            BOOST_CHECK_EQUAL(m_int, value);
         }
         void operator() (std::string const& value) const
         {
-            BOOST_CHECK_EQUAL(m_Expected, string_expected);
-            BOOST_CHECK_EQUAL(m_String, value);
+            BOOST_CHECK_EQUAL(m_expected, string_expected);
+            BOOST_CHECK_EQUAL(m_string, value);
         }
 
     private:
-        type_expected m_Expected;
-        int m_Int;
-        std::string m_String;
+        type_expected m_expected;
+        int m_int;
+        std::string m_string;
     };
 
     // A test function that returns an attribute value
@@ -89,15 +89,15 @@ namespace {
     {
         using result_type = std::string;
 
-        explicit attr_value_generator(unsigned int& count) : m_CallsCount(count) {}
+        explicit attr_value_generator(unsigned int& count) : m_calls_count(count) {}
         result_type operator() () const
         {
-            ++m_CallsCount;
+            ++m_calls_count;
             return "Hello, world!";
         }
 
     private:
-        unsigned int& m_CallsCount;
+        unsigned int& m_calls_count;
     };
 
 } // namespace

@@ -70,32 +70,32 @@ public:
     using const_reference = value_type const&;
 
 private:
-    pointer m_Pool[BOOST_LOG_ATTRIBUTE_SET_MAX_POOL_SIZE];
-    size_type m_PooledCount;
+    pointer m_pool[BOOST_LOG_ATTRIBUTE_SET_MAX_POOL_SIZE];
+    size_type m_pooled_count;
 
 public:
-    pool_allocator() : m_PooledCount(0)
+    pool_allocator() : m_pooled_count(0)
     {
     }
 
     pool_allocator(pool_allocator const& that) :
         base_type(static_cast< base_type const& >(that)),
-        m_PooledCount(0)
+        m_pooled_count(0)
     {
     }
 
     template< typename U >
     pool_allocator(pool_allocator< U > const& that) :
         base_type(static_cast< typename pool_allocator< U >::base_type const& >(that)),
-        m_PooledCount(0)
+        m_pooled_count(0)
     {
     }
 
     ~pool_allocator()
     {
-        for (size_type i = 0; i < m_PooledCount; ++i)
+        for (size_type i = 0; i < m_pooled_count; ++i)
         {
-            std::allocator_traits< base_type >::deallocate(*static_cast< base_type* >(this), m_Pool[i], 1);
+            std::allocator_traits< base_type >::deallocate(*static_cast< base_type* >(this), m_pool[i], 1);
         }
     }
 
@@ -115,10 +115,10 @@ public:
 
     pointer allocate(size_type n, const void* hint = nullptr)
     {
-        if (BOOST_LIKELY(m_PooledCount > 0))
+        if (BOOST_LIKELY(m_pooled_count > 0))
         {
-            --m_PooledCount;
-            return m_Pool[m_PooledCount];
+            --m_pooled_count;
+            return m_pool[m_pooled_count];
         }
         else
         {
@@ -128,10 +128,10 @@ public:
 
     void deallocate(pointer p, size_type n)
     {
-        if (BOOST_LIKELY(m_PooledCount < (sizeof(m_Pool) / sizeof(*m_Pool))))
+        if (BOOST_LIKELY(m_pooled_count < (sizeof(m_pool) / sizeof(*m_pool))))
         {
-            m_Pool[m_PooledCount] = p;
-            ++m_PooledCount;
+            m_pool[m_pooled_count] = p;
+            ++m_pooled_count;
         }
         else
         {
@@ -166,10 +166,10 @@ public:
         using node = node_base;
         using node_ptr = node*;
         using const_node_ptr = node const*;
-        static node* get_next(const node* n) { return n->m_pNext; }
-        static void set_next(node* n, node* next) { n->m_pNext = next; }
-        static node* get_previous(const node* n) { return n->m_pPrev; }
-        static void set_previous(node* n, node* prev) { n->m_pPrev = prev; }
+        static node* get_next(const node* n) { return n->m_next; }
+        static void set_next(node* n, node* next) { n->m_next = next; }
+        static node* get_previous(const node* n) { return n->m_prev; }
+        static void set_previous(node* n, node* prev) { n->m_prev = prev; }
     };
 
     //! Contained node traits for the intrusive list
@@ -202,42 +202,42 @@ public:
     {
         using result_type = void;
 
-        explicit disposer(node_allocator& alloc) : m_Allocator(alloc)
+        explicit disposer(node_allocator& alloc) : m_allocator(alloc)
         {
         }
         void operator() (node* p) const
         {
             p->~node();
-            m_Allocator.deallocate(p, 1);
+            m_allocator.deallocate(p, 1);
         }
 
     private:
-        node_allocator& m_Allocator;
+        node_allocator& m_allocator;
     };
 
 private:
     //! List of nodes
-    node_list m_Nodes;
+    node_list m_nodes;
     //! Node allocator
-    node_allocator m_Allocator;
+    node_allocator m_allocator;
     //! Number of buckets in the hash table
     static constexpr std::size_t bucket_count = static_cast< std::size_t >(1u) << BOOST_LOG_HASH_TABLE_SIZE_LOG;
     //! Hash table buckets
-    bucket m_Buckets[bucket_count];
+    bucket m_buckets[bucket_count];
 
 public:
     implementation() = default;
 
-    implementation(implementation const& that) : m_Allocator(that.m_Allocator)
+    implementation(implementation const& that) : m_allocator(that.m_allocator)
     {
-        node_list::const_iterator it = that.m_Nodes.begin(), end = that.m_Nodes.end();
+        node_list::const_iterator it = that.m_nodes.begin(), end = that.m_nodes.end();
         for (; it != end; ++it)
         {
-            node* const n = m_Allocator.allocate(1, nullptr);
-            new (n) node(it->m_Value.first, it->m_Value.second);
-            m_Nodes.push_back(*n);
+            node* const n = m_allocator.allocate(1, nullptr);
+            new (n) node(it->m_value.first, it->m_value.second);
+            m_nodes.push_back(*n);
 
-            bucket& b = get_bucket(it->m_Value.first.id());
+            bucket& b = get_bucket(it->m_value.first.id());
             if (b.first == nullptr)
                 b.first = b.last = n;
             else
@@ -249,17 +249,17 @@ public:
 
     ~implementation()
     {
-        m_Nodes.clear_and_dispose(disposer(m_Allocator));
+        m_nodes.clear_and_dispose(disposer(m_allocator));
     }
 
-    size_type size() const { return m_Nodes.size(); }
-    iterator begin() { return iterator(m_Nodes.begin().pointed_node()); }
-    iterator end() { return iterator(m_Nodes.end().pointed_node()); }
+    size_type size() const { return m_nodes.size(); }
+    iterator begin() { return iterator(m_nodes.begin().pointed_node()); }
+    iterator end() { return iterator(m_nodes.end().pointed_node()); }
 
     void clear()
     {
-        m_Nodes.clear_and_dispose(disposer(m_Allocator));
-        std::fill_n(m_Buckets, bucket_count, bucket());
+        m_nodes.clear_and_dispose(disposer(m_allocator));
+        std::fill_n(m_buckets, bucket_count, bucket());
     }
 
     std::pair< iterator, bool > insert(key_type key, mapped_type const& data)
@@ -272,11 +272,11 @@ public:
         {
             // The bucket is not empty, search among the elements
             p = find_in_bucket(key, b);
-            if (p->m_Value.first == key)
+            if (p->m_value.first == key)
                 return std::make_pair(iterator(p), false);
         }
 
-        node* const n = m_Allocator.allocate(1, nullptr);
+        node* const n = m_allocator.allocate(1, nullptr);
         new (n) node(key, data);
 
         node_list::iterator it;
@@ -284,28 +284,28 @@ public:
         {
             // The bucket is empty
             b.first = b.last = n;
-            it = m_Nodes.end();
+            it = m_nodes.end();
         }
-        else if (p == b.last && key.id() > p->m_Value.first.id())
+        else if (p == b.last && key.id() > p->m_value.first.id())
         {
             // The new element should become the last element of the bucket
-            it = m_Nodes.iterator_to(*p);
+            it = m_nodes.iterator_to(*p);
             ++it;
             b.last = n;
         }
         else if (p == b.first)
         {
             // The new element should become the first element of the bucket
-            it = m_Nodes.iterator_to(*p);
+            it = m_nodes.iterator_to(*p);
             b.first = n;
         }
         else
         {
             // The new element should be within the bucket
-            it = m_Nodes.iterator_to(*p);
+            it = m_nodes.iterator_to(*p);
         }
 
-        m_Nodes.insert(it, *n);
+        m_nodes.insert(it, *n);
 
         return std::make_pair(iterator(n), true);
     }
@@ -338,7 +338,7 @@ public:
             b.last = value_traits::to_value_ptr(node_traits::get_previous(b.last));
         }
 
-        m_Nodes.erase_and_dispose(m_Nodes.iterator_to(*p), disposer(m_Allocator));
+        m_nodes.erase_and_dispose(m_nodes.iterator_to(*p), disposer(m_allocator));
     }
 
     iterator find(key_type key)
@@ -349,7 +349,7 @@ public:
         {
             // The bucket is not empty, search among the elements
             p = find_in_bucket(key, b);
-            if (p->m_Value.first == key)
+            if (p->m_value.first == key)
                 return iterator(p);
         }
 
@@ -360,7 +360,7 @@ private:
     //! The function returns a bucket for the specified element
     bucket& get_bucket(id_type id)
     {
-        return m_Buckets[id & (bucket_count - 1u)];
+        return m_buckets[id & (bucket_count - 1u)];
     }
 
     //! Attempts to find an element with the specified key in the bucket
@@ -371,7 +371,7 @@ private:
 
         // All elements within the bucket are sorted to speedup the search.
         node* p = b.first;
-        while (p != b.last && p->m_Value.first.id() < key.id())
+        while (p != b.last && p->m_value.first.id() < key.id())
         {
             p = value_traits::to_value_ptr(node_traits::get_next(p));
         }

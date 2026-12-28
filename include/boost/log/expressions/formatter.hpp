@@ -280,18 +280,18 @@ struct message_formatter
 {
     using result_type = void;
 
-    message_formatter() : m_MessageName(expressions::tag::message::get_name())
+    message_formatter() : m_message_name(expressions::tag::message::get_name())
     {
     }
 
     template< typename StreamT >
     BOOST_FORCEINLINE result_type operator() (record_view const& rec, StreamT& strm) const
     {
-        boost::log::visit< expressions::tag::message::value_type >(m_MessageName, rec, boost::log::bind_output(strm));
+        boost::log::visit< expressions::tag::message::value_type >(m_message_name, rec, boost::log::bind_output(strm));
     }
 
 private:
-    const attribute_name m_MessageName;
+    const attribute_name m_message_name;
 };
 
 } // namespace aux
@@ -322,25 +322,25 @@ private:
 
 private:
     //! Formatter function
-    formatter_type m_Formatter;
+    formatter_type m_formatter;
 
 public:
     /*!
      * Default constructor. Creates a formatter that only outputs log message.
      */
-    basic_formatter() : m_Formatter(expressions::aux::message_formatter())
+    basic_formatter() : m_formatter(expressions::aux::message_formatter())
     {
     }
     /*!
      * Copy constructor
      */
-    basic_formatter(basic_formatter const& that) : m_Formatter(that.m_Formatter)
+    basic_formatter(basic_formatter const& that) : m_formatter(that.m_formatter)
     {
     }
     /*!
      * Move constructor. The moved-from formatter is left in an unspecified state.
      */
-    basic_formatter(this_type&& that) noexcept : m_Formatter(std::move(that.m_Formatter))
+    basic_formatter(this_type&& that) noexcept : m_formatter(std::move(that.m_formatter))
     {
     }
 
@@ -348,7 +348,7 @@ public:
      * Initializing constructor. Creates a formatter which will invoke the specified function object.
      */
     template< typename FunT >
-    basic_formatter(FunT&& fun) : m_Formatter(std::forward< FunT >(fun))
+    basic_formatter(FunT&& fun) : m_formatter(std::forward< FunT >(fun))
     {
     }
 
@@ -357,7 +357,7 @@ public:
      */
     basic_formatter& operator= (this_type&& that) noexcept
     {
-        m_Formatter.swap(that.m_Formatter);
+        m_formatter.swap(that.m_formatter);
         return *this;
     }
     /*!
@@ -365,7 +365,7 @@ public:
      */
     basic_formatter& operator= (this_type const& that)
     {
-        m_Formatter = that.m_Formatter;
+        m_formatter = that.m_formatter;
         return *this;
     }
     /*!
@@ -386,7 +386,7 @@ public:
      */
     result_type operator() (record_view const& rec, stream_type& strm) const
     {
-        m_Formatter(rec, expressions::aux::stream_ref< stream_type >(strm));
+        m_formatter(rec, expressions::aux::stream_ref< stream_type >(strm));
     }
 
     /*!
@@ -394,7 +394,7 @@ public:
      */
     void reset()
     {
-        m_Formatter = expressions::aux::message_formatter();
+        m_formatter = expressions::aux::message_formatter();
     }
 
     /*!
@@ -402,7 +402,7 @@ public:
      */
     void swap(basic_formatter& that) noexcept
     {
-        m_Formatter.swap(that.m_Formatter);
+        m_formatter.swap(that.m_formatter);
     }
 };
 

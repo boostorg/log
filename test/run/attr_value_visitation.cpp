@@ -43,43 +43,43 @@ namespace {
             string_expected
         };
 
-        my_receiver() : m_Expected(none_expected), m_Int(0), m_Double(0.0) {}
+        my_receiver() : m_expected(none_expected), m_int(0), m_double(0.0) {}
 
         void set_expected()
         {
-            m_Expected = none_expected;
+            m_expected = none_expected;
         }
         void set_expected(int value)
         {
-            m_Expected = int_expected;
-            m_Int = value;
+            m_expected = int_expected;
+            m_int = value;
         }
         void set_expected(double value)
         {
-            m_Expected = double_expected;
-            m_Double = value;
+            m_expected = double_expected;
+            m_double = value;
         }
         void set_expected(std::string const& value)
         {
-            m_Expected = string_expected;
-            m_String = value;
+            m_expected = string_expected;
+            m_string = value;
         }
 
         // Implement visitation logic for all supported types
         void operator() (int const& value)
         {
-            BOOST_CHECK_EQUAL(m_Expected, int_expected);
-            BOOST_CHECK_EQUAL(m_Int, value);
+            BOOST_CHECK_EQUAL(m_expected, int_expected);
+            BOOST_CHECK_EQUAL(m_int, value);
         }
         void operator() (double const& value)
         {
-            BOOST_CHECK_EQUAL(m_Expected, double_expected);
-            BOOST_CHECK_CLOSE(m_Double, value, 0.001);
+            BOOST_CHECK_EQUAL(m_expected, double_expected);
+            BOOST_CHECK_CLOSE(m_double, value, 0.001);
         }
         void operator() (std::string const& value)
         {
-            BOOST_CHECK_EQUAL(m_Expected, string_expected);
-            BOOST_CHECK_EQUAL(m_String, value);
+            BOOST_CHECK_EQUAL(m_expected, string_expected);
+            BOOST_CHECK_EQUAL(m_string, value);
         }
         void operator() (char value)
         {
@@ -88,10 +88,10 @@ namespace {
         }
 
     private:
-        type_expected m_Expected;
-        int m_Int;
-        double m_Double;
-        std::string m_String;
+        type_expected m_expected;
+        int m_int;
+        double m_double;
+        std::string m_string;
     };
 
 } // namespace

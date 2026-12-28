@@ -97,8 +97,8 @@ private:
     //! A base class for the container nodes
     struct node_base
     {
-        node_base* m_pPrev;
-        node_base* m_pNext;
+        node_base* m_prev;
+        node_base* m_next;
 
         node_base();
 
@@ -112,8 +112,8 @@ private:
     struct node :
         public node_base
     {
-        value_type m_Value;
-        bool m_DynamicallyAllocated;
+        value_type m_value;
+        bool m_dynamically_allocated;
 
         node(key_type const& key, mapped_type& data, bool dynamic);
     };
@@ -133,58 +133,58 @@ public:
 
     public:
         //  Constructors
-        constexpr const_iterator() : m_pNode(nullptr), m_pContainer(nullptr) {}
+        constexpr const_iterator() : m_node(nullptr), m_container(nullptr) {}
         explicit const_iterator(node_base* n, attribute_value_set* cont) noexcept :
-            m_pNode(n),
-            m_pContainer(cont)
+            m_node(n),
+            m_container(cont)
         {
         }
 
         //  Comparison
         bool operator== (const_iterator const& that) const noexcept
         {
-            return (m_pNode == that.m_pNode);
+            return (m_node == that.m_node);
         }
         bool operator!= (const_iterator const& that) const noexcept
         {
-            return (m_pNode != that.m_pNode);
+            return (m_node != that.m_node);
         }
 
         //  Modification
         const_iterator& operator++ ()
         {
-            m_pContainer->freeze();
-            m_pNode = m_pNode->m_pNext;
+            m_container->freeze();
+            m_node = m_node->m_next;
             return *this;
         }
         const_iterator& operator-- ()
         {
-            m_pContainer->freeze();
-            m_pNode = m_pNode->m_pPrev;
+            m_container->freeze();
+            m_node = m_node->m_prev;
             return *this;
         }
         const_iterator operator++ (int)
         {
             const_iterator tmp(*this);
-            m_pContainer->freeze();
-            m_pNode = m_pNode->m_pNext;
+            m_container->freeze();
+            m_node = m_node->m_next;
             return tmp;
         }
         const_iterator operator-- (int)
         {
             const_iterator tmp(*this);
-            m_pContainer->freeze();
-            m_pNode = m_pNode->m_pPrev;
+            m_container->freeze();
+            m_node = m_node->m_prev;
             return tmp;
         }
 
         //  Dereferencing
-        pointer operator-> () const noexcept { return &(static_cast< node* >(m_pNode)->m_Value); }
-        reference operator* () const noexcept { return static_cast< node* >(m_pNode)->m_Value; }
+        pointer operator-> () const noexcept { return &(static_cast< node* >(m_node)->m_value); }
+        reference operator* () const noexcept { return static_cast< node* >(m_node)->m_value; }
 
     private:
-        node_base* m_pNode;
-        attribute_value_set* m_pContainer;
+        node_base* m_node;
+        attribute_value_set* m_container;
     };
 
 #else
@@ -198,7 +198,7 @@ public:
 
 private:
     //! Pointer to the container implementation
-    implementation* m_pImpl;
+    implementation* m_impl;
 
 public:
     /*!
@@ -216,9 +216,9 @@ public:
     /*!
      * Move constructor
      */
-    attribute_value_set(attribute_value_set&& that) noexcept : m_pImpl(that.m_pImpl)
+    attribute_value_set(attribute_value_set&& that) noexcept : m_impl(that.m_impl)
     {
-        that.m_pImpl = nullptr;
+        that.m_impl = nullptr;
     }
 
     /*!
@@ -274,7 +274,7 @@ public:
         attribute_value_set&& source_attrs,
         attribute_set const& thread_attrs,
         attribute_set const& global_attrs,
-        size_type reserve_count = 8) : m_pImpl(nullptr)
+        size_type reserve_count = 8) : m_impl(nullptr)
     {
         construct(static_cast< attribute_value_set& >(source_attrs), thread_attrs, global_attrs, reserve_count);
     }
@@ -308,9 +308,9 @@ public:
      */
     void swap(attribute_value_set& that) noexcept
     {
-        implementation* const p = m_pImpl;
-        m_pImpl = that.m_pImpl;
-        that.m_pImpl = p;
+        implementation* const p = m_impl;
+        m_impl = that.m_impl;
+        that.m_impl = p;
     }
 
     /*!

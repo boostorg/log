@@ -31,7 +31,7 @@ BOOST_LOG_OPEN_NAMESPACE
 
 inline attribute_value attribute::get_value() const
 {
-    return m_pImpl->get_value();
+    return m_impl->get_value();
 }
 
 BOOST_LOG_CLOSE_NAMESPACE // namespace log

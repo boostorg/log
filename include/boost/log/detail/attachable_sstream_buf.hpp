@@ -250,12 +250,12 @@ protected:
     //! Puts all buffered data to the string
     int sync() override
     {
-        char_type* pBase = this->pbase();
-        char_type* pPtr = this->pptr();
-        if (pBase != pPtr)
+        char_type* base = this->pbase();
+        char_type* ptr = this->pptr();
+        if (base != ptr)
         {
-            this->append(pBase, static_cast< size_type >(pPtr - pBase));
-            this->pbump(static_cast< int >(pBase - pPtr));
+            this->append(base, static_cast< size_type >(ptr - base));
+            this->pbump(static_cast< int >(base - ptr));
         }
         return 0;
     }

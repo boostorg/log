@@ -99,14 +99,14 @@ private:
 
 public:
     //! Pooled stream compounds
-    stream_compound_t* m_Top;
+    stream_compound_t* m_top;
 
     ~stream_compound_pool()
     {
         stream_compound_t* p = nullptr;
-        while ((p = m_Top) != nullptr)
+        while ((p = m_top) != nullptr)
         {
-            m_Top = p->next;
+            m_top = p->next;
             delete p;
         }
     }
@@ -118,15 +118,15 @@ public:
         this_type* p = ptr.get();
         if (!p)
         {
-            std::unique_ptr< this_type > pNew(new this_type());
-            ptr.reset(pNew.get());
-            p = pNew.release();
+            std::unique_ptr< this_type > new_ptr(new this_type());
+            ptr.reset(new_ptr.get());
+            p = new_ptr.release();
         }
         return *p;
     }
 
 private:
-    stream_compound_pool() : m_Top(nullptr) {}
+    stream_compound_pool() : m_top(nullptr) {}
 };
 
 } // namespace
@@ -137,10 +137,10 @@ BOOST_LOG_API typename stream_provider< CharT >::stream_compound*
 stream_provider< CharT >::allocate_compound(record& rec)
 {
     stream_compound_pool< char_type >& pool = stream_compound_pool< char_type >::get();
-    if (pool.m_Top)
+    if (pool.m_top)
     {
-        stream_compound* p = pool.m_Top;
-        pool.m_Top = p->next;
+        stream_compound* p = pool.m_top;
+        pool.m_top = p->next;
         p->next = nullptr;
         p->stream.attach_record(rec);
         return p;
@@ -154,8 +154,8 @@ template< typename CharT >
 BOOST_LOG_API void stream_provider< CharT >::release_compound(stream_compound* compound) noexcept
 {
     stream_compound_pool< char_type >& pool = stream_compound_pool< char_type >::get();
-    compound->next = pool.m_Top;
-    pool.m_Top = compound;
+    compound->next = pool.m_top;
+    pool.m_top = compound;
     compound->stream.detach_from_record();
 }
 

@@ -56,12 +56,12 @@ private:
         public callback_base
     {
     private:
-        VisitorT m_Visitor;
+        VisitorT m_visitor;
 
     public:
-        explicit callback_impl(VisitorT const& visitor) : m_Visitor(visitor)
+        explicit callback_impl(VisitorT const& visitor) : m_visitor(visitor)
         {
-            this->m_pVisitor = (void*)boost::addressof(m_Visitor);
+            this->m_visitor_ptr = (void*)boost::addressof(m_visitor);
             using trampoline_t = void (*)(void*, T const&);
             static_assert(sizeof(trampoline_t) == sizeof(void*), "Boost.Log: Unsupported platform, the size of a function pointer differs from the size of a pointer");
             union
@@ -71,14 +71,14 @@ private:
             }
             caster;
             caster.as_trampoline = (trampoline_t)&callback_base::trampoline< VisitorT, T >;
-            this->m_pTrampoline = caster.as_pvoid;
+            this->m_trampoline = caster.as_pvoid;
         }
     };
 #endif // BOOST_LOG_DOXYGEN_PASS
 
     //! The dispatching map
     using dispatching_map = std::map< typeindex::type_index, shared_ptr< callback_base > >;
-    dispatching_map m_DispatchingMap;
+    dispatching_map m_dispatching_map;
 
 public:
     /*!
@@ -93,7 +93,7 @@ public:
      */
     dynamic_type_dispatcher(dynamic_type_dispatcher const& that) :
         type_dispatcher(static_cast< type_dispatcher const& >(that)),
-        m_DispatchingMap(that.m_DispatchingMap)
+        m_dispatching_map(that.m_dispatching_map)
     {
     }
 
@@ -102,7 +102,7 @@ public:
      */
     dynamic_type_dispatcher& operator= (dynamic_type_dispatcher const& that)
     {
-        m_DispatchingMap = that.m_DispatchingMap;
+        m_dispatching_map = that.m_dispatching_map;
         return *this;
     }
 
@@ -118,7 +118,7 @@ public:
             boost::make_shared< callback_impl< T, VisitorT > >(boost::cref(visitor)));
 
         typeindex::type_index wrapper(typeindex::type_id< T >());
-        m_DispatchingMap[wrapper].swap(p);
+        m_dispatching_map[wrapper].swap(p);
     }
 
     /*!
@@ -126,7 +126,7 @@ public:
      */
     dispatching_map::size_type registered_types_count() const
     {
-        return m_DispatchingMap.size();
+        return m_dispatching_map.size();
     }
 
 private:
@@ -134,8 +134,8 @@ private:
     static callback_base get_callback(type_dispatcher* p, typeindex::type_index type)
     {
         dynamic_type_dispatcher* const self = static_cast< dynamic_type_dispatcher* >(p);
-        dispatching_map::iterator it = self->m_DispatchingMap.find(type);
-        if (it != self->m_DispatchingMap.end())
+        dispatching_map::iterator it = self->m_dispatching_map.find(type);
+        if (it != self->m_dispatching_map.end())
             return *it->second;
         else
             return callback_base();

@@ -59,11 +59,11 @@ public:
 
 protected:
     //! Exception handler
-    handler_type m_Handler;
+    handler_type m_handler;
 
 public:
     //! Initializing constructor
-    explicit eh_root(handler_type const& handler) : m_Handler(handler)
+    explicit eh_root(handler_type const& handler) : m_handler(handler)
     {
     }
 
@@ -102,7 +102,7 @@ public:
         }
         catch (ExceptionT& e)
         {
-            this->m_Handler(e);
+            this->m_handler(e);
         }
     }
 };
@@ -215,7 +215,7 @@ public:
         }
         catch (...)
         {
-            this->m_Handler();
+            this->m_handler();
         }
     }
 };

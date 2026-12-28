@@ -49,13 +49,13 @@ private:
     using mapped_type = attribute;
 
 private:
-    attribute_set* const m_pContainer;
+    attribute_set* const m_container;
     const key_type m_key;
 
 public:
     //! Constructor
-    explicit attribute_set_reference_proxy(attribute_set* pContainer, key_type const& key) noexcept :
-        m_pContainer(pContainer),
+    explicit attribute_set_reference_proxy(attribute_set* container, key_type const& key) noexcept :
+        m_container(container),
         m_key(key)
     {
     }
@@ -121,8 +121,8 @@ private:
     //! A base class for the container nodes
     struct node_base
     {
-        node_base* m_pPrev;
-        node_base* m_pNext;
+        node_base* m_prev;
+        node_base* m_next;
 
         node_base();
 
@@ -136,16 +136,16 @@ private:
     struct node :
         public node_base
     {
-        value_type m_Value;
+        value_type m_value;
 
         node(key_type const& key, mapped_type const& data);
     };
 
     //! Iterator class
-    template< bool fConstV >
+    template< bool ConstV >
     class iter
     {
-        friend class iter< !fConstV >;
+        friend class iter< !ConstV >;
         friend class attribute_set;
 
     public:
@@ -153,12 +153,12 @@ private:
         using difference_type = attribute_set::difference_type;
         using value_type = attribute_set::value_type;
         using reference = typename boost::conditional<
-            fConstV,
+            ConstV,
             attribute_set::const_reference,
             attribute_set::reference
         >::type;
         using pointer = typename boost::conditional<
-            fConstV,
+            ConstV,
             attribute_set::const_pointer,
             attribute_set::pointer
         >::type;
@@ -166,57 +166,57 @@ private:
 
     public:
         //  Constructors
-        constexpr iter() noexcept : m_pNode(nullptr) {}
-        explicit iter(node_base* pNode) noexcept : m_pNode(pNode) {}
-        template< bool fOtherConstV, typename = typename boost::enable_if_c< !fOtherConstV && fOtherConstV != fConstV >::type >
-        iter(iter< fOtherConstV > const& that) noexcept : m_pNode(that.m_pNode) {}
+        constexpr iter() noexcept : m_node(nullptr) {}
+        explicit iter(node_base* node) noexcept : m_node(node) {}
+        template< bool OtherConstV, typename = typename boost::enable_if_c< !OtherConstV && OtherConstV != ConstV >::type >
+        iter(iter< OtherConstV > const& that) noexcept : m_node(that.m_node) {}
 
         //! Assignment
-        template< bool fOtherConstV >
-        typename boost::enable_if_c< !fOtherConstV && fOtherConstV != fConstV, iter& >::type operator= (iter< fOtherConstV > const& that) noexcept
+        template< bool OtherConstV >
+        typename boost::enable_if_c< !OtherConstV && OtherConstV != ConstV, iter& >::type operator= (iter< OtherConstV > const& that) noexcept
         {
-            m_pNode = that.m_pNode;
+            m_node = that.m_node;
             return *this;
         }
 
         //  Comparison
-        template< bool fOtherConstV >
-        typename boost::enable_if_c< !fOtherConstV || fOtherConstV == fConstV, bool >::type operator== (iter< fOtherConstV > const& that) const noexcept { return (m_pNode == that.m_pNode); }
-        template< bool fOtherConstV >
-        typename boost::enable_if_c< !fOtherConstV || fOtherConstV == fConstV, bool >::type operator!= (iter< fOtherConstV > const& that) const noexcept { return (m_pNode != that.m_pNode); }
+        template< bool OtherConstV >
+        typename boost::enable_if_c< !OtherConstV || OtherConstV == ConstV, bool >::type operator== (iter< OtherConstV > const& that) const noexcept { return (m_node == that.m_node); }
+        template< bool OtherConstV >
+        typename boost::enable_if_c< !OtherConstV || OtherConstV == ConstV, bool >::type operator!= (iter< OtherConstV > const& that) const noexcept { return (m_node != that.m_node); }
 
         //  Modification
         iter& operator++ () noexcept
         {
-            m_pNode = m_pNode->m_pNext;
+            m_node = m_node->m_next;
             return *this;
         }
         iter& operator-- () noexcept
         {
-            m_pNode = m_pNode->m_pPrev;
+            m_node = m_node->m_prev;
             return *this;
         }
         iter operator++ (int) noexcept
         {
             iter tmp(*this);
-            m_pNode = m_pNode->m_pNext;
+            m_node = m_node->m_next;
             return tmp;
         }
         iter operator-- (int) noexcept
         {
             iter tmp(*this);
-            m_pNode = m_pNode->m_pPrev;
+            m_node = m_node->m_prev;
             return tmp;
         }
 
         //  Dereferencing
-        pointer operator-> () const noexcept { return &(static_cast< node* >(m_pNode)->m_Value); }
-        reference operator* () const noexcept { return static_cast< node* >(m_pNode)->m_Value; }
+        pointer operator-> () const noexcept { return &(static_cast< node* >(m_node)->m_value); }
+        reference operator* () const noexcept { return static_cast< node* >(m_node)->m_value; }
 
-        node_base* base() const noexcept { return m_pNode; }
+        node_base* base() const noexcept { return m_node; }
 
     private:
-        node_base* m_pNode;
+        node_base* m_node;
     };
 
     //! \endcond
@@ -240,7 +240,7 @@ public:
 
 private:
     //! Pointer to implementation
-    implementation* m_pImpl;
+    implementation* m_impl;
 
 public:
     /*!
@@ -260,9 +260,9 @@ public:
     /*!
      * Move constructor
      */
-    attribute_set(attribute_set&& that) noexcept : m_pImpl(that.m_pImpl)
+    attribute_set(attribute_set&& that) noexcept : m_impl(that.m_impl)
     {
-        that.m_pImpl = nullptr;
+        that.m_impl = nullptr;
     }
 
     /*!
@@ -288,9 +288,9 @@ public:
      */
     void swap(attribute_set& that) noexcept
     {
-        implementation* const p = m_pImpl;
-        m_pImpl = that.m_pImpl;
-        that.m_pImpl = p;
+        implementation* const p = m_impl;
+        m_impl = that.m_impl;
+        that.m_impl = p;
     }
 
     /*!
@@ -474,8 +474,8 @@ namespace aux {
 //! Reads the referenced mapped value from the container
 inline attribute_set_reference_proxy::mapped_type attribute_set_reference_proxy::read_mapped_value() const noexcept
 {
-    attribute_set::iterator it = m_pContainer->find(m_key);
-    if (it != m_pContainer->end())
+    attribute_set::iterator it = m_container->find(m_key);
+    if (it != m_container->end())
         return it->second;
     else
         return mapped_type();
@@ -484,7 +484,7 @@ inline attribute_set_reference_proxy::mapped_type attribute_set_reference_proxy:
 //! Assignment operator (would be invoked in case of writing to the container)
 inline attribute_set_reference_proxy::mapped_type& attribute_set_reference_proxy::operator= (mapped_type const& val) const
 {
-    std::pair< attribute_set::iterator, bool > res = m_pContainer->insert(m_key, val);
+    std::pair< attribute_set::iterator, bool > res = m_container->insert(m_key, val);
     if (!res.second)
         res.first->second = val;
     return res.first->second;

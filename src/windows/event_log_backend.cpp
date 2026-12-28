@@ -68,27 +68,27 @@ namespace {
 #ifdef BOOST_LOG_USE_CHAR
 //! A simple forwarder to the ReportEvent API
 inline BOOL report_event(
-    HANDLE hEventLog,
-    WORD wType,
-    WORD wCategory,
-    DWORD dwEventID,
-    PSID lpUserSid,
-    WORD wNumStrings,
-    DWORD dwDataSize,
-    const char** lpStrings,
-    LPVOID lpRawData)
+    HANDLE event_log,
+    WORD type,
+    WORD category,
+    DWORD event_id,
+    PSID user_sid,
+    WORD num_strings,
+    DWORD data_size,
+    const char** strings,
+    LPVOID raw_data)
 {
-    return ReportEventA(hEventLog, wType, wCategory, dwEventID, lpUserSid, wNumStrings, dwDataSize, lpStrings, lpRawData);
+    return ReportEventA(event_log, type, category, event_id, user_sid, num_strings, data_size, strings, raw_data);
 }
 //! A simple forwarder to the GetModuleFileName API
-inline DWORD get_module_file_name(HMODULE hModule, char* lpFilename, DWORD nSize)
+inline DWORD get_module_file_name(HMODULE module, char* filename, DWORD size)
 {
-    return GetModuleFileNameA(hModule, lpFilename, nSize);
+    return GetModuleFileNameA(module, filename, size);
 }
 //! A simple forwarder to the RegisterEventSource API
-inline HANDLE register_event_source(const char* lpUNCServerName, const char* lpSourceName)
+inline HANDLE register_event_source(const char* unc_server_name, const char* source_name)
 {
-    return RegisterEventSourceA(lpUNCServerName, lpSourceName);
+    return RegisterEventSourceA(unc_server_name, source_name);
 }
 //! The function completes default source name for the sink backend
 inline void complete_default_simple_event_log_source_name(std::string& name)
@@ -105,27 +105,27 @@ inline void complete_default_event_log_source_name(std::string& name)
 #ifdef BOOST_LOG_USE_WCHAR_T
 //! A simple forwarder to the ReportEvent API
 inline BOOL report_event(
-    HANDLE hEventLog,
-    WORD wType,
-    WORD wCategory,
-    DWORD dwEventID,
-    PSID lpUserSid,
-    WORD wNumStrings,
-    DWORD dwDataSize,
-    const wchar_t** lpStrings,
-    LPVOID lpRawData)
+    HANDLE event_log,
+    WORD type,
+    WORD category,
+    DWORD event_id,
+    PSID user_sid,
+    WORD num_strings,
+    DWORD data_size,
+    const wchar_t** strings,
+    LPVOID raw_data)
 {
-    return ReportEventW(hEventLog, wType, wCategory, dwEventID, lpUserSid, wNumStrings, dwDataSize, lpStrings, lpRawData);
+    return ReportEventW(event_log, type, category, event_id, user_sid, num_strings, data_size, strings, raw_data);
 }
 //! A simple forwarder to the GetModuleFileName API
-inline DWORD get_module_file_name(HMODULE hModule, wchar_t* lpFilename, DWORD nSize)
+inline DWORD get_module_file_name(HMODULE module, wchar_t* filename, DWORD size)
 {
-    return GetModuleFileNameW(hModule, lpFilename, nSize);
+    return GetModuleFileNameW(module, filename, size);
 }
 //! A simple forwarder to the RegisterEventSource API
-inline HANDLE register_event_source(const wchar_t* lpUNCServerName, const wchar_t* lpSourceName)
+inline HANDLE register_event_source(const wchar_t* unc_server_name, const wchar_t* source_name)
 {
-    return RegisterEventSourceW(lpUNCServerName, lpSourceName);
+    return RegisterEventSourceW(unc_server_name, source_name);
 }
 //! The function completes default source name for the sink backend
 inline void complete_default_simple_event_log_source_name(std::wstring& name)
@@ -143,14 +143,14 @@ inline void complete_default_event_log_source_name(std::wstring& name)
 void init_self_module_handle(HMODULE& handle)
 {
     // Acquire all modules of the current process
-    HANDLE hProcess = GetCurrentProcess();
+    HANDLE process = GetCurrentProcess();
     std::vector< HMODULE > modules;
     DWORD module_count = 1024;
     do
     {
         modules.resize(module_count, HMODULE(0));
         BOOL res = EnumProcessModules(
-            hProcess,
+            process,
             &modules[0],
             static_cast< DWORD >(modules.size() * sizeof(HMODULE)),
             &module_count);
@@ -170,7 +170,7 @@ void init_self_module_handle(HMODULE& handle)
     for (std::size_t i = 0, n = modules.size(); i < n; ++i)
     {
         MODULEINFO info;
-        if (!GetModuleInformation(hProcess, modules[i], &info, sizeof(info)))
+        if (!GetModuleInformation(process, modules[i], &info, sizeof(info)))
         {
             DWORD err = GetLastError();
             BOOST_LOG_THROW_DESCR_PARAMS(system_error, "Could not acquire module information", (err));
@@ -192,16 +192,16 @@ void init_self_module_handle(HMODULE& handle)
 template< typename CharT >
 std::basic_string< CharT > get_current_module_name()
 {
-    static HMODULE hSelfModule = 0;
+    static HMODULE self_module = 0;
 
     BOOST_LOG_ONCE_BLOCK()
     {
-        init_self_module_handle(hSelfModule);
+        init_self_module_handle(self_module);
     }
 
     // Get the module file name
     CharT buf[MAX_PATH];
-    DWORD size = get_module_file_name(hSelfModule, buf, sizeof(buf) / sizeof(*buf));
+    DWORD size = get_module_file_name(self_module, buf, sizeof(buf) / sizeof(*buf));
     if (size == 0)
     {
         DWORD err = GetLastError();
@@ -221,11 +221,11 @@ template< typename CharT >
 struct basic_simple_event_log_backend< CharT >::implementation
 {
     //! A handle for the registered event provider
-    HANDLE m_SourceHandle;
+    HANDLE m_source_handle;
     //! A level mapping functor
-    event_type_mapper_type m_LevelMapper;
+    event_type_mapper_type m_level_mapper;
 
-    implementation() : m_SourceHandle(0)
+    implementation() : m_source_handle(0)
     {
     }
 };
@@ -241,8 +241,8 @@ BOOST_LOG_API basic_simple_event_log_backend< CharT >::basic_simple_event_log_ba
 template< typename CharT >
 BOOST_LOG_API basic_simple_event_log_backend< CharT >::~basic_simple_event_log_backend()
 {
-    DeregisterEventSource(m_pImpl->m_SourceHandle);
-    delete m_pImpl;
+    DeregisterEventSource(m_impl->m_source_handle);
+    delete m_impl;
 }
 
 //! Constructs backend implementation
@@ -268,16 +268,16 @@ BOOST_LOG_API void basic_simple_event_log_backend< CharT >::construct(
     if (!target.empty())
         target_unc = target.c_str();
 
-    HANDLE hSource = register_event_source(target_unc, source_name.c_str());
-    if (!hSource)
+    HANDLE source = register_event_source(target_unc, source_name.c_str());
+    if (!source)
     {
         const DWORD err = GetLastError();
         BOOST_LOG_THROW_DESCR_PARAMS(system_error, "Could not register event source", (err));
     }
 
-    p->m_SourceHandle = hSource;
+    p->m_source_handle = source;
 
-    m_pImpl = p.release();
+    m_impl = p.release();
 }
 
 //! Returns default log name
@@ -302,7 +302,7 @@ basic_simple_event_log_backend< CharT >::get_default_source_name()
 template< typename CharT >
 BOOST_LOG_API void basic_simple_event_log_backend< CharT >::set_event_type_mapper(event_type_mapper_type const& mapper)
 {
-    m_pImpl->m_LevelMapper = mapper;
+    m_impl->m_level_mapper = mapper;
 }
 
 //! The method puts the formatted message to the event log
@@ -311,8 +311,8 @@ BOOST_LOG_API void basic_simple_event_log_backend< CharT >::consume(record_view 
 {
     const char_type* message = formatted_message.c_str();
     event_log::event_type evt_type = event_log::info;
-    if (!m_pImpl->m_LevelMapper.empty())
-        evt_type = m_pImpl->m_LevelMapper(rec);
+    if (!m_impl->m_level_mapper.empty())
+        evt_type = m_impl->m_level_mapper(rec);
 
     DWORD event_id;
     switch (evt_type)
@@ -328,7 +328,7 @@ BOOST_LOG_API void basic_simple_event_log_backend< CharT >::consume(record_view 
     }
 
     report_event(
-        m_pImpl->m_SourceHandle,        // Event log handle.
+        m_impl->m_source_handle,        // Event log handle.
         static_cast< WORD >(evt_type),  // Event type.
         0,                              // Event category.
         event_id,                       // Event identifier.
@@ -357,39 +357,39 @@ private:
 
 private:
     //! The insertion string composers
-    formatters m_Formatters;
+    formatters m_formatters;
 
 public:
     //! Composition operator
     void operator() (record_view const& rec, insertion_list& insertions) const
     {
-        std::size_t size = m_Formatters.size();
+        std::size_t size = m_formatters.size();
         insertions.resize(size);
         for (std::size_t i = 0; i < size; ++i)
         {
             typename formatter_type::stream_type strm(insertions[i]);
-            m_Formatters[i](rec, strm);
+            m_formatters[i](rec, strm);
             strm.flush();
         }
     }
     //! Adds a new formatter to the list
     void add_formatter(formatter_type const& fmt)
     {
-        m_Formatters.push_back(formatter_type(fmt));
+        m_formatters.push_back(formatter_type(fmt));
     }
 };
 
 //! Default constructor
 template< typename CharT >
 basic_event_composer< CharT >::basic_event_composer(event_id_mapper_type const& id_mapper) :
-    m_EventIDMapper(id_mapper)
+    m_event_id_mapper(id_mapper)
 {
 }
 //! Copy constructor
 template< typename CharT >
 basic_event_composer< CharT >::basic_event_composer(basic_event_composer const& that) :
-    m_EventIDMapper(that.m_EventIDMapper),
-    m_EventMap(that.m_EventMap)
+    m_event_id_mapper(that.m_event_id_mapper),
+    m_event_map(that.m_event_map)
 {
 }
 //! Destructor
@@ -409,8 +409,8 @@ basic_event_composer< CharT >& basic_event_composer< CharT >::operator= (basic_e
 template< typename CharT >
 void basic_event_composer< CharT >::swap(basic_event_composer& that)
 {
-    m_EventIDMapper.swap(that.m_EventIDMapper);
-    m_EventMap.swap(that.m_EventMap);
+    m_event_id_mapper.swap(that.m_event_id_mapper);
+    m_event_map.swap(that.m_event_map);
 }
 //! Creates a new entry for a message
 template< typename CharT >
@@ -431,9 +431,9 @@ basic_event_composer< CharT >::operator[] (int id)
 template< typename CharT >
 event_id basic_event_composer< CharT >::operator() (record_view const& rec, insertion_list& insertions) const
 {
-    event_id id = m_EventIDMapper(rec);
-    typename event_map::const_iterator it = m_EventMap.find(id);
-    if (it != m_EventMap.end())
+    event_id id = m_event_id_mapper(rec);
+    typename event_map::const_iterator it = m_event_map.find(id);
+    if (it != m_event_map.end())
         it->second(rec, insertions);
     return id;
 }
@@ -444,7 +444,7 @@ typename basic_event_composer< CharT >::insertion_composer*
 basic_event_composer< CharT >::add_formatter(event_id id, insertion_composer* composer, formatter_type const& fmt)
 {
     if (!composer)
-        composer = &m_EventMap[id];
+        composer = &m_event_map[id];
     composer->add_formatter(fmt);
     return composer;
 }
@@ -467,18 +467,18 @@ struct basic_event_log_backend< CharT >::implementation
     //        as it ICEs if boost::functions are not the first members. Doh!
 
     //! An event category mapper
-    event_category_mapper_type m_CategoryMapper;
+    event_category_mapper_type m_category_mapper;
     //! A level mapping functor
-    event_type_mapper_type m_LevelMapper;
+    event_type_mapper_type m_level_mapper;
 
     //! A handle for the registered event provider
-    HANDLE m_SourceHandle;
+    HANDLE m_source_handle;
     //! A functor that composes an event
-    event_composer_type m_EventComposer;
+    event_composer_type m_event_composer;
     //! An array of formatted insertions
-    insertion_list m_Insertions;
+    insertion_list m_insertions;
 
-    implementation() : m_SourceHandle(0)
+    implementation() : m_source_handle(0)
     {
     }
 };
@@ -487,8 +487,8 @@ struct basic_event_log_backend< CharT >::implementation
 template< typename CharT >
 BOOST_LOG_API basic_event_log_backend< CharT >::~basic_event_log_backend()
 {
-    DeregisterEventSource(m_pImpl->m_SourceHandle);
-    delete m_pImpl;
+    DeregisterEventSource(m_impl->m_source_handle);
+    delete m_impl;
 }
 
 //! Constructs backend implementation
@@ -522,44 +522,44 @@ BOOST_LOG_API void basic_event_log_backend< CharT >::construct(
     if (!target.empty())
         target_unc = target.c_str();
 
-    HANDLE hSource = register_event_source(target_unc, source_name.c_str());
-    if (!hSource)
+    HANDLE source = register_event_source(target_unc, source_name.c_str());
+    if (!source)
     {
         const DWORD err = GetLastError();
         BOOST_LOG_THROW_DESCR_PARAMS(system_error, "Could not register event source", (err));
     }
 
-    p->m_SourceHandle = hSource;
+    p->m_source_handle = source;
 
-    m_pImpl = p.release();
+    m_impl = p.release();
 }
 
 //! The method puts the formatted message to the event log
 template< typename CharT >
 BOOST_LOG_API void basic_event_log_backend< CharT >::consume(record_view const& rec)
 {
-    if (!m_pImpl->m_EventComposer.empty())
+    if (!m_impl->m_event_composer.empty())
     {
-        log::aux::cleanup_guard< insertion_list > cleaner(m_pImpl->m_Insertions);
+        log::aux::cleanup_guard< insertion_list > cleaner(m_impl->m_insertions);
 
         // Get event ID and construct insertions
-        DWORD id = m_pImpl->m_EventComposer(rec, m_pImpl->m_Insertions);
-        WORD string_count = static_cast< WORD >(m_pImpl->m_Insertions.size());
+        DWORD id = m_impl->m_event_composer(rec, m_impl->m_insertions);
+        WORD string_count = static_cast< WORD >(m_impl->m_insertions.size());
         scoped_array< const char_type* > strings(new const char_type*[string_count]);
         for (WORD i = 0; i < string_count; ++i)
-            strings[i] = m_pImpl->m_Insertions[i].c_str();
+            strings[i] = m_impl->m_insertions[i].c_str();
 
         // Get event type
         WORD event_type = EVENTLOG_INFORMATION_TYPE;
-        if (!m_pImpl->m_LevelMapper.empty())
-            event_type = static_cast< WORD >(m_pImpl->m_LevelMapper(rec));
+        if (!m_impl->m_level_mapper.empty())
+            event_type = static_cast< WORD >(m_impl->m_level_mapper(rec));
 
         WORD event_category = 0;
-        if (!m_pImpl->m_CategoryMapper.empty())
-            event_category = static_cast< WORD >(m_pImpl->m_CategoryMapper(rec));
+        if (!m_impl->m_category_mapper.empty())
+            event_category = static_cast< WORD >(m_impl->m_category_mapper(rec));
 
         report_event(
-            m_pImpl->m_SourceHandle,       // Event log handle.
+            m_impl->m_source_handle,       // Event log handle.
             event_type,                    // Event type.
             event_category,                // Event category.
             id,                            // Event identifier.
@@ -593,14 +593,14 @@ basic_event_log_backend< CharT >::get_default_source_name()
 template< typename CharT >
 BOOST_LOG_API void basic_event_log_backend< CharT >::set_event_type_mapper(event_type_mapper_type const& mapper)
 {
-    m_pImpl->m_LevelMapper = mapper;
+    m_impl->m_level_mapper = mapper;
 }
 
 //! The method installs the function object that extracts event category from attribute values
 template< typename CharT >
 BOOST_LOG_API void basic_event_log_backend< CharT >::set_event_category_mapper(event_category_mapper_type const& mapper)
 {
-    m_pImpl->m_CategoryMapper = mapper;
+    m_impl->m_category_mapper = mapper;
 }
 
 /*!
@@ -610,7 +610,7 @@ BOOST_LOG_API void basic_event_log_backend< CharT >::set_event_category_mapper(e
 template< typename CharT >
 BOOST_LOG_API void basic_event_log_backend< CharT >::set_event_composer(event_composer_type const& composer)
 {
-    m_pImpl->m_EventComposer = composer;
+    m_impl->m_event_composer = composer;
 }
 
 #ifdef BOOST_LOG_USE_CHAR

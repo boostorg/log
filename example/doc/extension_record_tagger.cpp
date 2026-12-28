@@ -54,9 +54,9 @@ public:
     using threading_model = typename BaseT::threading_model;
 
 public:
-    // Default constructor. Initializes m_Tag to an invalid value.
+    // Default constructor. Initializes m_tag to an invalid value.
     record_tagger_feature();
-    // Copy constructor. Initializes m_Tag to a value, equivalent to that.m_Tag.
+    // Copy constructor. Initializes m_tag to a value, equivalent to that.m_tag.
     record_tagger_feature(record_tagger_feature const& that);
     // Forwarding constructor with named parameters
     template< typename ArgsT >

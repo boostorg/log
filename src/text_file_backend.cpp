@@ -215,16 +215,16 @@ private:
     using time_facet_type = date_time::time_facet< posix_time::ptime, path_char_type >;
 
 private:
-    mutable time_facet_type m_Facet;
-    mutable std::basic_ostringstream< path_char_type > m_Stream;
+    mutable time_facet_type m_facet;
+    mutable std::basic_ostringstream< path_char_type > m_stream;
 
 public:
     //! Constructor
-    date_and_time_formatter() : m_Facet(1u)
+    date_and_time_formatter() : m_facet(1u)
     {
     }
     //! Copy constructor
-    date_and_time_formatter(date_and_time_formatter const& that) : m_Facet(1u)
+    date_and_time_formatter(date_and_time_formatter const& that) : m_facet(1u)
     {
     }
 
@@ -233,20 +233,20 @@ public:
     //! The method formats the current date and time according to the format string str and writes the result into it
     path_string_type operator()(path_string_type const& pattern, unsigned int counter) const
     {
-        m_Facet.format(pattern.c_str());
-        m_Stream.str(path_string_type());
+        m_facet.format(pattern.c_str());
+        m_stream.str(path_string_type());
         // Note: the regular operator<< fails because std::use_facet fails to find the facet in the locale because
         // the facet type in Boost.DateTime has hidden visibility. See this ticket:
         // https://svn.boost.org/trac/boost/ticket/11707
-        std::ostreambuf_iterator< path_char_type > sbuf_it(m_Stream);
-        m_Facet.put(sbuf_it, m_Stream, m_Stream.fill(), boost::log::attributes::local_time_traits::get_clock());
-        if (m_Stream.good())
+        std::ostreambuf_iterator< path_char_type > sbuf_it(m_stream);
+        m_facet.put(sbuf_it, m_stream, m_stream.fill(), boost::log::attributes::local_time_traits::get_clock());
+        if (m_stream.good())
         {
-            return m_Stream.str();
+            return m_stream.str();
         }
         else
         {
-            m_Stream.clear();
+            m_stream.clear();
             return pattern;
         }
     }
@@ -260,21 +260,21 @@ public:
 
 private:
     //! The position in the pattern where the file counter placeholder is
-    path_string_type::size_type m_FileCounterPosition;
+    path_string_type::size_type m_file_counter_position;
     //! File counter width
-    unsigned int m_Width;
+    unsigned int m_width;
 
 public:
     //! Initializing constructor
     file_counter_formatter(path_string_type::size_type pos, unsigned int width) :
-        m_FileCounterPosition(pos),
-        m_Width(width)
+        m_file_counter_position(pos),
+        m_width(width)
     {
     }
     //! Copy constructor
     file_counter_formatter(file_counter_formatter const& that) :
-        m_FileCounterPosition(that.m_FileCounterPosition),
-        m_Width(that.m_Width)
+        m_file_counter_position(that.m_file_counter_position),
+        m_width(that.m_width)
     {
     }
 
@@ -297,7 +297,7 @@ public:
         }
         while (counter > 0u);
 
-        while (static_cast< std::size_t >(e - p) < m_Width && p > buf)
+        while (static_cast< std::size_t >(e - p) < m_width && p > buf)
         {
             --p;
             *p = traits_t::zero;
@@ -306,10 +306,10 @@ public:
         path_string_type file_name = pattern;
 
         typename path_string_type::size_type const size = static_cast< typename path_string_type::size_type >(e - p);
-        file_name.insert(m_FileCounterPosition, p, size);
+        file_name.insert(m_file_counter_position, p, size);
 
-        if (size < m_Width)
-            file_name.insert(m_FileCounterPosition, static_cast< typename path_string_type::size_type >(m_Width - size), traits_t::zero);
+        if (size < m_width)
+            file_name.insert(m_file_counter_position, static_cast< typename path_string_type::size_type >(m_width - size), traits_t::zero);
 
         return file_name;
     }
@@ -322,15 +322,15 @@ public:
     using result_type = path_string_type;
 
 private:
-    path_string_type m_Pattern;
+    path_string_type m_pattern;
 
 public:
     //! Initializing constructor
-    explicit empty_formatter(path_string_type const& pattern) : m_Pattern(pattern)
+    explicit empty_formatter(path_string_type const& pattern) : m_pattern(pattern)
     {
     }
     //! Copy constructor
-    empty_formatter(empty_formatter const& that) : m_Pattern(that.m_Pattern)
+    empty_formatter(empty_formatter const& that) : m_pattern(that.m_pattern)
     {
     }
 
@@ -339,7 +339,7 @@ public:
     //! The function returns the pattern as the file name
     path_string_type const& operator() (unsigned int) const
     {
-        return m_Pattern;
+        return m_pattern;
     }
 };
 
@@ -658,7 +658,7 @@ private:
 
             result_type operator()(file_info const& left, file_info const& right) const noexcept
             {
-                return left.m_TimeStamp < right.m_TimeStamp;
+                return left.m_time_stamp < right.m_time_stamp;
             }
         };
 
@@ -669,23 +669,23 @@ private:
             using result_type = bool;
 
         private:
-            filesystem::path const& m_Path;
+            filesystem::path const& m_path;
 
         public:
             explicit equivalent_file(filesystem::path const& path) noexcept :
-                m_Path(path)
+                m_path(path)
             {
             }
 
             result_type operator()(file_info const& info) const
             {
-                return filesystem::equivalent(info.m_Path, m_Path);
+                return filesystem::equivalent(info.m_path, m_path);
             }
         };
 
-        std::uintmax_t m_Size;
-        std::time_t m_TimeStamp;
-        filesystem::path m_Path;
+        std::uintmax_t m_size;
+        std::time_t m_time_stamp;
+        filesystem::path m_path;
     };
     //! A list of the stored files
     using file_list = std::list< file_info >;
@@ -694,33 +694,33 @@ private:
 
 private:
     //! A reference to the repository this collector belongs to
-    shared_ptr< file_collector_repository > m_pRepository;
+    shared_ptr< file_collector_repository > m_repository;
 
 #if !defined(BOOST_LOG_NO_THREADS)
     //! Synchronization mutex
-    std::mutex m_Mutex;
+    std::mutex m_mutex;
 #endif // !defined(BOOST_LOG_NO_THREADS)
 
     //! Total file size upper limit
-    std::uintmax_t m_MaxSize;
+    std::uintmax_t m_max_size;
     //! Free space lower limit
-    std::uintmax_t m_MinFreeSpace;
+    std::uintmax_t m_min_free_space;
     //! File count upper limit
-    std::uintmax_t m_MaxFiles;
+    std::uintmax_t m_max_files;
 
     //! The current path at the point when the collector is created
     /*
      * The special member is required to calculate absolute paths with no
      * dependency on the current path for the application, which may change
      */
-    const filesystem::path m_BasePath;
+    const filesystem::path m_base_path;
     //! Target directory to store files to
-    filesystem::path m_StorageDir;
+    filesystem::path m_storage_dir;
 
     //! The list of stored files
-    file_list m_Files;
+    file_list m_files;
     //! Total size of the stored files
-    std::uintmax_t m_TotalSize;
+    std::uintmax_t m_total_size;
 
 public:
     //! Constructor
@@ -749,14 +749,14 @@ public:
     //! The function checks if the directory is governed by this collector
     bool is_governed(filesystem::path const& dir) const
     {
-        return filesystem::equivalent(m_StorageDir, dir);
+        return filesystem::equivalent(m_storage_dir, dir);
     }
 
 private:
     //! Makes relative path absolute with respect to the base path
     filesystem::path make_absolute(filesystem::path const& p) const
     {
-        return filesystem::absolute(p, m_BasePath);
+        return filesystem::absolute(p, m_base_path);
     }
     //! Acquires file name string from the path
     static path_string_type filename_string(filesystem::path const& p)
@@ -784,10 +784,10 @@ private:
 private:
 #if !defined(BOOST_LOG_NO_THREADS)
     //! Synchronization mutex
-    std::mutex m_Mutex;
+    std::mutex m_mutex;
 #endif // !defined(BOOST_LOG_NO_THREADS)
     //! The list of file collectors
-    file_collectors m_Collectors;
+    file_collectors m_collectors;
 
 public:
     //! Finds or creates a file collector
@@ -813,21 +813,21 @@ file_collector::file_collector(
     std::uintmax_t min_free_space,
     std::uintmax_t max_files
 ) :
-    m_pRepository(repo),
-    m_MaxSize(max_size),
-    m_MinFreeSpace(min_free_space),
-    m_MaxFiles(max_files),
-    m_BasePath(filesystem::current_path()),
-    m_TotalSize(0)
+    m_repository(repo),
+    m_max_size(max_size),
+    m_min_free_space(min_free_space),
+    m_max_files(max_files),
+    m_base_path(filesystem::current_path()),
+    m_total_size(0)
 {
-    m_StorageDir = make_absolute(target_dir);
-    filesystem::create_directories(m_StorageDir);
+    m_storage_dir = make_absolute(target_dir);
+    filesystem::create_directories(m_storage_dir);
 }
 
 //! Destructor
 file_collector::~file_collector()
 {
-    m_pRepository->remove_collector(this);
+    m_repository->remove_collector(this);
 }
 
 //! The function stores the specified file in the storage
@@ -840,21 +840,21 @@ void file_collector::store_file(filesystem::path const& src_path)
 
     // Let's construct the new file name
     file_info info;
-    info.m_TimeStamp = filesystem::last_write_time(src_path);
-    info.m_Size = filesystem::file_size(src_path);
+    info.m_time_stamp = filesystem::last_write_time(src_path);
+    info.m_size = filesystem::file_size(src_path);
 
     const filesystem::path file_name_path = src_path.filename();
     path_string_type const& file_name = file_name_path.native();
-    info.m_Path = m_StorageDir / file_name_path;
+    info.m_path = m_storage_dir / file_name_path;
 
     // Check if the file is already in the target directory
     filesystem::path src_dir = src_path.has_parent_path() ?
         filesystem::system_complete(src_path.parent_path()) :
-        m_BasePath;
-    const bool is_in_target_dir = filesystem::equivalent(src_dir, m_StorageDir);
+        m_base_path;
+    const bool is_in_target_dir = filesystem::equivalent(src_dir, m_storage_dir);
     if (!is_in_target_dir)
     {
-        if (filesystem::exists(info.m_Path))
+        if (filesystem::exists(info.m_path))
         {
             // If the file already exists, try to mangle the file name
             // to ensure there's no conflict. I'll need to make this customizable some day.
@@ -863,15 +863,15 @@ void file_collector::store_file(filesystem::path const& src_path)
             while (true)
             {
                 path_string_type alt_file_name = formatter(file_name, n);
-                info.m_Path = m_StorageDir / filesystem::path(alt_file_name);
-                if (!filesystem::exists(info.m_Path))
+                info.m_path = m_storage_dir / filesystem::path(alt_file_name);
+                if (!filesystem::exists(info.m_path))
                     break;
 
                 if (BOOST_UNLIKELY(n == (std::numeric_limits< unsigned int >::max)()))
                 {
                     BOOST_THROW_EXCEPTION(filesystem_error(
                         "Target file exists and an unused fallback file name could not be found",
-                        info.m_Path,
+                        info.m_path,
                         system::error_code(system::errc::io_error, system::generic_category())));
                 }
 
@@ -880,13 +880,13 @@ void file_collector::store_file(filesystem::path const& src_path)
         }
 
         // The directory should have been created in constructor, but just in case it got deleted since then...
-        filesystem::create_directories(m_StorageDir);
+        filesystem::create_directories(m_storage_dir);
     }
 
-    BOOST_LOG_EXPR_IF_MT(std::lock_guard< std::mutex > lock(m_Mutex);)
+    BOOST_LOG_EXPR_IF_MT(std::lock_guard< std::mutex > lock(m_mutex);)
 
-    file_list::iterator it = m_Files.begin();
-    const file_list::iterator end = m_Files.end();
+    file_list::iterator it = m_files.begin();
+    const file_list::iterator end = m_files.end();
     if (is_in_target_dir)
     {
         // If the sink writes log file into the target dir (is_in_target_dir == true), it is possible that after scanning
@@ -898,10 +898,10 @@ void file_collector::store_file(filesystem::path const& src_path)
         while (it != end)
         {
             system::error_code ec;
-            if (filesystem::equivalent(it->m_Path, info.m_Path, ec))
+            if (filesystem::equivalent(it->m_path, info.m_path, ec))
             {
-                m_TotalSize -= it->m_Size;
-                m_Files.erase(it);
+                m_total_size -= it->m_size;
+                m_files.erase(it);
                 break;
             }
             else
@@ -910,29 +910,29 @@ void file_collector::store_file(filesystem::path const& src_path)
             }
         }
 
-        it = m_Files.begin();
+        it = m_files.begin();
     }
 
     // Check if an old file should be erased
-    std::uintmax_t free_space = m_MinFreeSpace ? filesystem::space(m_StorageDir).available : static_cast< std::uintmax_t >(0);
+    std::uintmax_t free_space = m_min_free_space ? filesystem::space(m_storage_dir).available : static_cast< std::uintmax_t >(0);
     while (it != end &&
-        (m_TotalSize + info.m_Size > m_MaxSize || (m_MinFreeSpace && m_MinFreeSpace > free_space) || m_MaxFiles <= m_Files.size()))
+        (m_total_size + info.m_size > m_max_size || (m_min_free_space && m_min_free_space > free_space) || m_max_files <= m_files.size()))
     {
         file_info& old_info = *it;
         system::error_code ec;
-        filesystem::file_status status = filesystem::status(old_info.m_Path, ec);
+        filesystem::file_status status = filesystem::status(old_info.m_path, ec);
 
         if (status.type() == filesystem::regular_file)
         {
             try
             {
-                filesystem::remove(old_info.m_Path);
+                filesystem::remove(old_info.m_path);
                 // Free space has to be queried as it may not increase equally
                 // to the erased file size on compressed filesystems
-                if (m_MinFreeSpace)
-                    free_space = filesystem::space(m_StorageDir).available;
-                m_TotalSize -= old_info.m_Size;
-                it = m_Files.erase(it);
+                if (m_min_free_space)
+                    free_space = filesystem::space(m_storage_dir).available;
+                m_total_size -= old_info.m_size;
+                it = m_files.erase(it);
             }
             catch (system::system_error&)
             {
@@ -943,32 +943,32 @@ void file_collector::store_file(filesystem::path const& src_path)
         else
         {
             // If it's not a file or is absent, just remove it from the list
-            m_TotalSize -= old_info.m_Size;
-            it = m_Files.erase(it);
+            m_total_size -= old_info.m_size;
+            it = m_files.erase(it);
         }
     }
 
     if (!is_in_target_dir)
     {
         // Move/rename the file to the target storage
-        move_file(src_path, info.m_Path);
+        move_file(src_path, info.m_path);
     }
 
-    m_Files.push_back(info);
-    m_TotalSize += info.m_Size;
+    m_files.push_back(info);
+    m_total_size += info.m_size;
 }
 
 //! The function checks if the specified path refers to an existing file in the storage
 bool file_collector::is_in_storage(filesystem::path const& src_path) const
 {
     const filesystem::path file_name_path = src_path.filename();
-    const filesystem::path trg_path = m_StorageDir / file_name_path;
+    const filesystem::path trg_path = m_storage_dir / file_name_path;
 
     // Check if the file is already in the target directory
     system::error_code ec;
     filesystem::path src_dir = src_path.has_parent_path() ?
         filesystem::system_complete(src_path.parent_path(), ec) :
-        m_BasePath;
+        m_base_path;
     if (ec)
         return false;
 
@@ -988,7 +988,7 @@ file::scan_result file_collector::scan_for_files(file::scan_method method, files
     file::scan_result result;
     if (method != file::no_scan)
     {
-        filesystem::path dir = m_StorageDir;
+        filesystem::path dir = m_storage_dir;
         path_string_type mask;
         if (method == file::scan_matching)
         {
@@ -1001,7 +1001,7 @@ file::scan_result file_collector::scan_for_files(file::scan_method method, files
         filesystem::file_status status = filesystem::status(dir, ec);
         if (status.type() == filesystem::directory_file)
         {
-            BOOST_LOG_EXPR_IF_MT(std::lock_guard< std::mutex > lock(m_Mutex);)
+            BOOST_LOG_EXPR_IF_MT(std::lock_guard< std::mutex > lock(m_mutex);)
 
             file_list files;
             filesystem::directory_iterator it(dir), end;
@@ -1010,21 +1010,21 @@ file::scan_result file_collector::scan_for_files(file::scan_method method, files
             {
                 filesystem::directory_entry const& dir_entry = *it;
                 file_info info;
-                info.m_Path = dir_entry.path();
+                info.m_path = dir_entry.path();
                 if (dir_entry.is_regular_file(ec))
                 {
                     // Check that the file name matches the pattern
                     unsigned int file_number = 0u;
                     bool file_number_parsed = false;
                     if (method != file::scan_matching ||
-                        match_pattern(filename_string(info.m_Path), mask, file_number, file_number_parsed))
+                        match_pattern(filename_string(info.m_path), mask, file_number, file_number_parsed))
                     {
                         // Check that there are no duplicates in the resulting list
-                        if (std::find_if(m_Files.begin(), m_Files.end(), file_info::equivalent_file(info.m_Path)) == m_Files.end())
+                        if (std::find_if(m_files.begin(), m_files.end(), file_info::equivalent_file(info.m_path)) == m_files.end())
                         {
-                            info.m_Size = filesystem::file_size(info.m_Path);
-                            total_size += info.m_Size;
-                            info.m_TimeStamp = filesystem::last_write_time(info.m_Path);
+                            info.m_size = filesystem::file_size(info.m_path);
+                            total_size += info.m_size;
+                            info.m_time_stamp = filesystem::last_write_time(info.m_path);
                             files.push_back(info);
                             ++result.found_count;
 
@@ -1037,9 +1037,9 @@ file::scan_result file_collector::scan_for_files(file::scan_method method, files
             }
 
             // Sort files chronologically
-            m_Files.splice(m_Files.end(), files);
-            m_TotalSize += total_size;
-            m_Files.sort(file_info::order_by_timestamp());
+            m_files.splice(m_files.end(), files);
+            m_total_size += total_size;
+            m_files.sort(file_info::order_by_timestamp());
         }
     }
 
@@ -1049,11 +1049,11 @@ file::scan_result file_collector::scan_for_files(file::scan_method method, files
 //! The function updates storage restrictions
 void file_collector::update(std::uintmax_t max_size, std::uintmax_t min_free_space, std::uintmax_t max_files)
 {
-    BOOST_LOG_EXPR_IF_MT(std::lock_guard< std::mutex > lock(m_Mutex);)
+    BOOST_LOG_EXPR_IF_MT(std::lock_guard< std::mutex > lock(m_mutex);)
 
-    m_MaxSize = (std::min)(m_MaxSize, max_size);
-    m_MinFreeSpace = (std::max)(m_MinFreeSpace, min_free_space);
-    m_MaxFiles = (std::min)(m_MaxFiles, max_files);
+    m_max_size = (std::min)(m_max_size, max_size);
+    m_min_free_space = (std::max)(m_min_free_space, min_free_space);
+    m_max_files = (std::min)(m_max_files, max_files);
 }
 
 
@@ -1061,12 +1061,12 @@ void file_collector::update(std::uintmax_t max_size, std::uintmax_t min_free_spa
 shared_ptr< file::collector > file_collector_repository::get_collector(
     filesystem::path const& target_dir, std::uintmax_t max_size, std::uintmax_t min_free_space, std::uintmax_t max_files)
 {
-    BOOST_LOG_EXPR_IF_MT(std::lock_guard< std::mutex > lock(m_Mutex);)
+    BOOST_LOG_EXPR_IF_MT(std::lock_guard< std::mutex > lock(m_mutex);)
 
-    file_collectors::iterator it = std::find_if(m_Collectors.begin(), m_Collectors.end(),
+    file_collectors::iterator it = std::find_if(m_collectors.begin(), m_collectors.end(),
         [&target_dir](file_collector const& collector) { return collector.is_governed(target_dir); });
     shared_ptr< file_collector > p;
-    if (it != m_Collectors.end()) try
+    if (it != m_collectors.end()) try
     {
         // This may throw if the collector is being currently destroyed
         p = it->shared_from_this();
@@ -1080,7 +1080,7 @@ shared_ptr< file::collector > file_collector_repository::get_collector(
     {
         p = boost::make_shared< file_collector >(
             file_collector_repository::get(), target_dir, max_size, min_free_space, max_files);
-        m_Collectors.push_back(*p);
+        m_collectors.push_back(*p);
     }
 
     return p;
@@ -1089,8 +1089,8 @@ shared_ptr< file::collector > file_collector_repository::get_collector(
 //! Removes the file collector from the list
 void file_collector_repository::remove_collector(file_collector* p)
 {
-    BOOST_LOG_EXPR_IF_MT(std::lock_guard< std::mutex > lock(m_Mutex);)
-    m_Collectors.erase(m_Collectors.iterator_to(*p));
+    BOOST_LOG_EXPR_IF_MT(std::lock_guard< std::mutex > lock(m_mutex);)
+    m_collectors.erase(m_collectors.iterator_to(*p));
 }
 
 //! Checks if the time point is valid
@@ -1140,12 +1140,12 @@ BOOST_LOG_API rotation_at_time_point::rotation_at_time_point(
     unsigned char minute,
     unsigned char second
 ) :
-    m_Day(0),
-    m_DayKind(not_specified),
-    m_Hour(hour),
-    m_Minute(minute),
-    m_Second(second),
-    m_Previous(date_time::not_a_date_time)
+    m_day(0),
+    m_day_kind(not_specified),
+    m_hour(hour),
+    m_minute(minute),
+    m_second(second),
+    m_previous(date_time::not_a_date_time)
 {
     check_time_point_validity(hour, minute, second);
 }
@@ -1157,12 +1157,12 @@ BOOST_LOG_API rotation_at_time_point::rotation_at_time_point(
     unsigned char minute,
     unsigned char second
 ) :
-    m_Day(static_cast< unsigned char >(wday)),
-    m_DayKind(weekday),
-    m_Hour(hour),
-    m_Minute(minute),
-    m_Second(second),
-    m_Previous(date_time::not_a_date_time)
+    m_day(static_cast< unsigned char >(wday)),
+    m_day_kind(weekday),
+    m_hour(hour),
+    m_minute(minute),
+    m_second(second),
+    m_previous(date_time::not_a_date_time)
 {
     check_time_point_validity(hour, minute, second);
 }
@@ -1174,12 +1174,12 @@ BOOST_LOG_API rotation_at_time_point::rotation_at_time_point(
     unsigned char minute,
     unsigned char second
 ) :
-    m_Day(static_cast< unsigned char >(mday.as_number())),
-    m_DayKind(monthday),
-    m_Hour(hour),
-    m_Minute(minute),
-    m_Second(second),
-    m_Previous(date_time::not_a_date_time)
+    m_day(static_cast< unsigned char >(mday.as_number())),
+    m_day_kind(monthday),
+    m_hour(hour),
+    m_minute(minute),
+    m_second(second),
+    m_previous(date_time::not_a_date_time)
 {
     check_time_point_validity(hour, minute, second);
 }
@@ -1189,24 +1189,24 @@ BOOST_LOG_API bool rotation_at_time_point::operator()() const
 {
     bool result = false;
     posix_time::time_duration rotation_time(
-        static_cast< posix_time::time_duration::hour_type >(m_Hour),
-        static_cast< posix_time::time_duration::min_type >(m_Minute),
-        static_cast< posix_time::time_duration::sec_type >(m_Second));
+        static_cast< posix_time::time_duration::hour_type >(m_hour),
+        static_cast< posix_time::time_duration::min_type >(m_minute),
+        static_cast< posix_time::time_duration::sec_type >(m_second));
     posix_time::ptime now = posix_time::second_clock::local_time();
 
-    if (m_Previous.is_special())
+    if (m_previous.is_special())
     {
-        m_Previous = now;
+        m_previous = now;
         return false;
     }
 
-    const bool time_of_day_passed = rotation_time.total_seconds() <= m_Previous.time_of_day().total_seconds();
-    switch (static_cast< day_kind >(m_DayKind))
+    const bool time_of_day_passed = rotation_time.total_seconds() <= m_previous.time_of_day().total_seconds();
+    switch (static_cast< day_kind >(m_day_kind))
     {
     case not_specified:
         {
             // The rotation takes place every day at the specified time
-            gregorian::date previous_date = m_Previous.date();
+            gregorian::date previous_date = m_previous.date();
             if (time_of_day_passed)
                 previous_date += gregorian::days(1);
             posix_time::ptime next(previous_date, rotation_time);
@@ -1217,8 +1217,8 @@ BOOST_LOG_API bool rotation_at_time_point::operator()() const
     case weekday:
         {
             // The rotation takes place on the specified week day at the specified time
-            gregorian::date previous_date = m_Previous.date(), next_date = previous_date;
-            int weekday = m_Day, previous_weekday = static_cast< int >(previous_date.day_of_week().as_number());
+            gregorian::date previous_date = m_previous.date(), next_date = previous_date;
+            int weekday = m_day, previous_weekday = static_cast< int >(previous_date.day_of_week().as_number());
             next_date += gregorian::days(weekday - previous_weekday);
             if (weekday < previous_weekday || (weekday == previous_weekday && time_of_day_passed))
             {
@@ -1233,8 +1233,8 @@ BOOST_LOG_API bool rotation_at_time_point::operator()() const
     case monthday:
         {
             // The rotation takes place on the specified day of month at the specified time
-            gregorian::date previous_date = m_Previous.date();
-            gregorian::date::day_type monthday = static_cast< gregorian::date::day_type >(m_Day),
+            gregorian::date previous_date = m_previous.date();
+            gregorian::date::day_type monthday = static_cast< gregorian::date::day_type >(m_day),
                 previous_monthday = previous_date.day();
             gregorian::date next_date(previous_date.year(), previous_date.month(), monthday);
             if (monthday < previous_monthday || (monthday == previous_monthday && time_of_day_passed))
@@ -1252,7 +1252,7 @@ BOOST_LOG_API bool rotation_at_time_point::operator()() const
     }
 
     if (result)
-        m_Previous = now;
+        m_previous = now;
 
     return result;
 }
@@ -1262,16 +1262,16 @@ BOOST_LOG_API bool rotation_at_time_interval::operator()() const
 {
     bool result = false;
     posix_time::ptime now = posix_time::second_clock::universal_time();
-    if (m_Previous.is_special())
+    if (m_previous.is_special())
     {
-        m_Previous = now;
+        m_previous = now;
         return false;
     }
 
-    result = (now - m_Previous) >= m_Interval;
+    result = (now - m_previous) >= m_interval;
 
     if (result)
-        m_Previous = now;
+        m_previous = now;
 
     return result;
 }
@@ -1285,68 +1285,68 @@ BOOST_LOG_API bool rotation_at_time_interval::operator()() const
 struct text_file_backend::implementation
 {
     //! File name pattern
-    filesystem::path m_FileNamePattern;
+    filesystem::path m_file_name_pattern;
     //! Directory to store files in
-    filesystem::path m_StorageDir;
-    //! File name generator (according to m_FileNamePattern)
-    boost::log::aux::light_function< path_string_type (unsigned int) > m_FileNameGenerator;
-    //! The flag indicates whether m_FileNamePattern has a file counter placeholder
-    bool m_FileNamePatternHasCounter;
+    filesystem::path m_storage_dir;
+    //! File name generator (according to m_file_name_pattern)
+    boost::log::aux::light_function< path_string_type (unsigned int) > m_file_name_generator;
+    //! The flag indicates whether m_file_name_pattern has a file counter placeholder
+    bool m_file_name_pattern_has_counter;
 
     //! Target file name pattern
-    filesystem::path m_TargetFileNamePattern;
+    filesystem::path m_target_file_name_pattern;
     //! Target directory to store files in
-    filesystem::path m_TargetStorageDir;
-    //! Target file name generator (according to m_TargetFileNamePattern)
-    boost::log::aux::light_function< path_string_type (unsigned int) > m_TargetFileNameGenerator;
+    filesystem::path m_target_storage_dir;
+    //! Target file name generator (according to m_target_file_name_pattern)
+    boost::log::aux::light_function< path_string_type (unsigned int) > m_target_file_name_generator;
 
     //! Counter to use in file names
-    unsigned int m_FileCounter;
+    unsigned int m_file_counter;
 
     //! File open mode
-    std::ios_base::openmode m_FileOpenMode;
+    std::ios_base::openmode m_file_open_mode;
 
     //! Current file name
-    filesystem::path m_FileName;
+    filesystem::path m_file_name;
     //! File stream
-    filesystem::ofstream m_File;
+    filesystem::ofstream m_file;
     //! Characters written
-    std::uintmax_t m_CharactersWritten;
+    std::uintmax_t m_characters_written;
 
     //! File collector functional object
-    shared_ptr< file::collector > m_pFileCollector;
+    shared_ptr< file::collector > m_file_collector;
     //! File open handler
-    open_handler_type m_OpenHandler;
+    open_handler_type m_open_handler;
     //! File close handler
-    close_handler_type m_CloseHandler;
+    close_handler_type m_close_handler;
 
     //! The maximum temp file size, in characters written to the stream
-    std::uintmax_t m_FileRotationSize;
+    std::uintmax_t m_file_rotation_size;
     //! Time-based rotation predicate
-    time_based_rotation_predicate m_TimeBasedRotation;
+    time_based_rotation_predicate m_time_based_rotation;
     //! Indicates whether to append a trailing newline after every log record
-    auto_newline_mode m_AutoNewlineMode;
+    auto_newline_mode m_auto_newline_mode;
     //! The flag shows if every written record should be flushed
-    bool m_AutoFlush;
+    bool m_auto_flush;
     //! The flag indicates whether the final rotation should be performed
-    bool m_FinalRotationEnabled;
+    bool m_final_rotation_enabled;
 
-    //! The flag indicates that \c m_FileCounter is set to the last used counter value
-    bool m_FileCounterIsLastUsed;
+    //! The flag indicates that \c m_file_counter is set to the last used counter value
+    bool m_file_counter_is_last_used;
     //! The flag indicates whether the next opened file will be the first file opened by this backend
-    bool m_IsFirstFile;
+    bool m_is_first_file;
 
     implementation(std::uintmax_t rotation_size, auto_newline_mode auto_newline, bool auto_flush, bool enable_final_rotation) :
-        m_FileNamePatternHasCounter(false),
-        m_FileCounter(0u),
-        m_FileOpenMode(std::ios_base::trunc | std::ios_base::out),
-        m_CharactersWritten(0u),
-        m_FileRotationSize(rotation_size),
-        m_AutoNewlineMode(auto_newline),
-        m_AutoFlush(auto_flush),
-        m_FinalRotationEnabled(enable_final_rotation),
-        m_FileCounterIsLastUsed(false),
-        m_IsFirstFile(true)
+        m_file_name_pattern_has_counter(false),
+        m_file_counter(0u),
+        m_file_open_mode(std::ios_base::trunc | std::ios_base::out),
+        m_characters_written(0u),
+        m_file_rotation_size(rotation_size),
+        m_auto_newline_mode(auto_newline),
+        m_auto_flush(auto_flush),
+        m_final_rotation_enabled(enable_final_rotation),
+        m_file_counter_is_last_used(false),
+        m_is_first_file(true)
     {
     }
 };
@@ -1363,14 +1363,14 @@ BOOST_LOG_API text_file_backend::~text_file_backend()
     try
     {
         // Attempt to put the temporary file into storage
-        if (m_pImpl->m_FinalRotationEnabled && m_pImpl->m_File.is_open() && m_pImpl->m_CharactersWritten > 0)
+        if (m_impl->m_final_rotation_enabled && m_impl->m_file.is_open() && m_impl->m_characters_written > 0)
             rotate_file();
     }
     catch (...)
     {
     }
 
-    delete m_pImpl;
+    delete m_impl;
 }
 
 //! Constructor implementation
@@ -1384,7 +1384,7 @@ BOOST_LOG_API void text_file_backend::construct(
     bool auto_flush,
     bool enable_final_rotation)
 {
-    m_pImpl = new implementation(rotation_size, auto_newline, auto_flush, enable_final_rotation);
+    m_impl = new implementation(rotation_size, auto_newline, auto_flush, enable_final_rotation);
     set_file_name_pattern_internal(pattern);
     set_target_file_name_pattern_internal(target_file_name);
     set_time_based_rotation(time_based_rotation);
@@ -1394,31 +1394,31 @@ BOOST_LOG_API void text_file_backend::construct(
 //! The method sets maximum file size.
 BOOST_LOG_API void text_file_backend::set_rotation_size(std::uintmax_t size)
 {
-    m_pImpl->m_FileRotationSize = size;
+    m_impl->m_file_rotation_size = size;
 }
 
 //! The method sets the maximum time interval between file rotations.
 BOOST_LOG_API void text_file_backend::set_time_based_rotation(time_based_rotation_predicate const& predicate)
 {
-    m_pImpl->m_TimeBasedRotation = predicate;
+    m_impl->m_time_based_rotation = predicate;
 }
 
 //! The method allows to enable or disable log file rotation on sink destruction.
 BOOST_LOG_API void text_file_backend::enable_final_rotation(bool enable)
 {
-    m_pImpl->m_FinalRotationEnabled = enable;
+    m_impl->m_final_rotation_enabled = enable;
 }
 
 //! Sets the flag to automatically flush write buffers of the file being written after each log record.
 BOOST_LOG_API void text_file_backend::auto_flush(bool enable)
 {
-    m_pImpl->m_AutoFlush = enable;
+    m_impl->m_auto_flush = enable;
 }
 
 //! Selects whether a trailing newline should be automatically inserted after every log record.
 BOOST_LOG_API void text_file_backend::set_auto_newline_mode(auto_newline_mode mode)
 {
-    m_pImpl->m_AutoNewlineMode = mode;
+    m_impl->m_auto_newline_mode = mode;
 }
 
 //! The method writes the message to the sink
@@ -1428,13 +1428,13 @@ BOOST_LOG_API void text_file_backend::consume(record_view const& rec, string_typ
 
     filesystem::path prev_file_name;
     bool use_prev_file_name = false;
-    if (BOOST_UNLIKELY(!m_pImpl->m_File.good()))
+    if (BOOST_UNLIKELY(!m_impl->m_file.good()))
     {
         // The file stream is not operational. One possible reason is that there is no more free space
         // on the file system. In this case it is possible that this log record will fail to be written as well,
         // leaving the newly created file empty. Eventually this results in lots of empty log files.
         // We should take precautions to avoid this. https://svn.boost.org/trac/boost/ticket/11016
-        prev_file_name = m_pImpl->m_FileName;
+        prev_file_name = m_impl->m_file_name;
         close_file();
 
         system::error_code ec;
@@ -1444,42 +1444,42 @@ BOOST_LOG_API void text_file_backend::consume(record_view const& rec, string_typ
             // To reuse the empty file avoid re-generating the new file name later
             use_prev_file_name = true;
         }
-        else if (!!m_pImpl->m_pFileCollector)
+        else if (!!m_impl->m_file_collector)
         {
             // Complete file rotation
-            m_pImpl->m_pFileCollector->store_file(prev_file_name);
+            m_impl->m_file_collector->store_file(prev_file_name);
         }
     }
     else if
     (
-        m_pImpl->m_File.is_open() &&
+        m_impl->m_file.is_open() &&
         (
-            (m_pImpl->m_CharactersWritten > m_pImpl->m_FileRotationSize || (m_pImpl->m_FileRotationSize - m_pImpl->m_CharactersWritten) < formatted_message.size()) ||
-            (!m_pImpl->m_TimeBasedRotation.empty() && m_pImpl->m_TimeBasedRotation())
+            (m_impl->m_characters_written > m_impl->m_file_rotation_size || (m_impl->m_file_rotation_size - m_impl->m_characters_written) < formatted_message.size()) ||
+            (!m_impl->m_time_based_rotation.empty() && m_impl->m_time_based_rotation())
         )
     )
     {
         rotate_file();
     }
 
-    for (const unsigned int last_file_counter = m_pImpl->m_FileCounter - 1u; !m_pImpl->m_File.is_open();)
+    for (const unsigned int last_file_counter = m_impl->m_file_counter - 1u; !m_impl->m_file.is_open();)
     {
         filesystem::path new_file_name;
         if (!use_prev_file_name)
         {
-            unsigned int file_counter = m_pImpl->m_FileCounter;
-            if (BOOST_LIKELY(m_pImpl->m_FileCounterIsLastUsed))
+            unsigned int file_counter = m_impl->m_file_counter;
+            if (BOOST_LIKELY(m_impl->m_file_counter_is_last_used))
             {
                 // If the sink backend is configured to append to a previously written file and the file pattern
                 // includes a file counter, don't increment the counter and try to open the existing file, with the last
                 // used counter value. Only do this if the file is not moved to a different storage location by the file collector.
                 bool increment_file_counter = true;
-                if (BOOST_UNLIKELY(m_pImpl->m_IsFirstFile && (m_pImpl->m_FileOpenMode & std::ios_base::app) != 0 && m_pImpl->m_FileNamePatternHasCounter))
+                if (BOOST_UNLIKELY(m_impl->m_is_first_file && (m_impl->m_file_open_mode & std::ios_base::app) != 0 && m_impl->m_file_name_pattern_has_counter))
                 {
-                    filesystem::path last_file_name = m_pImpl->m_StorageDir / m_pImpl->m_FileNameGenerator(file_counter);
-                    if (!!m_pImpl->m_pFileCollector)
+                    filesystem::path last_file_name = m_impl->m_storage_dir / m_impl->m_file_name_generator(file_counter);
+                    if (!!m_impl->m_file_collector)
                     {
-                        increment_file_counter = !m_pImpl->m_pFileCollector->is_in_storage(last_file_name);
+                        increment_file_counter = !m_impl->m_file_collector->is_in_storage(last_file_name);
                     }
                     else
                     {
@@ -1491,15 +1491,15 @@ BOOST_LOG_API void text_file_backend::consume(record_view const& rec, string_typ
                 if (BOOST_LIKELY(increment_file_counter))
                 {
                     ++file_counter;
-                    m_pImpl->m_FileCounter = file_counter;
+                    m_impl->m_file_counter = file_counter;
                 }
             }
             else
             {
-                m_pImpl->m_FileCounterIsLastUsed = true;
+                m_impl->m_file_counter_is_last_used = true;
             }
 
-            new_file_name = m_pImpl->m_StorageDir / m_pImpl->m_FileNameGenerator(file_counter);
+            new_file_name = m_impl->m_storage_dir / m_impl->m_file_name_generator(file_counter);
         }
         else
         {
@@ -1509,23 +1509,23 @@ BOOST_LOG_API void text_file_backend::consume(record_view const& rec, string_typ
 
         filesystem::create_directories(new_file_name.parent_path());
 
-        m_pImpl->m_File.open(new_file_name, m_pImpl->m_FileOpenMode);
-        if (BOOST_UNLIKELY(!m_pImpl->m_File.is_open()))
+        m_impl->m_file.open(new_file_name, m_impl->m_file_open_mode);
+        if (BOOST_UNLIKELY(!m_impl->m_file.is_open()))
         {
             BOOST_THROW_EXCEPTION(filesystem_error(
                 "Failed to open file for writing",
                 new_file_name,
                 system::error_code(system::errc::io_error, system::generic_category())));
         }
-        m_pImpl->m_FileName.swap(new_file_name);
-        m_pImpl->m_IsFirstFile = false;
+        m_impl->m_file_name.swap(new_file_name);
+        m_impl->m_is_first_file = false;
 
         // Check the file size before invoking the open handler, as it may write more data to the file.
         // Only do this check if the file counter is present in the file name and we haven't exhausted it to avoid looping indefinitely.
-        m_pImpl->m_CharactersWritten = static_cast< std::streamoff >(m_pImpl->m_File.tellp());
-        if (m_pImpl->m_CharactersWritten > 0 &&
-            (m_pImpl->m_CharactersWritten > m_pImpl->m_FileRotationSize || (m_pImpl->m_FileRotationSize - m_pImpl->m_CharactersWritten) < formatted_message.size()) &&
-            m_pImpl->m_FileNamePatternHasCounter && m_pImpl->m_FileCounter != last_file_counter)
+        m_impl->m_characters_written = static_cast< std::streamoff >(m_impl->m_file.tellp());
+        if (m_impl->m_characters_written > 0 &&
+            (m_impl->m_characters_written > m_impl->m_file_rotation_size || (m_impl->m_file_rotation_size - m_impl->m_characters_written) < formatted_message.size()) &&
+            m_impl->m_file_name_pattern_has_counter && m_impl->m_file_counter != last_file_counter)
         {
             // Avoid running the close handler, as we haven't run the open handler yet
             struct close_handler_backup_guard
@@ -1544,47 +1544,47 @@ BOOST_LOG_API void text_file_backend::consume(record_view const& rec, string_typ
                 close_handler_type& m_orig_close_handler;
                 close_handler_type m_backup_close_handler;
             }
-            close_handler_guard(m_pImpl->m_CloseHandler);
+            close_handler_guard(m_impl->m_close_handler);
 
             rotate_file();
             continue;
         }
 
-        if (!m_pImpl->m_OpenHandler.empty())
+        if (!m_impl->m_open_handler.empty())
         {
-            m_pImpl->m_OpenHandler(m_pImpl->m_File);
+            m_impl->m_open_handler(m_impl->m_file);
 
             // Update the size of the written data, but don't rotate the file. If the open handler
             // exceeds the file size limit we could end up in an infinite loop, as we are constantly
             // rotating the file and immediately exceeding its size limit after the open handler is run.
             // Write the log record and then rotate the file upon the next log record.
-            m_pImpl->m_CharactersWritten = static_cast< std::streamoff >(m_pImpl->m_File.tellp());
+            m_impl->m_characters_written = static_cast< std::streamoff >(m_impl->m_file.tellp());
         }
 
         break;
     }
 
-    m_pImpl->m_File.write(formatted_message.data(), static_cast< std::streamsize >(formatted_message.size()));
-    m_pImpl->m_CharactersWritten += formatted_message.size();
+    m_impl->m_file.write(formatted_message.data(), static_cast< std::streamsize >(formatted_message.size()));
+    m_impl->m_characters_written += formatted_message.size();
 
-    if (m_pImpl->m_AutoNewlineMode != disabled_auto_newline)
+    if (m_impl->m_auto_newline_mode != disabled_auto_newline)
     {
-        if (m_pImpl->m_AutoNewlineMode == always_insert || formatted_message.empty() || *formatted_message.rbegin() != traits_t::newline)
+        if (m_impl->m_auto_newline_mode == always_insert || formatted_message.empty() || *formatted_message.rbegin() != traits_t::newline)
         {
-            m_pImpl->m_File.put(traits_t::newline);
-            ++m_pImpl->m_CharactersWritten;
+            m_impl->m_file.put(traits_t::newline);
+            ++m_impl->m_characters_written;
         }
     }
 
-    if (m_pImpl->m_AutoFlush)
-        m_pImpl->m_File.flush();
+    if (m_impl->m_auto_flush)
+        m_impl->m_file.flush();
 }
 
 //! The method flushes the currently open log file
 BOOST_LOG_API void text_file_backend::flush()
 {
-    if (m_pImpl->m_File.is_open())
-        m_pImpl->m_File.flush();
+    if (m_impl->m_file.is_open())
+        m_impl->m_file.flush();
 }
 
 //! The method sets file name pattern
@@ -1595,10 +1595,10 @@ BOOST_LOG_API void text_file_backend::set_file_name_pattern_internal(filesystem:
     parse_file_name_pattern
     (
         !pattern.empty() ? pattern : filesystem::path(traits_t::default_file_name_pattern()),
-        m_pImpl->m_StorageDir,
-        m_pImpl->m_FileNamePattern,
-        m_pImpl->m_FileNameGenerator,
-        m_pImpl->m_FileNamePatternHasCounter
+        m_impl->m_storage_dir,
+        m_impl->m_file_name_pattern,
+        m_impl->m_file_name_generator,
+        m_impl->m_file_name_pattern_has_counter
     );
 }
 
@@ -1608,22 +1608,22 @@ BOOST_LOG_API void text_file_backend::set_target_file_name_pattern_internal(file
     if (!pattern.empty())
     {
         bool has_file_counter = false;
-        parse_file_name_pattern(pattern, m_pImpl->m_TargetStorageDir, m_pImpl->m_TargetFileNamePattern, m_pImpl->m_TargetFileNameGenerator, has_file_counter);
+        parse_file_name_pattern(pattern, m_impl->m_target_storage_dir, m_impl->m_target_file_name_pattern, m_impl->m_target_file_name_generator, has_file_counter);
     }
     else
     {
-        m_pImpl->m_TargetStorageDir.clear();
-        m_pImpl->m_TargetFileNamePattern.clear();
-        m_pImpl->m_TargetFileNameGenerator.clear();
+        m_impl->m_target_storage_dir.clear();
+        m_impl->m_target_file_name_pattern.clear();
+        m_impl->m_target_file_name_generator.clear();
     }
 }
 
 //! Closes the currently open file
 void text_file_backend::close_file()
 {
-    if (m_pImpl->m_File.is_open())
+    if (m_impl->m_file.is_open())
     {
-        if (!m_pImpl->m_CloseHandler.empty())
+        if (!m_impl->m_close_handler.empty())
         {
             // Rationale: We should call the close handler even if the stream is !good() because
             // writing the footer may not be the only thing the handler does. However, there is
@@ -1631,22 +1631,22 @@ void text_file_backend::close_file()
             // no space left to write the last record, but it got freed since then), so if the handler
             // attempts to write a footer it may succeed now. For this reason we clear the stream state
             // and let the handler have a try.
-            m_pImpl->m_File.clear();
-            m_pImpl->m_CloseHandler(m_pImpl->m_File);
+            m_impl->m_file.clear();
+            m_impl->m_close_handler(m_impl->m_file);
         }
 
-        m_pImpl->m_File.close();
+        m_impl->m_file.close();
     }
 
-    m_pImpl->m_File.clear();
-    m_pImpl->m_CharactersWritten = 0;
-    m_pImpl->m_FileName.clear();
+    m_impl->m_file.clear();
+    m_impl->m_characters_written = 0;
+    m_impl->m_file_name.clear();
 }
 
 //! The method rotates the file
 BOOST_LOG_API void text_file_backend::rotate_file()
 {
-    filesystem::path prev_file_name = m_pImpl->m_FileName;
+    filesystem::path prev_file_name = m_impl->m_file_name;
     close_file();
 
     // Check if the file has been created in the first place
@@ -1654,9 +1654,9 @@ BOOST_LOG_API void text_file_backend::rotate_file()
     filesystem::file_status status = filesystem::status(prev_file_name, ec);
     if (status.type() == filesystem::regular_file)
     {
-        if (!!m_pImpl->m_TargetFileNameGenerator)
+        if (!!m_impl->m_target_file_name_generator)
         {
-            filesystem::path new_file_name = m_pImpl->m_TargetStorageDir / m_pImpl->m_TargetFileNameGenerator(m_pImpl->m_FileCounter);
+            filesystem::path new_file_name = m_impl->m_target_storage_dir / m_impl->m_target_file_name_generator(m_impl->m_file_counter);
 
             if (new_file_name != prev_file_name)
             {
@@ -1667,8 +1667,8 @@ BOOST_LOG_API void text_file_backend::rotate_file()
             }
         }
 
-        if (!!m_pImpl->m_pFileCollector)
-            m_pImpl->m_pFileCollector->store_file(prev_file_name);
+        if (!!m_impl->m_file_collector)
+            m_impl->m_file_collector->store_file(prev_file_name);
     }
 }
 
@@ -1681,53 +1681,53 @@ BOOST_LOG_API void text_file_backend::set_open_mode(std::ios_base::openmode mode
         mode |= std::ios_base::ate; // we need to seek to end after opening the file to obtain its size
     else
         mode |= std::ios_base::trunc;
-    m_pImpl->m_FileOpenMode = mode;
+    m_impl->m_file_open_mode = mode;
 }
 
 //! The method sets file collector
 BOOST_LOG_API void text_file_backend::set_file_collector(shared_ptr< file::collector > const& collector)
 {
-    m_pImpl->m_pFileCollector = collector;
+    m_impl->m_file_collector = collector;
 }
 
 //! The method sets file open handler
 BOOST_LOG_API void text_file_backend::set_open_handler(open_handler_type const& handler)
 {
-    m_pImpl->m_OpenHandler = handler;
+    m_impl->m_open_handler = handler;
 }
 
 //! The method sets file close handler
 BOOST_LOG_API void text_file_backend::set_close_handler(close_handler_type const& handler)
 {
-    m_pImpl->m_CloseHandler = handler;
+    m_impl->m_close_handler = handler;
 }
 
 //! The method returns name of the currently open log file. If no file is open, returns an empty path.
 BOOST_LOG_API filesystem::path text_file_backend::get_current_file_name() const
 {
-    return m_pImpl->m_FileName;
+    return m_impl->m_file_name;
 }
 
 //! Performs scanning of the target directory for log files
 BOOST_LOG_API std::uintmax_t text_file_backend::scan_for_files(file::scan_method method, bool update_counter)
 {
-    if (BOOST_UNLIKELY(!m_pImpl->m_pFileCollector))
+    if (BOOST_UNLIKELY(!m_impl->m_file_collector))
     {
         BOOST_LOG_THROW_DESCR(setup_error, "File collector is not set");
     }
 
-    file::scan_result result = m_pImpl->m_pFileCollector->scan_for_files
+    file::scan_result result = m_impl->m_file_collector->scan_for_files
     (
         method,
-        m_pImpl->m_TargetFileNamePattern.empty() ? m_pImpl->m_FileNamePattern : m_pImpl->m_TargetFileNamePattern
+        m_impl->m_target_file_name_pattern.empty() ? m_impl->m_file_name_pattern : m_impl->m_target_file_name_pattern
     );
 
     if (update_counter && !!result.last_file_counter)
     {
-        if (!m_pImpl->m_FileCounterIsLastUsed || (*result.last_file_counter - m_pImpl->m_FileCounter) < ((~0u) ^ ((~0u) >> 1u)))
+        if (!m_impl->m_file_counter_is_last_used || (*result.last_file_counter - m_impl->m_file_counter) < ((~0u) ^ ((~0u) >> 1u)))
         {
-            m_pImpl->m_FileCounter = *result.last_file_counter;
-            m_pImpl->m_FileCounterIsLastUsed = true;
+            m_impl->m_file_counter = *result.last_file_counter;
+            m_impl->m_file_counter_is_last_used = true;
         }
     }
 

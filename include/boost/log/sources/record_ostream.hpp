@@ -477,47 +477,47 @@ private:
     friend class auto_release;
     class auto_release
     {
-        stream_compound* m_pCompound;
+        stream_compound* m_compound;
 
     public:
-        explicit auto_release(stream_compound* p) noexcept : m_pCompound(p) {}
-        ~auto_release() noexcept { stream_provider_type::release_compound(m_pCompound); }
+        explicit auto_release(stream_compound* p) noexcept : m_compound(p) {}
+        ~auto_release() noexcept { stream_provider_type::release_compound(m_compound); }
     };
 
 protected:
     //! A reference to the logger
-    logger_type* m_pLogger;
+    logger_type* m_logger;
     //! Stream compound
-    stream_compound* m_pStreamCompound;
+    stream_compound* m_stream_compound;
     //! Exception state
-    const unsigned int m_ExceptionCount;
+    const unsigned int m_exception_count;
 
 public:
     //! Constructor
     explicit record_pump(logger_type& lg, record& rec) :
-        m_pLogger(boost::addressof(lg)),
-        m_pStreamCompound(stream_provider_type::allocate_compound(rec)),
-        m_ExceptionCount(boost::core::uncaught_exceptions())
+        m_logger(boost::addressof(lg)),
+        m_stream_compound(stream_provider_type::allocate_compound(rec)),
+        m_exception_count(boost::core::uncaught_exceptions())
     {
     }
     //! Move constructor
     record_pump(record_pump&& that) noexcept :
-        m_pLogger(that.m_pLogger),
-        m_pStreamCompound(that.m_pStreamCompound),
-        m_ExceptionCount(that.m_ExceptionCount)
+        m_logger(that.m_logger),
+        m_stream_compound(that.m_stream_compound),
+        m_exception_count(that.m_exception_count)
     {
-        that.m_pLogger = 0;
-        that.m_pStreamCompound = 0;
+        that.m_logger = 0;
+        that.m_stream_compound = 0;
     }
     //! Destructor. Pushes the composed message to log.
     ~record_pump() noexcept(false)
     {
-        if (m_pLogger)
+        if (m_logger)
         {
-            auto_release cleanup(m_pStreamCompound); // destructor doesn't throw
+            auto_release cleanup(m_stream_compound); // destructor doesn't throw
             // Only push the record if no exception has been thrown in the streaming expression (if possible)
-            if (m_ExceptionCount >= boost::core::uncaught_exceptions())
-                m_pLogger->push_record(std::move(m_pStreamCompound->stream.get_record()));
+            if (m_exception_count >= boost::core::uncaught_exceptions())
+                m_logger->push_record(std::move(m_stream_compound->stream.get_record()));
         }
     }
 
@@ -527,8 +527,8 @@ public:
     //! Returns the stream to be used for message text formatting
     basic_record_ostream< char_type >& stream() const noexcept
     {
-        BOOST_ASSERT(m_pStreamCompound != 0);
-        return m_pStreamCompound->stream;
+        BOOST_ASSERT(m_stream_compound != 0);
+        return m_stream_compound->stream;
     }
 };
 

@@ -33,12 +33,12 @@ namespace {
 
     class my_class
     {
-        int m_Data;
+        int m_data;
 
     public:
-        explicit my_class(int data) : m_Data(data) {}
+        explicit my_class(int data) : m_data(data) {}
 
-        int get_data() const { return m_Data; }
+        int get_data() const { return m_data; }
     };
 
     template< typename StreamT >

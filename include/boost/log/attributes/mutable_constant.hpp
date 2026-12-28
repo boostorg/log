@@ -103,48 +103,48 @@ protected:
 
     private:
         //! Thread protection mutex
-        mutable mutex_type m_Mutex;
+        mutable mutex_type m_mutex;
         //! Pointer to the actual attribute value
-        intrusive_ptr< attr_value > m_Value;
+        intrusive_ptr< attr_value > m_value;
 
     public:
         /*!
          * Initializing constructor
          */
-        explicit impl(value_type const& value) : m_Value(new attr_value(value))
+        explicit impl(value_type const& value) : m_value(new attr_value(value))
         {
         }
         /*!
          * Initializing constructor
          */
-        explicit impl(value_type&& value) : m_Value(new attr_value(std::move(value)))
+        explicit impl(value_type&& value) : m_value(new attr_value(std::move(value)))
         {
         }
 
         attribute_value get_value()
         {
-            scoped_read_lock lock(m_Mutex);
-            return attribute_value(m_Value);
+            scoped_read_lock lock(m_mutex);
+            return attribute_value(m_value);
         }
 
         void set(value_type const& value)
         {
             intrusive_ptr< attr_value > p = new attr_value(value);
-            scoped_write_lock lock(m_Mutex);
-            m_Value.swap(p);
+            scoped_write_lock lock(m_mutex);
+            m_value.swap(p);
         }
 
         void set(value_type&& value)
         {
             intrusive_ptr< attr_value > p = new attr_value(std::move(value));
-            scoped_write_lock lock(m_Mutex);
-            m_Value.swap(p);
+            scoped_write_lock lock(m_mutex);
+            m_value.swap(p);
         }
 
         value_type get() const
         {
-            scoped_read_lock lock(m_Mutex);
-            return m_Value->get();
+            scoped_read_lock lock(m_mutex);
+            return m_value->get();
         }
     };
 
@@ -229,39 +229,39 @@ protected:
 
     private:
         //! The actual value
-        intrusive_ptr< attr_value > m_Value;
+        intrusive_ptr< attr_value > m_value;
 
     public:
         /*!
          * Initializing constructor
          */
-        explicit impl(value_type const& value) : m_Value(new attr_value(value))
+        explicit impl(value_type const& value) : m_value(new attr_value(value))
         {
         }
         /*!
          * Initializing constructor
          */
-        explicit impl(value_type&& value) : m_Value(new attr_value(std::move(value)))
+        explicit impl(value_type&& value) : m_value(new attr_value(std::move(value)))
         {
         }
 
         attribute_value get_value()
         {
-            return attribute_value(m_Value);
+            return attribute_value(m_value);
         }
 
         void set(value_type const& value)
         {
-            m_Value = new attr_value(value);
+            m_value = new attr_value(value);
         }
         void set(value_type&& value)
         {
-            m_Value = new attr_value(std::move(value));
+            m_value = new attr_value(std::move(value));
         }
 
         value_type get() const
         {
-            return m_Value->get();
+            return m_value->get();
         }
     };
 

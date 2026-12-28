@@ -46,10 +46,10 @@ struct loggers_repository :
 
 #if !defined(BOOST_LOG_NO_THREADS)
     //! Synchronization primitive
-    mutable std::mutex m_Mutex;
+    mutable std::mutex m_mutex;
 #endif
     //! Map of logger holders
-    loggers_map_t m_Loggers;
+    loggers_map_t m_loggers;
 };
 
 } // namespace
@@ -60,9 +60,9 @@ BOOST_LOG_API shared_ptr< logger_holder_base > global_storage::get_or_init(typei
     using loggers_map_t = loggers_repository::loggers_map_t;
     loggers_repository& repo = loggers_repository::get();
 
-    BOOST_LOG_EXPR_IF_MT(std::lock_guard< std::mutex > lock(repo.m_Mutex);)
-    loggers_map_t::iterator it = repo.m_Loggers.find(key);
-    if (it != repo.m_Loggers.end())
+    BOOST_LOG_EXPR_IF_MT(std::lock_guard< std::mutex > lock(repo.m_mutex);)
+    loggers_map_t::iterator it = repo.m_loggers.find(key);
+    if (it != repo.m_loggers.end())
     {
         // There is an instance
         return it->second;
@@ -71,7 +71,7 @@ BOOST_LOG_API shared_ptr< logger_holder_base > global_storage::get_or_init(typei
     {
         // We have to create a logger instance
         shared_ptr< logger_holder_base > inst = initializer();
-        repo.m_Loggers[key] = inst;
+        repo.m_loggers[key] = inst;
         return inst;
     }
 }
@@ -87,12 +87,12 @@ BOOST_LOG_API BOOST_LOG_NORETURN void throw_odr_violation(
     str.append("\" and type \"");
     str.append(logger_type.pretty_name());
     str.append("\". A logger of type \"");
-    str.append(registered.m_LoggerType.pretty_name());
+    str.append(registered.m_logger_type.pretty_name());
     str.append("\" with the same tag has already been registered at ");
-    str.append(registered.m_RegistrationFile);
+    str.append(registered.m_registration_file);
 
     char buf[std::numeric_limits< unsigned int >::digits10 + 3];
-    int res = boost::core::snprintf(buf, sizeof(buf), "%u", registered.m_RegistrationLine);
+    int res = boost::core::snprintf(buf, sizeof(buf), "%u", registered.m_registration_line);
     if (BOOST_LIKELY(res > 0))
     {
         if (BOOST_UNLIKELY(static_cast< unsigned int >(res) >= sizeof(buf)))

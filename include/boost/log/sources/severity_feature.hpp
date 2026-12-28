@@ -183,9 +183,9 @@ public:
 
 private:
     //! Default severity
-    severity_level m_DefaultSeverity;
+    severity_level m_default_severity;
     //! Severity attribute
-    severity_attribute m_SeverityAttr;
+    severity_attribute m_severity_attr;
 
 public:
     /*!
@@ -194,20 +194,20 @@ public:
      */
     basic_severity_logger() :
         base_type(),
-        m_DefaultSeverity(static_cast< severity_level >(0))
+        m_default_severity(static_cast< severity_level >(0))
     {
-        base_type::add_attribute_unlocked(boost::log::aux::default_attribute_names::severity(), m_SeverityAttr);
+        base_type::add_attribute_unlocked(boost::log::aux::default_attribute_names::severity(), m_severity_attr);
     }
     /*!
      * Copy constructor
      */
     basic_severity_logger(basic_severity_logger const& that) :
         base_type(static_cast< base_type const& >(that)),
-        m_DefaultSeverity(that.m_DefaultSeverity),
-        m_SeverityAttr(that.m_SeverityAttr)
+        m_default_severity(that.m_default_severity),
+        m_severity_attr(that.m_severity_attr)
     {
         // Our attributes must refer to our severity attribute
-        base_type::attributes()[boost::log::aux::default_attribute_names::severity()] = m_SeverityAttr;
+        base_type::attributes()[boost::log::aux::default_attribute_names::severity()] = m_severity_attr;
     }
     /*!
      * Move constructor
@@ -216,8 +216,8 @@ public:
                                                                                       boost::is_nothrow_move_constructible< severity_level >::value &&
                                                                                       boost::is_nothrow_move_constructible< severity_attribute >::value) :
         base_type(std::move(static_cast< base_type& >(that))),
-        m_DefaultSeverity(std::move(that.m_DefaultSeverity)),
-        m_SeverityAttr(std::move(that.m_SeverityAttr))
+        m_default_severity(std::move(that.m_default_severity)),
+        m_severity_attr(std::move(that.m_severity_attr))
     {
     }
     /*!
@@ -229,21 +229,21 @@ public:
     template< typename ArgsT >
     explicit basic_severity_logger(ArgsT const& args) :
         base_type(args),
-        m_DefaultSeverity(args[keywords::severity | severity_level()])
+        m_default_severity(args[keywords::severity | severity_level()])
     {
-        base_type::add_attribute_unlocked(boost::log::aux::default_attribute_names::severity(), m_SeverityAttr);
+        base_type::add_attribute_unlocked(boost::log::aux::default_attribute_names::severity(), m_severity_attr);
     }
 
     /*!
      * Default severity value getter
      */
-    severity_level default_severity() const { return m_DefaultSeverity; }
+    severity_level default_severity() const { return m_default_severity; }
 
 protected:
     /*!
      * Severity attribute accessor
      */
-    severity_attribute const& get_severity_attribute() const { return m_SeverityAttr; }
+    severity_attribute const& get_severity_attribute() const { return m_severity_attr; }
 
     /*!
      * Unlocked \c open_record
@@ -251,7 +251,7 @@ protected:
     template< typename ArgsT >
     record open_record_unlocked(ArgsT const& args)
     {
-        m_SeverityAttr.set_value(args[keywords::severity | m_DefaultSeverity]);
+        m_severity_attr.set_value(args[keywords::severity | m_default_severity]);
         return base_type::open_record_unlocked(args);
     }
 
@@ -259,8 +259,8 @@ protected:
     void swap_unlocked(basic_severity_logger& that)
     {
         base_type::swap_unlocked(static_cast< base_type& >(that));
-        boost::core::invoke_swap(m_DefaultSeverity, that.m_DefaultSeverity);
-        m_SeverityAttr.swap(that.m_SeverityAttr);
+        boost::core::invoke_swap(m_default_severity, that.m_default_severity);
+        m_severity_attr.swap(that.m_severity_attr);
     }
 };
 

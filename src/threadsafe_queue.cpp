@@ -67,15 +67,15 @@ private:
 
 private:
     //! Pointer to the beginning of the queue
-    pointer m_Head;
+    pointer m_head;
     //! Pointer to the end of the queue
-    pointer m_Tail;
+    pointer m_tail;
 
 public:
     explicit threadsafe_queue_impl_generic(node_base* first_node)
     {
         first_node->next.store(static_cast< node_base* >(nullptr), boost::memory_order_relaxed);
-        m_Head.node = m_Tail.node = first_node;
+        m_head.node = m_tail.node = first_node;
     }
 
     // Copying and assignment are closed
@@ -97,36 +97,36 @@ public:
 
     node_base* reset_last_node() noexcept
     {
-        BOOST_ASSERT(m_Head.node == m_Tail.node);
-        node_base* p = m_Head.node;
-        m_Head.node = m_Tail.node = nullptr;
+        BOOST_ASSERT(m_head.node == m_tail.node);
+        node_base* p = m_head.node;
+        m_head.node = m_tail.node = nullptr;
         return p;
     }
 
     bool unsafe_empty() const noexcept
     {
-        return m_Head.node == m_Tail.node;
+        return m_head.node == m_tail.node;
     }
 
     void push(node_base* p)
     {
         p->next.store(static_cast< node_base* >(nullptr), boost::memory_order_relaxed);
-        exclusive_lock_guard< mutex_type > lock(m_Tail.mutex);
+        exclusive_lock_guard< mutex_type > lock(m_tail.mutex);
         // Make sure the load from `next` in `try_pop` synchronizes-with this store so that all prior
         // memory accesses to the node payload are visible to the consumer.
-        m_Tail.node->next.store(p, boost::memory_order_release);
-        m_Tail.node = p;
+        m_tail.node->next.store(p, boost::memory_order_release);
+        m_tail.node = p;
     }
 
     bool try_pop(node_base*& node_to_free, node_base*& node_with_value)
     {
-        exclusive_lock_guard< mutex_type > lock(m_Head.mutex);
-        node_base* next = m_Head.node->next.load(boost::memory_order_acquire);
+        exclusive_lock_guard< mutex_type > lock(m_head.mutex);
+        node_base* next = m_head.node->next.load(boost::memory_order_acquire);
         if (next)
         {
             // We have a node to pop
-            node_to_free = m_Head.node;
-            node_with_value = m_Head.node = next;
+            node_to_free = m_head.node;
+            node_with_value = m_head.node = next;
             return true;
         }
         else

@@ -51,25 +51,25 @@ private:
 
 private:
     //! Filter function
-    filter_type m_Filter;
+    filter_type m_filter;
 
 public:
     /*!
      * Default constructor. Creates a filter that always returns \c true.
      */
-    filter() : m_Filter(default_filter())
+    filter() : m_filter(default_filter())
     {
     }
     /*!
      * Copy constructor
      */
-    filter(filter const& that) : m_Filter(that.m_Filter)
+    filter(filter const& that) : m_filter(that.m_filter)
     {
     }
     /*!
      * Move constructor. The moved-from filter is left in an unspecified state.
      */
-    filter(filter&& that) noexcept : m_Filter(std::move(that.m_Filter))
+    filter(filter&& that) noexcept : m_filter(std::move(that.m_filter))
     {
     }
 
@@ -77,7 +77,7 @@ public:
      * Initializing constructor. Creates a filter which will invoke the specified function object.
      */
     template< typename FunT >
-    filter(FunT&& fun) : m_Filter(std::forward< FunT >(fun))
+    filter(FunT&& fun) : m_filter(std::forward< FunT >(fun))
     {
     }
 
@@ -86,7 +86,7 @@ public:
      */
     filter& operator= (filter&& that) noexcept
     {
-        m_Filter.swap(that.m_Filter);
+        m_filter.swap(that.m_filter);
         return *this;
     }
     /*!
@@ -94,7 +94,7 @@ public:
      */
     filter& operator= (filter const& that)
     {
-        m_Filter = that.m_Filter;
+        m_filter = that.m_filter;
         return *this;
     }
     /*!
@@ -115,7 +115,7 @@ public:
      */
     result_type operator() (attribute_value_set const& values) const
     {
-        return m_Filter(values);
+        return m_filter(values);
     }
 
     /*!
@@ -123,7 +123,7 @@ public:
      */
     void reset()
     {
-        m_Filter = default_filter();
+        m_filter = default_filter();
     }
 
     /*!
@@ -131,7 +131,7 @@ public:
      */
     void swap(filter& that) noexcept
     {
-        m_Filter.swap(that.m_Filter);
+        m_filter.swap(that.m_filter);
     }
 };
 

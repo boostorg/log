@@ -167,7 +167,7 @@ public:
 
 private:
     //! Pointer to the implementation
-    implementation* m_pImpl;
+    implementation* m_impl;
 
 public:
     /*!

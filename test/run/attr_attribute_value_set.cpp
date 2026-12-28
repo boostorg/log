@@ -39,14 +39,14 @@ namespace {
     struct receiver
     {
         using result_type = void;
-        receiver(T& val) : m_Val(val) {}
+        receiver(T& val) : m_val(val) {}
         result_type operator() (T const& val) const
         {
-            m_Val = val;
+            m_val = val;
         }
 
     private:
-        T& m_Val;
+        T& m_val;
     };
 
     //! The function extracts attribute value

@@ -74,27 +74,27 @@ struct filters_repository :
 
 #if !defined(BOOST_LOG_NO_THREADS)
     //! Synchronization mutex
-    mutable log::aux::light_rw_mutex m_Mutex;
+    mutable log::aux::light_rw_mutex m_mutex;
 #endif
     //! The map of filter factories
-    factories_map m_Map;
+    factories_map m_map;
 #if !defined(BOOST_LOG_WITHOUT_DEFAULT_FACTORIES)
     //! Default factory
-    mutable aux::default_filter_factory< char_type > m_DefaultFactory;
+    mutable aux::default_filter_factory< char_type > m_default_factory;
 #endif
 
     //! The method returns the filter factory for the specified attribute name
     filter_factory_type& get_factory(attribute_name const& name) const
     {
-        typename factories_map::const_iterator it = m_Map.find(name);
-        if (it != m_Map.end())
+        typename factories_map::const_iterator it = m_map.find(name);
+        if (it != m_map.end())
         {
             return *it->second;
         }
         else
         {
 #if !defined(BOOST_LOG_WITHOUT_DEFAULT_FACTORIES)
-            return m_DefaultFactory;
+            return m_default_factory;
 #else
             BOOST_LOG_THROW_DESCR(setup_error, "No filter factory registered for attribute " + name.string());
 #endif
@@ -123,30 +123,30 @@ private:
 
 private:
     //! Parsed attribute name
-    mutable attribute_name m_AttributeName;
+    mutable attribute_name m_attribute_name;
     //! The second operand of a relation
-    mutable optional< string_type > m_Operand;
+    mutable optional< string_type > m_operand;
     //! Comparison relation handler
-    comparison_relation_handler_t m_ComparisonRelation;
+    comparison_relation_handler_t m_comparison_relation;
     //! The custom relation string
-    mutable string_type m_CustomRelation;
+    mutable string_type m_custom_relation;
 
     //! Filter subexpressions as they are parsed
-    mutable std::stack< filter > m_Subexpressions;
+    mutable std::stack< filter > m_subexpressions;
 
 public:
     //! Constructor
     filter_parser() :
-        m_ComparisonRelation(nullptr)
+        m_comparison_relation(nullptr)
     {
     }
 
     //! The method returns the constructed filter
     filter get_filter()
     {
-        if (m_Subexpressions.empty())
+        if (m_subexpressions.empty())
             return filter();
-        return std::move(m_Subexpressions.top());
+        return std::move(m_subexpressions.top());
     }
 
     //! The pethod parses filter from the string
@@ -291,25 +291,25 @@ private:
         {
             iterator_type next = p;
             if (scan_keyword(p, end, next, constants::equal_keyword()))
-                m_ComparisonRelation = &filter_factory_type::on_equality_relation;
+                m_comparison_relation = &filter_factory_type::on_equality_relation;
             else if (scan_keyword(p, end, next, constants::not_equal_keyword()))
-                m_ComparisonRelation = &filter_factory_type::on_inequality_relation;
+                m_comparison_relation = &filter_factory_type::on_inequality_relation;
             else if (scan_keyword(p, end, next, constants::greater_keyword()))
-                m_ComparisonRelation = &filter_factory_type::on_greater_relation;
+                m_comparison_relation = &filter_factory_type::on_greater_relation;
             else if (scan_keyword(p, end, next, constants::less_keyword()))
-                m_ComparisonRelation = &filter_factory_type::on_less_relation;
+                m_comparison_relation = &filter_factory_type::on_less_relation;
             else if (scan_keyword(p, end, next, constants::greater_or_equal_keyword()))
-                m_ComparisonRelation = &filter_factory_type::on_greater_or_equal_relation;
+                m_comparison_relation = &filter_factory_type::on_greater_or_equal_relation;
             else if (scan_keyword(p, end, next, constants::less_or_equal_keyword()))
-                m_ComparisonRelation = &filter_factory_type::on_less_or_equal_relation;
+                m_comparison_relation = &filter_factory_type::on_less_or_equal_relation;
             else
             {
                 // Check for custom relation
                 while (next != end && (encoding::isalnum(static_cast< char_classify_type >(*next)) || *next == constants::char_underline))
                     ++next;
                 if (p == next)
-                    goto DoneL;
-                m_CustomRelation.assign(p, next);
+                    goto done;
+                m_custom_relation.assign(p, next);
             }
 
             // We have parsed a relation operator, there must be an operand
@@ -319,10 +319,10 @@ private:
             if (next == p)
                 BOOST_LOG_THROW_DESCR(parse_error, "Missing operand for a relation in the filter string");
 
-            m_Operand = boost::in_place(operand);
+            m_operand = boost::in_place(operand);
         }
 
-    DoneL:
+    done:
         // The relation can be as simple as a sole attribute placeholder (which means that only attribute presence has to be checked).
         // So regardless how we get here, the relation is parsed completely.
         on_relation_complete();
@@ -357,28 +357,28 @@ private:
     {
         if (begin == end)
             BOOST_LOG_THROW_DESCR(parse_error, "Empty attribute name encountered");
-        m_AttributeName = attribute_name(log::aux::to_narrow(string_type(begin, end)));
+        m_attribute_name = attribute_name(log::aux::to_narrow(string_type(begin, end)));
     }
 
     //! The comparison relation handler
     void on_relation_complete()
     {
-        if (!!m_AttributeName)
+        if (!!m_attribute_name)
         {
             filters_repository< char_type > const& repo = filters_repository< char_type >::get();
-            filter_factory_type& factory = repo.get_factory(m_AttributeName);
+            filter_factory_type& factory = repo.get_factory(m_attribute_name);
 
-            if (!!m_Operand)
+            if (!!m_operand)
             {
-                if (!!m_ComparisonRelation)
+                if (!!m_comparison_relation)
                 {
-                    m_Subexpressions.push((factory.*m_ComparisonRelation)(m_AttributeName, m_Operand.get()));
-                    m_ComparisonRelation = nullptr;
+                    m_subexpressions.push((factory.*m_comparison_relation)(m_attribute_name, m_operand.get()));
+                    m_comparison_relation = nullptr;
                 }
-                else if (!m_CustomRelation.empty())
+                else if (!m_custom_relation.empty())
                 {
-                    m_Subexpressions.push(factory.on_custom_relation(m_AttributeName, m_CustomRelation, m_Operand.get()));
-                    m_CustomRelation.clear();
+                    m_subexpressions.push(factory.on_custom_relation(m_attribute_name, m_custom_relation, m_operand.get()));
+                    m_custom_relation.clear();
                 }
                 else
                 {
@@ -387,16 +387,16 @@ private:
                     BOOST_LOG_THROW_DESCR(parse_error, "Filter parser internal error: the attribute name or subexpression operation is not set while trying to construct a subexpression");
                 }
 
-                m_Operand = none;
+                m_operand = none;
             }
             else
             {
                 // This branch is taken if the relation is a single attribute name, which is recognized as the attribute presence check
-                BOOST_ASSERT_MSG(!m_ComparisonRelation && m_CustomRelation.empty(), "Filter parser internal error: the relation operation is set while operand is not");
-                m_Subexpressions.push(factory.on_exists_test(m_AttributeName));
+                BOOST_ASSERT_MSG(!m_comparison_relation && m_custom_relation.empty(), "Filter parser internal error: the relation operation is set while operand is not");
+                m_subexpressions.push(factory.on_exists_test(m_attribute_name));
             }
 
-            m_AttributeName = attribute_name();
+            m_attribute_name = attribute_name();
         }
         else
         {
@@ -409,9 +409,9 @@ private:
     //! The negation operation handler
     void on_negation()
     {
-        if (!m_Subexpressions.empty())
+        if (!m_subexpressions.empty())
         {
-            m_Subexpressions.top() = !phoenix::bind(m_Subexpressions.top(), phoenix::placeholders::_1);
+            m_subexpressions.top() = !phoenix::bind(m_subexpressions.top(), phoenix::placeholders::_1);
         }
         else
         {
@@ -423,14 +423,14 @@ private:
     //! The logical AND operation handler
     void on_and()
     {
-        if (!m_Subexpressions.empty())
+        if (!m_subexpressions.empty())
         {
-            filter right = std::move(m_Subexpressions.top());
-            m_Subexpressions.pop();
-            if (!m_Subexpressions.empty())
+            filter right = std::move(m_subexpressions.top());
+            m_subexpressions.pop();
+            if (!m_subexpressions.empty())
             {
-                filter const& left = m_Subexpressions.top();
-                m_Subexpressions.top() = phoenix::bind(left, phoenix::placeholders::_1) && phoenix::bind(right, phoenix::placeholders::_1);
+                filter const& left = m_subexpressions.top();
+                m_subexpressions.top() = phoenix::bind(left, phoenix::placeholders::_1) && phoenix::bind(right, phoenix::placeholders::_1);
                 return;
             }
         }
@@ -442,14 +442,14 @@ private:
     //! The logical OR operation handler
     void on_or()
     {
-        if (!m_Subexpressions.empty())
+        if (!m_subexpressions.empty())
         {
-            filter right = std::move(m_Subexpressions.top());
-            m_Subexpressions.pop();
-            if (!m_Subexpressions.empty())
+            filter right = std::move(m_subexpressions.top());
+            m_subexpressions.pop();
+            if (!m_subexpressions.empty())
             {
-                filter const& left = m_Subexpressions.top();
-                m_Subexpressions.top() = phoenix::bind(left, phoenix::placeholders::_1) || phoenix::bind(right, phoenix::placeholders::_1);
+                filter const& left = m_subexpressions.top();
+                m_subexpressions.top() = phoenix::bind(left, phoenix::placeholders::_1) || phoenix::bind(right, phoenix::placeholders::_1);
                 return;
             }
         }
@@ -474,8 +474,8 @@ BOOST_LOG_SETUP_API void register_filter_factory(attribute_name const& name, sha
 
     filters_repository< CharT >& repo = filters_repository< CharT >::get();
 
-    BOOST_LOG_EXPR_IF_MT(log::aux::exclusive_lock_guard< log::aux::light_rw_mutex > lock(repo.m_Mutex);)
-    repo.m_Map[name] = factory;
+    BOOST_LOG_EXPR_IF_MT(log::aux::exclusive_lock_guard< log::aux::light_rw_mutex > lock(repo.m_mutex);)
+    repo.m_map[name] = factory;
 }
 
 //! The function parses a filter from the string
@@ -488,7 +488,7 @@ BOOST_LOG_SETUP_API filter parse_filter(const CharT* begin, const CharT* end)
     const char_type* p = begin;
 
     BOOST_LOG_EXPR_IF_MT(filters_repository< CharT >& repo = filters_repository< CharT >::get();)
-    BOOST_LOG_EXPR_IF_MT(log::aux::shared_lock_guard< log::aux::light_rw_mutex > lock(repo.m_Mutex);)
+    BOOST_LOG_EXPR_IF_MT(log::aux::shared_lock_guard< log::aux::light_rw_mutex > lock(repo.m_mutex);)
 
     parser.parse(p, end);
 

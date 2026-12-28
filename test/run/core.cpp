@@ -53,103 +53,103 @@ BOOST_AUTO_TEST_CASE(filtering)
     set1[data::attr1()] = attr1;
     set1[data::attr2()] = attr2;
 
-    boost::shared_ptr< core > pCore = core::get();
-    boost::shared_ptr< test_sink > pSink(new test_sink());
-    pCore->add_sink(pSink);
+    boost::shared_ptr< core > core_ptr = core::get();
+    boost::shared_ptr< test_sink > sink(new test_sink());
+    core_ptr->add_sink(sink);
 
     // No filtering at all
     {
-        record_type rec = pCore->open_record(set1);
+        record_type rec = core_ptr->open_record(set1);
         BOOST_REQUIRE(rec);
-        pCore->push_record(std::move(rec));
-        BOOST_CHECK_EQUAL(pSink->m_RecordCounter, 1UL);
-        BOOST_CHECK_EQUAL(pSink->m_Consumed[data::attr1()], 1UL);
-        BOOST_CHECK_EQUAL(pSink->m_Consumed[data::attr2()], 1UL);
-        BOOST_CHECK_EQUAL(pSink->m_Consumed[data::attr3()], 0UL);
-        BOOST_CHECK_EQUAL(pSink->m_Consumed[data::attr4()], 0UL);
-        pSink->clear();
+        core_ptr->push_record(std::move(rec));
+        BOOST_CHECK_EQUAL(sink->m_record_counter, 1UL);
+        BOOST_CHECK_EQUAL(sink->m_consumed[data::attr1()], 1UL);
+        BOOST_CHECK_EQUAL(sink->m_consumed[data::attr2()], 1UL);
+        BOOST_CHECK_EQUAL(sink->m_consumed[data::attr3()], 0UL);
+        BOOST_CHECK_EQUAL(sink->m_consumed[data::attr4()], 0UL);
+        sink->clear();
     }
 
     // Core-level filtering
     {
-        pCore->set_filter(expr::has_attr(data::attr3()));
-        record_type rec = pCore->open_record(set1);
+        core_ptr->set_filter(expr::has_attr(data::attr3()));
+        record_type rec = core_ptr->open_record(set1);
         BOOST_CHECK(!rec);
-        BOOST_CHECK_EQUAL(pSink->m_RecordCounter, 0UL);
-        BOOST_CHECK_EQUAL(pSink->m_Consumed[data::attr1()], 0UL);
-        BOOST_CHECK_EQUAL(pSink->m_Consumed[data::attr2()], 0UL);
-        BOOST_CHECK_EQUAL(pSink->m_Consumed[data::attr3()], 0UL);
-        BOOST_CHECK_EQUAL(pSink->m_Consumed[data::attr4()], 0UL);
-        pSink->clear();
+        BOOST_CHECK_EQUAL(sink->m_record_counter, 0UL);
+        BOOST_CHECK_EQUAL(sink->m_consumed[data::attr1()], 0UL);
+        BOOST_CHECK_EQUAL(sink->m_consumed[data::attr2()], 0UL);
+        BOOST_CHECK_EQUAL(sink->m_consumed[data::attr3()], 0UL);
+        BOOST_CHECK_EQUAL(sink->m_consumed[data::attr4()], 0UL);
+        sink->clear();
     }
     {
-        pCore->set_filter(expr::has_attr(data::attr2()));
-        record_type rec = pCore->open_record(set1);
+        core_ptr->set_filter(expr::has_attr(data::attr2()));
+        record_type rec = core_ptr->open_record(set1);
         BOOST_REQUIRE(rec);
-        pCore->push_record(std::move(rec));
-        BOOST_CHECK_EQUAL(pSink->m_RecordCounter, 1UL);
-        BOOST_CHECK_EQUAL(pSink->m_Consumed[data::attr1()], 1UL);
-        BOOST_CHECK_EQUAL(pSink->m_Consumed[data::attr2()], 1UL);
-        BOOST_CHECK_EQUAL(pSink->m_Consumed[data::attr3()], 0UL);
-        BOOST_CHECK_EQUAL(pSink->m_Consumed[data::attr4()], 0UL);
-        pSink->clear();
+        core_ptr->push_record(std::move(rec));
+        BOOST_CHECK_EQUAL(sink->m_record_counter, 1UL);
+        BOOST_CHECK_EQUAL(sink->m_consumed[data::attr1()], 1UL);
+        BOOST_CHECK_EQUAL(sink->m_consumed[data::attr2()], 1UL);
+        BOOST_CHECK_EQUAL(sink->m_consumed[data::attr3()], 0UL);
+        BOOST_CHECK_EQUAL(sink->m_consumed[data::attr4()], 0UL);
+        sink->clear();
     }
 
     // Sink-level filtering
     {
-        pCore->reset_filter();
-        pSink->set_filter(expr::has_attr(data::attr2()));
-        record_type rec = pCore->open_record(set1);
+        core_ptr->reset_filter();
+        sink->set_filter(expr::has_attr(data::attr2()));
+        record_type rec = core_ptr->open_record(set1);
         BOOST_REQUIRE(rec);
-        pCore->push_record(std::move(rec));
-        BOOST_CHECK_EQUAL(pSink->m_RecordCounter, 1UL);
-        BOOST_CHECK_EQUAL(pSink->m_Consumed[data::attr1()], 1UL);
-        BOOST_CHECK_EQUAL(pSink->m_Consumed[data::attr2()], 1UL);
-        BOOST_CHECK_EQUAL(pSink->m_Consumed[data::attr3()], 0UL);
-        BOOST_CHECK_EQUAL(pSink->m_Consumed[data::attr4()], 0UL);
-        pSink->clear();
+        core_ptr->push_record(std::move(rec));
+        BOOST_CHECK_EQUAL(sink->m_record_counter, 1UL);
+        BOOST_CHECK_EQUAL(sink->m_consumed[data::attr1()], 1UL);
+        BOOST_CHECK_EQUAL(sink->m_consumed[data::attr2()], 1UL);
+        BOOST_CHECK_EQUAL(sink->m_consumed[data::attr3()], 0UL);
+        BOOST_CHECK_EQUAL(sink->m_consumed[data::attr4()], 0UL);
+        sink->clear();
     }
     {
-        pSink->set_filter(expr::has_attr(data::attr3()));
-        record_type rec = pCore->open_record(set1);
+        sink->set_filter(expr::has_attr(data::attr3()));
+        record_type rec = core_ptr->open_record(set1);
         BOOST_CHECK(!rec);
-        BOOST_CHECK_EQUAL(pSink->m_RecordCounter, 0UL);
-        BOOST_CHECK_EQUAL(pSink->m_Consumed[data::attr1()], 0UL);
-        BOOST_CHECK_EQUAL(pSink->m_Consumed[data::attr2()], 0UL);
-        BOOST_CHECK_EQUAL(pSink->m_Consumed[data::attr3()], 0UL);
-        BOOST_CHECK_EQUAL(pSink->m_Consumed[data::attr4()], 0UL);
-        pSink->clear();
-        pSink->reset_filter();
+        BOOST_CHECK_EQUAL(sink->m_record_counter, 0UL);
+        BOOST_CHECK_EQUAL(sink->m_consumed[data::attr1()], 0UL);
+        BOOST_CHECK_EQUAL(sink->m_consumed[data::attr2()], 0UL);
+        BOOST_CHECK_EQUAL(sink->m_consumed[data::attr3()], 0UL);
+        BOOST_CHECK_EQUAL(sink->m_consumed[data::attr4()], 0UL);
+        sink->clear();
+        sink->reset_filter();
     }
     // Only one sink of the two accepts the record
     {
-        pSink->set_filter(expr::has_attr(data::attr2()));
+        sink->set_filter(expr::has_attr(data::attr2()));
 
-        boost::shared_ptr< test_sink > pSink2(new test_sink());
-        pCore->add_sink(pSink2);
-        pSink2->set_filter(expr::has_attr(data::attr3()));
+        boost::shared_ptr< test_sink > sink2(new test_sink());
+        core_ptr->add_sink(sink2);
+        sink2->set_filter(expr::has_attr(data::attr3()));
 
-        record_type rec = pCore->open_record(set1);
+        record_type rec = core_ptr->open_record(set1);
         BOOST_REQUIRE(rec);
-        pCore->push_record(std::move(rec));
+        core_ptr->push_record(std::move(rec));
 
-        BOOST_CHECK_EQUAL(pSink->m_RecordCounter, 1UL);
-        BOOST_CHECK_EQUAL(pSink->m_Consumed[data::attr1()], 1UL);
-        BOOST_CHECK_EQUAL(pSink->m_Consumed[data::attr2()], 1UL);
-        BOOST_CHECK_EQUAL(pSink->m_Consumed[data::attr3()], 0UL);
-        BOOST_CHECK_EQUAL(pSink->m_Consumed[data::attr4()], 0UL);
-        pSink->clear();
+        BOOST_CHECK_EQUAL(sink->m_record_counter, 1UL);
+        BOOST_CHECK_EQUAL(sink->m_consumed[data::attr1()], 1UL);
+        BOOST_CHECK_EQUAL(sink->m_consumed[data::attr2()], 1UL);
+        BOOST_CHECK_EQUAL(sink->m_consumed[data::attr3()], 0UL);
+        BOOST_CHECK_EQUAL(sink->m_consumed[data::attr4()], 0UL);
+        sink->clear();
 
-        BOOST_CHECK_EQUAL(pSink2->m_RecordCounter, 0UL);
-        BOOST_CHECK_EQUAL(pSink2->m_Consumed[data::attr1()], 0UL);
-        BOOST_CHECK_EQUAL(pSink2->m_Consumed[data::attr2()], 0UL);
-        BOOST_CHECK_EQUAL(pSink2->m_Consumed[data::attr3()], 0UL);
-        BOOST_CHECK_EQUAL(pSink2->m_Consumed[data::attr4()], 0UL);
-        pCore->remove_sink(pSink2);
+        BOOST_CHECK_EQUAL(sink2->m_record_counter, 0UL);
+        BOOST_CHECK_EQUAL(sink2->m_consumed[data::attr1()], 0UL);
+        BOOST_CHECK_EQUAL(sink2->m_consumed[data::attr2()], 0UL);
+        BOOST_CHECK_EQUAL(sink2->m_consumed[data::attr3()], 0UL);
+        BOOST_CHECK_EQUAL(sink2->m_consumed[data::attr4()], 0UL);
+        core_ptr->remove_sink(sink2);
     }
 
-    pCore->remove_sink(pSink);
-    pCore->reset_filter();
+    core_ptr->remove_sink(sink);
+    core_ptr->reset_filter();
 }
 
 #ifndef BOOST_LOG_NO_THREADS
@@ -164,14 +164,14 @@ namespace {
         using attr_set = logging::attribute_set;
         attrs::constant< short > attr4(255);
 
-        boost::shared_ptr< core > pCore = core::get();
-        pCore->add_thread_attribute(data::attr4(), attr4);
+        boost::shared_ptr< core > core_ptr = core::get();
+        core_ptr->add_thread_attribute(data::attr4(), attr4);
 
         attr_set set1;
-        record_type rec = pCore->open_record(set1);
+        record_type rec = core_ptr->open_record(set1);
         BOOST_CHECK(rec);
         if (rec)
-            pCore->push_record(std::move(rec));
+            core_ptr->push_record(std::move(rec));
     }
 
 } // namespace
@@ -192,52 +192,52 @@ BOOST_AUTO_TEST_CASE(attributes)
     attr_set set1;
     set1[data::attr1()] = attr1;
 
-    boost::shared_ptr< core > pCore = core::get();
-    boost::shared_ptr< test_sink > pSink(new test_sink());
-    pCore->add_sink(pSink);
+    boost::shared_ptr< core > core_ptr = core::get();
+    boost::shared_ptr< test_sink > sink(new test_sink());
+    core_ptr->add_sink(sink);
 
-    attr_set::iterator itGlobal = pCore->add_global_attribute(data::attr2(), attr2).first;
-    attr_set::iterator itThread = pCore->add_thread_attribute(data::attr3(), attr3).first;
+    attr_set::iterator it_global = core_ptr->add_global_attribute(data::attr2(), attr2).first;
+    attr_set::iterator it_thread = core_ptr->add_thread_attribute(data::attr3(), attr3).first;
 
     {
-        attr_set glob = pCore->get_global_attributes();
+        attr_set glob = core_ptr->get_global_attributes();
         BOOST_CHECK_EQUAL(glob.size(), 1UL);
         BOOST_CHECK_EQUAL(glob.count(data::attr2()), 1UL);
 
-        attr_set thr = pCore->get_thread_attributes();
+        attr_set thr = core_ptr->get_thread_attributes();
         BOOST_CHECK_EQUAL(thr.size(), 1UL);
         BOOST_CHECK_EQUAL(thr.count(data::attr3()), 1UL);
     }
     {
-        record_type rec = pCore->open_record(set1);
+        record_type rec = core_ptr->open_record(set1);
         BOOST_REQUIRE(rec);
-        pCore->push_record(std::move(rec));
-        BOOST_CHECK_EQUAL(pSink->m_RecordCounter, 1UL);
-        BOOST_CHECK_EQUAL(pSink->m_Consumed[data::attr1()], 1UL);
-        BOOST_CHECK_EQUAL(pSink->m_Consumed[data::attr2()], 1UL);
-        BOOST_CHECK_EQUAL(pSink->m_Consumed[data::attr3()], 1UL);
-        BOOST_CHECK_EQUAL(pSink->m_Consumed[data::attr4()], 0UL);
-        pSink->clear();
+        core_ptr->push_record(std::move(rec));
+        BOOST_CHECK_EQUAL(sink->m_record_counter, 1UL);
+        BOOST_CHECK_EQUAL(sink->m_consumed[data::attr1()], 1UL);
+        BOOST_CHECK_EQUAL(sink->m_consumed[data::attr2()], 1UL);
+        BOOST_CHECK_EQUAL(sink->m_consumed[data::attr3()], 1UL);
+        BOOST_CHECK_EQUAL(sink->m_consumed[data::attr4()], 0UL);
+        sink->clear();
     }
 #ifndef BOOST_LOG_NO_THREADS
     {
         std::thread th(&thread_attributes_test);
         th.join();
-        BOOST_CHECK_EQUAL(pSink->m_RecordCounter, 1UL);
-        BOOST_CHECK_EQUAL(pSink->m_Consumed[data::attr1()], 0UL);
-        BOOST_CHECK_EQUAL(pSink->m_Consumed[data::attr2()], 1UL);
-        BOOST_CHECK_EQUAL(pSink->m_Consumed[data::attr3()], 0UL);
-        BOOST_CHECK_EQUAL(pSink->m_Consumed[data::attr4()], 1UL);
-        pSink->clear();
+        BOOST_CHECK_EQUAL(sink->m_record_counter, 1UL);
+        BOOST_CHECK_EQUAL(sink->m_consumed[data::attr1()], 0UL);
+        BOOST_CHECK_EQUAL(sink->m_consumed[data::attr2()], 1UL);
+        BOOST_CHECK_EQUAL(sink->m_consumed[data::attr3()], 0UL);
+        BOOST_CHECK_EQUAL(sink->m_consumed[data::attr4()], 1UL);
+        sink->clear();
 
         // Thread-specific attributes must not interfere
-        attr_set thr = pCore->get_thread_attributes();
+        attr_set thr = core_ptr->get_thread_attributes();
         BOOST_CHECK_EQUAL(thr.size(), 1UL);
         BOOST_CHECK_EQUAL(thr.count(data::attr3()), 1UL);
     }
 #endif // BOOST_LOG_NO_THREADS
 
-    pCore->remove_global_attribute(itGlobal);
-    pCore->remove_thread_attribute(itThread);
-    pCore->remove_sink(pSink);
+    core_ptr->remove_global_attribute(it_global);
+    core_ptr->remove_thread_attribute(it_thread);
+    core_ptr->remove_sink(sink);
 }

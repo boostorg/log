@@ -131,22 +131,22 @@ private:
     struct auto_deallocate
     {
         auto_deallocate(allocator_type* alloc, node* dealloc, node* destr) noexcept :
-            m_pAllocator(alloc),
-            m_pDeallocate(dealloc),
-            m_pDestroy(destr)
+            m_allocator(alloc),
+            m_deallocate(dealloc),
+            m_destroy(destr)
         {
         }
         ~auto_deallocate() noexcept
         {
-            alloc_traits::destroy(*m_pAllocator, m_pDeallocate);
-            alloc_traits::deallocate(*m_pAllocator, m_pDeallocate, 1);
-            m_pDestroy->destroy();
+            alloc_traits::destroy(*m_allocator, m_deallocate);
+            alloc_traits::deallocate(*m_allocator, m_deallocate, 1);
+            m_destroy->destroy();
         }
 
     private:
-        allocator_type* m_pAllocator;
-        node* m_pDeallocate;
-        node* m_pDestroy;
+        allocator_type* m_allocator;
+        node* m_deallocate;
+        node* m_destroy;
     };
 
 public:
@@ -167,7 +167,7 @@ public:
                 alloc_traits::construct(get_allocator(), p);
                 try
                 {
-                    m_pImpl = threadsafe_queue_impl::create(p);
+                    m_impl = threadsafe_queue_impl::create(p);
                 }
                 catch (...)
                 {
@@ -199,11 +199,11 @@ public:
         }
 
         // Remove the last dummy node
-        node* p = static_cast< node* >(threadsafe_queue_impl::reset_last_node(m_pImpl));
+        node* p = static_cast< node* >(threadsafe_queue_impl::reset_last_node(m_impl));
         alloc_traits::destroy(get_allocator(), p);
         alloc_traits::deallocate(get_allocator(), p, 1);
 
-        threadsafe_queue_impl::destroy(m_pImpl);
+        threadsafe_queue_impl::destroy(m_impl);
     }
 
     // Copying and assignment is prohibited
@@ -213,7 +213,7 @@ public:
     /*!
      * Checks if the queue is empty. Not thread-safe, the returned result may not be actual.
      */
-    bool unsafe_empty() const noexcept { return threadsafe_queue_impl::unsafe_empty(m_pImpl); }
+    bool unsafe_empty() const noexcept { return threadsafe_queue_impl::unsafe_empty(m_impl); }
 
     /*!
      * Puts a new element to the end of the queue. Thread-safe, can be called
@@ -233,7 +233,7 @@ public:
                 alloc_traits::deallocate(get_allocator(), p, 1);
                 throw;
             }
-            threadsafe_queue_impl::push(m_pImpl, p);
+            threadsafe_queue_impl::push(m_impl, p);
         }
         else
         {
@@ -249,7 +249,7 @@ public:
     bool try_pop(reference value)
     {
         threadsafe_queue_impl::node_base *dealloc, *destr;
-        if (threadsafe_queue_impl::try_pop(m_pImpl, dealloc, destr))
+        if (threadsafe_queue_impl::try_pop(m_impl, dealloc, destr))
         {
             node* p = static_cast< node* >(destr);
             auto_deallocate guard(static_cast< allocator_type* >(this), static_cast< node* >(dealloc), p);
@@ -268,7 +268,7 @@ private:
 
 private:
     //! Pointer to the implementation
-    threadsafe_queue_impl* m_pImpl;
+    threadsafe_queue_impl* m_impl;
 };
 
 } // namespace aux

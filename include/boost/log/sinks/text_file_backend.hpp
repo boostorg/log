@@ -256,11 +256,11 @@ private:
         monthday
     };
 
-    unsigned char m_Day : 6;
-    unsigned char m_DayKind : 2; // contains day_kind values
-    unsigned char m_Hour, m_Minute, m_Second;
+    unsigned char m_day : 6;
+    unsigned char m_day_kind : 2; // contains day_kind values
+    unsigned char m_hour, m_minute, m_second;
 
-    mutable posix_time::ptime m_Previous;
+    mutable posix_time::ptime m_previous;
 
 public:
     /*!
@@ -316,8 +316,8 @@ public:
     using result_type = bool;
 
 private:
-    posix_time::time_duration m_Interval;
-    mutable posix_time::ptime m_Previous;
+    posix_time::time_duration m_interval;
+    mutable posix_time::ptime m_previous;
 
 public:
     /*!
@@ -326,7 +326,7 @@ public:
      * \param interval The interval of the rotation, should be no less than 1 second
      */
     explicit rotation_at_time_interval(posix_time::time_duration const& interval) :
-        m_Interval(interval)
+        m_interval(interval)
     {
         BOOST_ASSERT(!interval.is_special());
         BOOST_ASSERT(interval.total_seconds() > 0);
@@ -381,7 +381,7 @@ private:
     //! \cond
 
     struct implementation;
-    implementation* m_pImpl;
+    implementation* m_impl;
 
     //! \endcond
 

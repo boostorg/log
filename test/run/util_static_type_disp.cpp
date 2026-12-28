@@ -29,9 +29,9 @@ namespace {
     template< typename T >
     struct my_value
     {
-        T m_Value;
+        T m_value;
 
-        explicit my_value(T const& value) : m_Value(value) {}
+        explicit my_value(T const& value) : m_value(value) {}
 
         // The function passes the contained type into the dispatcher
         bool dispatch(logging::type_dispatcher& dispatcher)
@@ -39,7 +39,7 @@ namespace {
             logging::type_dispatcher::callback< T > callback = dispatcher.get_callback< T >();
             if (callback)
             {
-                callback(m_Value);
+                callback(m_value);
                 return true;
             }
             else
@@ -53,11 +53,11 @@ namespace {
     {
         // These two attributes are supported by the dispatcher
         my_value< std::string > val1("Hello world!");
-        disp.set_expected(val1.m_Value);
+        disp.set_expected(val1.m_value);
         BOOST_CHECK(val1.dispatch(disp));
 
         my_value< double > val2(1.2);
-        disp.set_expected(val2.m_Value);
+        disp.set_expected(val2.m_value);
         BOOST_CHECK(val2.dispatch(disp));
 
         // This one is not
@@ -87,54 +87,54 @@ namespace {
 
         my_dispatcher() :
             base_type(*this),
-            m_Expected(none_expected),
-            m_Int(0),
-            m_Double(0.0)
+            m_expected(none_expected),
+            m_int(0),
+            m_double(0.0)
         {
         }
 
         void set_expected()
         {
-            m_Expected = none_expected;
+            m_expected = none_expected;
         }
         void set_expected(int value)
         {
-            m_Expected = int_expected;
-            m_Int = value;
+            m_expected = int_expected;
+            m_int = value;
         }
         void set_expected(double value)
         {
-            m_Expected = double_expected;
-            m_Double = value;
+            m_expected = double_expected;
+            m_double = value;
         }
         void set_expected(std::string const& value)
         {
-            m_Expected = string_expected;
-            m_String = value;
+            m_expected = string_expected;
+            m_string = value;
         }
 
         // Implement visitation logic for all supported types
         void operator() (int const& value) const
         {
-            BOOST_CHECK_EQUAL(m_Expected, int_expected);
-            BOOST_CHECK_EQUAL(m_Int, value);
+            BOOST_CHECK_EQUAL(m_expected, int_expected);
+            BOOST_CHECK_EQUAL(m_int, value);
         }
         void operator() (double const& value) const
         {
-            BOOST_CHECK_EQUAL(m_Expected, double_expected);
-            BOOST_CHECK_CLOSE(m_Double, value, 0.001);
+            BOOST_CHECK_EQUAL(m_expected, double_expected);
+            BOOST_CHECK_CLOSE(m_double, value, 0.001);
         }
         void operator() (std::string const& value) const
         {
-            BOOST_CHECK_EQUAL(m_Expected, string_expected);
-            BOOST_CHECK_EQUAL(m_String, value);
+            BOOST_CHECK_EQUAL(m_expected, string_expected);
+            BOOST_CHECK_EQUAL(m_string, value);
         }
 
     private:
-        type_expected m_Expected;
-        int m_Int;
-        double m_Double;
-        std::string m_String;
+        type_expected m_expected;
+        int m_int;
+        double m_double;
+        std::string m_string;
     };
 
 } // namespace

@@ -62,45 +62,45 @@ private:
 
 private:
     //! A reference to the logger
-    logger_type* m_pLogger;
+    logger_type* m_logger;
     //! An iterator to the added attribute
-    attribute_set::iterator m_itAttribute;
+    attribute_set::iterator m_it_attribute;
 
 public:
     //! Constructor
     scoped_logger_attribute(logger_type& l, attribute_name const& name, attribute const& attr) :
-        m_pLogger(boost::addressof(l))
+        m_logger(boost::addressof(l))
     {
         std::pair<
             attribute_set::iterator,
             bool
         > res = l.add_attribute(name, attr);
         if (res.second)
-            m_itAttribute = res.first;
+            m_it_attribute = res.first;
         else
-            m_pLogger = nullptr; // if there already is a same-named attribute, don't register anything
+            m_logger = nullptr; // if there already is a same-named attribute, don't register anything
     }
     //! Move constructor
     scoped_logger_attribute(scoped_logger_attribute&& that) noexcept :
-        m_pLogger(that.m_pLogger),
-        m_itAttribute(that.m_itAttribute)
+        m_logger(that.m_logger),
+        m_it_attribute(that.m_it_attribute)
     {
-        that.m_pLogger = nullptr;
+        that.m_logger = nullptr;
     }
 
     //! Destructor
     ~scoped_logger_attribute()
     {
-        if (m_pLogger)
-            m_pLogger->remove_attribute(m_itAttribute);
+        if (m_logger)
+            m_logger->remove_attribute(m_it_attribute);
     }
 
 #ifndef BOOST_LOG_BROKEN_REFERENCE_FROM_RVALUE_INIT
     scoped_logger_attribute(scoped_logger_attribute const&) = delete;
 #else // BOOST_LOG_BROKEN_REFERENCE_FROM_RVALUE_INIT
-    scoped_logger_attribute(scoped_logger_attribute const& that) noexcept : m_pLogger(that.m_pLogger), m_itAttribute(that.m_itAttribute)
+    scoped_logger_attribute(scoped_logger_attribute const& that) noexcept : m_logger(that.m_logger), m_it_attribute(that.m_it_attribute)
     {
-        const_cast< scoped_logger_attribute& >(that).m_pLogger = nullptr;
+        const_cast< scoped_logger_attribute& >(that).m_logger = nullptr;
     }
 #endif // BOOST_LOG_BROKEN_REFERENCE_FROM_RVALUE_INIT
 
@@ -152,43 +152,43 @@ class scoped_thread_attribute :
 {
 private:
     //! A pointer to the logging core
-    core_ptr m_pCore;
+    core_ptr m_core;
     //! An iterator to the added attribute
-    attribute_set::iterator m_itAttribute;
+    attribute_set::iterator m_it_attribute;
 
 public:
     //! Constructor
     scoped_thread_attribute(attribute_name const& name, attribute const& attr) :
-        m_pCore(core::get())
+        m_core(core::get())
     {
         std::pair<
             attribute_set::iterator,
             bool
-        > res = m_pCore->add_thread_attribute(name, attr);
+        > res = m_core->add_thread_attribute(name, attr);
         if (res.second)
-            m_itAttribute = res.first;
+            m_it_attribute = res.first;
         else
-            m_pCore.reset(); // if there already is a same-named attribute, don't register anything
+            m_core.reset(); // if there already is a same-named attribute, don't register anything
     }
     //! Move constructor
-    scoped_thread_attribute(scoped_thread_attribute&& that) : m_itAttribute(that.m_itAttribute)
+    scoped_thread_attribute(scoped_thread_attribute&& that) : m_it_attribute(that.m_it_attribute)
     {
-        m_pCore.swap(that.m_pCore);
+        m_core.swap(that.m_core);
     }
 
     //! Destructor
     ~scoped_thread_attribute()
     {
-        if (!!m_pCore)
-            m_pCore->remove_thread_attribute(m_itAttribute);
+        if (!!m_core)
+            m_core->remove_thread_attribute(m_it_attribute);
     }
 
 #ifndef BOOST_LOG_BROKEN_REFERENCE_FROM_RVALUE_INIT
     scoped_thread_attribute(scoped_thread_attribute const&) = delete;
 #else // BOOST_LOG_BROKEN_REFERENCE_FROM_RVALUE_INIT
-    scoped_thread_attribute(scoped_thread_attribute const& that) : m_itAttribute(that.m_itAttribute)
+    scoped_thread_attribute(scoped_thread_attribute const& that) : m_it_attribute(that.m_it_attribute)
     {
-        m_pCore.swap(const_cast< scoped_thread_attribute& >(that).m_pCore);
+        m_core.swap(const_cast< scoped_thread_attribute& >(that).m_core);
     }
 #endif // BOOST_LOG_BROKEN_REFERENCE_FROM_RVALUE_INIT
 

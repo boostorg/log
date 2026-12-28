@@ -48,12 +48,12 @@ namespace aux {
 class light_rw_mutex
 {
 private:
-    boost::winapi::SRWLOCK_ m_Mutex;
+    boost::winapi::SRWLOCK_ m_mutex;
 
 public:
     light_rw_mutex()
     {
-        boost::winapi::InitializeSRWLock(&m_Mutex);
+        boost::winapi::InitializeSRWLock(&m_mutex);
     }
 
     // Noncopyable
@@ -62,19 +62,19 @@ public:
 
     void lock_shared()
     {
-        boost::winapi::AcquireSRWLockShared(&m_Mutex);
+        boost::winapi::AcquireSRWLockShared(&m_mutex);
     }
     void unlock_shared()
     {
-        boost::winapi::ReleaseSRWLockShared(&m_Mutex);
+        boost::winapi::ReleaseSRWLockShared(&m_mutex);
     }
     void lock()
     {
-        boost::winapi::AcquireSRWLockExclusive(&m_Mutex);
+        boost::winapi::AcquireSRWLockExclusive(&m_mutex);
     }
     void unlock()
     {
-        boost::winapi::ReleaseSRWLockExclusive(&m_Mutex);
+        boost::winapi::ReleaseSRWLockExclusive(&m_mutex);
     }
 };
 
@@ -98,16 +98,16 @@ namespace aux {
 class light_rw_mutex
 {
 private:
-    pthread_rwlock_t m_Mutex;
+    pthread_rwlock_t m_mutex;
 
 public:
     light_rw_mutex()
     {
-        pthread_rwlock_init(&m_Mutex, nullptr);
+        pthread_rwlock_init(&m_mutex, nullptr);
     }
     ~light_rw_mutex()
     {
-        pthread_rwlock_destroy(&m_Mutex);
+        pthread_rwlock_destroy(&m_mutex);
     }
 
     // Noncopyable
@@ -116,19 +116,19 @@ public:
 
     void lock_shared()
     {
-        pthread_rwlock_rdlock(&m_Mutex);
+        pthread_rwlock_rdlock(&m_mutex);
     }
     void unlock_shared()
     {
-        pthread_rwlock_unlock(&m_Mutex);
+        pthread_rwlock_unlock(&m_mutex);
     }
     void lock()
     {
-        pthread_rwlock_wrlock(&m_Mutex);
+        pthread_rwlock_wrlock(&m_mutex);
     }
     void unlock()
     {
-        pthread_rwlock_unlock(&m_Mutex);
+        pthread_rwlock_unlock(&m_mutex);
     }
 };
 

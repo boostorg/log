@@ -33,15 +33,15 @@ namespace aux {
 template< typename T >
 struct cleanup_guard
 {
-    explicit cleanup_guard(T& obj) noexcept : m_Obj(obj) {}
-    ~cleanup_guard() { m_Obj.clear(); }
+    explicit cleanup_guard(T& obj) noexcept : m_obj(obj) {}
+    ~cleanup_guard() { m_obj.clear(); }
 
     // Copying prohibited
     cleanup_guard(cleanup_guard const&) = delete;
     cleanup_guard& operator= (cleanup_guard const&) = delete;
 
 private:
-    T& m_Obj;
+    T& m_obj;
 };
 
 } // namespace aux

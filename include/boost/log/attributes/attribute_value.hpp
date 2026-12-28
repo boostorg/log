@@ -105,7 +105,7 @@ public:
 
 private:
     //! Pointer to the value implementation
-    intrusive_ptr< impl > m_pImpl;
+    intrusive_ptr< impl > m_impl;
 
 public:
     /*!
@@ -116,26 +116,26 @@ public:
     /*!
      * Copy constructor
      */
-    attribute_value(attribute_value const& that) noexcept : m_pImpl(that.m_pImpl) {}
+    attribute_value(attribute_value const& that) noexcept : m_impl(that.m_impl) {}
 
     /*!
      * Move constructor
      */
-    attribute_value(attribute_value&& that) noexcept { m_pImpl.swap(that.m_pImpl); }
+    attribute_value(attribute_value&& that) noexcept { m_impl.swap(that.m_impl); }
 
     /*!
      * Initializing constructor. Creates an attribute value that refers to the specified holder.
      *
      * \param p A pointer to the attribute value holder.
      */
-    explicit attribute_value(intrusive_ptr< impl > p) noexcept { m_pImpl.swap(p); }
+    explicit attribute_value(intrusive_ptr< impl > p) noexcept { m_impl.swap(p); }
 
     /*!
      * Copy assignment
      */
     attribute_value& operator= (const attribute_value& that) noexcept
     {
-        m_pImpl = that.m_pImpl;
+        m_impl = that.m_impl;
         return *this;
     }
 
@@ -144,7 +144,7 @@ public:
      */
     attribute_value& operator= (attribute_value&& that) noexcept
     {
-        m_pImpl.swap(that.m_pImpl);
+        m_impl.swap(that.m_impl);
         return *this;
     }
 
@@ -155,7 +155,7 @@ public:
     /*!
      * The operator checks if the attribute value is empty
      */
-    bool operator! () const noexcept { return !m_pImpl; }
+    bool operator! () const noexcept { return !m_impl; }
 
     /*!
      * The method returns the type information of the stored value of the attribute.
@@ -165,8 +165,8 @@ public:
      */
     typeindex::type_index get_type() const
     {
-        if (m_pImpl.get())
-            return m_pImpl->get_type();
+        if (m_impl.get())
+            return m_impl->get_type();
         else
             return typeindex::type_index();
     }
@@ -179,8 +179,8 @@ public:
      */
     void detach_from_thread()
     {
-        if (m_pImpl.get())
-            m_pImpl->detach_from_thread().swap(m_pImpl);
+        if (m_impl.get())
+            m_impl->detach_from_thread().swap(m_impl);
     }
 
     /*!
@@ -193,8 +193,8 @@ public:
      */
     bool dispatch(type_dispatcher& dispatcher) const
     {
-        if (m_pImpl.get())
-            return m_pImpl->dispatch(dispatcher);
+        if (m_impl.get())
+            return m_impl->dispatch(dispatcher);
         else
             return false;
     }
@@ -281,7 +281,7 @@ public:
      */
     void swap(attribute_value& that) noexcept
     {
-        m_pImpl.swap(that.m_pImpl);
+        m_impl.swap(that.m_impl);
     }
 };
 

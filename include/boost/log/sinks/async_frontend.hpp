@@ -59,11 +59,11 @@ namespace sinks {
     explicit asynchronous_sink(T0 const& arg0, typename boost::log::aux::enable_if_named_parameters< T0, boost::log::aux::sfinae_dummy >::type = boost::log::aux::sfinae_dummy()) :\
         base_type(true),\
         queue_base_type(arg0),\
-        m_pBackend(boost::make_shared< sink_backend_type >(arg0)),\
-        m_ActiveOperation(idle),\
-        m_FlushWaiters(0u),\
-        m_FlushRequested(false),\
-        m_StopRequested(false)\
+        m_backend(boost::make_shared< sink_backend_type >(arg0)),\
+        m_active_operation(idle),\
+        m_flush_waiters(0u),\
+        m_flush_requested(false),\
+        m_stop_requested(false)\
     {\
         if (arg0[keywords::start_thread | true])\
             start_feeding_thread();\
@@ -72,11 +72,11 @@ namespace sinks {
     explicit asynchronous_sink(shared_ptr< sink_backend_type > const& backend, T0 const& arg0) :\
         base_type(true),\
         queue_base_type(arg0),\
-        m_pBackend(backend),\
-        m_ActiveOperation(idle),\
-        m_FlushWaiters(0u),\
-        m_FlushRequested(false),\
-        m_StopRequested(false)\
+        m_backend(backend),\
+        m_active_operation(idle),\
+        m_flush_waiters(0u),\
+        m_flush_requested(false),\
+        m_stop_requested(false)\
     {\
         if (arg0[keywords::start_thread | true])\
             start_feeding_thread();\
@@ -87,11 +87,11 @@ namespace sinks {
     explicit asynchronous_sink(BOOST_PP_ENUM_BINARY_PARAMS_Z(z, n, T, const& arg)) :\
         base_type(true),\
         queue_base_type((BOOST_PP_ENUM_PARAMS_Z(z, n, arg))),\
-        m_pBackend(boost::make_shared< sink_backend_type >(BOOST_PP_ENUM_PARAMS_Z(z, n, arg))),\
-        m_ActiveOperation(idle),\
-        m_FlushWaiters(0u),\
-        m_FlushRequested(false),\
-        m_StopRequested(false)\
+        m_backend(boost::make_shared< sink_backend_type >(BOOST_PP_ENUM_PARAMS_Z(z, n, arg))),\
+        m_active_operation(idle),\
+        m_flush_waiters(0u),\
+        m_flush_requested(false),\
+        m_stop_requested(false)\
     {\
         if ((BOOST_PP_ENUM_PARAMS_Z(z, n, arg))[keywords::start_thread | true])\
             start_feeding_thread();\
@@ -100,11 +100,11 @@ namespace sinks {
     explicit asynchronous_sink(shared_ptr< sink_backend_type > const& backend, BOOST_PP_ENUM_BINARY_PARAMS_Z(z, n, T, const& arg)) :\
         base_type(true),\
         queue_base_type((BOOST_PP_ENUM_PARAMS_Z(z, n, arg))),\
-        m_pBackend(backend),\
-        m_ActiveOperation(idle),\
-        m_FlushWaiters(0u),\
-        m_FlushRequested(false),\
-        m_StopRequested(false)\
+        m_backend(backend),\
+        m_active_operation(idle),\
+        m_flush_waiters(0u),\
+        m_flush_requested(false),\
+        m_stop_requested(false)\
     {\
         if ((BOOST_PP_ENUM_PARAMS_Z(z, n, arg))[keywords::start_thread | true])\
             start_feeding_thread();\
@@ -234,23 +234,23 @@ public:
 
 private:
     //! Synchronization mutex
-    backend_mutex_type m_BackendMutex;
+    backend_mutex_type m_backend_mutex;
     //! Pointer to the backend
-    const shared_ptr< sink_backend_type > m_pBackend;
+    const shared_ptr< sink_backend_type > m_backend;
 
     //! Dedicated record feeding thread
-    std::thread m_DedicatedFeedingThread;
+    std::thread m_dedicated_feeding_thread;
     //! Condition variable to implement blocking operations
-    std::condition_variable_any m_BlockCond;
+    std::condition_variable_any m_block_cond;
 
     //! Currently active operation
-    operation m_ActiveOperation;
+    operation m_active_operation;
     //! The number of \c flush requests blocked waiting for asynchronous completion in a feeding thread
-    unsigned int m_FlushWaiters;
+    unsigned int m_flush_waiters;
     //! The flag indicates that queue flush has been requested
-    boost::atomic< bool > m_FlushRequested;
+    boost::atomic< bool > m_flush_requested;
     //! The flag indicates that the feeding loop has to be stopped
-    boost::atomic< bool > m_StopRequested;
+    boost::atomic< bool > m_stop_requested;
 
 public:
     /*!
@@ -264,11 +264,11 @@ public:
      */
     explicit asynchronous_sink(bool start_thread = true) :
         base_type(true),
-        m_pBackend(boost::make_shared< sink_backend_type >()),
-        m_ActiveOperation(idle),
-        m_FlushWaiters(0u),
-        m_FlushRequested(false),
-        m_StopRequested(false)
+        m_backend(boost::make_shared< sink_backend_type >()),
+        m_active_operation(idle),
+        m_flush_waiters(0u),
+        m_flush_requested(false),
+        m_stop_requested(false)
     {
         if (start_thread)
             start_feeding_thread();
@@ -286,11 +286,11 @@ public:
      */
     explicit asynchronous_sink(shared_ptr< sink_backend_type > const& backend, bool start_thread = true) :
         base_type(true),
-        m_pBackend(backend),
-        m_ActiveOperation(idle),
-        m_FlushWaiters(0u),
-        m_FlushRequested(false),
-        m_StopRequested(false)
+        m_backend(backend),
+        m_active_operation(idle),
+        m_flush_waiters(0u),
+        m_flush_requested(false),
+        m_stop_requested(false)
     {
         if (start_thread)
             start_feeding_thread();
@@ -327,7 +327,7 @@ public:
      */
     locked_backend_ptr locked_backend()
     {
-        return locked_backend_ptr(m_pBackend, m_BackendMutex);
+        return locked_backend_ptr(m_backend, m_backend_mutex);
     }
 
     /*!
@@ -335,12 +335,12 @@ public:
      */
     void consume(record_view const& rec) override
     {
-        if (BOOST_UNLIKELY(m_FlushRequested.load(boost::memory_order_relaxed)))
+        if (BOOST_UNLIKELY(m_flush_requested.load(boost::memory_order_relaxed)))
         {
             std::unique_lock< frontend_mutex_type > lock(base_type::frontend_mutex());
             // Wait until flush is done
-            while (m_FlushRequested.load(boost::memory_order_relaxed))
-                m_BlockCond.wait(lock);
+            while (m_flush_requested.load(boost::memory_order_relaxed))
+                m_block_cond.wait(lock);
         }
         queue_base_type::enqueue(rec);
     }
@@ -350,7 +350,7 @@ public:
      */
     bool try_consume(record_view const& rec) override
     {
-        if (!m_FlushRequested.load(boost::memory_order_relaxed))
+        if (!m_flush_requested.load(boost::memory_order_relaxed))
             return queue_base_type::try_enqueue(rec);
         else
             return false;
@@ -380,12 +380,12 @@ public:
         while (true)
         {
             do_feed_records();
-            if (!m_StopRequested.load(boost::memory_order_acquire))
+            if (!m_stop_requested.load(boost::memory_order_acquire))
             {
                 // Block until new record is available
                 record_view rec;
                 if (queue_base_type::dequeue_ready(rec))
-                    base_type::feed_record(rec, m_BackendMutex, *m_pBackend);
+                    base_type::feed_record(rec, m_backend_mutex, *m_backend);
             }
             else
                 break;
@@ -421,10 +421,10 @@ public:
         {
             std::lock_guard< frontend_mutex_type > lock(base_type::frontend_mutex());
 
-            m_StopRequested.store(true, boost::memory_order_release);
+            m_stop_requested.store(true, boost::memory_order_release);
             queue_base_type::interrupt(queue_unblocking_flags::dequeue_one | queue_unblocking_flags::enqueue_all);
 
-            m_DedicatedFeedingThread.swap(feeding_thread);
+            m_dedicated_feeding_thread.swap(feeding_thread);
         }
 
         if (feeding_thread.joinable())
@@ -472,29 +472,29 @@ public:
     {
         {
             std::unique_lock< frontend_mutex_type > lock(base_type::frontend_mutex());
-            if (static_cast< unsigned int >(m_ActiveOperation & feeding_records) != 0u)
+            if (static_cast< unsigned int >(m_active_operation & feeding_records) != 0u)
             {
                 // There is already a thread feeding records, let it do the job
-                scoped_counter waiter_guard(m_FlushWaiters);
-                m_FlushRequested.store(true, boost::memory_order_relaxed);
+                scoped_counter waiter_guard(m_flush_waiters);
+                m_flush_requested.store(true, boost::memory_order_relaxed);
                 queue_base_type::interrupt(queue_unblocking_flags::dequeue_one);
 
                 do
                 {
-                    m_BlockCond.wait(lock);
+                    m_block_cond.wait(lock);
 
                     // Check if the feeding thread have completed the flush
-                    if (!m_FlushRequested.load(boost::memory_order_relaxed))
+                    if (!m_flush_requested.load(boost::memory_order_relaxed))
                         return;
                 }
-                while (m_ActiveOperation != idle);
+                while (m_active_operation != idle);
 
                 // The condition variable have been signalled when the feeding operation was finishing.
                 // In that case records may not have been flushed, and we do the flush ourselves, synchronously.
             }
 
-            m_ActiveOperation = flushing;
-            m_FlushRequested.store(true, boost::memory_order_relaxed);
+            m_active_operation = flushing;
+            m_flush_requested.store(true, boost::memory_order_relaxed);
         }
 
         scoped_feeding_operation guard(*this);
@@ -507,27 +507,27 @@ private:
     //! The method spawns record feeding thread
     void start_feeding_thread()
     {
-        std::thread(run_func(this)).swap(m_DedicatedFeedingThread);
+        std::thread(run_func(this)).swap(m_dedicated_feeding_thread);
     }
 
     //! Starts record feeding operation. The method blocks or throws if another feeding operation is in progress.
     bool start_feeding_operation(std::unique_lock< frontend_mutex_type >& lock, operation op)
     {
-        while (m_ActiveOperation != idle)
+        while (m_active_operation != idle)
         {
-            if (BOOST_UNLIKELY(op == feeding_records && m_ActiveOperation == feeding_records))
+            if (BOOST_UNLIKELY(op == feeding_records && m_active_operation == feeding_records))
                 BOOST_LOG_THROW_DESCR(unexpected_call, "Asynchronous sink frontend already runs a record feeding thread");
 
-            if (BOOST_UNLIKELY(m_StopRequested.load(boost::memory_order_relaxed)))
+            if (BOOST_UNLIKELY(m_stop_requested.load(boost::memory_order_relaxed)))
             {
-                m_StopRequested.store(false, boost::memory_order_relaxed);
+                m_stop_requested.store(false, boost::memory_order_relaxed);
                 return true;
             }
 
-            m_BlockCond.wait(lock);
+            m_block_cond.wait(lock);
         }
 
-        m_ActiveOperation = op;
+        m_active_operation = op;
 
         return false;
     }
@@ -539,16 +539,16 @@ private:
         {
             std::lock_guard< frontend_mutex_type > lock(base_type::frontend_mutex());
 
-            // If a synchronous flush has failed with an exception, reset m_FlushRequested to false, but
-            // only if there are no other blocked flush callers. If there are, keep m_FlushRequested set
+            // If a synchronous flush has failed with an exception, reset m_flush_requested to false, but
+            // only if there are no other blocked flush callers. If there are, keep m_flush_requested set
             // to true so that if a feeding operation is started before they wake up, the feeding operation
             // does perform a new flush attempt.
-            if (m_ActiveOperation == flushing && m_FlushWaiters == 0u)
-                m_FlushRequested.store(false, boost::memory_order_relaxed);
+            if (m_active_operation == flushing && m_flush_waiters == 0u)
+                m_flush_requested.store(false, boost::memory_order_relaxed);
 
-            m_ActiveOperation = idle;
-            m_StopRequested.store(false, boost::memory_order_relaxed);
-            m_BlockCond.notify_all();
+            m_active_operation = idle;
+            m_stop_requested.store(false, boost::memory_order_relaxed);
+            m_block_cond.notify_all();
         }
         catch (...)
         {
@@ -558,32 +558,32 @@ private:
     //! The record feeding loop
     void do_feed_records()
     {
-        while (!m_StopRequested.load(boost::memory_order_acquire))
+        while (!m_stop_requested.load(boost::memory_order_acquire))
         {
             record_view rec;
             if (queue_base_type::try_dequeue_ready(rec))
-                base_type::feed_record(rec, m_BackendMutex, *m_pBackend);
+                base_type::feed_record(rec, m_backend_mutex, *m_backend);
             else
                 break;
         }
 
-        if (BOOST_UNLIKELY(m_FlushRequested.load(boost::memory_order_relaxed)))
+        if (BOOST_UNLIKELY(m_flush_requested.load(boost::memory_order_relaxed)))
         {
             // Flush records in the ordering window
-            while (!m_StopRequested.load(boost::memory_order_acquire))
+            while (!m_stop_requested.load(boost::memory_order_acquire))
             {
                 record_view rec;
                 if (queue_base_type::try_dequeue(rec))
-                    base_type::feed_record(rec, m_BackendMutex, *m_pBackend);
+                    base_type::feed_record(rec, m_backend_mutex, *m_backend);
                 else
                     break;
             }
 
-            base_type::flush_backend(m_BackendMutex, *m_pBackend);
+            base_type::flush_backend(m_backend_mutex, *m_backend);
 
             std::lock_guard< frontend_mutex_type > lock(base_type::frontend_mutex());
-            m_FlushRequested.store(false, boost::memory_order_relaxed);
-            m_BlockCond.notify_all();
+            m_flush_requested.store(false, boost::memory_order_relaxed);
+            m_block_cond.notify_all();
         }
     }
 #endif // BOOST_LOG_DOXYGEN_PASS

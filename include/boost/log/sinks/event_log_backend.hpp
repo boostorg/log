@@ -276,25 +276,25 @@ namespace event_log {
         {
         private:
             //! Event identifier
-            event_id m_ID;
+            event_id m_id;
             //! A reference to the object that created the reference
-            basic_event_composer< char_type >& m_Owner;
+            basic_event_composer< char_type >& m_owner;
             //! A hint for the owner to optimize insertion
-            insertion_composer* m_Composer;
+            insertion_composer* m_composer;
 
         public:
             //! Initializing constructor
             explicit event_map_reference(event_id id, basic_event_composer< char_type >& owner) :
-                m_ID(id),
-                m_Owner(owner),
-                m_Composer(0)
+                m_id(id),
+                m_owner(owner),
+                m_composer(0)
             {
             }
             //! The operator puts the formatter into the composer
             template< typename FormatterT >
             event_map_reference& operator% (FormatterT const& fmt)
             {
-                m_Composer = m_Owner.add_formatter(m_ID, m_Composer, formatter_type(fmt));
+                m_composer = m_owner.add_formatter(m_id, m_composer, formatter_type(fmt));
                 return *this;
             }
         };
@@ -303,9 +303,9 @@ namespace event_log {
 
     private:
         //! The mapper that will extract the event identifier
-        event_id_mapper_type m_EventIDMapper;
+        event_id_mapper_type m_event_id_mapper;
         //! The map of event identifiers and their insertion composers
-        event_map m_EventMap;
+        event_map m_event_map;
 
     public:
         /*!
@@ -417,7 +417,7 @@ public:
 
 private:
     //! Pointer to the backend implementation that hides various types from windows.h
-    implementation* m_pImpl;
+    implementation* m_impl;
 
 public:
     /*!
@@ -536,7 +536,7 @@ public:
 
 private:
     //! Pointer to the backend implementation that hides various types from windows.h
-    implementation* m_pImpl;
+    implementation* m_impl;
 
 public:
     /*!

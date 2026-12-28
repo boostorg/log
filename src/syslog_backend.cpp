@@ -96,14 +96,14 @@ struct syslog_backend::implementation
 #endif
 
     //! Level mapper
-    severity_mapper_type m_LevelMapper;
+    severity_mapper_type m_level_mapper;
 
     //! Logging facility (portable or native, depending on the backend implementation)
-    const int m_Facility;
+    const int m_facility;
 
     //! Constructor
     explicit implementation(int facility) :
-        m_Facility(facility)
+        m_facility(facility)
     {
     }
     //! Virtual destructor
@@ -147,13 +147,13 @@ private:
      *       https://github.com/boostorg/log/issues/97
      *       https://sourceware.org/bugzilla/show_bug.cgi?id=25442
      */
-    const std::string m_Ident;
+    const std::string m_ident;
 
 public:
     native_syslog_initializer(std::string const& ident, int facility) :
-        m_Ident(ident)
+        m_ident(ident)
     {
-        ::openlog((m_Ident.empty() ? static_cast< const char* >(nullptr) : m_Ident.c_str()), 0, facility);
+        ::openlog((m_ident.empty() ? static_cast< const char* >(nullptr) : m_ident.c_str()), 0, facility);
     }
     ~native_syslog_initializer()
     {
@@ -185,12 +185,12 @@ struct syslog_backend::implementation::native :
     public implementation
 {
     //! Reference to the syslog service initializer
-    const shared_ptr< native_syslog_initializer > m_pSyslogInitializer;
+    const shared_ptr< native_syslog_initializer > m_syslog_initializer;
 
     //! Constructor
     native(syslog::facility const& fac, std::string const& ident) :
         implementation(convert_facility(fac)),
-        m_pSyslogInitializer(native_syslog_initializer::get_instance(ident, this->m_Facility))
+        m_syslog_initializer(native_syslog_initializer::get_instance(ident, this->m_facility))
     {
     }
 
@@ -218,7 +218,7 @@ struct syslog_backend::implementation::native :
             native_level = LOG_INFO; break;
         }
 
-        ::syslog(this->m_Facility | native_level, "%s", formatted_message.c_str());
+        ::syslog(this->m_facility | native_level, "%s", formatted_message.c_str());
     }
 
 private:
@@ -313,23 +313,23 @@ struct syslog_udp_socket
 {
 private:
     //! The socket primitive
-    asio::ip::udp::socket m_Socket;
+    asio::ip::udp::socket m_socket;
 
 public:
     //! The constructor creates a socket bound to the specified local address and port
     explicit syslog_udp_socket(asio::io_context& io_ctx, asio::ip::udp const& protocol, asio::ip::udp::endpoint const& local_address) :
-        m_Socket(io_ctx)
+        m_socket(io_ctx)
     {
-        m_Socket.open(protocol);
-        m_Socket.set_option(asio::socket_base::reuse_address(true));
-        m_Socket.bind(local_address);
+        m_socket.open(protocol);
+        m_socket.set_option(asio::socket_base::reuse_address(true));
+        m_socket.bind(local_address);
     }
     //! The destructor closes the socket
     ~syslog_udp_socket()
     {
         boost::system::error_code ec;
-        m_Socket.shutdown(asio::socket_base::shutdown_both, ec);
-        m_Socket.close(ec);
+        m_socket.shutdown(asio::socket_base::shutdown_both, ec);
+        m_socket.close(ec);
     }
 
     syslog_udp_socket(syslog_udp_socket const&) = delete;
@@ -348,26 +348,26 @@ class syslog_udp_service :
 
 public:
     //! The IO context instance
-    asio::io_context m_IOContext;
+    asio::io_context m_io_context;
     //! The local host name to put into log message
-    std::string m_LocalHostName;
+    std::string m_local_host_name;
 
 #if !defined(BOOST_LOG_NO_THREADS)
     //! A synchronization primitive to protect the host name resolver
-    std::mutex m_Mutex;
+    std::mutex m_mutex;
     //! The resolver is used to acquire connection endpoints
-    asio::ip::udp::resolver m_HostNameResolver;
+    asio::ip::udp::resolver m_host_name_resolver;
 #endif // !defined(BOOST_LOG_NO_THREADS)
 
 private:
     //! Default constructor
     syslog_udp_service()
 #if !defined(BOOST_LOG_NO_THREADS)
-        : m_HostNameResolver(m_IOContext)
+        : m_host_name_resolver(m_io_context)
 #endif // !defined(BOOST_LOG_NO_THREADS)
     {
         boost::system::error_code err;
-        m_LocalHostName = asio::ip::host_name(err);
+        m_local_host_name = asio::ip::host_name(err);
     }
     //! Initializes the singleton instance
     static void init_instance()
@@ -409,7 +409,7 @@ void syslog_udp_socket::send_message(
     if (BOOST_LIKELY(n > 0))
     {
         std::size_t packet_size = static_cast< std::size_t >(n) >= sizeof(packet) ? sizeof(packet) - 1u : static_cast< std::size_t >(n);
-        m_Socket.send_to(asio::buffer(packet, packet_size), target);
+        m_socket.send_to(asio::buffer(packet, packet_size), target);
     }
 }
 
@@ -419,23 +419,23 @@ struct syslog_backend::implementation::udp_socket_based :
     public implementation
 {
     //! Protocol to be used
-    asio::ip::udp m_Protocol;
+    asio::ip::udp m_protocol;
     //! Pointer to the list of sockets
-    shared_ptr< syslog_udp_service > m_pService;
+    shared_ptr< syslog_udp_service > m_service;
     //! Pointer to the socket being used
-    std::unique_ptr< syslog_udp_socket > m_pSocket;
+    std::unique_ptr< syslog_udp_socket > m_socket;
     //! The target host to send packets to
-    asio::ip::udp::endpoint m_TargetHost;
+    asio::ip::udp::endpoint m_target_host;
 
     //! Constructor
     explicit udp_socket_based(syslog::facility const& fac, asio::ip::udp const& protocol) :
         implementation(fac),
-        m_Protocol(protocol),
-        m_pService(syslog_udp_service::get())
+        m_protocol(protocol),
+        m_service(syslog_udp_service::get())
     {
-        if (m_Protocol == asio::ip::udp::v4())
+        if (m_protocol == asio::ip::udp::v4())
         {
-            m_TargetHost = asio::ip::udp::endpoint(asio::ip::address_v4(0x7F000001), 514); // 127.0.0.1:514
+            m_target_host = asio::ip::udp::endpoint(asio::ip::address_v4(0x7F000001), 514); // 127.0.0.1:514
         }
         else
         {
@@ -443,23 +443,23 @@ struct syslog_backend::implementation::udp_socket_based :
             asio::ip::address_v6::bytes_type addr;
             std::fill_n(addr.data(), addr.size() - 1u, static_cast< unsigned char >(0u));
             addr[addr.size() - 1u] = 1u;
-            m_TargetHost = asio::ip::udp::endpoint(asio::ip::address_v6(addr), 514);
+            m_target_host = asio::ip::udp::endpoint(asio::ip::address_v6(addr), 514);
         }
     }
 
     //! The method sends the formatted message to the syslog host
     void send(syslog::level lev, string_type const& formatted_message) override
     {
-        if (!m_pSocket.get())
+        if (!m_socket.get())
         {
-            asio::ip::udp::endpoint any_local_address(m_Protocol, 0u);
-            m_pSocket.reset(new syslog_udp_socket(m_pService->m_IOContext, m_Protocol, any_local_address));
+            asio::ip::udp::endpoint any_local_address(m_protocol, 0u);
+            m_socket.reset(new syslog_udp_socket(m_service->m_io_context, m_protocol, any_local_address));
         }
 
-        m_pSocket->send_message(
-            this->m_Facility | static_cast< int >(lev),
-            m_pService->m_LocalHostName.c_str(),
-            m_TargetHost,
+        m_socket->send_message(
+            this->m_facility | static_cast< int >(lev),
+            m_service->m_local_host_name.c_str(),
+            m_target_host,
             formatted_message.c_str());
     }
 };
@@ -477,20 +477,20 @@ BOOST_LOG_API syslog_backend::syslog_backend()
 //! Destructor
 BOOST_LOG_API syslog_backend::~syslog_backend()
 {
-    delete m_pImpl;
+    delete m_impl;
 }
 
 //! The method installs the function object that maps application severity levels to Syslog levels
 BOOST_LOG_API void syslog_backend::set_severity_mapper(severity_mapper_type const& mapper)
 {
-    m_pImpl->m_LevelMapper = mapper;
+    m_impl->m_level_mapper = mapper;
 }
 
 //! The method writes the message to the sink
 BOOST_LOG_API void syslog_backend::consume(record_view const& rec, string_type const& formatted_message)
 {
-    m_pImpl->send(
-        m_pImpl->m_LevelMapper.empty() ? syslog::info : m_pImpl->m_LevelMapper(rec),
+    m_impl->send(
+        m_impl->m_level_mapper.empty() ? syslog::info : m_impl->m_level_mapper(rec),
         formatted_message);
 }
 
@@ -502,7 +502,7 @@ BOOST_LOG_API void syslog_backend::construct(syslog::facility fac, syslog::impl_
     if (use_impl == syslog::native)
     {
         using native_impl = implementation::native;
-        m_pImpl = new native_impl(fac, ident);
+        m_impl = new native_impl(fac, ident);
         return;
     }
 #endif // BOOST_LOG_USE_NATIVE_SYSLOG
@@ -521,7 +521,7 @@ BOOST_LOG_API void syslog_backend::construct(syslog::facility fac, syslog::impl_
         BOOST_LOG_THROW_DESCR(setup_error, "Incorrect IP version specified");
     }
 
-    m_pImpl = new udp_socket_based_impl(fac, protocol);
+    m_impl = new udp_socket_based_impl(fac, protocol);
 #endif
 }
 
@@ -532,17 +532,17 @@ BOOST_LOG_API void syslog_backend::set_local_address(std::string const& addr, un
 {
 #if !defined(BOOST_LOG_NO_THREADS)
     using udp_socket_based_impl = implementation::udp_socket_based;
-    if (udp_socket_based_impl* impl = dynamic_cast< udp_socket_based_impl* >(m_pImpl))
+    if (udp_socket_based_impl* impl = dynamic_cast< udp_socket_based_impl* >(m_impl))
     {
         char service_name[std::numeric_limits< unsigned int >::digits10 + 3];
         boost::core::snprintf(service_name, sizeof(service_name), "%u", static_cast< unsigned int >(port));
 
         asio::ip::udp::endpoint local_address;
         {
-            std::lock_guard< std::mutex > lock(impl->m_pService->m_Mutex);
-            asio::ip::udp::resolver::results_type results = impl->m_pService->m_HostNameResolver.resolve
+            std::lock_guard< std::mutex > lock(impl->m_service->m_mutex);
+            asio::ip::udp::resolver::results_type results = impl->m_service->m_host_name_resolver.resolve
             (
-                impl->m_Protocol,
+                impl->m_protocol,
                 addr,
                 service_name,
                 asio::ip::resolver_base::address_configured | asio::ip::resolver_base::passive
@@ -551,7 +551,7 @@ BOOST_LOG_API void syslog_backend::set_local_address(std::string const& addr, un
             local_address = *results.cbegin();
         }
 
-        impl->m_pSocket.reset(new syslog_udp_socket(impl->m_pService->m_IOContext, impl->m_Protocol, local_address));
+        impl->m_socket.reset(new syslog_udp_socket(impl->m_service->m_io_context, impl->m_protocol, local_address));
     }
 #else
     // Boost.ASIO requires threads for the host name resolver,
@@ -563,13 +563,13 @@ BOOST_LOG_API void syslog_backend::set_local_address(std::string const& addr, un
 BOOST_LOG_API void syslog_backend::set_local_address(boost::asio::ip::address const& addr, unsigned short port)
 {
     using udp_socket_based_impl = implementation::udp_socket_based;
-    if (udp_socket_based_impl* impl = dynamic_cast< udp_socket_based_impl* >(m_pImpl))
+    if (udp_socket_based_impl* impl = dynamic_cast< udp_socket_based_impl* >(m_impl))
     {
-        if ((impl->m_Protocol == asio::ip::udp::v4() && !addr.is_v4()) || (impl->m_Protocol == asio::ip::udp::v6() && !addr.is_v6()))
+        if ((impl->m_protocol == asio::ip::udp::v4() && !addr.is_v4()) || (impl->m_protocol == asio::ip::udp::v6() && !addr.is_v6()))
             BOOST_LOG_THROW_DESCR(setup_error, "Incorrect IP version specified in the local address");
 
-        impl->m_pSocket.reset(new syslog_udp_socket(
-            impl->m_pService->m_IOContext, impl->m_Protocol, asio::ip::udp::endpoint(addr, port)));
+        impl->m_socket.reset(new syslog_udp_socket(
+            impl->m_service->m_io_context, impl->m_protocol, asio::ip::udp::endpoint(addr, port)));
     }
 }
 
@@ -578,17 +578,17 @@ BOOST_LOG_API void syslog_backend::set_target_address(std::string const& addr, u
 {
 #if !defined(BOOST_LOG_NO_THREADS)
     using udp_socket_based_impl = implementation::udp_socket_based;
-    if (udp_socket_based_impl* impl = dynamic_cast< udp_socket_based_impl* >(m_pImpl))
+    if (udp_socket_based_impl* impl = dynamic_cast< udp_socket_based_impl* >(m_impl))
     {
         char service_name[std::numeric_limits< unsigned int >::digits10 + 3];
         boost::core::snprintf(service_name, sizeof(service_name), "%u", static_cast< unsigned int >(port));
 
         asio::ip::udp::endpoint remote_address;
         {
-            std::lock_guard< std::mutex > lock(impl->m_pService->m_Mutex);
-            asio::ip::udp::resolver::results_type results = impl->m_pService->m_HostNameResolver.resolve
+            std::lock_guard< std::mutex > lock(impl->m_service->m_mutex);
+            asio::ip::udp::resolver::results_type results = impl->m_service->m_host_name_resolver.resolve
             (
-                impl->m_Protocol,
+                impl->m_protocol,
                 addr,
                 service_name,
                 asio::ip::resolver_query_base::address_configured
@@ -597,7 +597,7 @@ BOOST_LOG_API void syslog_backend::set_target_address(std::string const& addr, u
             remote_address = *results.cbegin();
         }
 
-        impl->m_TargetHost = remote_address;
+        impl->m_target_host = remote_address;
     }
 #else
     // Boost.ASIO requires threads for the host name resolver,
@@ -609,12 +609,12 @@ BOOST_LOG_API void syslog_backend::set_target_address(std::string const& addr, u
 BOOST_LOG_API void syslog_backend::set_target_address(boost::asio::ip::address const& addr, unsigned short port)
 {
     using udp_socket_based_impl = implementation::udp_socket_based;
-    if (udp_socket_based_impl* impl = dynamic_cast< udp_socket_based_impl* >(m_pImpl))
+    if (udp_socket_based_impl* impl = dynamic_cast< udp_socket_based_impl* >(m_impl))
     {
-        if ((impl->m_Protocol == asio::ip::udp::v4() && !addr.is_v4()) || (impl->m_Protocol == asio::ip::udp::v6() && !addr.is_v6()))
+        if ((impl->m_protocol == asio::ip::udp::v4() && !addr.is_v4()) || (impl->m_protocol == asio::ip::udp::v6() && !addr.is_v6()))
             BOOST_LOG_THROW_DESCR(setup_error, "Incorrect IP version specified in the target address");
 
-        impl->m_TargetHost = asio::ip::udp::endpoint(addr, port);
+        impl->m_target_host = asio::ip::udp::endpoint(addr, port);
     }
 }
 

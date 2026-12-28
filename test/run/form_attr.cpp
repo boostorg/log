@@ -37,15 +37,15 @@ namespace {
 
     class my_class
     {
-        int m_Data;
+        int m_data;
 
     public:
-        explicit my_class(int data) : m_Data(data) {}
+        explicit my_class(int data) : m_data(data) {}
 
         template< typename CharT, typename TraitsT >
         friend std::basic_ostream< CharT, TraitsT >& operator<< (std::basic_ostream< CharT, TraitsT >& strm, my_class const& obj)
         {
-            strm << "[data: " << obj.m_Data << "]";
+            strm << "[data: " << obj.m_data << "]";
             return strm;
         }
     };

@@ -129,59 +129,59 @@ struct is_shared_lockable
 template< typename MutexT >
 struct exclusive_auto_unlocker
 {
-    explicit exclusive_auto_unlocker(MutexT& m) noexcept : m_Mutex(m)
+    explicit exclusive_auto_unlocker(MutexT& m) noexcept : m_mutex(m)
     {
     }
     ~exclusive_auto_unlocker()
     {
-        m_Mutex.unlock();
+        m_mutex.unlock();
     }
 
     exclusive_auto_unlocker(exclusive_auto_unlocker const&) = delete;
     exclusive_auto_unlocker& operator= (exclusive_auto_unlocker const&) = delete;
 
 protected:
-    MutexT& m_Mutex;
+    MutexT& m_mutex;
 };
 
 //! An analogue to the minimalistic \c lock_guard template. Defined here to avoid including Boost.Thread.
 template< typename MutexT >
 struct exclusive_lock_guard
 {
-    explicit exclusive_lock_guard(MutexT& m) noexcept(noexcept(m.lock())) : m_Mutex(m)
+    explicit exclusive_lock_guard(MutexT& m) noexcept(noexcept(m.lock())) : m_mutex(m)
     {
         m.lock();
     }
     ~exclusive_lock_guard()
     {
-        m_Mutex.unlock();
+        m_mutex.unlock();
     }
 
     exclusive_lock_guard(exclusive_lock_guard const&) = delete;
     exclusive_lock_guard& operator= (exclusive_lock_guard const&) = delete;
 
 private:
-    MutexT& m_Mutex;
+    MutexT& m_mutex;
 };
 
 //! An analogue to the minimalistic \c lock_guard template that locks \c shared_mutex with shared ownership.
 template< typename MutexT >
 struct shared_lock_guard
 {
-    explicit shared_lock_guard(MutexT& m) noexcept(noexcept(m.lock_shared())) : m_Mutex(m)
+    explicit shared_lock_guard(MutexT& m) noexcept(noexcept(m.lock_shared())) : m_mutex(m)
     {
         m.lock_shared();
     }
     ~shared_lock_guard()
     {
-        m_Mutex.unlock_shared();
+        m_mutex.unlock_shared();
     }
 
     shared_lock_guard(shared_lock_guard const&) = delete;
     shared_lock_guard& operator= (shared_lock_guard const&) = delete;
 
 private:
-    MutexT& m_Mutex;
+    MutexT& m_mutex;
 };
 
 //! A deadlock-safe lock type that exclusively locks two mutexes

@@ -60,25 +60,25 @@ shared_ptr<
     >
 > add_console_log(std::basic_ostream< CharT >& strm, ArgsT const& args)
 {
-    shared_ptr< std::basic_ostream< CharT > > pStream(&strm, boost::null_deleter());
+    shared_ptr< std::basic_ostream< CharT > > stream(&strm, boost::null_deleter());
 
     using backend_t = sinks::basic_text_ostream_backend< CharT >;
-    shared_ptr< backend_t > pBackend = boost::make_shared< backend_t >(args);
+    shared_ptr< backend_t > backend = boost::make_shared< backend_t >(args);
 
-    pBackend->add_stream(pStream);
+    backend->add_stream(stream);
 
     using sink_t = BOOST_LOG_CONSOLE_SINK_FRONTEND_INTERNAL< backend_t >;
-    shared_ptr< sink_t > pSink = boost::make_shared< sink_t >(pBackend);
+    shared_ptr< sink_t > sink = boost::make_shared< sink_t >(backend);
 
-    aux::setup_filter(*pSink, args,
+    aux::setup_filter(*sink, args,
         typename is_void< typename parameter::binding< ArgsT, keywords::tag::filter, void >::type >::type());
 
-    aux::setup_formatter(*pSink, args,
+    aux::setup_formatter(*sink, args,
         typename is_void< typename parameter::binding< ArgsT, keywords::tag::format, void >::type >::type());
 
-    core::get()->add_sink(pSink);
+    core::get()->add_sink(sink);
 
-    return pSink;
+    return sink;
 }
 
 template< typename CharT >

@@ -33,24 +33,24 @@ namespace sinks {
 struct text_multifile_backend::implementation
 {
     //! File name composer
-    file_name_composer_type m_FileNameComposer;
+    file_name_composer_type m_file_name_composer;
     //! Base path for absolute path composition
-    const filesystem::path m_BasePath;
+    const filesystem::path m_base_path;
     //! File stream
-    filesystem::ofstream m_File;
+    filesystem::ofstream m_file;
     //! Indicates whether to append a trailing newline after every log record
-    auto_newline_mode m_AutoNewlineMode;
+    auto_newline_mode m_auto_newline_mode;
 
     explicit implementation(auto_newline_mode auto_newline) :
-        m_BasePath(filesystem::current_path()),
-        m_AutoNewlineMode(auto_newline)
+        m_base_path(filesystem::current_path()),
+        m_auto_newline_mode(auto_newline)
     {
     }
 
     //! Makes relative path absolute with respect to the base path
     filesystem::path make_absolute(filesystem::path const& p)
     {
-        return filesystem::absolute(p, m_BasePath);
+        return filesystem::absolute(p, m_base_path);
     }
 };
 
@@ -63,44 +63,44 @@ BOOST_LOG_API text_multifile_backend::text_multifile_backend()
 //! Constructor implementation
 BOOST_LOG_API void text_multifile_backend::construct(auto_newline_mode auto_newline)
 {
-    m_pImpl = new implementation(auto_newline);
+    m_impl = new implementation(auto_newline);
 }
 
 //! Destructor
 BOOST_LOG_API text_multifile_backend::~text_multifile_backend()
 {
-    delete m_pImpl;
+    delete m_impl;
 }
 
 //! The method sets the file name composer
 BOOST_LOG_API void text_multifile_backend::set_file_name_composer_internal(file_name_composer_type const& composer)
 {
-    m_pImpl->m_FileNameComposer = composer;
+    m_impl->m_file_name_composer = composer;
 }
 
 //! Selects whether a trailing newline should be automatically inserted after every log record.
 BOOST_LOG_API void text_multifile_backend::set_auto_newline_mode(auto_newline_mode mode)
 {
-    m_pImpl->m_AutoNewlineMode = mode;
+    m_impl->m_auto_newline_mode = mode;
 }
 
 //! The method writes the message to the sink
 BOOST_LOG_API void text_multifile_backend::consume(record_view const& rec, string_type const& formatted_message)
 {
-    if (BOOST_LIKELY(!m_pImpl->m_FileNameComposer.empty()))
+    if (BOOST_LIKELY(!m_impl->m_file_name_composer.empty()))
     {
-        filesystem::path file_name = m_pImpl->make_absolute(m_pImpl->m_FileNameComposer(rec));
+        filesystem::path file_name = m_impl->make_absolute(m_impl->m_file_name_composer(rec));
         filesystem::create_directories(file_name.parent_path());
-        m_pImpl->m_File.open(file_name, std::ios_base::out | std::ios_base::app);
-        if (BOOST_LIKELY(m_pImpl->m_File.is_open()))
+        m_impl->m_file.open(file_name, std::ios_base::out | std::ios_base::app);
+        if (BOOST_LIKELY(m_impl->m_file.is_open()))
         {
-            m_pImpl->m_File.write(formatted_message.data(), static_cast< std::streamsize >(formatted_message.size()));
-            if (m_pImpl->m_AutoNewlineMode != disabled_auto_newline)
+            m_impl->m_file.write(formatted_message.data(), static_cast< std::streamsize >(formatted_message.size()));
+            if (m_impl->m_auto_newline_mode != disabled_auto_newline)
             {
-                if (m_pImpl->m_AutoNewlineMode == always_insert || formatted_message.empty() || *formatted_message.rbegin() != static_cast< string_type::value_type >('\n'))
-                    m_pImpl->m_File.put(static_cast< string_type::value_type >('\n'));
+                if (m_impl->m_auto_newline_mode == always_insert || formatted_message.empty() || *formatted_message.rbegin() != static_cast< string_type::value_type >('\n'))
+                    m_impl->m_file.put(static_cast< string_type::value_type >('\n'));
             }
-            m_pImpl->m_File.close();
+            m_impl->m_file.close();
         }
     }
 }

@@ -30,9 +30,9 @@ namespace aux {
 namespace {
 
 #if !defined(BOOST_LOG_NO_THREADS)
-BOOST_LOG_CONSTINIT thread_local std::uintmax_t g_Severity = 0u;
+BOOST_LOG_CONSTINIT thread_local std::uintmax_t g_severity = 0u;
 #else
-BOOST_LOG_CONSTINIT std::uintmax_t g_Severity = 0u;
+BOOST_LOG_CONSTINIT std::uintmax_t g_severity = 0u;
 #endif
 
 } // namespace
@@ -40,7 +40,7 @@ BOOST_LOG_CONSTINIT std::uintmax_t g_Severity = 0u;
 //! The method returns the severity level for the current thread
 BOOST_LOG_API std::uintmax_t& get_severity_level()
 {
-    return g_Severity;
+    return g_severity;
 }
 
 } // namespace aux

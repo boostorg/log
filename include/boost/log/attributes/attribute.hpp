@@ -83,7 +83,7 @@ public:
 
 private:
     //! Pointer to the attribute factory implementation
-    intrusive_ptr< impl > m_pImpl;
+    intrusive_ptr< impl > m_impl;
 
 public:
     /*!
@@ -95,26 +95,26 @@ public:
     /*!
      * Copy constructor
      */
-    attribute(attribute const& that) noexcept : m_pImpl(that.m_pImpl) {}
+    attribute(attribute const& that) noexcept : m_impl(that.m_impl) {}
 
     /*!
      * Move constructor
      */
-    attribute(attribute&& that) noexcept { m_pImpl.swap(that.m_pImpl); }
+    attribute(attribute&& that) noexcept { m_impl.swap(that.m_impl); }
 
     /*!
      * Initializing constructor
      *
      * \param p Pointer to the implementation. Must not be \c nullptr.
      */
-    explicit attribute(intrusive_ptr< impl > p) noexcept { m_pImpl.swap(p); }
+    explicit attribute(intrusive_ptr< impl > p) noexcept { m_impl.swap(p); }
 
     /*!
      * Copy assignment
      */
     attribute& operator= (const attribute& that) noexcept
     {
-        m_pImpl = that.m_pImpl;
+        m_impl = that.m_impl;
         return *this;
     }
 
@@ -123,7 +123,7 @@ public:
      */
     attribute& operator= (attribute&& that) noexcept
     {
-        m_pImpl.swap(that.m_pImpl);
+        m_impl.swap(that.m_impl);
         return *this;
     }
 
@@ -139,7 +139,7 @@ public:
     /*!
      * Verifies that the factory is in empty state
      */
-    bool operator! () const noexcept { return !m_pImpl; }
+    bool operator! () const noexcept { return !m_impl; }
 
     /*!
      * \return The actual attribute value. It shall not return empty values (exceptions
@@ -150,19 +150,19 @@ public:
     /*!
      * The method swaps two factories (i.e. their implementations).
      */
-    void swap(attribute& that) noexcept { m_pImpl.swap(that.m_pImpl); }
+    void swap(attribute& that) noexcept { m_impl.swap(that.m_impl); }
 
 protected:
     /*!
      * \returns The pointer to the implementation
      */
-    impl* get_impl() const noexcept { return m_pImpl.get(); }
+    impl* get_impl() const noexcept { return m_impl.get(); }
     /*!
      * Sets the pointer to the factory implementation.
      *
      * \param p Pointer to the implementation. Must not be \c nullptr.
      */
-    void set_impl(intrusive_ptr< impl > p) noexcept { m_pImpl.swap(p); }
+    void set_impl(intrusive_ptr< impl > p) noexcept { m_impl.swap(p); }
 
     template< typename T >
     friend T attribute_cast(attribute const&);

@@ -49,23 +49,23 @@ public:
     //! The method pushes the scope to the back of the list
     BOOST_FORCEINLINE void push_back(const_reference entry) noexcept
     {
-        aux::named_scope_list_node* top = this->m_RootNode._m_pPrev;
-        entry._m_pPrev = top;
-        entry._m_pNext = &this->m_RootNode;
+        aux::named_scope_list_node* top = this->m_root_node._m_prev;
+        entry._m_prev = top;
+        entry._m_next = &this->m_root_node;
 
-        this->m_RootNode._m_pPrev = top->_m_pNext =
+        this->m_root_node._m_prev = top->_m_next =
             const_cast< aux::named_scope_list_node* >(
                 static_cast< const aux::named_scope_list_node* >(&entry));
 
-        ++this->m_Size;
+        ++this->m_size;
     }
     //! The method removes the top scope entry from the list
     BOOST_FORCEINLINE void pop_back() noexcept
     {
-        aux::named_scope_list_node* top = this->m_RootNode._m_pPrev;
-        top->_m_pPrev->_m_pNext = top->_m_pNext;
-        top->_m_pNext->_m_pPrev = top->_m_pPrev;
-        --this->m_Size;
+        aux::named_scope_list_node* top = this->m_root_node._m_prev;
+        top->_m_prev->_m_next = top->_m_next;
+        top->_m_next->_m_prev = top->_m_prev;
+        --this->m_size;
     }
 };
 
@@ -77,13 +77,13 @@ class named_scope_value :
     using scope_stack = named_scope_list;
 
     //! Pointer to the actual scope value
-    scope_stack* m_pValue;
+    scope_stack* m_value;
     //! A thread-independent value
-    optional< scope_stack > m_DetachedValue;
+    optional< scope_stack > m_detached_value;
 
 public:
     //! Constructor
-    explicit named_scope_value(scope_stack* p) : m_pValue(p) {}
+    explicit named_scope_value(scope_stack* p) : m_value(p) {}
 
     //! The method dispatches the value to the given object. It returns true if the
     //! object was capable to consume the real attribute value type and false otherwise.
@@ -93,7 +93,7 @@ public:
             dispatcher.get_callback< scope_stack >();
         if (callback)
         {
-            callback(*m_pValue);
+            callback(*m_value);
             return true;
         }
         else
@@ -109,10 +109,10 @@ public:
     //! in case of asynchronous logging). The value should ensure it properly owns all thread-specific data.
     intrusive_ptr< attribute_value::impl > detach_from_thread() override
     {
-        if (!m_DetachedValue)
+        if (!m_detached_value)
         {
-            m_DetachedValue = *m_pValue;
-            m_pValue = m_DetachedValue.get_ptr();
+            m_detached_value = *m_value;
+            m_value = m_detached_value.get_ptr();
         }
 
         return this;
@@ -140,21 +140,21 @@ struct BOOST_SYMBOL_VISIBLE named_scope::impl :
 
 #if !defined(BOOST_LOG_NO_THREADS)
     //! Pointer to the thread-specific scope stack
-    static thread_local std::unique_ptr< scope_list > pScopes;
+    static thread_local std::unique_ptr< scope_list > m_scopes;
     //! Cached pointer to the thread-specific scope stack. Optimizes access to the thread-specific data.
-    static BOOST_LOG_CONSTINIT thread_local scope_list* pScopesCache;
+    static BOOST_LOG_CONSTINIT thread_local scope_list* m_scopes_cache;
 #else
     //! Pointer to the scope stack
-    std::unique_ptr< scope_list > pScopes;
+    std::unique_ptr< scope_list > m_scopes;
 #endif
 
     //! The method returns current thread scope stack
     scope_list& get_scope_list()
     {
 #if !defined(BOOST_LOG_NO_THREADS)
-        scope_list* p = pScopesCache;
+        scope_list* p = m_scopes_cache;
 #else
-        scope_list* p = pScopes.get();
+        scope_list* p = m_scopes.get();
 #endif
         if (BOOST_UNLIKELY(!p))
             p = init_scope_list();
@@ -181,9 +181,9 @@ private:
     scope_list* init_scope_list()
     {
         scope_list* p = new scope_list();
-        pScopes.reset(p);
+        m_scopes.reset(p);
 #if !defined(BOOST_LOG_NO_THREADS)
-        pScopesCache = p;
+        m_scopes_cache = p;
 #endif
         return p;
     }
@@ -191,45 +191,45 @@ private:
 
 #if !defined(BOOST_LOG_NO_THREADS)
 //! Pointer to the thread-specific scope stack
-thread_local std::unique_ptr< named_scope::impl::scope_list > named_scope::impl::pScopes;
+thread_local std::unique_ptr< named_scope::impl::scope_list > named_scope::impl::m_scopes;
 //! Cached pointer to the thread-specific scope stack. Optimizes access to the thread-specific data.
-BOOST_LOG_CONSTINIT thread_local named_scope::impl::scope_list* named_scope::impl::pScopesCache = nullptr;
+BOOST_LOG_CONSTINIT thread_local named_scope::impl::scope_list* named_scope::impl::m_scopes_cache = nullptr;
 #endif // defined(BOOST_LOG_NO_THREADS)
 
 
 //! Copy constructor
 BOOST_LOG_API named_scope_list::named_scope_list(named_scope_list const& that) :
     allocator_type(static_cast< allocator_type const& >(that)),
-    m_Size(that.size()),
-    m_fNeedToDeallocate(!that.empty())
+    m_size(that.size()),
+    m_need_to_deallocate(!that.empty())
 {
-    if (m_Size > 0)
+    if (m_size > 0)
     {
         // Copy the container contents
         pointer p = std::allocator_traits< allocator_type >::allocate(*static_cast< allocator_type* >(this), that.size());
-        aux::named_scope_list_node* prev = &m_RootNode;
+        aux::named_scope_list_node* prev = &m_root_node;
         for (const_iterator src = that.begin(), end = that.end(); src != end; ++src, ++p)
         {
             std::allocator_traits< allocator_type >::construct(*static_cast< allocator_type* >(this), p, *src); // won't throw
-            p->_m_pPrev = prev;
-            prev->_m_pNext = p;
+            p->_m_prev = prev;
+            prev->_m_next = p;
             prev = p;
         }
-        m_RootNode._m_pPrev = prev;
-        prev->_m_pNext = &m_RootNode;
+        m_root_node._m_prev = prev;
+        prev->_m_next = &m_root_node;
     }
 }
 
 //! Destructor
 BOOST_LOG_API named_scope_list::~named_scope_list()
 {
-    if (m_fNeedToDeallocate)
+    if (m_need_to_deallocate)
     {
-        iterator it(m_RootNode._m_pNext);
-        iterator end(&m_RootNode);
+        iterator it(m_root_node._m_next);
+        iterator end(&m_root_node);
         while (it != end)
             std::allocator_traits< allocator_type >::destroy(*static_cast< allocator_type* >(this), &*(it++));
-        std::allocator_traits< allocator_type >::deallocate(*static_cast< allocator_type* >(this), static_cast< pointer >(m_RootNode._m_pNext), m_Size);
+        std::allocator_traits< allocator_type >::deallocate(*static_cast< allocator_type* >(this), static_cast< pointer >(m_root_node._m_next), m_size);
     }
 }
 
@@ -241,30 +241,30 @@ BOOST_LOG_API void named_scope_list::swap(named_scope_list& that)
         if (!that.empty())
         {
             // both containers are not empty
-            std::swap(m_RootNode._m_pNext->_m_pPrev, that.m_RootNode._m_pNext->_m_pPrev);
-            std::swap(m_RootNode._m_pPrev->_m_pNext, that.m_RootNode._m_pPrev->_m_pNext);
-            std::swap(m_RootNode, that.m_RootNode);
-            std::swap(m_Size, that.m_Size);
-            std::swap(m_fNeedToDeallocate, that.m_fNeedToDeallocate);
+            std::swap(m_root_node._m_next->_m_prev, that.m_root_node._m_next->_m_prev);
+            std::swap(m_root_node._m_prev->_m_next, that.m_root_node._m_prev->_m_next);
+            std::swap(m_root_node, that.m_root_node);
+            std::swap(m_size, that.m_size);
+            std::swap(m_need_to_deallocate, that.m_need_to_deallocate);
         }
         else
         {
             // this is not empty
-            m_RootNode._m_pNext->_m_pPrev = m_RootNode._m_pPrev->_m_pNext = &that.m_RootNode;
-            that.m_RootNode = m_RootNode;
-            m_RootNode._m_pNext = m_RootNode._m_pPrev = &m_RootNode;
-            std::swap(m_Size, that.m_Size);
-            std::swap(m_fNeedToDeallocate, that.m_fNeedToDeallocate);
+            m_root_node._m_next->_m_prev = m_root_node._m_prev->_m_next = &that.m_root_node;
+            that.m_root_node = m_root_node;
+            m_root_node._m_next = m_root_node._m_prev = &m_root_node;
+            std::swap(m_size, that.m_size);
+            std::swap(m_need_to_deallocate, that.m_need_to_deallocate);
         }
     }
     else if (!that.empty())
     {
         // that is not empty
-        that.m_RootNode._m_pNext->_m_pPrev = that.m_RootNode._m_pPrev->_m_pNext = &m_RootNode;
-        m_RootNode = that.m_RootNode;
-        that.m_RootNode._m_pNext = that.m_RootNode._m_pPrev = &that.m_RootNode;
-        std::swap(m_Size, that.m_Size);
-        std::swap(m_fNeedToDeallocate, that.m_fNeedToDeallocate);
+        that.m_root_node._m_next->_m_prev = that.m_root_node._m_prev->_m_next = &m_root_node;
+        m_root_node = that.m_root_node;
+        that.m_root_node._m_next = that.m_root_node._m_prev = &that.m_root_node;
+        std::swap(m_size, that.m_size);
+        std::swap(m_need_to_deallocate, that.m_need_to_deallocate);
     }
 }
 

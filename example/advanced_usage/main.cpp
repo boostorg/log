@@ -93,7 +93,7 @@ int main(int argc, char* argv[])
 
     // For now we only create a text output sink:
     using text_sink = sinks::synchronous_sink< sinks::text_ostream_backend >;
-    shared_ptr< text_sink > pSink(new text_sink);
+    shared_ptr< text_sink > sink(new text_sink);
 
     // Here synchronous_sink is a sink frontend that performs thread synchronization
     // before passing log records to the backend (the text_ostream_backend class).
@@ -107,23 +107,23 @@ int main(int argc, char* argv[])
         // have to call a custom backend method, the frontend gives you a convenient way
         // to do it in a thread safe manner. All you need is to acquire a locking pointer
         // to the backend.
-        text_sink::locked_backend_ptr pBackend = pSink->locked_backend();
+        text_sink::locked_backend_ptr locked_backend = sink->locked_backend();
 
-        // Now, as long as pBackend lives, you may work with the backend without
-        // interference of other threads that might be trying to log.
+        // Now, as long as locked_backend lives, you may work with the backend without
+        // interference of other threads that might be trying to write logs.
 
         // Next we add streams to which logging records should be output
-        shared_ptr< std::ostream > pStream(&std::clog, boost::null_deleter());
-        pBackend->add_stream(pStream);
+        shared_ptr< std::ostream > stream(&std::clog, boost::null_deleter());
+        locked_backend->add_stream(stream);
 
         // We can add more than one stream to the sink backend
-        shared_ptr< std::ofstream > pStream2(new std::ofstream("sample.log"));
-        assert(pStream2->is_open());
-        pBackend->add_stream(pStream2);
+        shared_ptr< std::ofstream > stream2(new std::ofstream("sample.log"));
+        assert(stream2->is_open());
+        locked_backend->add_stream(stream2);
     }
 
     // Ok, we're ready to add the sink to the logging library
-    logging::core::get()->add_sink(pSink);
+    logging::core::get()->add_sink(sink);
 
     // Now our logs will be written both to the console and to the file.
     // Let's do a quick test and output something. We have to create a logger for this.
@@ -137,7 +137,7 @@ int main(int argc, char* argv[])
     // Each logging record may have a number of attributes in addition to the
     // message body itself. By setting up formatter we define which of them
     // will be written to log and in what way they will look there.
-    pSink->set_formatter(expr::stream
+    sink->set_formatter(expr::stream
         << expr::attr< unsigned int >("RecordID") // First an attribute "RecordID" is written to the log
         << " [" << expr::format_date_time< boost::posix_time::ptime >("TimeStamp", "%d.%m.%Y %H:%M:%S.%f")
         << "] [" << expr::attr< severity_level >("Severity")
@@ -170,7 +170,7 @@ int main(int argc, char* argv[])
 
 /*
     // There is an alternative way of specifying formatters
-    pSink->set_formatter(
+    sink->set_formatter(
         expr::format("%1% @ %2% [%3%] >%4%< Scope: %5%: %6%")
             % expr::attr< unsigned int >("RecordID")
             % expr::format_date_time< boost::posix_time::ptime >("TimeStamp", "%d.%m.%Y %H:%M:%S.%f")
@@ -249,7 +249,7 @@ int main(int argc, char* argv[])
     // is filtering based on the record severity level. We've already defined severity levels.
     // Now we can set the filter. A filter is essentially a functor that returns
     // boolean value that tells whether to write the record or not.
-    pSink->set_filter(
+    sink->set_filter(
         expr::attr< severity_level >("Severity").or_default(normal) >= warning // Write all records with "warning" severity or higher
         || expr::begins_with(expr::attr< std::string >("Tag").or_default(std::string()), "IMPORTANT")); // ...or specifically tagged
 
@@ -290,7 +290,7 @@ int main(int argc, char* argv[])
         BOOST_LOG(slg) << "Some really urgent line";
     }
 
-    pSink->reset_filter();
+    sink->reset_filter();
 
     // And moreover, it is possible to nest logging records. For example, this will
     // be processed in the order of evaluation:

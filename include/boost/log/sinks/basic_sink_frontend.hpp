@@ -63,14 +63,14 @@ protected:
 
 private:
     //! Synchronization mutex
-    mutable mutex_type m_Mutex;
+    mutable mutex_type m_mutex;
 #endif
 
 private:
     //! Filter
-    filter m_Filter;
+    filter m_filter;
     //! Exception handler
-    exception_handler_type m_ExceptionHandler;
+    exception_handler_type m_exception_handler;
 
 public:
     /*!
@@ -88,16 +88,16 @@ public:
     template< typename FunT >
     void set_filter(FunT const& filter)
     {
-        BOOST_LOG_EXPR_IF_MT(boost::log::aux::exclusive_lock_guard< mutex_type > lock(m_Mutex);)
-        m_Filter = filter;
+        BOOST_LOG_EXPR_IF_MT(boost::log::aux::exclusive_lock_guard< mutex_type > lock(m_mutex);)
+        m_filter = filter;
     }
     /*!
      * The method resets the filter
      */
     void reset_filter()
     {
-        BOOST_LOG_EXPR_IF_MT(boost::log::aux::exclusive_lock_guard< mutex_type > lock(m_Mutex);)
-        m_Filter.reset();
+        BOOST_LOG_EXPR_IF_MT(boost::log::aux::exclusive_lock_guard< mutex_type > lock(m_mutex);)
+        m_filter.reset();
     }
 
     /*!
@@ -106,8 +106,8 @@ public:
     template< typename FunT >
     void set_exception_handler(FunT const& handler)
     {
-        BOOST_LOG_EXPR_IF_MT(boost::log::aux::exclusive_lock_guard< mutex_type > lock(m_Mutex);)
-        m_ExceptionHandler = handler;
+        BOOST_LOG_EXPR_IF_MT(boost::log::aux::exclusive_lock_guard< mutex_type > lock(m_mutex);)
+        m_exception_handler = handler;
     }
 
     /*!
@@ -115,8 +115,8 @@ public:
      */
     void reset_exception_handler()
     {
-        BOOST_LOG_EXPR_IF_MT(boost::log::aux::exclusive_lock_guard< mutex_type > lock(m_Mutex);)
-        m_ExceptionHandler.clear();
+        BOOST_LOG_EXPR_IF_MT(boost::log::aux::exclusive_lock_guard< mutex_type > lock(m_mutex);)
+        m_exception_handler.clear();
     }
 
     /*!
@@ -126,16 +126,16 @@ public:
      */
     bool will_consume(attribute_value_set const& attrs) override
     {
-        BOOST_LOG_EXPR_IF_MT(boost::log::aux::shared_lock_guard< mutex_type > lock(m_Mutex);)
+        BOOST_LOG_EXPR_IF_MT(boost::log::aux::shared_lock_guard< mutex_type > lock(m_mutex);)
         try
         {
-            return m_Filter(attrs);
+            return m_filter(attrs);
         }
         catch (...)
         {
-            if (m_ExceptionHandler.empty())
+            if (m_exception_handler.empty())
                 throw;
-            m_ExceptionHandler();
+            m_exception_handler();
             return false;
         }
     }
@@ -143,13 +143,13 @@ public:
 protected:
 #if !defined(BOOST_LOG_NO_THREADS)
     //! Returns reference to the frontend mutex
-    mutex_type& frontend_mutex() const { return m_Mutex; }
+    mutex_type& frontend_mutex() const { return m_mutex; }
 #endif
 
     //! Returns reference to the exception handler
-    exception_handler_type& exception_handler() { return m_ExceptionHandler; }
+    exception_handler_type& exception_handler() { return m_exception_handler; }
     //! Returns reference to the exception handler
-    exception_handler_type const& exception_handler() const { return m_ExceptionHandler; }
+    exception_handler_type const& exception_handler() const { return m_exception_handler; }
 
     //! Feeds log record to the backend
     template< typename BackendMutexT, typename BackendT >
@@ -162,10 +162,10 @@ protected:
         }
         catch (...)
         {
-            BOOST_LOG_EXPR_IF_MT(boost::log::aux::shared_lock_guard< mutex_type > lock(m_Mutex);)
-            if (m_ExceptionHandler.empty())
+            BOOST_LOG_EXPR_IF_MT(boost::log::aux::shared_lock_guard< mutex_type > lock(m_mutex);)
+            if (m_exception_handler.empty())
                 throw;
-            m_ExceptionHandler();
+            m_exception_handler();
         }
     }
 
@@ -217,10 +217,10 @@ private:
         }
         catch (...)
         {
-            BOOST_LOG_EXPR_IF_MT(boost::log::aux::shared_lock_guard< mutex_type > lock(m_Mutex);)
-            if (m_ExceptionHandler.empty())
+            BOOST_LOG_EXPR_IF_MT(boost::log::aux::shared_lock_guard< mutex_type > lock(m_mutex);)
+            if (m_exception_handler.empty())
                 throw;
-            m_ExceptionHandler();
+            m_exception_handler();
         }
     }
     //! Flushes record buffers in the backend (stub for backends that don't support flushing)
@@ -270,10 +270,10 @@ private:
 
             ~cleanup_guard()
             {
-                m_context.m_FormattedRecord.clear();
-                m_context.m_FormattingStream.rdbuf()->max_size(m_context.m_FormattedRecord.max_size());
-                m_context.m_FormattingStream.rdbuf()->storage_overflow(false);
-                m_context.m_FormattingStream.clear();
+                m_context.m_formatted_record.clear();
+                m_context.m_formatting_stream.rdbuf()->max_size(m_context.m_formatted_record.max_size());
+                m_context.m_formatting_stream.rdbuf()->storage_overflow(false);
+                m_context.m_formatting_stream.clear();
             }
 
             cleanup_guard(cleanup_guard const&) = delete;
@@ -282,31 +282,31 @@ private:
 
 #if !defined(BOOST_LOG_NO_THREADS)
         //! Object version
-        const unsigned int m_Version;
+        const unsigned int m_version;
 #endif
         //! Formatted log record storage
-        string_type m_FormattedRecord;
+        string_type m_formatted_record;
         //! Formatting stream
-        stream_type m_FormattingStream;
+        stream_type m_formatting_stream;
         //! Formatter functor
-        formatter_type m_Formatter;
+        formatter_type m_formatter;
 
         formatting_context() :
 #if !defined(BOOST_LOG_NO_THREADS)
-            m_Version(0u),
+            m_version(0u),
 #endif
-            m_FormattingStream(m_FormattedRecord)
+            m_formatting_stream(m_formatted_record)
         {
-            m_FormattingStream.exceptions(std::ios_base::badbit | std::ios_base::failbit);
+            m_formatting_stream.exceptions(std::ios_base::badbit | std::ios_base::failbit);
         }
 #if !defined(BOOST_LOG_NO_THREADS)
         formatting_context(unsigned int version, std::locale const& loc, formatter_type const& formatter) :
-            m_Version(version),
-            m_FormattingStream(m_FormattedRecord),
-            m_Formatter(formatter)
+            m_version(version),
+            m_formatting_stream(m_formatted_record),
+            m_formatter(formatter)
         {
-            m_FormattingStream.exceptions(std::ios_base::badbit | std::ios_base::failbit);
-            m_FormattingStream.imbue(loc);
+            m_formatting_stream.exceptions(std::ios_base::badbit | std::ios_base::failbit);
+            m_formatting_stream.imbue(loc);
         }
 #endif
     };
@@ -315,20 +315,20 @@ private:
 #if !defined(BOOST_LOG_NO_THREADS)
 
     //! State version
-    boost::atomic< unsigned int > m_Version;
+    boost::atomic< unsigned int > m_version;
 
     //! Formatter functor
-    formatter_type m_Formatter;
+    formatter_type m_formatter;
     //! Locale to perform formatting
-    std::locale m_Locale;
+    std::locale m_locale;
 
     //! Formatting state
-    thread_specific_ptr< formatting_context > m_pContext;
+    thread_specific_ptr< formatting_context > m_context;
 
 #else
 
     //! Formatting state
-    formatting_context m_Context;
+    formatting_context m_context;
 
 #endif // !defined(BOOST_LOG_NO_THREADS)
 
@@ -341,7 +341,7 @@ public:
     explicit basic_formatting_sink_frontend(bool cross_thread) :
         basic_sink_frontend(cross_thread)
 #if !defined(BOOST_LOG_NO_THREADS)
-        , m_Version(0u)
+        , m_version(0u)
 #endif
     {
     }
@@ -354,10 +354,10 @@ public:
     {
 #if !defined(BOOST_LOG_NO_THREADS)
         boost::log::aux::exclusive_lock_guard< mutex_type > lock(this->frontend_mutex());
-        m_Formatter = formatter;
-        m_Version.opaque_add(1u, boost::memory_order_relaxed);
+        m_formatter = formatter;
+        m_version.opaque_add(1u, boost::memory_order_relaxed);
 #else
-        m_Context.m_Formatter = formatter;
+        m_context.m_formatter = formatter;
 #endif
     }
     /*!
@@ -367,10 +367,10 @@ public:
     {
 #if !defined(BOOST_LOG_NO_THREADS)
         boost::log::aux::exclusive_lock_guard< mutex_type > lock(this->frontend_mutex());
-        m_Formatter.reset();
-        m_Version.opaque_add(1u, boost::memory_order_relaxed);
+        m_formatter.reset();
+        m_version.opaque_add(1u, boost::memory_order_relaxed);
 #else
-        m_Context.m_Formatter.reset();
+        m_context.m_formatter.reset();
 #endif
     }
 
@@ -381,9 +381,9 @@ public:
     {
 #if !defined(BOOST_LOG_NO_THREADS)
         boost::log::aux::exclusive_lock_guard< mutex_type > lock(this->frontend_mutex());
-        return m_Locale;
+        return m_locale;
 #else
-        return m_Context.m_FormattingStream.getloc();
+        return m_context.m_formatting_stream.getloc();
 #endif
     }
     /*!
@@ -393,10 +393,10 @@ public:
     {
 #if !defined(BOOST_LOG_NO_THREADS)
         boost::log::aux::exclusive_lock_guard< mutex_type > lock(this->frontend_mutex());
-        m_Locale = loc;
-        m_Version.opaque_add(1u, boost::memory_order_relaxed);
+        m_locale = loc;
+        m_version.opaque_add(1u, boost::memory_order_relaxed);
 #else
-        m_Context.m_FormattingStream.imbue(loc);
+        m_context.m_formatting_stream.imbue(loc);
 #endif
     }
 
@@ -405,9 +405,9 @@ protected:
     formatter_type& formatter()
     {
 #if !defined(BOOST_LOG_NO_THREADS)
-        return m_Formatter;
+        return m_formatter;
 #else
-        return m_Context.m_Formatter;
+        return m_context.m_formatter;
 #endif
     }
 
@@ -418,17 +418,17 @@ protected:
         formatting_context* context;
 
 #if !defined(BOOST_LOG_NO_THREADS)
-        context = m_pContext.get();
-        if (!context || context->m_Version != m_Version.load(boost::memory_order_relaxed))
+        context = m_context.get();
+        if (!context || context->m_version != m_version.load(boost::memory_order_relaxed))
         {
             {
                 boost::log::aux::shared_lock_guard< mutex_type > lock(this->frontend_mutex());
-                context = new formatting_context(m_Version.load(boost::memory_order_relaxed), m_Locale, m_Formatter);
+                context = new formatting_context(m_version.load(boost::memory_order_relaxed), m_locale, m_formatter);
             }
-            m_pContext.reset(context);
+            m_context.reset(context);
         }
 #else
-        context = &m_Context;
+        context = &m_context;
 #endif
 
         typename formatting_context::cleanup_guard cleanup(*context);
@@ -436,12 +436,12 @@ protected:
         try
         {
             // Perform the formatting
-            context->m_Formatter(rec, context->m_FormattingStream);
-            context->m_FormattingStream.flush();
+            context->m_formatter(rec, context->m_formatting_stream);
+            context->m_formatting_stream.flush();
 
             // Feed the record
             BOOST_LOG_EXPR_IF_MT(boost::log::aux::exclusive_lock_guard< BackendMutexT > lock(backend_mutex);)
-            backend.consume(rec, context->m_FormattedRecord);
+            backend.consume(rec, context->m_formatted_record);
         }
         catch (...)
         {

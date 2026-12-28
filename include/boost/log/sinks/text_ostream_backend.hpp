@@ -67,7 +67,7 @@ private:
     //! \cond
 
     struct implementation;
-    implementation* m_pImpl;
+    implementation* m_impl;
 
     //! \endcond
 

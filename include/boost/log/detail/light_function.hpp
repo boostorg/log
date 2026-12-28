@@ -82,18 +82,18 @@ private:
         using this_type = impl< FunT >;
 
     private:
-        FunT m_Function;
+        FunT m_function;
 
     public:
         explicit impl(FunT const& fun) :
             impl_base(&this_type::invoke_impl, &this_type::clone_impl, &this_type::destroy_impl),
-            m_Function(fun)
+            m_function(fun)
         {
         }
 
         explicit impl(FunT&& fun) :
             impl_base(&this_type::invoke_impl, &this_type::clone_impl, &this_type::destroy_impl),
-            m_Function(std::move(fun))
+            m_function(std::move(fun))
         {
         }
 
@@ -106,44 +106,44 @@ private:
         }
         static impl_base* clone_impl(const void* self)
         {
-            return new impl(static_cast< const impl* >(static_cast< const impl_base* >(self))->m_Function);
+            return new impl(static_cast< const impl* >(static_cast< const impl_base* >(self))->m_function);
         }
         static result_type invoke_impl(void* self, ArgsT... args)
         {
-            return static_cast< impl* >(static_cast< impl_base* >(self))->m_Function(args...);
+            return static_cast< impl* >(static_cast< impl_base* >(self))->m_function(args...);
         }
     };
 
 private:
-    impl_base* m_pImpl;
+    impl_base* m_impl;
 
 public:
-    constexpr light_function() noexcept : m_pImpl(nullptr)
+    constexpr light_function() noexcept : m_impl(nullptr)
     {
     }
     light_function(this_type const& that)
     {
-        if (that.m_pImpl)
-            m_pImpl = that.m_pImpl->clone(that.m_pImpl);
+        if (that.m_impl)
+            m_impl = that.m_impl->clone(that.m_impl);
         else
-            m_pImpl = nullptr;
+            m_impl = nullptr;
     }
 
     light_function(this_type&& that) noexcept
     {
-        m_pImpl = that.m_pImpl;
-        that.m_pImpl = nullptr;
+        m_impl = that.m_impl;
+        that.m_impl = nullptr;
     }
 
     template< typename FunT >
     light_function(FunT&& fun) :
-        m_pImpl(new impl< typename remove_cv< typename remove_reference< FunT >::type >::type >(std::forward< FunT >(fun)))
+        m_impl(new impl< typename remove_cv< typename remove_reference< FunT >::type >::type >(std::forward< FunT >(fun)))
     {
     }
 
     //! Constructor from nullptr
     constexpr light_function(std::nullptr_t) noexcept :
-        m_pImpl(nullptr)
+        m_impl(nullptr)
     {
     }
     ~light_function()
@@ -178,26 +178,26 @@ public:
 
     result_type operator() (ArgsT... args) const
     {
-        return m_pImpl->invoke(m_pImpl, args...);
+        return m_impl->invoke(m_impl, args...);
     }
 
     explicit operator bool () const noexcept { return !this->operator! (); }
-    bool operator! () const noexcept { return (m_pImpl == nullptr); }
-    bool empty() const noexcept { return (m_pImpl == nullptr); }
+    bool operator! () const noexcept { return (m_impl == nullptr); }
+    bool empty() const noexcept { return (m_impl == nullptr); }
     void clear() noexcept
     {
-        if (m_pImpl)
+        if (m_impl)
         {
-            m_pImpl->destroy(m_pImpl);
-            m_pImpl = nullptr;
+            m_impl->destroy(m_impl);
+            m_impl = nullptr;
         }
     }
 
     void swap(this_type& that) noexcept
     {
-        impl_base* p = m_pImpl;
-        m_pImpl = that.m_pImpl;
-        that.m_pImpl = p;
+        impl_base* p = m_impl;
+        m_impl = that.m_impl;
+        that.m_impl = p;
     }
 };
 
@@ -236,18 +236,18 @@ private:
     {
         using this_type = impl< FunT >;
 
-        FunT m_Function;
+        FunT m_function;
 
     public:
         explicit impl(FunT const& fun) :
             impl_base(&this_type::invoke_impl, &this_type::clone_impl, &this_type::destroy_impl),
-            m_Function(fun)
+            m_function(fun)
         {
         }
 
         explicit impl(FunT&& fun) :
             impl_base(&this_type::invoke_impl, &this_type::clone_impl, &this_type::destroy_impl),
-            m_Function(std::move(fun))
+            m_function(std::move(fun))
         {
         }
 
@@ -260,43 +260,43 @@ private:
         }
         static impl_base* clone_impl(const void* self)
         {
-            return new impl(static_cast< const impl* >(static_cast< const impl_base* >(self))->m_Function);
+            return new impl(static_cast< const impl* >(static_cast< const impl_base* >(self))->m_function);
         }
         static result_type invoke_impl(void* self, ArgsT... args)
         {
-            static_cast< impl* >(static_cast< impl_base* >(self))->m_Function(args...);
+            static_cast< impl* >(static_cast< impl_base* >(self))->m_function(args...);
         }
     };
 
 private:
-    impl_base* m_pImpl;
+    impl_base* m_impl;
 
 public:
-    constexpr light_function() noexcept : m_pImpl(nullptr)
+    constexpr light_function() noexcept : m_impl(nullptr)
     {
     }
     light_function(this_type const& that)
     {
-        if (that.m_pImpl)
-            m_pImpl = that.m_pImpl->clone(that.m_pImpl);
+        if (that.m_impl)
+            m_impl = that.m_impl->clone(that.m_impl);
         else
-            m_pImpl = nullptr;
+            m_impl = nullptr;
     }
     light_function(this_type&& that) noexcept
     {
-        m_pImpl = that.m_pImpl;
-        that.m_pImpl = nullptr;
+        m_impl = that.m_impl;
+        that.m_impl = nullptr;
     }
 
     template< typename FunT >
     light_function(FunT&& fun) :
-        m_pImpl(new impl< typename remove_cv< typename remove_reference< FunT >::type >::type >(std::forward< FunT >(fun)))
+        m_impl(new impl< typename remove_cv< typename remove_reference< FunT >::type >::type >(std::forward< FunT >(fun)))
     {
     }
 
     //! Constructor from nullptr
     constexpr light_function(std::nullptr_t) noexcept :
-        m_pImpl(nullptr)
+        m_impl(nullptr)
     {
     }
     ~light_function()
@@ -331,26 +331,26 @@ public:
 
     result_type operator() (ArgsT... args) const
     {
-        m_pImpl->invoke(m_pImpl, args...);
+        m_impl->invoke(m_impl, args...);
     }
 
     explicit operator bool () const noexcept { return !this->operator! (); }
-    bool operator! () const noexcept { return (m_pImpl == nullptr); }
-    bool empty() const noexcept { return (m_pImpl == nullptr); }
+    bool operator! () const noexcept { return (m_impl == nullptr); }
+    bool empty() const noexcept { return (m_impl == nullptr); }
     void clear() noexcept
     {
-        if (m_pImpl)
+        if (m_impl)
         {
-            m_pImpl->destroy(m_pImpl);
-            m_pImpl = nullptr;
+            m_impl->destroy(m_impl);
+            m_impl = nullptr;
         }
     }
 
     void swap(this_type& that) noexcept
     {
-        impl_base* p = m_pImpl;
-        m_pImpl = that.m_pImpl;
-        that.m_pImpl = p;
+        impl_base* p = m_impl;
+        m_impl = that.m_impl;
+        that.m_impl = p;
     }
 };
 

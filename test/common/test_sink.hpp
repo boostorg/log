@@ -46,36 +46,36 @@ public:
     using attr_counters_map = std::map< key_type, std::size_t, key_type_order >;
 
 public:
-    filter_type m_Filter;
-    attr_counters_map m_Consumed;
-    std::size_t m_RecordCounter;
+    filter_type m_filter;
+    attr_counters_map m_consumed;
+    std::size_t m_record_counter;
 
 public:
-    test_sink() : boost::log::sinks::sink(false), m_RecordCounter(0) {}
+    test_sink() : boost::log::sinks::sink(false), m_record_counter(0) {}
 
     void set_filter(filter_type const& f)
     {
-        m_Filter = f;
+        m_filter = f;
     }
 
     void reset_filter()
     {
-        m_Filter.reset();
+        m_filter.reset();
     }
 
     bool will_consume(attribute_values const& attributes)
     {
-        return m_Filter(attributes);
+        return m_filter(attributes);
     }
 
     void consume(record_type const& record)
     {
-        ++m_RecordCounter;
+        ++m_record_counter;
         attribute_values::const_iterator
             it = record.attribute_values().begin(),
             end = record.attribute_values().end();
         for (; it != end; ++it)
-            ++m_Consumed[it->first];
+            ++m_consumed[it->first];
     }
 
     void flush()
@@ -84,8 +84,8 @@ public:
 
     void clear()
     {
-        m_RecordCounter = 0;
-        m_Consumed.clear();
+        m_record_counter = 0;
+        m_consumed.clear();
     }
 };
 

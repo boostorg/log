@@ -42,26 +42,26 @@ private:
     //! Synchronization mutex type
     using mutex_type = std::mutex;
     //! Synchronization mutex
-    mutex_type m_Mutex;
+    mutex_type m_mutex;
 #endif
     //! Frequency factor for calculating duration
-    double m_FrequencyFactor;
+    double m_frequency_factor;
     //! Last value of the performance counter
-    std::uint64_t m_LastCounter;
+    std::uint64_t m_last_counter;
     //! Elapsed time duration, in microseconds
-    std::uint64_t m_Duration;
+    std::uint64_t m_duration;
 
 public:
     //! Constructor
-    impl() : m_Duration(0)
+    impl() : m_duration(0)
     {
         LARGE_INTEGER li;
         QueryPerformanceFrequency(&li);
         BOOST_ASSERT(li.QuadPart != 0LL);
-        m_FrequencyFactor = 1000000.0 / static_cast< double >(li.QuadPart);
+        m_frequency_factor = 1000000.0 / static_cast< double >(li.QuadPart);
 
         QueryPerformanceCounter(&li);
-        m_LastCounter = static_cast< std::uint64_t >(li.QuadPart);
+        m_last_counter = static_cast< std::uint64_t >(li.QuadPart);
     }
 
     //! The method returns the actual attribute value. It must not return nullptr.
@@ -69,15 +69,15 @@ public:
     {
         std::uint64_t duration;
         {
-            BOOST_LOG_EXPR_IF_MT(std::lock_guard< mutex_type > lock(m_Mutex);)
+            BOOST_LOG_EXPR_IF_MT(std::lock_guard< mutex_type > lock(m_mutex);)
 
             LARGE_INTEGER li;
             QueryPerformanceCounter(&li);
             const std::uint64_t counter = static_cast< std::uint64_t >(li.QuadPart);
-            const std::uint64_t counts = counter - m_LastCounter;
-            m_LastCounter = counter;
-            duration = m_Duration + static_cast< std::uint64_t >(counts * m_FrequencyFactor);
-            m_Duration = duration;
+            const std::uint64_t counts = counter - m_last_counter;
+            m_last_counter = counter;
+            duration = m_duration + static_cast< std::uint64_t >(counts * m_frequency_factor);
+            m_duration = duration;
         }
 
         return attribute_value(new attribute_value_impl< value_type >(boost::posix_time::microseconds(duration)));
@@ -122,18 +122,18 @@ public:
 
 private:
     //! Base time point
-    const time_type m_BaseTimePoint;
+    const time_type m_base_time_point;
 
 public:
     /*!
      * Constructor. Starts time counting.
      */
-    impl() : m_BaseTimePoint(utc_time_traits::get_clock()) {}
+    impl() : m_base_time_point(utc_time_traits::get_clock()) {}
 
     attribute_value get_value() override
     {
         return attribute_value(new attribute_value_impl< value_type >(
-            utc_time_traits::get_clock() - m_BaseTimePoint));
+            utc_time_traits::get_clock() - m_base_time_point));
     }
 };
 

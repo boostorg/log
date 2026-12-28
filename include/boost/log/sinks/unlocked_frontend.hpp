@@ -42,13 +42,13 @@ namespace sinks {
     template< typename T0 >\
     explicit unlocked_sink(T0 const& arg0, typename boost::log::aux::enable_if_named_parameters< T0, boost::log::aux::sfinae_dummy >::type = boost::log::aux::sfinae_dummy()) :\
         base_type(false),\
-        m_pBackend(boost::make_shared< sink_backend_type >(arg0)) {}
+        m_backend(boost::make_shared< sink_backend_type >(arg0)) {}
 
 #define BOOST_LOG_SINK_CTOR_FORWARD_INTERNAL_N(z, n, data)\
     template< BOOST_PP_ENUM_PARAMS_Z(z, n, typename T) >\
     explicit unlocked_sink(BOOST_PP_ENUM_BINARY_PARAMS_Z(z, n, T, const& arg)) :\
         base_type(false),\
-        m_pBackend(boost::make_shared< sink_backend_type >(BOOST_PP_ENUM_PARAMS_Z(z, n, arg))) {}
+        m_backend(boost::make_shared< sink_backend_type >(BOOST_PP_ENUM_PARAMS_Z(z, n, arg))) {}
 
 #define BOOST_LOG_SINK_CTOR_FORWARD_INTERNAL(z, n, data)\
     BOOST_PP_IF(BOOST_PP_EQUAL(n, 1), BOOST_LOG_SINK_CTOR_FORWARD_INTERNAL_1, BOOST_LOG_SINK_CTOR_FORWARD_INTERNAL_N)(z, n, data)
@@ -80,7 +80,7 @@ public:
 
 private:
     //! Pointer to the backend
-    const shared_ptr< sink_backend_type > m_pBackend;
+    const shared_ptr< sink_backend_type > m_backend;
 
 public:
     /*!
@@ -89,7 +89,7 @@ public:
      */
     unlocked_sink() :
         base_type(false),
-        m_pBackend(boost::make_shared< sink_backend_type >())
+        m_backend(boost::make_shared< sink_backend_type >())
     {
     }
     /*!
@@ -101,7 +101,7 @@ public:
      */
     explicit unlocked_sink(shared_ptr< sink_backend_type > const& backend) :
         base_type(false),
-        m_pBackend(backend)
+        m_backend(backend)
     {
     }
 
@@ -124,7 +124,7 @@ public:
      */
     locked_backend_ptr locked_backend()
     {
-        return m_pBackend;
+        return m_backend;
     }
 
     /*!
@@ -133,7 +133,7 @@ public:
     void consume(record_view const& rec)
     {
         boost::log::aux::fake_mutex m;
-        base_type::feed_record(rec, m, *m_pBackend);
+        base_type::feed_record(rec, m, *m_backend);
     }
 
     /*!
@@ -144,7 +144,7 @@ public:
     void flush()
     {
         boost::log::aux::fake_mutex m;
-        base_type::flush_backend(m, *m_pBackend);
+        base_type::flush_backend(m, *m_backend);
     }
 };
 

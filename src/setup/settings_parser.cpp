@@ -57,22 +57,22 @@ private:
 
 private:
     //! Current section name
-    std::string m_SectionName;
+    std::string m_section_name;
     //! Current parameter name
-    std::string m_ParameterName;
+    std::string m_parameter_name;
     //! Settings instance
-    settings_type& m_Settings;
+    settings_type& m_settings;
     //! Locale from the source stream
-    std::locale m_Locale;
+    std::locale m_locale;
     //! Current line number
-    unsigned int& m_LineCounter;
+    unsigned int& m_line_counter;
 
 public:
     //! Constructor
     explicit settings_parser(settings_type& setts, unsigned int& line_counter, std::locale const& loc) :
-        m_Settings(setts),
-        m_Locale(loc),
-        m_LineCounter(line_counter)
+        m_settings(setts),
+        m_locale(loc),
+        m_line_counter(line_counter)
     {
     }
 
@@ -95,7 +95,7 @@ public:
                 start = constants::trim_spaces_left(start, end);
                 iterator_type stop = std::find(start, end, constants::char_section_bracket_right);
                 if (stop == end)
-                    BOOST_LOG_THROW_DESCR_PARAMS(parse_error, "Section header is invalid", (m_LineCounter));
+                    BOOST_LOG_THROW_DESCR_PARAMS(parse_error, "Section header is invalid", (m_line_counter));
 
                 p = stop + 1;
                 stop = constants::trim_spaces_right(start, stop);
@@ -107,7 +107,7 @@ public:
                 // We have a parameter
                 iterator_type eq = std::find(p, end, constants::char_equal);
                 if (eq == end)
-                    BOOST_LOG_THROW_DESCR_PARAMS(parse_error, "Parameter description is invalid", (m_LineCounter));
+                    BOOST_LOG_THROW_DESCR_PARAMS(parse_error, "Parameter description is invalid", (m_line_counter));
 
                 // Parameter name
                 set_parameter_name(p, constants::trim_spaces_right(p, eq));
@@ -115,7 +115,7 @@ public:
                 // Parameter value
                 p = constants::trim_spaces_left(eq + 1, end);
                 if (p == end || *p == constants::char_comment)
-                    BOOST_LOG_THROW_DESCR_PARAMS(parse_error, "Parameter value is not specified", (m_LineCounter));
+                    BOOST_LOG_THROW_DESCR_PARAMS(parse_error, "Parameter value is not specified", (m_line_counter));
 
                 try
                 {
@@ -125,7 +125,7 @@ public:
                 }
                 catch (parse_error& e)
                 {
-                    throw boost::enable_error_info(e) << boost::errinfo_at_line(m_LineCounter);
+                    throw boost::enable_error_info(e) << boost::errinfo_at_line(m_line_counter);
                 }
             }
 
@@ -141,7 +141,7 @@ public:
                 }
                 else
                 {
-                    BOOST_LOG_THROW_DESCR_PARAMS(parse_error, "Unexpected characters in the end of the line", (m_LineCounter));
+                    BOOST_LOG_THROW_DESCR_PARAMS(parse_error, "Unexpected characters in the end of the line", (m_line_counter));
                 }
             }
         }
@@ -155,54 +155,54 @@ private:
     {
         // Check that the section name is valid
         if (begin == end)
-            BOOST_LOG_THROW_DESCR_PARAMS(parse_error, "Section name is empty", (m_LineCounter));
+            BOOST_LOG_THROW_DESCR_PARAMS(parse_error, "Section name is empty", (m_line_counter));
 
         for (iterator_type p = begin; p != end; ++p)
         {
             char_type c = *p;
             if (c != constants::char_dot && !encoding::isalnum(static_cast< char_classify_type >(c)))
-                BOOST_LOG_THROW_DESCR_PARAMS(parse_error, "Section name is invalid", (m_LineCounter));
+                BOOST_LOG_THROW_DESCR_PARAMS(parse_error, "Section name is invalid", (m_line_counter));
         }
 
-        m_SectionName = log::aux::to_narrow(string_type(begin, end), m_Locale);
+        m_section_name = log::aux::to_narrow(string_type(begin, end), m_locale);
 
         // For compatibility with Boost.Log v1, we replace the "Sink:" prefix with "Sinks."
         // so that all sink parameters are placed in the common Sinks section.
-        if (m_SectionName.compare(0, 5, "Sink:") == 0)
-            m_SectionName = "Sinks." + m_SectionName.substr(5);
+        if (m_section_name.compare(0, 5, "Sink:") == 0)
+            m_section_name = "Sinks." + m_section_name.substr(5);
     }
 
     //! The method sets the parsed parameter name
     void set_parameter_name(iterator_type begin, iterator_type end)
     {
-        if (m_SectionName.empty())
+        if (m_section_name.empty())
         {
             // The parameter encountered before any section starter
-            BOOST_LOG_THROW_DESCR_PARAMS(parse_error, "Parameters are only allowed within sections", (m_LineCounter));
+            BOOST_LOG_THROW_DESCR_PARAMS(parse_error, "Parameters are only allowed within sections", (m_line_counter));
         }
 
         // Check that the parameter name is valid
         if (begin == end)
-            BOOST_LOG_THROW_DESCR_PARAMS(parse_error, "Parameter name is empty", (m_LineCounter));
+            BOOST_LOG_THROW_DESCR_PARAMS(parse_error, "Parameter name is empty", (m_line_counter));
 
         iterator_type p = begin;
         if (!encoding::isalpha(static_cast< char_classify_type >(*p)))
-            BOOST_LOG_THROW_DESCR_PARAMS(parse_error, "Parameter name is invalid", (m_LineCounter));
+            BOOST_LOG_THROW_DESCR_PARAMS(parse_error, "Parameter name is invalid", (m_line_counter));
         for (++p; p != end; ++p)
         {
             char_type c = *p;
             if (!encoding::isgraph(static_cast< char_classify_type >(c)))
-                BOOST_LOG_THROW_DESCR_PARAMS(parse_error, "Parameter name is invalid", (m_LineCounter));
+                BOOST_LOG_THROW_DESCR_PARAMS(parse_error, "Parameter name is invalid", (m_line_counter));
         }
 
-        m_ParameterName = log::aux::to_narrow(string_type(begin, end), m_Locale);
+        m_parameter_name = log::aux::to_narrow(string_type(begin, end), m_locale);
     }
 
     //! The method sets the parsed parameter value (non-quoted)
     void set_parameter_value(string_type const& value)
     {
-        m_Settings[m_SectionName][m_ParameterName] = value;
-        m_ParameterName.clear();
+        m_settings[m_section_name][m_parameter_name] = value;
+        m_parameter_name.clear();
     }
 };
 

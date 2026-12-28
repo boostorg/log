@@ -70,12 +70,12 @@ public:
 
 private:
     //! Pointer to the beginning of the literal
-    const_pointer m_pStart;
+    const_pointer m_start;
     //! Length
-    size_type m_Len;
+    size_type m_len;
 
     //! Empty string literal to support \c clear
-    static constexpr value_type g_EmptyString[1] = { 0 };
+    static constexpr value_type g_empty_string[1] = { 0 };
 
 public:
     /*!
@@ -83,7 +83,7 @@ public:
      *
      * \post <tt>empty() == true</tt>
      */
-    constexpr basic_string_literal() noexcept : m_pStart(g_EmptyString), m_Len(0) { }
+    constexpr basic_string_literal() noexcept : m_start(g_empty_string), m_len(0) { }
 
     /*!
      * Constructor from a string literal
@@ -97,7 +97,7 @@ public:
         , typename boost::enable_if_c< is_same< T, const value_type >::value, boost::log::aux::sfinae_dummy >::type = boost::log::aux::sfinae_dummy()
         //! \endcond
         ) noexcept
-        : m_pStart(p), m_Len(LenV - 1)
+        : m_start(p), m_len(LenV - 1)
     {
     }
 
@@ -107,7 +107,7 @@ public:
      * \post <tt>*this == that</tt>
      * \param that Source literal to copy string from
      */
-    constexpr basic_string_literal(basic_string_literal const& that) noexcept : m_pStart(that.m_pStart), m_Len(that.m_Len) {}
+    constexpr basic_string_literal(basic_string_literal const& that) noexcept : m_start(that.m_start), m_len(that.m_len) {}
 
     /*!
      * Assignment operator
@@ -148,7 +148,7 @@ public:
      */
     bool operator== (this_type const& that) const noexcept
     {
-        return (compare_internal(m_pStart, m_Len, that.m_pStart, that.m_Len) == 0);
+        return (compare_internal(m_start, m_len, that.m_start, that.m_len) == 0);
     }
     /*!
      * Lexicographical comparison (equality)
@@ -158,7 +158,7 @@ public:
      */
     bool operator== (const_pointer str) const noexcept
     {
-        return (compare_internal(m_pStart, m_Len, str, traits_type::length(str)) == 0);
+        return (compare_internal(m_start, m_len, str, traits_type::length(str)) == 0);
     }
     /*!
      * Lexicographical comparison (equality)
@@ -168,7 +168,7 @@ public:
      */
     bool operator== (string_type const& that) const noexcept
     {
-        return (compare_internal(m_pStart, m_Len, that.c_str(), that.size()) == 0);
+        return (compare_internal(m_start, m_len, that.c_str(), that.size()) == 0);
     }
 
     /*!
@@ -179,7 +179,7 @@ public:
      */
     bool operator!= (this_type const& that) const noexcept
     {
-        return (compare_internal(m_pStart, m_Len, that.m_pStart, that.m_Len) != 0);
+        return (compare_internal(m_start, m_len, that.m_start, that.m_len) != 0);
     }
     /*!
      * Lexicographical comparison (inequality)
@@ -189,7 +189,7 @@ public:
      */
     bool operator!= (const_pointer str) const noexcept
     {
-        return (compare_internal(m_pStart, m_Len, str, traits_type::length(str)) != 0);
+        return (compare_internal(m_start, m_len, str, traits_type::length(str)) != 0);
     }
     /*!
      * Lexicographical comparison (inequality)
@@ -199,7 +199,7 @@ public:
      */
     bool operator!= (string_type const& that) const noexcept
     {
-        return (compare_internal(m_pStart, m_Len, that.c_str(), that.size()) != 0);
+        return (compare_internal(m_start, m_len, that.c_str(), that.size()) != 0);
     }
 
     /*!
@@ -210,7 +210,7 @@ public:
      */
     bool operator< (this_type const& that) const noexcept
     {
-        return (compare_internal(m_pStart, m_Len, that.m_pStart, that.m_Len) < 0);
+        return (compare_internal(m_start, m_len, that.m_start, that.m_len) < 0);
     }
     /*!
      * Lexicographical comparison (less ordering)
@@ -220,7 +220,7 @@ public:
      */
     bool operator< (const_pointer str) const noexcept
     {
-        return (compare_internal(m_pStart, m_Len, str, traits_type::length(str)) < 0);
+        return (compare_internal(m_start, m_len, str, traits_type::length(str)) < 0);
     }
     /*!
      * Lexicographical comparison (less ordering)
@@ -230,7 +230,7 @@ public:
      */
     bool operator< (string_type const& that) const noexcept
     {
-        return (compare_internal(m_pStart, m_Len, that.c_str(), that.size()) < 0);
+        return (compare_internal(m_start, m_len, that.c_str(), that.size()) < 0);
     }
 
     /*!
@@ -241,7 +241,7 @@ public:
      */
     bool operator<= (this_type const& that) const noexcept
     {
-        return (compare_internal(m_pStart, m_Len, that.m_pStart, that.m_Len) <= 0);
+        return (compare_internal(m_start, m_len, that.m_start, that.m_len) <= 0);
     }
     /*!
      * Lexicographical comparison (less or equal ordering)
@@ -251,7 +251,7 @@ public:
      */
     bool operator<= (const_pointer str) const noexcept
     {
-        return (compare_internal(m_pStart, m_Len, str, traits_type::length(str)) <= 0);
+        return (compare_internal(m_start, m_len, str, traits_type::length(str)) <= 0);
     }
     /*!
      * Lexicographical comparison (less or equal ordering)
@@ -261,7 +261,7 @@ public:
      */
     bool operator<= (string_type const& that) const noexcept
     {
-        return (compare_internal(m_pStart, m_Len, that.c_str(), that.size()) <= 0);
+        return (compare_internal(m_start, m_len, that.c_str(), that.size()) <= 0);
     }
 
     /*!
@@ -272,7 +272,7 @@ public:
      */
     bool operator> (this_type const& that) const noexcept
     {
-        return (compare_internal(m_pStart, m_Len, that.m_pStart, that.m_Len) > 0);
+        return (compare_internal(m_start, m_len, that.m_start, that.m_len) > 0);
     }
     /*!
      * Lexicographical comparison (greater ordering)
@@ -282,7 +282,7 @@ public:
      */
     bool operator> (const_pointer str) const noexcept
     {
-        return (compare_internal(m_pStart, m_Len, str, traits_type::length(str)) > 0);
+        return (compare_internal(m_start, m_len, str, traits_type::length(str)) > 0);
     }
     /*!
      * Lexicographical comparison (greater ordering)
@@ -292,7 +292,7 @@ public:
      */
     bool operator> (string_type const& that) const noexcept
     {
-        return (compare_internal(m_pStart, m_Len, that.c_str(), that.size()) > 0);
+        return (compare_internal(m_start, m_len, that.c_str(), that.size()) > 0);
     }
 
     /*!
@@ -303,7 +303,7 @@ public:
      */
     bool operator>= (this_type const& that) const noexcept
     {
-        return (compare_internal(m_pStart, m_Len, that.m_pStart, that.m_Len) >= 0);
+        return (compare_internal(m_start, m_len, that.m_start, that.m_len) >= 0);
     }
     /*!
      * Lexicographical comparison (greater or qual ordering)
@@ -313,7 +313,7 @@ public:
      */
     bool operator>= (const_pointer str) const noexcept
     {
-        return (compare_internal(m_pStart, m_Len, str, traits_type::length(str)) >= 0);
+        return (compare_internal(m_start, m_len, str, traits_type::length(str)) >= 0);
     }
     /*!
      * Lexicographical comparison (greater or equal ordering)
@@ -323,7 +323,7 @@ public:
      */
     bool operator>= (string_type const& that) const noexcept
     {
-        return (compare_internal(m_pStart, m_Len, that.c_str(), that.size()) >= 0);
+        return (compare_internal(m_start, m_len, that.c_str(), that.size()) >= 0);
     }
 
     /*!
@@ -335,7 +335,7 @@ public:
      */
     constexpr const_reference operator[] (size_type i) const noexcept
     {
-        return m_pStart[i];
+        return m_start[i];
     }
     /*!
      * Checked subscript
@@ -347,44 +347,44 @@ public:
      */
     const_reference at(size_type i) const
     {
-        if (BOOST_UNLIKELY(i >= m_Len))
+        if (BOOST_UNLIKELY(i >= m_len))
             BOOST_THROW_EXCEPTION(std::out_of_range("basic_string_literal::at: the index value is out of range"));
-        return m_pStart[i];
+        return m_start[i];
     }
 
     /*!
      * \return Pointer to the beginning of the literal
      */
-    constexpr const_pointer c_str() const noexcept { return m_pStart; }
+    constexpr const_pointer c_str() const noexcept { return m_start; }
     /*!
      * \return Pointer to the beginning of the literal
      */
-    constexpr const_pointer data() const noexcept { return m_pStart; }
+    constexpr const_pointer data() const noexcept { return m_start; }
     /*!
      * \return Length of the literal
      */
-    constexpr size_type size() const noexcept { return m_Len; }
+    constexpr size_type size() const noexcept { return m_len; }
     /*!
      * \return Length of the literal
      */
-    constexpr size_type length() const noexcept { return m_Len; }
+    constexpr size_type length() const noexcept { return m_len; }
 
     /*!
      * \return \c true if the literal is an empty string, \c false otherwise
      */
     constexpr bool empty() const noexcept
     {
-        return (m_Len == 0);
+        return (m_len == 0);
     }
 
     /*!
      * \return Iterator that points to the first character of the literal
      */
-    constexpr const_iterator begin() const noexcept { return m_pStart; }
+    constexpr const_iterator begin() const noexcept { return m_start; }
     /*!
      * \return Iterator that points after the last character of the literal
      */
-    constexpr const_iterator end() const noexcept { return m_pStart + m_Len; }
+    constexpr const_iterator end() const noexcept { return m_start + m_len; }
     /*!
      * \return Reverse iterator that points to the last character of the literal
      */
@@ -399,7 +399,7 @@ public:
      */
     string_type str() const
     {
-        return string_type(m_pStart, m_Len);
+        return string_type(m_start, m_len);
     }
 
     /*!
@@ -409,21 +409,21 @@ public:
      */
     BOOST_CXX14_CONSTEXPR void clear() noexcept
     {
-        m_pStart = g_EmptyString;
-        m_Len = 0;
+        m_start = g_empty_string;
+        m_len = 0;
     }
     /*!
      * The method swaps two literals
      */
     BOOST_CXX14_CONSTEXPR void swap(this_type& that) noexcept
     {
-        const_pointer p = m_pStart;
-        m_pStart = that.m_pStart;
-        that.m_pStart = p;
+        const_pointer p = m_start;
+        m_start = that.m_start;
+        that.m_start = p;
 
-        size_type l = m_Len;
-        m_Len = that.m_Len;
-        that.m_Len = l;
+        size_type l = m_len;
+        m_len = that.m_len;
+        that.m_len = l;
     }
 
     /*!
@@ -434,8 +434,8 @@ public:
      */
     BOOST_CXX14_CONSTEXPR this_type& assign(this_type const& that) noexcept
     {
-        m_pStart = that.m_pStart;
-        m_Len = that.m_Len;
+        m_start = that.m_start;
+        m_len = that.m_len;
         return *this;
     }
     /*!
@@ -456,8 +456,8 @@ public:
 #endif // BOOST_LOG_DOXYGEN_PASS
     assign(T(&p)[LenV]) noexcept
     {
-        m_pStart = p;
-        m_Len = LenV - 1;
+        m_start = p;
+        m_len = LenV - 1;
         return *this;
     }
 
@@ -475,13 +475,13 @@ public:
      */
     size_type copy(value_type* str, size_type n, size_type pos = 0) const
     {
-        if (BOOST_UNLIKELY(pos > m_Len))
+        if (BOOST_UNLIKELY(pos > m_len))
             BOOST_THROW_EXCEPTION(std::out_of_range("basic_string_literal::copy: the position is out of range"));
 
-        size_type len = m_Len - pos;
+        size_type len = m_len - pos;
         if (len > n)
             len = n;
-        traits_type::copy(str, m_pStart + pos, len);
+        traits_type::copy(str, m_start + pos, len);
         return len;
     }
 
@@ -500,15 +500,15 @@ public:
      */
     int compare(size_type pos, size_type n, const_pointer str, size_type len) const
     {
-        if (BOOST_UNLIKELY(pos > m_Len))
+        if (BOOST_UNLIKELY(pos > m_len))
             BOOST_THROW_EXCEPTION(std::out_of_range("basic_string_literal::compare: the position is out of range"));
 
-        size_type compare_size = m_Len - pos;
+        size_type compare_size = m_len - pos;
         if (compare_size > len)
             compare_size = len;
         if (compare_size > n)
             compare_size = n;
-        return compare_internal(m_pStart + pos, compare_size, str, compare_size);
+        return compare_internal(m_start + pos, compare_size, str, compare_size);
     }
     /*!
      * Lexicographically compares the argument string to a part of this string
@@ -552,7 +552,7 @@ public:
      */
     int compare(const_pointer str, size_type len) const noexcept
     {
-        return compare(0, m_Len, str, len);
+        return compare(0, m_len, str, len);
     }
     /*!
      * Lexicographically compares the argument string to this string
@@ -563,7 +563,7 @@ public:
      */
     int compare(const_pointer str) const noexcept
     {
-        return compare(0, m_Len, str, traits_type::length(str));
+        return compare(0, m_len, str, traits_type::length(str));
     }
     /*!
      * Lexicographically compares the argument string to this string
@@ -574,21 +574,21 @@ public:
      */
     int compare(this_type const& that) const noexcept
     {
-        return compare(0, m_Len, that.c_str(), that.size());
+        return compare(0, m_len, that.c_str(), that.size());
     }
 
 private:
 #ifndef BOOST_LOG_DOXYGEN_PASS
     //! Internal comparison implementation
-    static int compare_internal(const_pointer pLeft, size_type LeftLen, const_pointer pRight, size_type RightLen) noexcept
+    static int compare_internal(const_pointer left, size_type left_len, const_pointer right, size_type right_len) noexcept
     {
-        if (pLeft != pRight)
+        if (left != right)
         {
-            const int result = traits_type::compare(pLeft, pRight, (LeftLen < RightLen ? LeftLen : RightLen));
+            const int result = traits_type::compare(left, right, (left_len < right_len ? left_len : right_len));
             if (result != 0)
                 return result;
         }
-        return LeftLen < RightLen ? -1 : (LeftLen > RightLen ? 1 : 0);
+        return left_len < right_len ? -1 : (left_len > right_len ? 1 : 0);
     }
 #endif // BOOST_LOG_DOXYGEN_PASS
 };
@@ -596,7 +596,7 @@ private:
 #if defined(BOOST_NO_CXX17_INLINE_VARIABLES)
 template< typename CharT, typename TraitsT >
 constexpr typename basic_string_literal< CharT, TraitsT >::value_type
-basic_string_literal< CharT, TraitsT >::g_EmptyString[1];
+basic_string_literal< CharT, TraitsT >::g_empty_string[1];
 #endif // defined(BOOST_NO_CXX17_INLINE_VARIABLES)
 
 namespace aux {

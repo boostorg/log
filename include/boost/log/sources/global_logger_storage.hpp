@@ -40,16 +40,16 @@ namespace aux {
 struct logger_holder_base
 {
     //! The source file name where the logger was registered
-    const char* const m_RegistrationFile;
+    const char* const m_registration_file;
     //! The line number where the logger was registered
-    const unsigned int m_RegistrationLine;
+    const unsigned int m_registration_line;
     //! Stored logger type
-    const typeindex::type_index m_LoggerType;
+    const typeindex::type_index m_logger_type;
 
     logger_holder_base(const char* file, unsigned int line, typeindex::type_index logger_type) noexcept :
-        m_RegistrationFile(file),
-        m_RegistrationLine(line),
-        m_LoggerType(logger_type)
+        m_registration_file(file),
+        m_registration_line(line),
+        m_logger_type(logger_type)
     {
     }
 };
@@ -60,17 +60,17 @@ struct logger_holder :
     public logger_holder_base
 {
     //! The logger instance
-    LoggerT m_Logger;
+    LoggerT m_logger;
 
     logger_holder(const char* file, unsigned int line, LoggerT const& logger) :
         logger_holder_base(file, line, typeindex::type_id< LoggerT >()),
-        m_Logger(logger)
+        m_logger(logger)
     {
     }
 
     logger_holder(const char* file, unsigned int line, LoggerT&& logger) :
         logger_holder_base(file, line, typeindex::type_id< LoggerT >()),
-        m_Logger(static_cast< LoggerT&& >(logger))
+        m_logger(static_cast< LoggerT&& >(logger))
     {
     }
 };
@@ -114,7 +114,7 @@ struct logger_singleton :
     //! Returns the logger instance
     static logger_type& get()
     {
-        return base_type::get()->m_Logger;
+        return base_type::get()->m_logger;
     }
 
     //! Initializes the logger instance (called only once)
@@ -124,7 +124,7 @@ struct logger_singleton :
         const typeindex::type_index tag_type_index = typeindex::type_id< TagT >();
         shared_ptr< logger_holder_base > holder = global_storage::get_or_init(tag_type_index, &logger_singleton::construct_logger);
         const typeindex::type_index logger_type_index = typeindex::type_id< logger_type >();
-        if (holder->m_LoggerType == logger_type_index)
+        if (holder->m_logger_type == logger_type_index)
         {
             // Note: dynamic_cast may fail here if logger_type is not visible (for example, with Clang on Linux, if the original logger
             //       instance was initialized in a different DSO than where it's being queried). logger_holder visibility doesn't

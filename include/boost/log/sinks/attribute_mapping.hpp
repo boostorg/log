@@ -57,17 +57,17 @@ namespace aux {
         using mapped_type = MappedT;
 
         explicit direct_mapping_visitor(mapped_type& extracted) :
-            m_Extracted(extracted)
+            m_extracted(extracted)
         {
         }
         template< typename T >
         void operator() (T const& val) const
         {
-            m_Extracted = mapped_type(val);
+            m_extracted = mapped_type(val);
         }
 
     private:
-        mapped_type& m_Extracted;
+        mapped_type& m_extracted;
     };
     //  Specialization for the tagged integer
     template< typename IntT, typename TagT >
@@ -77,18 +77,18 @@ namespace aux {
         using mapped_type = boost::log::aux::tagged_integer< IntT, TagT >;
 
         explicit direct_mapping_visitor(mapped_type& extracted) :
-            m_Extracted(extracted)
+            m_extracted(extracted)
         {
         }
         template< typename T >
         void operator() (T const& val) const
         {
             mapped_type v = { static_cast< IntT >(val) };
-            m_Extracted = v;
+            m_extracted = v;
         }
 
     private:
-        mapped_type& m_Extracted;
+        mapped_type& m_extracted;
     };
 
 } // namespace aux
@@ -116,11 +116,11 @@ public:
 
 private:
     //! Attribute name
-    const attribute_name m_Name;
+    const attribute_name m_name;
     //! Visitor invoker for the attribute value
-    value_visitor_invoker< attribute_value_type > m_Invoker;
+    value_visitor_invoker< attribute_value_type > m_invoker;
     //! Default native value
-    mapped_type m_DefaultValue;
+    mapped_type m_default_value;
 
 public:
     /*!
@@ -130,8 +130,8 @@ public:
      * \param default_value The default native value that is returned if the attribute value is not found
      */
     explicit basic_direct_mapping(attribute_name const& name, mapped_type const& default_value) :
-        m_Name(name),
-        m_DefaultValue(default_value)
+        m_name(name),
+        m_default_value(default_value)
     {
     }
 
@@ -143,9 +143,9 @@ public:
      */
     mapped_type operator() (record_view const& rec) const
     {
-        mapped_type res = m_DefaultValue;
+        mapped_type res = m_default_value;
         aux::direct_mapping_visitor< mapped_type > vis(res);
-        m_Invoker(m_Name, rec.attribute_values(), vis);
+        m_invoker(m_name, rec.attribute_values(), vis);
         return res;
     }
 };
@@ -185,16 +185,16 @@ private:
     friend class reference_proxy;
     class reference_proxy
     {
-        mapping_type& m_Mapping;
-        attribute_value_type m_Key;
+        mapping_type& m_mapping;
+        attribute_value_type m_key;
 
     public:
         //! Constructor
-        reference_proxy(mapping_type& mapping, attribute_value_type const& key) : m_Mapping(mapping), m_Key(key) {}
+        reference_proxy(mapping_type& mapping, attribute_value_type const& key) : m_mapping(mapping), m_key(key) {}
         //! Insertion
         reference_proxy const& operator= (mapped_type const& val) const
         {
-            m_Mapping[m_Key] = val;
+            m_mapping[m_key] = val;
             return *this;
         }
     };
@@ -207,34 +207,34 @@ private:
         using result_type = void;
 
         visitor(mapping_type const& mapping, mapped_type& extracted) :
-            m_Mapping(mapping),
-            m_Extracted(extracted)
+            m_mapping(mapping),
+            m_extracted(extracted)
         {
         }
         template< typename T >
         void operator() (T const& val) const
         {
-            typename mapping_type::const_iterator it = m_Mapping.find(val);
-            if (it != m_Mapping.end())
-                m_Extracted = it->second;
+            typename mapping_type::const_iterator it = m_mapping.find(val);
+            if (it != m_mapping.end())
+                m_extracted = it->second;
         }
 
     private:
-        mapping_type const& m_Mapping;
-        mapped_type& m_Extracted;
+        mapping_type const& m_mapping;
+        mapped_type& m_extracted;
     };
 
     //! \endcond
 
 private:
     //! Attribute name
-    const attribute_name m_Name;
+    const attribute_name m_name;
     //! Visitor invoker for the attribute value
-    value_visitor_invoker< attribute_value_type > m_Invoker;
+    value_visitor_invoker< attribute_value_type > m_invoker;
     //! Default native value
-    mapped_type m_DefaultValue;
+    mapped_type m_default_value;
     //! Conversion mapping
-    mapping_type m_Mapping;
+    mapping_type m_mapping;
 
 public:
     /*!
@@ -244,8 +244,8 @@ public:
      * \param default_value The default native value that is returned if the conversion cannot be performed
      */
     explicit basic_custom_mapping(attribute_name const& name, mapped_type const& default_value) :
-        m_Name(name),
-        m_DefaultValue(default_value)
+        m_name(name),
+        m_default_value(default_value)
     {
     }
     /*!
@@ -258,9 +258,9 @@ public:
      */
     mapped_type operator() (record_view const& rec) const
     {
-        mapped_type res = m_DefaultValue;
-        visitor vis(m_Mapping, res);
-        m_Invoker(m_Name, rec.attribute_values(), vis);
+        mapped_type res = m_default_value;
+        visitor vis(m_mapping, res);
+        m_invoker(m_name, rec.attribute_values(), vis);
         return res;
     }
     /*!
@@ -277,7 +277,7 @@ public:
     implementation_defined operator[] (attribute_value_type const& key)
 #endif
     {
-        return reference_proxy(m_Mapping, key);
+        return reference_proxy(m_mapping, key);
     }
 };
 

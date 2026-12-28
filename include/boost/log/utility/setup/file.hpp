@@ -77,28 +77,28 @@ template< typename ArgsT >
 shared_ptr< BOOST_LOG_FILE_SINK_FRONTEND_INTERNAL< sinks::text_file_backend > > add_file_log(ArgsT const& args)
 {
     using backend_t = sinks::text_file_backend;
-    shared_ptr< backend_t > pBackend = boost::make_shared< backend_t >(args);
+    shared_ptr< backend_t > backend = boost::make_shared< backend_t >(args);
 
-    shared_ptr< sinks::file::collector > pCollector = aux::setup_file_collector(args,
+    shared_ptr< sinks::file::collector > collector = aux::setup_file_collector(args,
         typename is_void< typename parameter::binding< ArgsT, keywords::tag::target, void >::type >::type());
-    if (pCollector)
+    if (collector)
     {
-        pBackend->set_file_collector(pCollector);
-        pBackend->scan_for_files(args[keywords::scan_method | sinks::file::scan_matching]);
+        backend->set_file_collector(collector);
+        backend->scan_for_files(args[keywords::scan_method | sinks::file::scan_matching]);
     }
 
-    shared_ptr< BOOST_LOG_FILE_SINK_FRONTEND_INTERNAL< backend_t > > pSink =
-        boost::make_shared< BOOST_LOG_FILE_SINK_FRONTEND_INTERNAL< backend_t > >(pBackend);
+    shared_ptr< BOOST_LOG_FILE_SINK_FRONTEND_INTERNAL< backend_t > > sink =
+        boost::make_shared< BOOST_LOG_FILE_SINK_FRONTEND_INTERNAL< backend_t > >(backend);
 
-    aux::setup_filter(*pSink, args,
+    aux::setup_filter(*sink, args,
         typename is_void< typename parameter::binding< ArgsT, keywords::tag::filter, void >::type >::type());
 
-    aux::setup_formatter(*pSink, args,
+    aux::setup_formatter(*sink, args,
         typename is_void< typename parameter::binding< ArgsT, keywords::tag::format, void >::type >::type());
 
-    core::get()->add_sink(pSink);
+    core::get()->add_sink(sink);
 
-    return pSink;
+    return sink;
 }
 
 //! The trait wraps the argument into a file_name named argument, if needed

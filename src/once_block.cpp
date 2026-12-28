@@ -37,14 +37,14 @@ namespace aux {
 
 namespace {
 
-boost::winapi::SRWLOCK_ g_OnceBlockMutex = BOOST_WINAPI_SRWLOCK_INIT;
-boost::winapi::CONDITION_VARIABLE_ g_OnceBlockCond = BOOST_WINAPI_CONDITION_VARIABLE_INIT;
+boost::winapi::SRWLOCK_ g_once_block_mutex = BOOST_WINAPI_SRWLOCK_INIT;
+boost::winapi::CONDITION_VARIABLE_ g_once_block_cond = BOOST_WINAPI_CONDITION_VARIABLE_INIT;
 
 } // namespace
 
 BOOST_LOG_API bool once_block_sentry::enter_once_block() const noexcept
 {
-    boost::winapi::AcquireSRWLockExclusive(&g_OnceBlockMutex);
+    boost::winapi::AcquireSRWLockExclusive(&g_once_block_mutex);
 
     once_block_flag& flag = m_flag;
     while (flag.status.load(boost::memory_order_relaxed) != once_block_flag::initialized)
@@ -52,7 +52,7 @@ BOOST_LOG_API bool once_block_sentry::enter_once_block() const noexcept
         if (flag.status.load(boost::memory_order_relaxed) == once_block_flag::uninitialized)
         {
             flag.status.store(once_block_flag::being_initialized, boost::memory_order_relaxed);
-            boost::winapi::ReleaseSRWLockExclusive(&g_OnceBlockMutex);
+            boost::winapi::ReleaseSRWLockExclusive(&g_once_block_mutex);
 
             // Invoke the initializer block
             return false;
@@ -62,36 +62,36 @@ BOOST_LOG_API bool once_block_sentry::enter_once_block() const noexcept
             while (flag.status.load(boost::memory_order_relaxed) == once_block_flag::being_initialized)
             {
                 BOOST_VERIFY(boost::winapi::SleepConditionVariableSRW(
-                    &g_OnceBlockCond, &g_OnceBlockMutex, boost::winapi::INFINITE_, 0));
+                    &g_once_block_cond, &g_once_block_mutex, boost::winapi::INFINITE_, 0));
             }
         }
     }
 
-    boost::winapi::ReleaseSRWLockExclusive(&g_OnceBlockMutex);
+    boost::winapi::ReleaseSRWLockExclusive(&g_once_block_mutex);
 
     return true;
 }
 
 BOOST_LOG_API void once_block_sentry::commit() noexcept
 {
-    boost::winapi::AcquireSRWLockExclusive(&g_OnceBlockMutex);
+    boost::winapi::AcquireSRWLockExclusive(&g_once_block_mutex);
 
     // The initializer executed successfully
     m_flag.status.store(once_block_flag::initialized, boost::memory_order_release);
 
-    boost::winapi::ReleaseSRWLockExclusive(&g_OnceBlockMutex);
-    boost::winapi::WakeAllConditionVariable(&g_OnceBlockCond);
+    boost::winapi::ReleaseSRWLockExclusive(&g_once_block_mutex);
+    boost::winapi::WakeAllConditionVariable(&g_once_block_cond);
 }
 
 BOOST_LOG_API void once_block_sentry::rollback() noexcept
 {
-    boost::winapi::AcquireSRWLockExclusive(&g_OnceBlockMutex);
+    boost::winapi::AcquireSRWLockExclusive(&g_once_block_mutex);
 
     // The initializer failed, marking the flag as if it hasn't run at all
     m_flag.status.store(once_block_flag::uninitialized, boost::memory_order_relaxed);
 
-    boost::winapi::ReleaseSRWLockExclusive(&g_OnceBlockMutex);
-    boost::winapi::WakeAllConditionVariable(&g_OnceBlockCond);
+    boost::winapi::ReleaseSRWLockExclusive(&g_once_block_mutex);
+    boost::winapi::WakeAllConditionVariable(&g_once_block_cond);
 }
 
 } // namespace aux
@@ -115,14 +115,14 @@ namespace aux {
 
 namespace {
 
-pthread_mutex_t g_OnceBlockMutex = PTHREAD_MUTEX_INITIALIZER;
-pthread_cond_t g_OnceBlockCond = PTHREAD_COND_INITIALIZER;
+pthread_mutex_t g_once_block_mutex = PTHREAD_MUTEX_INITIALIZER;
+pthread_cond_t g_once_block_cond = PTHREAD_COND_INITIALIZER;
 
 } // namespace
 
 BOOST_LOG_API bool once_block_sentry::enter_once_block() const noexcept
 {
-    BOOST_VERIFY(!pthread_mutex_lock(&g_OnceBlockMutex));
+    BOOST_VERIFY(!pthread_mutex_lock(&g_once_block_mutex));
 
     once_block_flag& flag = m_flag;
     while (flag.status.load(boost::memory_order_relaxed) != once_block_flag::initialized)
@@ -130,7 +130,7 @@ BOOST_LOG_API bool once_block_sentry::enter_once_block() const noexcept
         if (flag.status.load(boost::memory_order_relaxed) == once_block_flag::uninitialized)
         {
             flag.status.store(once_block_flag::being_initialized, boost::memory_order_relaxed);
-            BOOST_VERIFY(!pthread_mutex_unlock(&g_OnceBlockMutex));
+            BOOST_VERIFY(!pthread_mutex_unlock(&g_once_block_mutex));
 
             // Invoke the initializer block
             return false;
@@ -139,36 +139,36 @@ BOOST_LOG_API bool once_block_sentry::enter_once_block() const noexcept
         {
             while (flag.status.load(boost::memory_order_relaxed) == once_block_flag::being_initialized)
             {
-                BOOST_VERIFY(!pthread_cond_wait(&g_OnceBlockCond, &g_OnceBlockMutex));
+                BOOST_VERIFY(!pthread_cond_wait(&g_once_block_cond, &g_once_block_mutex));
             }
         }
     }
 
-    BOOST_VERIFY(!pthread_mutex_unlock(&g_OnceBlockMutex));
+    BOOST_VERIFY(!pthread_mutex_unlock(&g_once_block_mutex));
 
     return true;
 }
 
 BOOST_LOG_API void once_block_sentry::commit() noexcept
 {
-    BOOST_VERIFY(!pthread_mutex_lock(&g_OnceBlockMutex));
+    BOOST_VERIFY(!pthread_mutex_lock(&g_once_block_mutex));
 
     // The initializer executed successfully
     m_flag.status.store(once_block_flag::initialized, boost::memory_order_release);
 
-    BOOST_VERIFY(!pthread_mutex_unlock(&g_OnceBlockMutex));
-    BOOST_VERIFY(!pthread_cond_broadcast(&g_OnceBlockCond));
+    BOOST_VERIFY(!pthread_mutex_unlock(&g_once_block_mutex));
+    BOOST_VERIFY(!pthread_cond_broadcast(&g_once_block_cond));
 }
 
 BOOST_LOG_API void once_block_sentry::rollback() noexcept
 {
-    BOOST_VERIFY(!pthread_mutex_lock(&g_OnceBlockMutex));
+    BOOST_VERIFY(!pthread_mutex_lock(&g_once_block_mutex));
 
     // The initializer failed, marking the flag as if it hasn't run at all
     m_flag.status.store(once_block_flag::uninitialized, boost::memory_order_relaxed);
 
-    BOOST_VERIFY(!pthread_mutex_unlock(&g_OnceBlockMutex));
-    BOOST_VERIFY(!pthread_cond_broadcast(&g_OnceBlockCond));
+    BOOST_VERIFY(!pthread_mutex_unlock(&g_once_block_mutex));
+    BOOST_VERIFY(!pthread_cond_broadcast(&g_once_block_cond));
 }
 
 } // namespace aux

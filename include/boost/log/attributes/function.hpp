@@ -72,17 +72,17 @@ protected:
          * \note The constness signifies that the function object should avoid
          *       modifying its state since it's not protected against concurrent calls.
          */
-        const T m_Functor;
+        const T m_functor;
 
     public:
         /*!
          * Constructor with the stored delegate initialization
          */
-        explicit impl_template(T const& fun) : m_Functor(fun) {}
+        explicit impl_template(T const& fun) : m_functor(fun) {}
 
         attribute_value get_value()
         {
-            return attributes::make_attribute_value(m_Functor());
+            return attributes::make_attribute_value(m_functor());
         }
     };
 

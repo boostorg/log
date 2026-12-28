@@ -92,32 +92,32 @@ private:
 
 private:
     //! Channel attribute
-    channel_attribute m_ChannelAttr;
+    channel_attribute m_channel_attr;
 
 public:
     /*!
      * Default constructor. The constructed logger has the default-constructed channel name.
      */
-    basic_channel_logger() : base_type(), m_ChannelAttr(channel_type())
+    basic_channel_logger() : base_type(), m_channel_attr(channel_type())
     {
-        base_type::add_attribute_unlocked(boost::log::aux::default_attribute_names::channel(), m_ChannelAttr);
+        base_type::add_attribute_unlocked(boost::log::aux::default_attribute_names::channel(), m_channel_attr);
     }
     /*!
      * Copy constructor
      */
     basic_channel_logger(basic_channel_logger const& that) :
         base_type(static_cast< base_type const& >(that)),
-        m_ChannelAttr(that.m_ChannelAttr.get())
+        m_channel_attr(that.m_channel_attr.get())
     {
         // Our attributes must refer to our channel attribute
-        base_type::attributes()[boost::log::aux::default_attribute_names::channel()] = m_ChannelAttr;
+        base_type::attributes()[boost::log::aux::default_attribute_names::channel()] = m_channel_attr;
     }
     /*!
      * Move constructor
      */
     basic_channel_logger(basic_channel_logger&& that) noexcept(boost::is_nothrow_move_constructible< base_type >::value && boost::is_nothrow_move_constructible< channel_attribute >::value) :
         base_type(std::move(static_cast< base_type& >(that))),
-        m_ChannelAttr(std::move(that.m_ChannelAttr))
+        m_channel_attr(std::move(that.m_channel_attr))
     {
     }
     /*!
@@ -129,9 +129,9 @@ public:
     template< typename ArgsT >
     explicit basic_channel_logger(ArgsT const& args) :
         base_type(args),
-        m_ChannelAttr(args[keywords::channel || make_default_channel_name()])
+        m_channel_attr(args[keywords::channel || make_default_channel_name()])
     {
-        base_type::add_attribute_unlocked(boost::log::aux::default_attribute_names::channel(), m_ChannelAttr);
+        base_type::add_attribute_unlocked(boost::log::aux::default_attribute_names::channel(), m_channel_attr);
     }
 
     /*!
@@ -142,7 +142,7 @@ public:
     channel_type channel() const
     {
         BOOST_LOG_EXPR_IF_MT(boost::log::aux::shared_lock_guard< const threading_model > lock(this->get_threading_model());)
-        return m_ChannelAttr.get();
+        return m_channel_attr.get();
     }
 
     /*!
@@ -153,14 +153,14 @@ public:
     void channel(channel_type const& ch)
     {
         BOOST_LOG_EXPR_IF_MT(boost::log::aux::exclusive_lock_guard< threading_model > lock(this->get_threading_model());)
-        m_ChannelAttr.set(ch);
+        m_channel_attr.set(ch);
     }
 
 protected:
     /*!
      * Channel attribute accessor
      */
-    channel_attribute const& get_channel_attribute() const { return m_ChannelAttr; }
+    channel_attribute const& get_channel_attribute() const { return m_channel_attr; }
 
     /*!
      * Unlocked \c open_record
@@ -177,7 +177,7 @@ protected:
     void swap_unlocked(basic_channel_logger& that)
     {
         base_type::swap_unlocked(static_cast< base_type& >(that));
-        m_ChannelAttr.swap(that.m_ChannelAttr);
+        m_channel_attr.swap(that.m_channel_attr);
     }
 
 private:
@@ -185,7 +185,7 @@ private:
     template< typename ArgsT, typename T >
     record open_record_with_channel_unlocked(ArgsT const& args, T const& ch)
     {
-        m_ChannelAttr.set(ch);
+        m_channel_attr.set(ch);
         return base_type::open_record_unlocked(args);
     }
     //! The \c open_record implementation for the case when the channel is not specified in log statement

@@ -43,18 +43,18 @@ public:
     class callback_base
     {
     protected:
-        void* m_pVisitor;
-        void* m_pTrampoline;
+        void* m_visitor_ptr;
+        void* m_trampoline;
 
     public:
         explicit callback_base(void* visitor = nullptr, void* tramp = nullptr) noexcept :
-            m_pVisitor(visitor),
-            m_pTrampoline(tramp)
+            m_visitor_ptr(visitor),
+            m_trampoline(tramp)
         {
         }
         template< typename ValueT >
         explicit callback_base(void* visitor, void (*tramp)(void*, ValueT const&)) noexcept :
-            m_pVisitor(visitor)
+            m_visitor_ptr(visitor)
         {
             using trampoline_t = void (*)(void*, ValueT const&);
             static_assert(sizeof(trampoline_t) == sizeof(void*), "Boost.Log: Unsupported platform, the size of a function pointer differs from the size of a pointer");
@@ -65,7 +65,7 @@ public:
             }
             caster;
             caster.as_trampoline = tramp;
-            m_pTrampoline = caster.as_pvoid;
+            m_trampoline = caster.as_pvoid;
         }
 
         template< typename VisitorT, typename T >
@@ -105,12 +105,12 @@ public:
                 trampoline_t as_trampoline;
             }
             caster;
-            caster.as_pvoid = this->m_pTrampoline;
-            (caster.as_trampoline)(this->m_pVisitor, value);
+            caster.as_pvoid = this->m_trampoline;
+            (caster.as_trampoline)(this->m_visitor_ptr, value);
         }
 
         explicit operator bool () const noexcept { return !this->operator! (); }
-        bool operator! () const noexcept { return (this->m_pVisitor == nullptr); }
+        bool operator! () const noexcept { return (this->m_visitor_ptr == nullptr); }
     };
 
 #else // BOOST_LOG_DOXYGEN_PASS

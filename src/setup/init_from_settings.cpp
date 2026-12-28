@@ -746,10 +746,10 @@ struct sinks_repository :
 
 #if !defined(BOOST_LOG_NO_THREADS)
     //! Synchronization mutex
-    log::aux::light_rw_mutex m_Mutex;
+    log::aux::light_rw_mutex m_mutex;
 #endif
     //! Map of the sink factories
-    sink_factories m_Factories;
+    sink_factories m_factories;
 
     //! The function constructs a sink from the settings
     shared_ptr< sinks::sink > construct_sink_from_settings(settings_section const& params)
@@ -759,9 +759,9 @@ struct sinks_repository :
         {
             std::string dest = log::aux::to_narrow(dest_node.get().get());
 
-            BOOST_LOG_EXPR_IF_MT(log::aux::shared_lock_guard< log::aux::light_rw_mutex > lock(m_Mutex);)
-            typename sink_factories::const_iterator it = m_Factories.find(dest);
-            if (it != m_Factories.end())
+            BOOST_LOG_EXPR_IF_MT(log::aux::shared_lock_guard< log::aux::light_rw_mutex > lock(m_mutex);)
+            typename sink_factories::const_iterator it = m_factories.find(dest);
+            if (it != m_factories.end())
             {
                 return it->second->create_sink(params);
             }
@@ -779,16 +779,16 @@ struct sinks_repository :
     static void init_instance()
     {
         sinks_repository& instance = base_type::get_instance();
-        instance.m_Factories["TextFile"] = boost::make_shared< default_text_file_sink_factory< char_type > >();
-        instance.m_Factories["Console"] = boost::make_shared< default_console_sink_factory< char_type > >();
+        instance.m_factories["TextFile"] = boost::make_shared< default_text_file_sink_factory< char_type > >();
+        instance.m_factories["Console"] = boost::make_shared< default_console_sink_factory< char_type > >();
 #ifndef BOOST_LOG_WITHOUT_SYSLOG
-        instance.m_Factories["Syslog"] = boost::make_shared< default_syslog_sink_factory< char_type > >();
+        instance.m_factories["Syslog"] = boost::make_shared< default_syslog_sink_factory< char_type > >();
 #endif
 #ifndef BOOST_LOG_WITHOUT_DEBUG_OUTPUT
-        instance.m_Factories["Debugger"] = boost::make_shared< default_debugger_sink_factory< char_type > >();
+        instance.m_factories["Debugger"] = boost::make_shared< default_debugger_sink_factory< char_type > >();
 #endif
 #ifndef BOOST_LOG_WITHOUT_EVENT_LOG
-        instance.m_Factories["SimpleEventLog"] = boost::make_shared< default_simple_event_log_sink_factory< char_type > >();
+        instance.m_factories["SimpleEventLog"] = boost::make_shared< default_simple_event_log_sink_factory< char_type > >();
 #endif
     }
 
@@ -863,8 +863,8 @@ template< typename CharT >
 BOOST_LOG_SETUP_API void register_sink_factory(const char* sink_name, shared_ptr< sink_factory< CharT > > const& factory)
 {
     sinks_repository< CharT >& repo = sinks_repository< CharT >::get();
-    BOOST_LOG_EXPR_IF_MT(log::aux::exclusive_lock_guard< log::aux::light_rw_mutex > lock(repo.m_Mutex);)
-    repo.m_Factories[sink_name] = factory;
+    BOOST_LOG_EXPR_IF_MT(log::aux::exclusive_lock_guard< log::aux::light_rw_mutex > lock(repo.m_mutex);)
+    repo.m_factories[sink_name] = factory;
 }
 
 #ifdef BOOST_LOG_USE_CHAR

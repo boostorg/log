@@ -49,47 +49,47 @@ private:
 
 private:
     //! The pointer to the backend
-    shared_ptr< element_type > m_pElement;
+    shared_ptr< element_type > m_element;
     //! Reference to the shared lock control object
-    lockable_type* m_pLock;
+    lockable_type* m_lock;
 
 public:
     //! Default constructor
-    locking_ptr() noexcept : m_pLock(nullptr)
+    locking_ptr() noexcept : m_lock(nullptr)
     {
     }
     //! Constructor
-    locking_ptr(shared_ptr< element_type > const& p, lockable_type& l) : m_pElement(p), m_pLock(&l)
+    locking_ptr(shared_ptr< element_type > const& p, lockable_type& l) : m_element(p), m_lock(&l)
     {
-        m_pLock->lock();
+        m_lock->lock();
     }
     //! Constructor
-    locking_ptr(shared_ptr< element_type > const& p, lockable_type& l, std::try_to_lock_t) : m_pElement(p), m_pLock(&l)
+    locking_ptr(shared_ptr< element_type > const& p, lockable_type& l, std::try_to_lock_t) : m_element(p), m_lock(&l)
     {
-        if (!m_pLock->try_lock())
+        if (!m_lock->try_lock())
         {
-            m_pElement.reset();
-            m_pLock = nullptr;
+            m_element.reset();
+            m_lock = nullptr;
         }
     }
     //! Copy constructor
-    locking_ptr(locking_ptr const& that) : m_pElement(that.m_pElement), m_pLock(that.m_pLock)
+    locking_ptr(locking_ptr const& that) : m_element(that.m_element), m_lock(that.m_lock)
     {
-        if (m_pLock)
-            m_pLock->lock();
+        if (m_lock)
+            m_lock->lock();
     }
     //! Move constructor
-    locking_ptr(this_type&& that) noexcept : m_pLock(that.m_pLock)
+    locking_ptr(this_type&& that) noexcept : m_lock(that.m_lock)
     {
-        m_pElement.swap(that.m_pElement);
-        that.m_pLock = nullptr;
+        m_element.swap(that.m_element);
+        that.m_lock = nullptr;
     }
 
     //! Destructor
     ~locking_ptr()
     {
-        if (m_pLock)
-            m_pLock->unlock();
+        if (m_lock)
+            m_lock->unlock();
     }
 
     //! Assignment
@@ -100,25 +100,25 @@ public:
     }
 
     //! Indirection
-    element_type* operator-> () const noexcept { return m_pElement.get(); }
+    element_type* operator-> () const noexcept { return m_element.get(); }
     //! Dereferencing
-    element_type& operator* () const noexcept { return *m_pElement; }
+    element_type& operator* () const noexcept { return *m_element; }
 
     //! Accessor to the raw pointer
-    element_type* get() const noexcept { return m_pElement.get(); }
+    element_type* get() const noexcept { return m_element.get(); }
 
     //! Checks for null pointer
     explicit operator bool () const noexcept { return !this->operator! (); }
     //! Checks for null pointer
-    bool operator! () const noexcept { return !m_pElement; }
+    bool operator! () const noexcept { return !m_element; }
 
     //! Swaps two pointers
     void swap(locking_ptr& that) noexcept
     {
-        m_pElement.swap(that.m_pElement);
-        lockable_type* p = m_pLock;
-        m_pLock = that.m_pLock;
-        that.m_pLock = p;
+        m_element.swap(that.m_element);
+        lockable_type* p = m_lock;
+        m_lock = that.m_lock;
+        that.m_lock = p;
     }
 };
 

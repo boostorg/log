@@ -35,15 +35,15 @@ struct basic_text_ostream_backend< CharT >::implementation
     using ostream_sequence = std::vector< shared_ptr< stream_type > >;
 
     //! Output stream list
-    ostream_sequence m_Streams;
+    ostream_sequence m_streams;
     //! Indicates whether to append a trailing newline after every log record
-    auto_newline_mode m_AutoNewlineMode;
+    auto_newline_mode m_auto_newline_mode;
     //! Auto-flush flag
-    bool m_fAutoFlush;
+    bool m_auto_flush;
 
     implementation(auto_newline_mode auto_newline, bool auto_flush) :
-        m_AutoNewlineMode(auto_newline),
-        m_fAutoFlush(auto_flush)
+        m_auto_newline_mode(auto_newline),
+        m_auto_flush(auto_flush)
     {
     }
 };
@@ -60,21 +60,21 @@ BOOST_LOG_API basic_text_ostream_backend< CharT >::basic_text_ostream_backend()
 template< typename CharT >
 BOOST_LOG_API void basic_text_ostream_backend< CharT >::construct(auto_newline_mode auto_newline, bool auto_flush)
 {
-    m_pImpl = new implementation(auto_newline, auto_flush);
+    m_impl = new implementation(auto_newline, auto_flush);
 }
 
 //! Destructor (just to make it link from the shared library)
 template< typename CharT >
 BOOST_LOG_API basic_text_ostream_backend< CharT >::~basic_text_ostream_backend()
 {
-    delete m_pImpl;
+    delete m_impl;
 }
 
 //! Selects whether a trailing newline should be automatically inserted after every log record.
 template< typename CharT >
 BOOST_LOG_API void basic_text_ostream_backend< CharT >::set_auto_newline_mode(auto_newline_mode mode)
 {
-    m_pImpl->m_AutoNewlineMode = mode;
+    m_impl->m_auto_newline_mode = mode;
 }
 
 //! The method adds a new stream to the sink
@@ -82,10 +82,10 @@ template< typename CharT >
 BOOST_LOG_API void basic_text_ostream_backend< CharT >::add_stream(shared_ptr< stream_type > const& strm)
 {
     typename implementation::ostream_sequence::iterator it =
-        std::find(m_pImpl->m_Streams.begin(), m_pImpl->m_Streams.end(), strm);
-    if (it == m_pImpl->m_Streams.end())
+        std::find(m_impl->m_streams.begin(), m_impl->m_streams.end(), strm);
+    if (it == m_impl->m_streams.end())
     {
-        m_pImpl->m_Streams.push_back(strm);
+        m_impl->m_streams.push_back(strm);
     }
 }
 
@@ -94,16 +94,16 @@ template< typename CharT >
 BOOST_LOG_API void basic_text_ostream_backend< CharT >::remove_stream(shared_ptr< stream_type > const& strm)
 {
     typename implementation::ostream_sequence::iterator it =
-        std::find(m_pImpl->m_Streams.begin(), m_pImpl->m_Streams.end(), strm);
-    if (it != m_pImpl->m_Streams.end())
-        m_pImpl->m_Streams.erase(it);
+        std::find(m_impl->m_streams.begin(), m_impl->m_streams.end(), strm);
+    if (it != m_impl->m_streams.end())
+        m_impl->m_streams.erase(it);
 }
 
 //! Sets the flag to automatically flush buffers after each logged line
 template< typename CharT >
 BOOST_LOG_API void basic_text_ostream_backend< CharT >::auto_flush(bool f)
 {
-    m_pImpl->m_fAutoFlush = f;
+    m_impl->m_auto_flush = f;
 }
 
 //! The method writes the message to the sink
@@ -113,10 +113,10 @@ BOOST_LOG_API void basic_text_ostream_backend< CharT >::consume(record_view cons
     typename string_type::const_pointer const p = message.data();
     typename string_type::size_type const s = message.size();
     typename implementation::ostream_sequence::const_iterator
-        it = m_pImpl->m_Streams.begin(), end = m_pImpl->m_Streams.end();
+        it = m_impl->m_streams.begin(), end = m_impl->m_streams.end();
     bool need_trailing_newline = false;
-    if (m_pImpl->m_AutoNewlineMode != disabled_auto_newline)
-        need_trailing_newline = (m_pImpl->m_AutoNewlineMode == always_insert || s == 0u || p[s - 1u] != static_cast< char_type >('\n'));
+    if (m_impl->m_auto_newline_mode != disabled_auto_newline)
+        need_trailing_newline = (m_impl->m_auto_newline_mode == always_insert || s == 0u || p[s - 1u] != static_cast< char_type >('\n'));
 
     for (; it != end; ++it)
     {
@@ -127,7 +127,7 @@ BOOST_LOG_API void basic_text_ostream_backend< CharT >::consume(record_view cons
             if (need_trailing_newline)
                 strm->put(static_cast< char_type >('\n'));
 
-            if (m_pImpl->m_fAutoFlush)
+            if (m_impl->m_auto_flush)
                 strm->flush();
         }
     }
@@ -138,7 +138,7 @@ template< typename CharT >
 BOOST_LOG_API void basic_text_ostream_backend< CharT >::flush()
 {
     typename implementation::ostream_sequence::const_iterator
-        it = m_pImpl->m_Streams.begin(), end = m_pImpl->m_Streams.end();
+        it = m_impl->m_streams.begin(), end = m_impl->m_streams.end();
     for (; it != end; ++it)
     {
         stream_type* const strm = it->get();

@@ -78,31 +78,31 @@ struct multi_thread_model
     multi_thread_model(multi_thread_model&&) noexcept(boost::has_nothrow_constructor< MutexT >::value) {}
     multi_thread_model& operator= (multi_thread_model&&) noexcept { return *this; }
 
-    void lock_shared() const { m_Mutex.lock_shared(); }
-    bool try_lock_shared() const { return m_Mutex.try_lock_shared(); }
+    void lock_shared() const { m_mutex.lock_shared(); }
+    bool try_lock_shared() const { return m_mutex.try_lock_shared(); }
     template< typename TimeT >
-    bool timed_lock_shared(TimeT const& t) const { return m_Mutex.timed_lock_shared(t); }
-    void unlock_shared() const noexcept { m_Mutex.unlock_shared(); }
-    void lock() const { m_Mutex.lock(); }
-    bool try_lock() const { return m_Mutex.try_lock(); }
+    bool timed_lock_shared(TimeT const& t) const { return m_mutex.timed_lock_shared(t); }
+    void unlock_shared() const noexcept { m_mutex.unlock_shared(); }
+    void lock() const { m_mutex.lock(); }
+    bool try_lock() const { return m_mutex.try_lock(); }
     template< typename TimeT >
-    bool timed_lock(TimeT const& t) const { return m_Mutex.timed_lock(t); }
-    void unlock() const noexcept { m_Mutex.unlock(); }
-    void lock_upgrade() const { m_Mutex.lock_upgrade(); }
-    bool try_lock_upgrade() const { return m_Mutex.try_lock_upgrade(); }
+    bool timed_lock(TimeT const& t) const { return m_mutex.timed_lock(t); }
+    void unlock() const noexcept { m_mutex.unlock(); }
+    void lock_upgrade() const { m_mutex.lock_upgrade(); }
+    bool try_lock_upgrade() const { return m_mutex.try_lock_upgrade(); }
     template< typename TimeT >
-    bool timed_lock_upgrade(TimeT const& t) const { return m_Mutex.timed_lock_upgrade(t); }
-    void unlock_upgrade() const noexcept { m_Mutex.unlock_upgrade(); }
-    void unlock_upgrade_and_lock() const { m_Mutex.unlock_upgrade_and_lock(); }
-    void unlock_and_lock_upgrade() const { m_Mutex.unlock_and_lock_upgrade(); }
-    void unlock_and_lock_shared() const { m_Mutex.unlock_and_lock_shared(); }
-    void unlock_upgrade_and_lock_shared() const { m_Mutex.unlock_upgrade_and_lock_shared(); }
+    bool timed_lock_upgrade(TimeT const& t) const { return m_mutex.timed_lock_upgrade(t); }
+    void unlock_upgrade() const noexcept { m_mutex.unlock_upgrade(); }
+    void unlock_upgrade_and_lock() const { m_mutex.unlock_upgrade_and_lock(); }
+    void unlock_and_lock_upgrade() const { m_mutex.unlock_and_lock_upgrade(); }
+    void unlock_and_lock_shared() const { m_mutex.unlock_and_lock_shared(); }
+    void unlock_upgrade_and_lock_shared() const { m_mutex.unlock_upgrade_and_lock_shared(); }
 
     void swap(multi_thread_model&) noexcept {}
 
 private:
     //! Synchronization primitive
-    mutable MutexT m_Mutex;
+    mutable MutexT m_mutex;
 };
 
 template< typename MutexT >

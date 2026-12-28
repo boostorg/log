@@ -35,13 +35,13 @@ namespace attributes {
 class cast_source
 {
 private:
-    attribute::impl* m_pImpl;
+    attribute::impl* m_impl;
 
 public:
     /*!
      * Initializing constructor. Creates a source that refers to the specified factory implementation.
      */
-    explicit cast_source(attribute::impl* p) : m_pImpl(p)
+    explicit cast_source(attribute::impl* p) : m_impl(p)
     {
     }
 
@@ -51,7 +51,7 @@ public:
      * \return The converted pointer or \c nullptr, if the conversion fails.
      */
     template< typename T >
-    T* as() const { return dynamic_cast< T* >(m_pImpl); }
+    T* as() const { return dynamic_cast< T* >(m_impl); }
 };
 
 } // namespace attributes

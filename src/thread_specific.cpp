@@ -35,8 +35,8 @@ namespace aux {
 
 thread_specific_base::thread_specific_base()
 {
-    m_Key = TlsAlloc();
-    if (BOOST_UNLIKELY(m_Key == TLS_OUT_OF_INDEXES))
+    m_key = TlsAlloc();
+    if (BOOST_UNLIKELY(m_key == TLS_OUT_OF_INDEXES))
     {
         BOOST_LOG_THROW_DESCR_PARAMS(system_error, "TLS capacity depleted", (boost::system::errc::not_enough_memory));
     }
@@ -44,17 +44,17 @@ thread_specific_base::thread_specific_base()
 
 thread_specific_base::~thread_specific_base()
 {
-    TlsFree(m_Key);
+    TlsFree(m_key);
 }
 
 void* thread_specific_base::get_content() const
 {
-    return TlsGetValue(m_Key);
+    return TlsGetValue(m_key);
 }
 
 void thread_specific_base::set_content(void* value) const
 {
-    TlsSetValue(m_Key, value);
+    TlsSetValue(m_key, value);
 }
 
 } // namespace aux
@@ -256,25 +256,25 @@ struct pthread_key_traits< KeyT*, true, false >
 thread_specific_base::thread_specific_base()
 {
     using traits_t = pthread_key_traits< pthread_key_t >;
-    traits_t::allocate(m_Key);
+    traits_t::allocate(m_key);
 }
 
 thread_specific_base::~thread_specific_base()
 {
     using traits_t = pthread_key_traits< pthread_key_t >;
-    traits_t::deallocate(m_Key);
+    traits_t::deallocate(m_key);
 }
 
 void* thread_specific_base::get_content() const
 {
     using traits_t = pthread_key_traits< pthread_key_t >;
-    return traits_t::get_value(m_Key);
+    return traits_t::get_value(m_key);
 }
 
 void thread_specific_base::set_content(void* value) const
 {
     using traits_t = pthread_key_traits< pthread_key_t >;
-    traits_t::set_value(m_Key, value);
+    traits_t::set_value(m_key, value);
 }
 
 } // namespace aux

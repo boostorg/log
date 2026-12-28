@@ -154,21 +154,21 @@ namespace {
         using result_type = bool;
 
         explicit predicate(unsigned int& present_counter, bool& result) :
-            m_PresentCounter(present_counter),
-            m_Result(result)
+            m_present_counter(present_counter),
+            m_result(result)
         {
         }
 
         template< typename T, typename TagT >
         result_type operator() (logging::value_ref< T, TagT > const& val) const
         {
-            m_PresentCounter += !val.empty();
-            return m_Result;
+            m_present_counter += !val.empty();
+            return m_result;
         }
 
     private:
-        unsigned int& m_PresentCounter;
-        bool& m_Result;
+        unsigned int& m_present_counter;
+        bool& m_result;
     };
 
 } // namespace

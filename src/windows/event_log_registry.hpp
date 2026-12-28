@@ -98,60 +98,60 @@ struct registry_traits< char >
     }
 
     static LSTATUS create_key(
-        HKEY hKey,
-        const char* lpSubKey,
-        DWORD Reserved,
-        char* lpClass,
-        DWORD dwOptions,
-        REGSAM samDesired,
-        LPSECURITY_ATTRIBUTES lpSecurityAttributes,
-        PHKEY phkResult,
-        LPDWORD lpdwDisposition)
+        HKEY key,
+        const char* sub_key,
+        DWORD reserved,
+        char* class_name,
+        DWORD options,
+        REGSAM desired_access,
+        LPSECURITY_ATTRIBUTES security_attributes,
+        PHKEY result_key,
+        LPDWORD disposition)
     {
-        return RegCreateKeyExA(hKey, lpSubKey, Reserved, lpClass, dwOptions, samDesired, lpSecurityAttributes, phkResult, lpdwDisposition);
+        return RegCreateKeyExA(key, sub_key, reserved, class_name, options, desired_access, security_attributes, result_key, disposition);
     }
 
     static LSTATUS open_key(
-        HKEY hKey,
-        const char* lpSubKey,
-        DWORD dwOptions,
-        REGSAM samDesired,
-        PHKEY phkResult)
+        HKEY key,
+        const char* sub_key,
+        DWORD options,
+        REGSAM desired_access,
+        PHKEY result_key)
     {
-        return RegOpenKeyExA(hKey, lpSubKey, dwOptions, samDesired, phkResult);
+        return RegOpenKeyExA(key, sub_key, options, desired_access, result_key);
     }
 
     static LSTATUS set_value(
-        HKEY hKey,
-        const char* lpValueName,
-        DWORD Reserved,
-        DWORD dwType,
-        const BYTE* lpData,
-        DWORD cbData)
+        HKEY key,
+        const char* value_name,
+        DWORD reserved,
+        DWORD type,
+        const BYTE* data,
+        DWORD data_size)
     {
-        return RegSetValueExA(hKey, lpValueName, Reserved, dwType, lpData, cbData);
+        return RegSetValueExA(key, value_name, reserved, type, data, data_size);
     }
 
-    static LSTATUS get_value(HKEY hKey, const char* lpValueName, DWORD& value)
+    static LSTATUS get_value(HKEY key, const char* value_name, DWORD& value)
     {
         DWORD type = REG_NONE, size = sizeof(value);
-        LSTATUS res = RegQueryValueExA(hKey, lpValueName, nullptr, &type, reinterpret_cast< LPBYTE >(&value), &size);
+        LSTATUS res = RegQueryValueExA(key, value_name, nullptr, &type, reinterpret_cast< LPBYTE >(&value), &size);
         if (res == ERROR_SUCCESS && type != REG_DWORD && type != REG_BINARY)
             res = ERROR_INVALID_DATA;
         return res;
     }
 
-    static LSTATUS get_value(HKEY hKey, const char* lpValueName, std::string& value)
+    static LSTATUS get_value(HKEY key, const char* value_name, std::string& value)
     {
         DWORD type = REG_NONE, size = 0;
-        LSTATUS res = RegQueryValueExA(hKey, lpValueName, nullptr, &type, nullptr, &size);
+        LSTATUS res = RegQueryValueExA(key, value_name, nullptr, &type, nullptr, &size);
         if (res == ERROR_SUCCESS && ((type != REG_EXPAND_SZ && type != REG_SZ) || size > max_string_size))
             return ERROR_INVALID_DATA;
         if (size == 0)
             return res;
 
         value.resize(size);
-        res = RegQueryValueExA(hKey, lpValueName, nullptr, &type, reinterpret_cast< LPBYTE >(&value[0]), &size);
+        res = RegQueryValueExA(key, value_name, nullptr, &type, reinterpret_cast< LPBYTE >(&value[0]), &size);
         value.resize(std::strlen(value.c_str())); // remove extra terminating zero
 
         return res;
@@ -214,53 +214,53 @@ struct registry_traits< wchar_t >
     }
 
     static LSTATUS create_key(
-        HKEY hKey,
-        const wchar_t* lpSubKey,
-        DWORD Reserved,
-        wchar_t* lpClass,
-        DWORD dwOptions,
-        REGSAM samDesired,
-        LPSECURITY_ATTRIBUTES lpSecurityAttributes,
-        PHKEY phkResult,
-        LPDWORD lpdwDisposition)
+        HKEY key,
+        const wchar_t* sub_key,
+        DWORD reserved,
+        wchar_t* class_name,
+        DWORD options,
+        REGSAM desired_access,
+        LPSECURITY_ATTRIBUTES security_attributes,
+        PHKEY result_key,
+        LPDWORD disposition)
     {
-        return RegCreateKeyExW(hKey, lpSubKey, Reserved, lpClass, dwOptions, samDesired, lpSecurityAttributes, phkResult, lpdwDisposition);
+        return RegCreateKeyExW(key, sub_key, reserved, class_name, options, desired_access, security_attributes, result_key, disposition);
     }
 
     static LSTATUS open_key(
-        HKEY hKey,
-        const wchar_t* lpSubKey,
-        DWORD dwOptions,
-        REGSAM samDesired,
-        PHKEY phkResult)
+        HKEY key,
+        const wchar_t* sub_key,
+        DWORD options,
+        REGSAM desired_access,
+        PHKEY result_key)
     {
-        return RegOpenKeyExW(hKey, lpSubKey, dwOptions, samDesired, phkResult);
+        return RegOpenKeyExW(key, sub_key, options, desired_access, result_key);
     }
 
     static LSTATUS set_value(
-        HKEY hKey,
-        const wchar_t* lpValueName,
-        DWORD Reserved,
-        DWORD dwType,
-        const BYTE* lpData,
-        DWORD cbData)
+        HKEY key,
+        const wchar_t* value_name,
+        DWORD reserved,
+        DWORD type,
+        const BYTE* data,
+        DWORD data_size)
     {
-        return RegSetValueExW(hKey, lpValueName, Reserved, dwType, lpData, cbData);
+        return RegSetValueExW(key, value_name, reserved, type, data, data_size);
     }
 
-    static LSTATUS get_value(HKEY hKey, const wchar_t* lpValueName, DWORD& value)
+    static LSTATUS get_value(HKEY key, const wchar_t* value_name, DWORD& value)
     {
         DWORD type = REG_NONE, size = sizeof(value);
-        LSTATUS res = RegQueryValueExW(hKey, lpValueName, nullptr, &type, reinterpret_cast< LPBYTE >(&value), &size);
+        LSTATUS res = RegQueryValueExW(key, value_name, nullptr, &type, reinterpret_cast< LPBYTE >(&value), &size);
         if (res == ERROR_SUCCESS && type != REG_DWORD && type != REG_BINARY)
             res = ERROR_INVALID_DATA;
         return res;
     }
 
-    static LSTATUS get_value(HKEY hKey, const wchar_t* lpValueName, std::wstring& value)
+    static LSTATUS get_value(HKEY key, const wchar_t* value_name, std::wstring& value)
     {
         DWORD type = REG_NONE, size = 0;
-        LSTATUS res = RegQueryValueExW(hKey, lpValueName, nullptr, &type, nullptr, &size);
+        LSTATUS res = RegQueryValueExW(key, value_name, nullptr, &type, nullptr, &size);
         size /= sizeof(wchar_t);
         if (res == ERROR_SUCCESS && ((type != REG_EXPAND_SZ && type != REG_SZ) || size > max_string_size))
             return ERROR_INVALID_DATA;
@@ -268,7 +268,7 @@ struct registry_traits< wchar_t >
             return res;
 
         value.resize(size);
-        res = RegQueryValueExW(hKey, lpValueName, nullptr, &type, reinterpret_cast< LPBYTE >(&value[0]), &size);
+        res = RegQueryValueExW(key, value_name, nullptr, &type, reinterpret_cast< LPBYTE >(&value[0]), &size);
         value.resize(std::wcslen(value.c_str())); // remove extra terminating zero
 
         return res;

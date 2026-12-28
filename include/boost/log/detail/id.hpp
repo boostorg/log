@@ -38,38 +38,38 @@ public:
     using native_type = typename DescriptorT::native_type;
 
 private:
-    native_type m_NativeID;
+    native_type m_native_id;
 
 public:
-    constexpr id() noexcept : m_NativeID(0) {}
+    constexpr id() noexcept : m_native_id(0) {}
 
-    explicit id(native_type native) noexcept : m_NativeID(native) {}
+    explicit id(native_type native) noexcept : m_native_id(native) {}
 
-    native_type native_id() const noexcept { return m_NativeID; }
+    native_type native_id() const noexcept { return m_native_id; }
 
     bool operator== (id const& that) const noexcept
     {
-        return (m_NativeID == that.m_NativeID);
+        return (m_native_id == that.m_native_id);
     }
     bool operator!= (id const& that) const noexcept
     {
-        return (m_NativeID != that.m_NativeID);
+        return (m_native_id != that.m_native_id);
     }
     bool operator< (id const& that) const noexcept
     {
-        return (m_NativeID < that.m_NativeID);
+        return (m_native_id < that.m_native_id);
     }
     bool operator> (id const& that) const noexcept
     {
-        return (m_NativeID > that.m_NativeID);
+        return (m_native_id > that.m_native_id);
     }
     bool operator<= (id const& that) const noexcept
     {
-        return (m_NativeID <= that.m_NativeID);
+        return (m_native_id <= that.m_native_id);
     }
     bool operator>= (id const& that) const noexcept
     {
-        return (m_NativeID >= that.m_NativeID);
+        return (m_native_id >= that.m_native_id);
     }
 };
 

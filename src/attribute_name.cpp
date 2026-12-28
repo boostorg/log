@@ -123,10 +123,10 @@ private:
 private:
 #if !defined(BOOST_LOG_NO_THREADS)
     using mutex_type = log::aux::light_rw_mutex;
-    log::aux::light_rw_mutex m_Mutex;
+    log::aux::light_rw_mutex m_mutex;
 #endif
-    node_list m_NodeList;
-    node_set m_NodeSet;
+    node_list m_node_list;
+    node_set m_node_set;
 
 public:
     //! Converts attribute name string to id
@@ -137,25 +137,25 @@ public:
 #if !defined(BOOST_LOG_NO_THREADS)
         {
             // Do a non-blocking lookup first
-            log::aux::shared_lock_guard< mutex_type > _(m_Mutex);
+            log::aux::shared_lock_guard< mutex_type > _(m_mutex);
             node_set::const_iterator it =
-                m_NodeSet.find(name, node::order_by_name());
-            if (it != m_NodeSet.end())
+                m_node_set.find(name, node::order_by_name());
+            if (it != m_node_set.end())
                 return it->m_id;
         }
 #endif // !defined(BOOST_LOG_NO_THREADS)
 
-        BOOST_LOG_EXPR_IF_MT(log::aux::exclusive_lock_guard< mutex_type > _(m_Mutex);)
+        BOOST_LOG_EXPR_IF_MT(log::aux::exclusive_lock_guard< mutex_type > _(m_mutex);)
         node_set::iterator it =
-            m_NodeSet.lower_bound(name, node::order_by_name());
-        if (it == m_NodeSet.end() || it->m_name != name)
+            m_node_set.lower_bound(name, node::order_by_name());
+        if (it == m_node_set.end() || it->m_name != name)
         {
-            const std::size_t new_id = m_NodeList.size();
+            const std::size_t new_id = m_node_list.size();
             if (new_id >= static_cast< id_type >(attribute_name::uninitialized))
                 BOOST_THROW_EXCEPTION(limitation_error("Too many log attribute names"));
 
-            m_NodeList.push_back(node(static_cast< id_type >(new_id), name));
-            it = m_NodeSet.insert(it, m_NodeList.back());
+            m_node_list.push_back(node(static_cast< id_type >(new_id), name));
+            it = m_node_set.insert(it, m_node_list.back());
         }
         return it->m_id;
     }
@@ -163,9 +163,9 @@ public:
     //! Converts id to the attribute name string
     string_type const& get_string_from_id(id_type id)
     {
-        BOOST_LOG_EXPR_IF_MT(log::aux::shared_lock_guard< mutex_type > _(m_Mutex);)
-        BOOST_ASSERT(id < m_NodeList.size());
-        return m_NodeList[id].m_name;
+        BOOST_LOG_EXPR_IF_MT(log::aux::shared_lock_guard< mutex_type > _(m_mutex);)
+        BOOST_ASSERT(id < m_node_list.size());
+        return m_node_list[id].m_name;
     }
 
 private:

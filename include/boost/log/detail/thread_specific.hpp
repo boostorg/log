@@ -43,7 +43,7 @@ private:
     using key_storage = void*;
 #endif
 
-    key_storage m_Key;
+    key_storage m_key;
 
 protected:
     BOOST_LOG_API thread_specific_base();

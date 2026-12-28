@@ -82,7 +82,7 @@ public:
 
 private:
     //! Exception handler
-    exception_handler_type m_ExceptionHandler;
+    exception_handler_type m_exception_handler;
 
 public:
     /*!
@@ -96,7 +96,7 @@ public:
      */
     basic_exception_handler_logger(basic_exception_handler_logger const& that) :
         base_type(static_cast< base_type const& >(that)),
-        m_ExceptionHandler(that.m_ExceptionHandler)
+        m_exception_handler(that.m_exception_handler)
     {
     }
     /*!
@@ -104,7 +104,7 @@ public:
      */
     basic_exception_handler_logger(basic_exception_handler_logger&& that) noexcept(boost::is_nothrow_move_constructible< base_type >::value && boost::is_nothrow_move_constructible< exception_handler_type >::value) :
         base_type(std::move(static_cast< base_type& >(that))),
-        m_ExceptionHandler(std::move(that.m_ExceptionHandler))
+        m_exception_handler(std::move(that.m_exception_handler))
     {
     }
     /*!
@@ -137,7 +137,7 @@ public:
 #ifndef BOOST_LOG_NO_THREADS
         boost::log::aux::exclusive_lock_guard< threading_model > lock(this->get_threading_model());
 #endif
-        m_ExceptionHandler = handler;
+        m_exception_handler = handler;
     }
 
 protected:
@@ -179,7 +179,7 @@ protected:
     void swap_unlocked(basic_exception_handler_logger& that)
     {
         base_type::swap_unlocked(static_cast< base_type& >(that));
-        m_ExceptionHandler.swap(that.m_ExceptionHandler);
+        m_exception_handler.swap(that.m_exception_handler);
     }
 
 private:
@@ -203,9 +203,9 @@ private:
         lock_type lock(base_type::get_threading_model());
 #endif // !defined(BOOST_LOG_NO_THREADS)
 
-        if (m_ExceptionHandler.empty())
+        if (m_exception_handler.empty())
             throw;
-        m_ExceptionHandler();
+        m_exception_handler();
     }
 #endif // !defined(BOOST_LOG_DOXYGEN_PASS)
 };

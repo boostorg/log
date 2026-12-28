@@ -45,10 +45,10 @@ namespace aux {
     //! Double-linked list node
     struct named_scope_list_node
     {
-        mutable named_scope_list_node* _m_pPrev;
-        mutable named_scope_list_node* _m_pNext;
+        mutable named_scope_list_node* _m_prev;
+        mutable named_scope_list_node* _m_next;
 
-        named_scope_list_node() noexcept { _m_pPrev = _m_pNext = this; }
+        named_scope_list_node() noexcept { _m_prev = _m_next = this; }
     };
 
 } // namespace aux
@@ -136,22 +136,22 @@ public:
 
 protected:
     //! Iterator class
-    template< bool fConstV >
+    template< bool ConstV >
     class iter
     {
-        friend class iter< !fConstV >;
+        friend class iter< !ConstV >;
 
     public:
         //  Standard typedefs
         using difference_type = named_scope_list::difference_type;
         using value_type = named_scope_list::value_type;
         using reference = typename boost::conditional<
-            fConstV,
+            ConstV,
             named_scope_list::const_reference,
             named_scope_list::reference
         >::type;
         using pointer = typename boost::conditional<
-            fConstV,
+            ConstV,
             named_scope_list::const_pointer,
             named_scope_list::pointer
         >::type;
@@ -159,54 +159,54 @@ protected:
 
     public:
         //  Constructors
-        iter() : m_pNode(nullptr) {}
-        explicit iter(aux::named_scope_list_node* pNode) : m_pNode(pNode) {}
-        iter(iter< false > const& that) : m_pNode(that.m_pNode) {}
+        iter() : m_node(nullptr) {}
+        explicit iter(aux::named_scope_list_node* node) : m_node(node) {}
+        iter(iter< false > const& that) : m_node(that.m_node) {}
 
         //! Assignment
-        template< bool f >
-        iter& operator= (iter< f > const& that)
+        template< bool OtherConstV >
+        iter& operator= (iter< OtherConstV > const& that)
         {
-            m_pNode = that.m_pNode;
+            m_node = that.m_node;
             return *this;
         }
 
         //  Comparison
-        template< bool f >
-        bool operator== (iter< f > const& that) const { return (m_pNode == that.m_pNode); }
-        template< bool f >
-        bool operator!= (iter< f > const& that) const { return (m_pNode != that.m_pNode); }
+        template< bool OtherConstV >
+        bool operator== (iter< OtherConstV > const& that) const { return (m_node == that.m_node); }
+        template< bool OtherConstV >
+        bool operator!= (iter< OtherConstV > const& that) const { return (m_node != that.m_node); }
 
         //  Modification
         iter& operator++ ()
         {
-            m_pNode = m_pNode->_m_pNext;
+            m_node = m_node->_m_next;
             return *this;
         }
         iter& operator-- ()
         {
-            m_pNode = m_pNode->_m_pPrev;
+            m_node = m_node->_m_prev;
             return *this;
         }
         iter operator++ (int)
         {
             iter tmp(*this);
-            m_pNode = m_pNode->_m_pNext;
+            m_node = m_node->_m_next;
             return tmp;
         }
         iter operator-- (int)
         {
             iter tmp(*this);
-            m_pNode = m_pNode->_m_pPrev;
+            m_node = m_node->_m_prev;
             return tmp;
         }
 
         //  Dereferencing
-        pointer operator-> () const { return static_cast< pointer >(m_pNode); }
-        reference operator* () const { return *static_cast< pointer >(m_pNode); }
+        pointer operator-> () const { return static_cast< pointer >(m_node); }
+        reference operator* () const { return *static_cast< pointer >(m_node); }
 
     private:
-        aux::named_scope_list_node* m_pNode;
+        aux::named_scope_list_node* m_node;
     };
 
 public:
@@ -217,11 +217,11 @@ public:
 
 protected:
     //! The root node of the container
-    aux::named_scope_list_node m_RootNode;
+    aux::named_scope_list_node m_root_node;
     //! The size of the container
-    size_type m_Size;
+    size_type m_size;
     //! The flag shows if the contained elements are dynamically allocated
-    bool m_fNeedToDeallocate;
+    bool m_need_to_deallocate;
 
 #else // BOOST_LOG_DOXYGEN_PASS
 
@@ -250,7 +250,7 @@ public:
      *
      * \post <tt>empty() == true</tt>
      */
-    named_scope_list() : m_Size(0), m_fNeedToDeallocate(false) {}
+    named_scope_list() : m_size(0), m_need_to_deallocate(false) {}
     /*!
      * Copy constructor
      *
@@ -280,11 +280,11 @@ public:
     /*!
      * \return Constant iterator to the first element of the container.
      */
-    const_iterator begin() const { return const_iterator(m_RootNode._m_pNext); }
+    const_iterator begin() const { return const_iterator(m_root_node._m_next); }
     /*!
      * \return Constant iterator to the after-the-last element of the container.
      */
-    const_iterator end() const { return const_iterator(const_cast< aux::named_scope_list_node* >(&m_RootNode)); }
+    const_iterator end() const { return const_iterator(const_cast< aux::named_scope_list_node* >(&m_root_node)); }
     /*!
      * \return Constant iterator to the last element of the container.
      */
@@ -297,11 +297,11 @@ public:
     /*!
      * \return The number of elements in the container
      */
-    size_type size() const { return m_Size; }
+    size_type size() const { return m_size; }
     /*!
      * \return true if the container is empty and false otherwise
      */
-    bool empty() const { return (m_Size == 0); }
+    bool empty() const { return (m_size == 0); }
 
     /*!
      * Swaps two instances of the container
@@ -368,9 +368,9 @@ public:
          * \param t Scope name type.
          */
         sentry(string_literal const& sn, string_literal const& fn, unsigned int ln, scope_entry::scope_name_type t = scope_entry::general) noexcept :
-            m_Entry(sn, fn, ln, t)
+            m_entry(sn, fn, ln, t)
         {
-            named_scope::push_scope(m_Entry);
+            named_scope::push_scope(m_entry);
         }
 
         /*!
@@ -385,7 +385,7 @@ public:
         sentry& operator= (sentry const&) = delete;
 
     private:
-        scope_entry m_Entry;
+        scope_entry m_entry;
     };
 
 private:

@@ -117,10 +117,10 @@ public:
 
 private:
     //! A pointer to the logging system
-    core_ptr m_pCore;
+    core_ptr m_core;
 
     //! Logger-specific attribute set
-    attribute_set m_Attributes;
+    attribute_set m_attributes;
 
 public:
     /*!
@@ -129,7 +129,7 @@ public:
      */
     basic_logger() :
         threading_model(),
-        m_pCore(core::get())
+        m_core(core::get())
     {
     }
     /*!
@@ -141,8 +141,8 @@ public:
      */
     basic_logger(basic_logger const& that) :
         threading_model(static_cast< threading_model const& >(that)),
-        m_pCore(that.m_pCore),
-        m_Attributes(that.m_Attributes)
+        m_core(that.m_core),
+        m_attributes(that.m_attributes)
     {
     }
     /*!
@@ -156,8 +156,8 @@ public:
                                                boost::is_nothrow_move_constructible< core_ptr >::value &&
                                                boost::is_nothrow_move_constructible< attribute_set >::value) :
         threading_model(std::move(static_cast< threading_model& >(that))),
-        m_pCore(std::move(that.m_pCore)),
-        m_Attributes(std::move(that.m_Attributes))
+        m_core(std::move(that.m_core)),
+        m_attributes(std::move(that.m_attributes))
     {
     }
     /*!
@@ -167,7 +167,7 @@ public:
     template< typename ArgsT >
     explicit basic_logger(ArgsT const&) :
         threading_model(),
-        m_pCore(core::get())
+        m_core(core::get())
     {
     }
 
@@ -178,15 +178,15 @@ protected:
     /*!
      * An accessor to the logging system pointer
      */
-    core_ptr const& core() const { return m_pCore; }
+    core_ptr const& core() const { return m_core; }
     /*!
      * An accessor to the logger attributes
      */
-    attribute_set& attributes() { return m_Attributes; }
+    attribute_set& attributes() { return m_attributes; }
     /*!
      * An accessor to the logger attributes
      */
-    attribute_set const& attributes() const { return m_Attributes; }
+    attribute_set const& attributes() const { return m_attributes; }
     /*!
      * An accessor to the threading model base
      */
@@ -218,7 +218,7 @@ protected:
     void swap_unlocked(basic_logger& that)
     {
         get_threading_model().swap(that.get_threading_model());
-        m_Attributes.swap(that.m_Attributes);
+        m_attributes.swap(that.m_attributes);
     }
 
     /*!
@@ -226,7 +226,7 @@ protected:
      */
     std::pair< attribute_set::iterator, bool > add_attribute_unlocked(attribute_name const& name, attribute const& attr)
     {
-        return m_Attributes.insert(name, attr);
+        return m_attributes.insert(name, attr);
     }
 
     /*!
@@ -234,7 +234,7 @@ protected:
      */
     void remove_attribute_unlocked(attribute_set::iterator it)
     {
-        m_Attributes.erase(it);
+        m_attributes.erase(it);
     }
 
     /*!
@@ -242,7 +242,7 @@ protected:
      */
     void remove_all_attributes_unlocked()
     {
-        m_Attributes.clear();
+        m_attributes.clear();
     }
 
     /*!
@@ -250,7 +250,7 @@ protected:
      */
     record open_record_unlocked()
     {
-        return m_pCore->open_record(m_Attributes);
+        return m_core->open_record(m_attributes);
     }
     /*!
      * Unlocked \c open_record
@@ -258,7 +258,7 @@ protected:
     template< typename ArgsT >
     record open_record_unlocked(ArgsT const&)
     {
-        return m_pCore->open_record(m_Attributes);
+        return m_core->open_record(m_attributes);
     }
 
     /*!
@@ -266,7 +266,7 @@ protected:
      */
     void push_record_unlocked(record&& rec)
     {
-        m_pCore->push_record(std::move(rec));
+        m_core->push_record(std::move(rec));
     }
 
     /*!
@@ -274,7 +274,7 @@ protected:
      */
     attribute_set get_attributes_unlocked() const
     {
-        return m_Attributes;
+        return m_attributes;
     }
 
     /*!
@@ -282,7 +282,7 @@ protected:
      */
     void set_attributes_unlocked(attribute_set const& attrs)
     {
-        m_Attributes = attrs;
+        m_attributes = attrs;
     }
 };
 

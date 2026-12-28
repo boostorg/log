@@ -63,39 +63,39 @@ namespace file {
 
     private:
         //! The adopted formatter
-        formatter_type m_Formatter;
+        formatter_type m_formatter;
         //! Formatted file name storage
-        mutable result_type::string_type m_FileName;
+        mutable result_type::string_type m_file_name;
         //! Formatting stream
-        mutable stream_type m_FormattingStream;
+        mutable stream_type m_formatting_stream;
 
     public:
         /*!
          * Initializing constructor
          */
         explicit file_name_composer_adapter(formatter_type const& formatter, std::locale const& loc = std::locale()) :
-            m_Formatter(formatter),
-            m_FormattingStream(m_FileName)
+            m_formatter(formatter),
+            m_formatting_stream(m_file_name)
         {
-            m_FormattingStream.exceptions(std::ios_base::badbit | std::ios_base::failbit);
-            m_FormattingStream.imbue(loc);
+            m_formatting_stream.exceptions(std::ios_base::badbit | std::ios_base::failbit);
+            m_formatting_stream.imbue(loc);
         }
         /*!
          * Copy constructor
          */
         file_name_composer_adapter(file_name_composer_adapter const& that) :
-            m_Formatter(that.m_Formatter),
-            m_FormattingStream(m_FileName)
+            m_formatter(that.m_formatter),
+            m_formatting_stream(m_file_name)
         {
-            m_FormattingStream.exceptions(std::ios_base::badbit | std::ios_base::failbit);
-            m_FormattingStream.imbue(that.m_FormattingStream.getloc());
+            m_formatting_stream.exceptions(std::ios_base::badbit | std::ios_base::failbit);
+            m_formatting_stream.imbue(that.m_formatting_stream.getloc());
         }
         /*!
          * Assignment
          */
         file_name_composer_adapter& operator= (file_name_composer_adapter const& that)
         {
-            m_Formatter = that.m_Formatter;
+            m_formatter = that.m_formatter;
             return *this;
         }
 
@@ -104,13 +104,13 @@ namespace file {
          */
         result_type operator() (record_view const& rec) const
         {
-            boost::log::aux::cleanup_guard< stream_type > cleanup1(m_FormattingStream);
-            boost::log::aux::cleanup_guard< result_type::string_type > cleanup2(m_FileName);
+            boost::log::aux::cleanup_guard< stream_type > cleanup1(m_formatting_stream);
+            boost::log::aux::cleanup_guard< result_type::string_type > cleanup2(m_file_name);
 
-            m_Formatter(rec, m_FormattingStream);
-            m_FormattingStream.flush();
+            m_formatter(rec, m_formatting_stream);
+            m_formatting_stream.flush();
 
-            return result_type(m_FileName);
+            return result_type(m_file_name);
         }
     };
 
@@ -158,7 +158,7 @@ private:
     //! \cond
 
     struct implementation;
-    implementation* m_pImpl;
+    implementation* m_impl;
 
     //! \endcond
 

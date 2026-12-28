@@ -78,27 +78,27 @@ struct formatters_repository :
 
 #if !defined(BOOST_LOG_NO_THREADS)
     //! Synchronization mutex
-    mutable log::aux::light_rw_mutex m_Mutex;
+    mutable log::aux::light_rw_mutex m_mutex;
 #endif
     //! The map of formatter factories
-    factories_map m_Map;
+    factories_map m_map;
 #if !defined(BOOST_LOG_WITHOUT_DEFAULT_FACTORIES)
     //! Default factory
-    mutable aux::default_formatter_factory< char_type > m_DefaultFactory;
+    mutable aux::default_formatter_factory< char_type > m_default_factory;
 #endif
 
     //! The method returns the filter factory for the specified attribute name
     formatter_factory_type& get_factory(attribute_name const& name) const
     {
-        typename factories_map::const_iterator it = m_Map.find(name);
-        if (it != m_Map.end())
+        typename factories_map::const_iterator it = m_map.find(name);
+        if (it != m_map.end())
         {
             return *it->second;
         }
         else
         {
 #if !defined(BOOST_LOG_WITHOUT_DEFAULT_FACTORIES)
-            return m_DefaultFactory;
+            return m_default_factory;
 #else
             BOOST_LOG_THROW_DESCR(setup_error, "No formatter factory registered for attribute " + name.string());
 #endif
@@ -175,17 +175,17 @@ private:
 
 private:
     //! The formatter being constructed
-    optional< formatter_type > m_Formatter;
+    optional< formatter_type > m_formatter;
 
     //! Attribute name
-    attribute_name m_AttrName;
+    attribute_name m_attr_name;
     //! Formatter factory arguments
-    args_map m_FactoryArgs;
+    args_map m_factory_args;
 
     //! Formatter argument name
-    mutable string_type m_ArgName;
+    mutable string_type m_arg_name;
     //! Argument value
-    mutable string_type m_ArgValue;
+    mutable string_type m_arg_value;
 
 public:
     //! Constructor
@@ -262,13 +262,13 @@ public:
     //! Returns the parsed formatter
     formatter_type get_formatter()
     {
-        if (!m_Formatter)
+        if (!m_formatter)
         {
             // This may happen if parser input is an empty string
             return formatter_type(nop());
         }
 
-        return std::move(m_Formatter.get());
+        return std::move(m_formatter.get());
     }
 
 private:
@@ -309,7 +309,7 @@ private:
 
             // Read argument value
             start = p = constants::trim_spaces_left(++p, end);
-            p = constants::parse_operand(p, end, m_ArgValue);
+            p = constants::parse_operand(p, end, m_arg_value);
             if (p == start)
                 BOOST_LOG_THROW_DESCR(parse_error, "Placeholder argument value is not specified");
 
@@ -342,15 +342,15 @@ private:
     //! The method is called when an argument name is discovered
     void on_arg_name(iterator_type begin, iterator_type end)
     {
-        m_ArgName.assign(begin, end);
+        m_arg_name.assign(begin, end);
     }
 
     //! The method is called when an argument is filled
     void push_arg()
     {
-        m_FactoryArgs[m_ArgName] = m_ArgValue;
-        m_ArgName.clear();
-        m_ArgValue.clear();
+        m_factory_args[m_arg_name] = m_arg_value;
+        m_arg_name.clear();
+        m_arg_value.clear();
     }
 
     //! The method is called when an attribute name is discovered
@@ -364,19 +364,19 @@ private:
         if (std::char_traits< char_type >::length(constants::message_text_keyword()) == len &&
             std::char_traits< char_type >::compare(constants::message_text_keyword(), begin, len) == 0)
         {
-            m_AttrName = log::aux::default_attribute_names::message();
+            m_attr_name = log::aux::default_attribute_names::message();
         }
         else
         {
-            m_AttrName = attribute_name(log::aux::to_narrow(string_type(begin, end)));
+            m_attr_name = attribute_name(log::aux::to_narrow(string_type(begin, end)));
         }
     }
     //! The method is called when an attribute is filled
     void push_attr()
     {
-        BOOST_ASSERT_MSG(!!m_AttrName, "Attribute name is not set");
+        BOOST_ASSERT_MSG(!!m_attr_name, "Attribute name is not set");
 
-        if (m_AttrName == log::aux::default_attribute_names::message())
+        if (m_attr_name == log::aux::default_attribute_names::message())
         {
             // We make a special treatment for the message text formatter
             append_formatter(expressions::aux::message_formatter());
@@ -385,13 +385,13 @@ private:
         {
             // Use the factory to create the formatter
             formatters_repository< char_type > const& repo = formatters_repository< char_type >::get();
-            formatter_factory_type& factory = repo.get_factory(m_AttrName);
-            append_formatter(factory.create_formatter(m_AttrName, m_FactoryArgs));
+            formatter_factory_type& factory = repo.get_factory(m_attr_name);
+            append_formatter(factory.create_formatter(m_attr_name, m_factory_args));
         }
 
         // Eventually, clear all the auxiliary data
-        m_AttrName = attribute_name();
-        m_FactoryArgs.clear();
+        m_attr_name = attribute_name();
+        m_factory_args.clear();
     }
 
     //! The method is called when a string literal is discovered
@@ -406,10 +406,10 @@ private:
     template< typename FormatterT >
     void append_formatter(FormatterT fmt)
     {
-        if (!!m_Formatter)
-            m_Formatter = boost::in_place(chained_formatter< char_type, FormatterT >(std::move(m_Formatter.get()), std::move(fmt)));
+        if (!!m_formatter)
+            m_formatter = boost::in_place(chained_formatter< char_type, FormatterT >(std::move(m_formatter.get()), std::move(fmt)));
         else
-            m_Formatter = boost::in_place(std::move(fmt));
+            m_formatter = boost::in_place(std::move(fmt));
     }
 };
 
@@ -423,8 +423,8 @@ BOOST_LOG_SETUP_API void register_formatter_factory(attribute_name const& name, 
     BOOST_ASSERT(!!factory);
 
     formatters_repository< CharT >& repo = formatters_repository< CharT >::get();
-    BOOST_LOG_EXPR_IF_MT(log::aux::exclusive_lock_guard< log::aux::light_rw_mutex > lock(repo.m_Mutex);)
-    repo.m_Map[name] = factory;
+    BOOST_LOG_EXPR_IF_MT(log::aux::exclusive_lock_guard< log::aux::light_rw_mutex > lock(repo.m_mutex);)
+    repo.m_map[name] = factory;
 }
 
 //! The function parses a formatter from the string
@@ -437,7 +437,7 @@ BOOST_LOG_SETUP_API basic_formatter< CharT > parse_formatter(const CharT* begin,
     const char_type* p = begin;
 
     BOOST_LOG_EXPR_IF_MT(formatters_repository< CharT >& repo = formatters_repository< CharT >::get();)
-    BOOST_LOG_EXPR_IF_MT(log::aux::shared_lock_guard< log::aux::light_rw_mutex > lock(repo.m_Mutex);)
+    BOOST_LOG_EXPR_IF_MT(log::aux::shared_lock_guard< log::aux::light_rw_mutex > lock(repo.m_mutex);)
 
     parser.parse(p, end);
 

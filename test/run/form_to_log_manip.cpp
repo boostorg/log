@@ -35,9 +35,9 @@ namespace {
 
 struct my_class
 {
-    int m_Data;
+    int m_data;
 
-    explicit my_class(int data) : m_Data(data) {}
+    explicit my_class(int data) : m_data(data) {}
 };
 
 } // namespace
@@ -51,7 +51,7 @@ template< typename CharT, typename TraitsT, typename AllocatorT >
 inline logging::basic_formatting_ostream< CharT, TraitsT, AllocatorT >&
 operator<< (logging::basic_formatting_ostream< CharT, TraitsT, AllocatorT >& strm, logging::to_log_manip< my_class, tag::a_my_class > const& obj)
 {
-    strm << "a_my_class: [data: " << obj.get().m_Data << "]";
+    strm << "a_my_class: [data: " << obj.get().m_data << "]";
     return strm;
 }
 

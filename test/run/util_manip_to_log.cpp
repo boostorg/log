@@ -34,16 +34,16 @@ namespace {
 
 struct my_class
 {
-    int m_Data;
+    int m_data;
 
-    explicit my_class(int data) : m_Data(data) {}
+    explicit my_class(int data) : m_data(data) {}
 };
 
 template< typename CharT, typename TraitsT >
 inline std::basic_ostream< CharT, TraitsT >&
 operator<< (std::basic_ostream< CharT, TraitsT >& strm, my_class const& obj)
 {
-    strm << "my_class: [data: " << obj.m_Data << "]";
+    strm << "my_class: [data: " << obj.m_data << "]";
     return strm;
 }
 
@@ -51,7 +51,7 @@ template< typename StreamT >
 inline StreamT&
 operator<< (StreamT& strm, logging::to_log_manip< my_class > const& obj)
 {
-    strm << "to_log(my_class: [data: " << obj.get().m_Data << "])";
+    strm << "to_log(my_class: [data: " << obj.get().m_data << "])";
     return strm;
 }
 
@@ -59,7 +59,7 @@ template< typename StreamT >
 inline StreamT&
 operator<< (StreamT& strm, logging::to_log_manip< my_class, tag::a_my_class > const& obj)
 {
-    strm << "to_log<a_my_class>(my_class: [data: " << obj.get().m_Data << "])";
+    strm << "to_log<a_my_class>(my_class: [data: " << obj.get().m_data << "])";
     return strm;
 }
 
