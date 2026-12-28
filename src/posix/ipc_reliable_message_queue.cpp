@@ -569,7 +569,7 @@ private:
             }
 
             std::time_t now = std::time(nullptr);
-            if (BOOST_UNLIKELY((now - start_time) >= region_open_or_create_timeout))
+            if (BOOST_UNLIKELY((now - start_time) >= static_cast< std::time_t >(region_open_or_create_timeout)))
             {
                 if (get_size_result)
                     goto shmem_size_too_small;
