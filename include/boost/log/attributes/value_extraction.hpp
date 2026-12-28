@@ -668,7 +668,10 @@ inline typename result_of::extract_or_default< T, T, TagT >::type attribute_valu
 }
 
 template< typename T, typename TagT, typename DefaultT >
-inline typename result_of::extract_or_default< T, DefaultT, TagT >::type attribute_value::extract_or_default(DefaultT const& def_value) const
+inline typename boost::enable_if_c<
+    !boost::is_same< T, DefaultT >::value,
+    typename result_of::extract_or_default< T, DefaultT, TagT >::type
+>::type attribute_value::extract_or_default(DefaultT const& def_value) const
 {
     return boost::log::extract_or_default< T, TagT >(*this, def_value);
 }

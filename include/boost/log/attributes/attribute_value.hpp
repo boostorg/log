@@ -16,6 +16,8 @@
 #define BOOST_LOG_ATTRIBUTE_VALUE_HPP_INCLUDED_
 
 #include <boost/type_index.hpp>
+#include <boost/core/enable_if.hpp>
+#include <boost/type_traits/is_same.hpp>
 #include <boost/smart_ptr/intrusive_ptr.hpp>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/utility/type_dispatch/type_dispatcher.hpp>
@@ -60,7 +62,6 @@ BOOST_LOG_OPEN_NAMESPACE
  */
 class attribute_value
 {
-
 public:
     /*!
      * \brief A base class for an attribute value implementation
@@ -257,7 +258,10 @@ public:
      *         metafunction for information on the nature of the result value.
      */
     template< typename T, typename TagT = void, typename DefaultT >
-    typename result_of::extract_or_default< T, DefaultT, TagT >::type extract_or_default(DefaultT const& def_value) const;
+    typename boost::enable_if_c<
+        !boost::is_same< T, DefaultT >::value,
+        typename result_of::extract_or_default< T, DefaultT, TagT >::type
+    >::type extract_or_default(DefaultT const& def_value) const;
 
     /*!
      * The method attempts to extract the stored value, assuming the value has the specified type,
