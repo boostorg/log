@@ -17,8 +17,8 @@
 #include <memory>
 #include <utility>
 #include <algorithm>
+#include <functional> // std::less
 #include <boost/type_index.hpp>
-#include <boost/optional/optional.hpp>
 #include <boost/log/attributes/attribute.hpp>
 #include <boost/log/attributes/attribute_value.hpp>
 #include <boost/log/attributes/named_scope.hpp>
@@ -78,12 +78,31 @@ class named_scope_value :
 
     //! Pointer to the actual scope value
     scope_stack* m_value;
-    //! A thread-independent value
-    optional< scope_stack > m_detached_value;
+    //! Storage for a thread-independent value
+    alignas(scope_stack) unsigned char m_detached_value_storage[sizeof(scope_stack)];
 
 public:
     //! Constructor
     explicit named_scope_value(scope_stack* p) : m_value(p) {}
+
+    //! Destructor
+    ~named_scope_value()
+    {
+        if (is_detached_from_thread())
+            m_value->~scope_stack();
+    }
+
+    named_scope_value(named_scope_value const&) = delete;
+    named_scope_value& operator= (named_scope_value const&) = delete;
+
+    //! Checks if the attribute value is detached from thread and stored internally
+    bool is_detached_from_thread() const noexcept
+    {
+        const unsigned char* p = reinterpret_cast< const unsigned char* >(m_value);
+        std::less< const unsigned char* > lt{};
+        return !lt(p, m_detached_value_storage) &&
+            lt(p, m_detached_value_storage + sizeof(m_detached_value_storage) / sizeof(*m_detached_value_storage));
+    }
 
     //! The method dispatches the value to the given object. It returns true if the
     //! object was capable to consume the real attribute value type and false otherwise.
@@ -109,11 +128,8 @@ public:
     //! in case of asynchronous logging). The value should ensure it properly owns all thread-specific data.
     intrusive_ptr< attribute_value::impl > detach_from_thread() override
     {
-        if (!m_detached_value)
-        {
-            m_detached_value = *m_value;
-            m_value = m_detached_value.get_ptr();
-        }
+        if (!is_detached_from_thread())
+            m_value = new (m_detached_value_storage) scope_stack(*m_value);
 
         return this;
     }
