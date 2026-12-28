@@ -86,6 +86,7 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(wrap_formatter_check, CharT, char_types)
                         format_my_class(strm, val.get());
                 });
         f(rec, strm1);
+        BOOST_CHECK_EQUAL(call_count, 1);
         strm2 << 10 << 5.5;
         format_my_class(strm2, my_class(77));
         BOOST_CHECK(equal_strings(strm1.str(), strm2.str()));
