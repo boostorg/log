@@ -15,7 +15,6 @@
 
 #include <boost/log/detail/config.hpp>
 #include <cstdio>
-#include <boost/optional/optional.hpp>
 #if !defined(BOOST_LOG_NO_THREADS)
 #include <mutex>
 #include <boost/log/detail/thread_id.hpp>
