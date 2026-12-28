@@ -67,6 +67,11 @@
 #pragma GCC diagnostic ignored "-Wunused-local-typedefs"
 #endif
 
+#if (__GNUC__ >= 7)
+// mangled name for 'foo' will change in C++17 because the exception specification is part of a function type
+#pragma GCC diagnostic ignored "-Wnoexcept-type"
+#endif
+
 #if defined(__clang__)
 // the argument to '__builtin_assume' has side effects that will be discarded
 #pragma clang diagnostic ignored "-Wassume"
