@@ -33,11 +33,11 @@ enum { pid_size = sizeof(GetCurrentProcessId()) };
 
 namespace this_process {
 
-    //! The function returns current process identifier
-    BOOST_LOG_API process::id get_id()
-    {
-        return process::id(GetCurrentProcessId());
-    }
+//! The function returns current process identifier
+BOOST_LOG_API process::id get_id()
+{
+    return process::id(GetCurrentProcessId());
+}
 
 } // namespace this_process
 
@@ -60,13 +60,13 @@ namespace aux {
 
 namespace this_process {
 
-    //! The function returns current process identifier
-    BOOST_LOG_API process::id get_id()
-    {
-        // According to POSIX, pid_t should always be an integer type:
-        // http://pubs.opengroup.org/onlinepubs/009695399/basedefs/sys/types.h.html
-        return process::id(getpid());
-    }
+//! The function returns current process identifier
+BOOST_LOG_API process::id get_id()
+{
+    // According to POSIX, pid_t should always be an integer type:
+    // http://pubs.opengroup.org/onlinepubs/009695399/basedefs/sys/types.h.html
+    return process::id(getpid());
+}
 
 } // namespace this_process
 

@@ -30,69 +30,69 @@ namespace attrs = logging::attributes;
 
 namespace {
 
-    // The receiver functional object that verifies the extracted attribute values
-    struct my_receiver
+// The receiver functional object that verifies the extracted attribute values
+struct my_receiver
+{
+    using result_type = void;
+
+    enum type_expected
     {
-        using result_type = void;
-
-        enum type_expected
-        {
-            none_expected,
-            int_expected,
-            double_expected,
-            string_expected
-        };
-
-        my_receiver() : m_expected(none_expected), m_int(0), m_double(0.0) {}
-
-        void set_expected()
-        {
-            m_expected = none_expected;
-        }
-        void set_expected(int value)
-        {
-            m_expected = int_expected;
-            m_int = value;
-        }
-        void set_expected(double value)
-        {
-            m_expected = double_expected;
-            m_double = value;
-        }
-        void set_expected(std::string const& value)
-        {
-            m_expected = string_expected;
-            m_string = value;
-        }
-
-        // Implement visitation logic for all supported types
-        void operator() (int const& value)
-        {
-            BOOST_CHECK_EQUAL(m_expected, int_expected);
-            BOOST_CHECK_EQUAL(m_int, value);
-        }
-        void operator() (double const& value)
-        {
-            BOOST_CHECK_EQUAL(m_expected, double_expected);
-            BOOST_CHECK_CLOSE(m_double, value, 0.001);
-        }
-        void operator() (std::string const& value)
-        {
-            BOOST_CHECK_EQUAL(m_expected, string_expected);
-            BOOST_CHECK_EQUAL(m_string, value);
-        }
-        void operator() (char value)
-        {
-            // This one should not be called
-            BOOST_ERROR("The unexpected operator() has been called");
-        }
-
-    private:
-        type_expected m_expected;
-        int m_int;
-        double m_double;
-        std::string m_string;
+        none_expected,
+        int_expected,
+        double_expected,
+        string_expected
     };
+
+    my_receiver() : m_expected(none_expected), m_int(0), m_double(0.0) {}
+
+    void set_expected()
+    {
+        m_expected = none_expected;
+    }
+    void set_expected(int value)
+    {
+        m_expected = int_expected;
+        m_int = value;
+    }
+    void set_expected(double value)
+    {
+        m_expected = double_expected;
+        m_double = value;
+    }
+    void set_expected(std::string const& value)
+    {
+        m_expected = string_expected;
+        m_string = value;
+    }
+
+    // Implement visitation logic for all supported types
+    void operator() (int const& value)
+    {
+        BOOST_CHECK_EQUAL(m_expected, int_expected);
+        BOOST_CHECK_EQUAL(m_int, value);
+    }
+    void operator() (double const& value)
+    {
+        BOOST_CHECK_EQUAL(m_expected, double_expected);
+        BOOST_CHECK_CLOSE(m_double, value, 0.001);
+    }
+    void operator() (std::string const& value)
+    {
+        BOOST_CHECK_EQUAL(m_expected, string_expected);
+        BOOST_CHECK_EQUAL(m_string, value);
+    }
+    void operator() (char value)
+    {
+        // This one should not be called
+        BOOST_ERROR("The unexpected operator() has been called");
+    }
+
+private:
+    type_expected m_expected;
+    int m_int;
+    double m_double;
+    std::string m_string;
+};
 
 } // namespace
 

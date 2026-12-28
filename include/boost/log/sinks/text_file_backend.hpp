@@ -150,22 +150,22 @@ struct BOOST_LOG_NO_VTABLE collector
 
 namespace aux {
 
-    //! Creates and returns a file collector with the specified parameters
-    BOOST_LOG_API shared_ptr< collector > make_collector(
-        filesystem::path const& target_dir,
-        std::uintmax_t max_size,
-        std::uintmax_t min_free_space,
-        std::uintmax_t max_files = (std::numeric_limits< std::uintmax_t >::max)()
-    );
-    template< typename ArgsT >
-    inline shared_ptr< collector > make_collector(ArgsT const& args)
-    {
-        return aux::make_collector(
-            filesystem::path(args[keywords::target]),
-            args[keywords::max_size | (std::numeric_limits< std::uintmax_t >::max)()],
-            args[keywords::min_free_space | static_cast< std::uintmax_t >(0)],
-            args[keywords::max_files | (std::numeric_limits< std::uintmax_t >::max)()]);
-    }
+//! Creates and returns a file collector with the specified parameters
+BOOST_LOG_API shared_ptr< collector > make_collector(
+    filesystem::path const& target_dir,
+    std::uintmax_t max_size,
+    std::uintmax_t min_free_space,
+    std::uintmax_t max_files = (std::numeric_limits< std::uintmax_t >::max)()
+);
+template< typename ArgsT >
+inline shared_ptr< collector > make_collector(ArgsT const& args)
+{
+    return aux::make_collector(
+        filesystem::path(args[keywords::target]),
+        args[keywords::max_size | (std::numeric_limits< std::uintmax_t >::max)()],
+        args[keywords::min_free_space | static_cast< std::uintmax_t >(0)],
+        args[keywords::max_files | (std::numeric_limits< std::uintmax_t >::max)()]);
+}
 
 } // namespace aux
 

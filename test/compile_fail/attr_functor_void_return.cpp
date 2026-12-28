@@ -24,8 +24,8 @@ namespace attrs = logging::attributes;
 
 namespace {
 
-    // A test function that returns an attribute value
-    void get_attr_value() {}
+// A test function that returns an attribute value
+void get_attr_value() {}
 
 } // namespace
 

@@ -49,47 +49,48 @@ struct basic_mapping
 
 namespace aux {
 
-    //! Attribute value visitor
-    template< typename MappedT >
-    struct direct_mapping_visitor
+//! Attribute value visitor
+template< typename MappedT >
+struct direct_mapping_visitor
+{
+    using result_type = void;
+    using mapped_type = MappedT;
+
+    explicit direct_mapping_visitor(mapped_type& extracted) :
+        m_extracted(extracted)
     {
-        using result_type = void;
-        using mapped_type = MappedT;
-
-        explicit direct_mapping_visitor(mapped_type& extracted) :
-            m_extracted(extracted)
-        {
-        }
-        template< typename T >
-        void operator() (T const& val) const
-        {
-            m_extracted = mapped_type(val);
-        }
-
-    private:
-        mapped_type& m_extracted;
-    };
-    //  Specialization for the tagged integer
-    template< typename IntT, typename TagT >
-    struct direct_mapping_visitor< boost::log::aux::tagged_integer< IntT, TagT > >
+    }
+    template< typename T >
+    void operator() (T const& val) const
     {
-        using result_type = void;
-        using mapped_type = boost::log::aux::tagged_integer< IntT, TagT >;
+        m_extracted = mapped_type(val);
+    }
 
-        explicit direct_mapping_visitor(mapped_type& extracted) :
-            m_extracted(extracted)
-        {
-        }
-        template< typename T >
-        void operator() (T const& val) const
-        {
-            mapped_type v = { static_cast< IntT >(val) };
-            m_extracted = v;
-        }
+private:
+    mapped_type& m_extracted;
+};
 
-    private:
-        mapped_type& m_extracted;
-    };
+//  Specialization for the tagged integer
+template< typename IntT, typename TagT >
+struct direct_mapping_visitor< boost::log::aux::tagged_integer< IntT, TagT > >
+{
+    using result_type = void;
+    using mapped_type = boost::log::aux::tagged_integer< IntT, TagT >;
+
+    explicit direct_mapping_visitor(mapped_type& extracted) :
+        m_extracted(extracted)
+    {
+    }
+    template< typename T >
+    void operator() (T const& val) const
+    {
+        mapped_type v = { static_cast< IntT >(val) };
+        m_extracted = v;
+    }
+
+private:
+    mapped_type& m_extracted;
+};
 
 } // namespace aux
 

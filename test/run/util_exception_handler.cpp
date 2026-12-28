@@ -26,123 +26,123 @@ namespace logging = boost::log;
 
 namespace {
 
-    struct my_handler1
+struct my_handler1
+{
+    using result_type = void;
+
+    std::type_info const*& m_exception_type;
+
+    my_handler1(std::type_info const*& p) : m_exception_type(p) {}
+
+    void operator() (std::exception&) const
     {
-        using result_type = void;
+        m_exception_type = &typeid(std::exception);
+    }
+    void operator() (std::runtime_error&) const
+    {
+        m_exception_type = &typeid(std::runtime_error);
+    }
+};
 
-        std::type_info const*& m_exception_type;
+struct my_handler2
+{
+    using result_type = void;
+    using exception_types = boost::mpl::vector< std::runtime_error, std::exception >::type;
 
-        my_handler1(std::type_info const*& p) : m_exception_type(p) {}
+    std::type_info const*& m_exception_type;
 
-        void operator() (std::exception&) const
-        {
-            m_exception_type = &typeid(std::exception);
-        }
-        void operator() (std::runtime_error&) const
-        {
-            m_exception_type = &typeid(std::runtime_error);
-        }
+    explicit my_handler2(std::type_info const*& p) : m_exception_type(p) {}
+
+    void operator() (std::exception&) const
+    {
+        m_exception_type = &typeid(std::exception);
+    }
+    void operator() (std::runtime_error&) const
+    {
+        m_exception_type = &typeid(std::runtime_error);
+    }
+};
+
+struct my_handler1_nothrow
+{
+    using result_type = void;
+
+    std::type_info const*& m_exception_type;
+
+    my_handler1_nothrow(std::type_info const*& p) : m_exception_type(p) {}
+
+    void operator() (std::exception&) const
+    {
+        m_exception_type = &typeid(std::exception);
+    }
+    void operator() (std::runtime_error&) const
+    {
+        m_exception_type = &typeid(std::runtime_error);
+    }
+    void operator() () const
+    {
+        m_exception_type = &typeid(void);
+    }
+};
+
+struct my_handler2_nothrow
+{
+    using result_type = void;
+    using exception_types = boost::mpl::vector< std::runtime_error, std::exception >::type;
+
+    std::type_info const*& m_exception_type;
+
+    explicit my_handler2_nothrow(std::type_info const*& p) : m_exception_type(p) {}
+
+    void operator() (std::exception&) const
+    {
+        m_exception_type = &typeid(std::exception);
+    }
+    void operator() (std::runtime_error&) const
+    {
+        m_exception_type = &typeid(std::runtime_error);
+    }
+    void operator() () const
+    {
+        m_exception_type = &typeid(void);
+    }
+};
+
+struct my_exception {};
+
+struct my_function0
+{
+    struct impl_base
+    {
+        virtual ~impl_base() {}
+        virtual void invoke() = 0;
     };
 
-    struct my_handler2
+    template< typename T >
+    struct impl : public impl_base
     {
-        using result_type = void;
-        using exception_types = boost::mpl::vector< std::runtime_error, std::exception >::type;
+        T m_fun;
 
-        std::type_info const*& m_exception_type;
-
-        explicit my_handler2(std::type_info const*& p) : m_exception_type(p) {}
-
-        void operator() (std::exception&) const
-        {
-            m_exception_type = &typeid(std::exception);
-        }
-        void operator() (std::runtime_error&) const
-        {
-            m_exception_type = &typeid(std::runtime_error);
-        }
+        explicit impl(T const& fun) : m_fun(fun) {}
+        void invoke() { m_fun(); }
     };
 
-    struct my_handler1_nothrow
+private:
+    boost::scoped_ptr< impl_base > m_impl;
+
+public:
+    template< typename T >
+    my_function0& operator= (T const& fun)
     {
-        using result_type = void;
+        m_impl.reset(new impl< T >(fun));
+        return *this;
+    }
 
-        std::type_info const*& m_exception_type;
-
-        my_handler1_nothrow(std::type_info const*& p) : m_exception_type(p) {}
-
-        void operator() (std::exception&) const
-        {
-            m_exception_type = &typeid(std::exception);
-        }
-        void operator() (std::runtime_error&) const
-        {
-            m_exception_type = &typeid(std::runtime_error);
-        }
-        void operator() () const
-        {
-            m_exception_type = &typeid(void);
-        }
-    };
-
-    struct my_handler2_nothrow
+    void operator() () const
     {
-        using result_type = void;
-        using exception_types = boost::mpl::vector< std::runtime_error, std::exception >::type;
-
-        std::type_info const*& m_exception_type;
-
-        explicit my_handler2_nothrow(std::type_info const*& p) : m_exception_type(p) {}
-
-        void operator() (std::exception&) const
-        {
-            m_exception_type = &typeid(std::exception);
-        }
-        void operator() (std::runtime_error&) const
-        {
-            m_exception_type = &typeid(std::runtime_error);
-        }
-        void operator() () const
-        {
-            m_exception_type = &typeid(void);
-        }
-    };
-
-    struct my_exception {};
-
-    struct my_function0
-    {
-        struct impl_base
-        {
-            virtual ~impl_base() {}
-            virtual void invoke() = 0;
-        };
-
-        template< typename T >
-        struct impl : public impl_base
-        {
-            T m_fun;
-
-            explicit impl(T const& fun) : m_fun(fun) {}
-            void invoke() { m_fun(); }
-        };
-
-    private:
-        boost::scoped_ptr< impl_base > m_impl;
-
-    public:
-        template< typename T >
-        my_function0& operator= (T const& fun)
-        {
-            m_impl.reset(new impl< T >(fun));
-            return *this;
-        }
-
-        void operator() () const
-        {
-            m_impl->invoke();
-        }
-    };
+        m_impl->invoke();
+    }
+};
 
 } // namespace
 

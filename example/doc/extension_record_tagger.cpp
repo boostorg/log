@@ -37,7 +37,7 @@ namespace keywords = boost::log::keywords;
 //[ example_extension_record_tagger_keyword
 namespace my_keywords {
 
-    BOOST_PARAMETER_KEYWORD(tag_ns, tag)
+BOOST_PARAMETER_KEYWORD(tag_ns, tag)
 
 }
 //]

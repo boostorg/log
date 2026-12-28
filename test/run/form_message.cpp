@@ -30,25 +30,25 @@ namespace expr = logging::expressions;
 
 namespace {
 
-    template< typename CharT >
-    struct message_test_data;
+template< typename CharT >
+struct message_test_data;
 
 #ifdef BOOST_LOG_USE_CHAR
-    template< >
-    struct message_test_data< char > :
-        public test_data< char >
-    {
-        static expr::smessage_type message() { return expr::smessage; }
-    };
+template< >
+struct message_test_data< char > :
+    public test_data< char >
+{
+    static expr::smessage_type message() { return expr::smessage; }
+};
 #endif // BOOST_LOG_USE_CHAR
 
 #ifdef BOOST_LOG_USE_WCHAR_T
-    template< >
-    struct message_test_data< wchar_t > :
-        public test_data< wchar_t >
-    {
-        static expr::wmessage_type message() { return expr::wmessage; }
-    };
+template< >
+struct message_test_data< wchar_t > :
+    public test_data< wchar_t >
+{
+    static expr::wmessage_type message() { return expr::wmessage; }
+};
 #endif // BOOST_LOG_USE_WCHAR_T
 
 } // namespace

@@ -63,15 +63,15 @@ BOOST_LOG_ATTRIBUTE_KEYWORD(severity, "Severity", severity_level)
 
 namespace {
 
-    //! A fake sink backend that receives log records
-    class fake_backend :
-        public sinks::basic_sink_backend< sinks::concurrent_feeding >
+//! A fake sink backend that receives log records
+class fake_backend :
+    public sinks::basic_sink_backend< sinks::concurrent_feeding >
+{
+public:
+    void consume(logging::record_view const& rec)
     {
-    public:
-        void consume(logging::record_view const& rec)
-        {
-        }
-    };
+    }
+};
 
 } // namespace
 

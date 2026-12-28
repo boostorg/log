@@ -35,68 +35,68 @@ namespace keywords = logging::keywords;
 
 namespace {
 
-    template< typename CharT >
-    struct named_scope_test_data;
+template< typename CharT >
+struct named_scope_test_data;
 
-    struct named_scope_test_data_base
-    {
-        static logging::string_literal scope1() { return logging::str_literal("scope1"); }
-        static logging::string_literal scope2() { return logging::str_literal("scope2"); }
+struct named_scope_test_data_base
+{
+    static logging::string_literal scope1() { return logging::str_literal("scope1"); }
+    static logging::string_literal scope2() { return logging::str_literal("scope2"); }
 
-        static logging::string_literal file() { return logging::str_literal(__FILE__); }
-        static logging::string_literal posix_file() { return logging::str_literal("/home/user/posix_file.cpp"); }
-        static logging::string_literal windows_file1() { return logging::str_literal("C:\\user\\windows_file1.cpp"); }
-        static logging::string_literal windows_file2() { return logging::str_literal("C:/user/windows_file2.cpp"); }
-    };
+    static logging::string_literal file() { return logging::str_literal(__FILE__); }
+    static logging::string_literal posix_file() { return logging::str_literal("/home/user/posix_file.cpp"); }
+    static logging::string_literal windows_file1() { return logging::str_literal("C:\\user\\windows_file1.cpp"); }
+    static logging::string_literal windows_file2() { return logging::str_literal("C:/user/windows_file2.cpp"); }
+};
 
 #ifdef BOOST_LOG_USE_CHAR
-    template< >
-    struct named_scope_test_data< char > :
-        public test_data< char >,
-        public named_scope_test_data_base
-    {
-        static logging::string_literal default_format() { return logging::str_literal("%n"); }
-        static logging::string_literal full_format() { return logging::str_literal("%n (%f:%l)"); }
-        static logging::string_literal short_filename_format() { return logging::str_literal("%n (%F:%l)"); }
-        static logging::string_literal scope_function_name_format() { return logging::str_literal("%c"); }
-        static logging::string_literal function_name_format() { return logging::str_literal("%C"); }
-        static logging::string_literal delimiter1() { return logging::str_literal("|"); }
-        static logging::string_literal incomplete_marker() { return logging::str_literal("<<and more>>"); }
-        static logging::string_literal empty_marker() { return logging::str_literal("[empty]"); }
-    };
+template< >
+struct named_scope_test_data< char > :
+    public test_data< char >,
+    public named_scope_test_data_base
+{
+    static logging::string_literal default_format() { return logging::str_literal("%n"); }
+    static logging::string_literal full_format() { return logging::str_literal("%n (%f:%l)"); }
+    static logging::string_literal short_filename_format() { return logging::str_literal("%n (%F:%l)"); }
+    static logging::string_literal scope_function_name_format() { return logging::str_literal("%c"); }
+    static logging::string_literal function_name_format() { return logging::str_literal("%C"); }
+    static logging::string_literal delimiter1() { return logging::str_literal("|"); }
+    static logging::string_literal incomplete_marker() { return logging::str_literal("<<and more>>"); }
+    static logging::string_literal empty_marker() { return logging::str_literal("[empty]"); }
+};
 #endif // BOOST_LOG_USE_CHAR
 
 #ifdef BOOST_LOG_USE_WCHAR_T
-    template< >
-    struct named_scope_test_data< wchar_t > :
-        public test_data< wchar_t >,
-        public named_scope_test_data_base
-    {
-        static logging::wstring_literal default_format() { return logging::str_literal(L"%n"); }
-        static logging::wstring_literal full_format() { return logging::str_literal(L"%n (%f:%l)"); }
-        static logging::wstring_literal short_filename_format() { return logging::str_literal(L"%n (%F:%l)"); }
-        static logging::wstring_literal scope_function_name_format() { return logging::str_literal(L"%c"); }
-        static logging::wstring_literal function_name_format() { return logging::str_literal(L"%C"); }
-        static logging::wstring_literal delimiter1() { return logging::str_literal(L"|"); }
-        static logging::wstring_literal incomplete_marker() { return logging::str_literal(L"<<and more>>"); }
-        static logging::wstring_literal empty_marker() { return logging::str_literal(L"[empty]"); }
-    };
+template< >
+struct named_scope_test_data< wchar_t > :
+    public test_data< wchar_t >,
+    public named_scope_test_data_base
+{
+    static logging::wstring_literal default_format() { return logging::str_literal(L"%n"); }
+    static logging::wstring_literal full_format() { return logging::str_literal(L"%n (%f:%l)"); }
+    static logging::wstring_literal short_filename_format() { return logging::str_literal(L"%n (%F:%l)"); }
+    static logging::wstring_literal scope_function_name_format() { return logging::str_literal(L"%c"); }
+    static logging::wstring_literal function_name_format() { return logging::str_literal(L"%C"); }
+    static logging::wstring_literal delimiter1() { return logging::str_literal(L"|"); }
+    static logging::wstring_literal incomplete_marker() { return logging::str_literal(L"<<and more>>"); }
+    static logging::wstring_literal empty_marker() { return logging::str_literal(L"[empty]"); }
+};
 #endif // BOOST_LOG_USE_WCHAR_T
 
-    template< typename CharT >
-    inline bool check_formatting(logging::basic_string_literal< CharT > const& format, logging::record_view const& rec, std::basic_string< CharT > const& expected)
-    {
-        using formatter = logging::basic_formatter< CharT >;
-        using string = std::basic_string< CharT >;
-        using osstream = logging::basic_formatting_ostream< CharT >;
-        using data = named_scope_test_data< CharT >;
+template< typename CharT >
+inline bool check_formatting(logging::basic_string_literal< CharT > const& format, logging::record_view const& rec, std::basic_string< CharT > const& expected)
+{
+    using formatter = logging::basic_formatter< CharT >;
+    using string = std::basic_string< CharT >;
+    using osstream = logging::basic_formatting_ostream< CharT >;
+    using data = named_scope_test_data< CharT >;
 
-        string str;
-        osstream strm(str);
-        formatter f = expr::stream << expr::format_named_scope(data::attr1(), keywords::format = format.c_str());
-        f(rec, strm);
-        return equal_strings(strm.str(), expected);
-    }
+    string str;
+    osstream strm(str);
+    formatter f = expr::stream << expr::format_named_scope(data::attr1(), keywords::format = format.c_str());
+    f(rec, strm);
+    return equal_strings(strm.str(), expected);
+}
 
 } // namespace
 

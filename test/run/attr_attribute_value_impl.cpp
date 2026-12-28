@@ -31,75 +31,75 @@ namespace attrs = logging::attributes;
 
 namespace {
 
-    // Type dispatcher for the supported types
-    struct my_dispatcher :
-        public logging::static_type_dispatcher<
-            boost::mpl::vector< int, double, std::string >
-        >
+// Type dispatcher for the supported types
+struct my_dispatcher :
+    public logging::static_type_dispatcher<
+        boost::mpl::vector< int, double, std::string >
+    >
+{
+    using base_type = logging::static_type_dispatcher<
+        boost::mpl::vector< int, double, std::string >
+    >;
+
+    enum type_expected
     {
-        using base_type = logging::static_type_dispatcher<
-            boost::mpl::vector< int, double, std::string >
-        >;
-
-        enum type_expected
-        {
-            none_expected,
-            int_expected,
-            double_expected,
-            string_expected
-        };
-
-        my_dispatcher() :
-            base_type(*this),
-            m_expected(none_expected),
-            m_int(0),
-            m_double(0.0)
-        {
-        }
-
-        void set_expected()
-        {
-            m_expected = none_expected;
-        }
-        void set_expected(int value)
-        {
-            m_expected = int_expected;
-            m_int = value;
-        }
-        void set_expected(double value)
-        {
-            m_expected = double_expected;
-            m_double = value;
-        }
-        void set_expected(std::string const& value)
-        {
-            m_expected = string_expected;
-            m_string = value;
-        }
-
-        // Implement visitation logic for all supported types
-        void operator() (int const& value) const
-        {
-            BOOST_CHECK_EQUAL(m_expected, int_expected);
-            BOOST_CHECK_EQUAL(m_int, value);
-        }
-        void operator() (double const& value) const
-        {
-            BOOST_CHECK_EQUAL(m_expected, double_expected);
-            BOOST_CHECK_CLOSE(m_double, value, 0.001);
-        }
-        void operator() (std::string const& value) const
-        {
-            BOOST_CHECK_EQUAL(m_expected, string_expected);
-            BOOST_CHECK_EQUAL(m_string, value);
-        }
-
-    private:
-        type_expected m_expected;
-        int m_int;
-        double m_double;
-        std::string m_string;
+        none_expected,
+        int_expected,
+        double_expected,
+        string_expected
     };
+
+    my_dispatcher() :
+        base_type(*this),
+        m_expected(none_expected),
+        m_int(0),
+        m_double(0.0)
+    {
+    }
+
+    void set_expected()
+    {
+        m_expected = none_expected;
+    }
+    void set_expected(int value)
+    {
+        m_expected = int_expected;
+        m_int = value;
+    }
+    void set_expected(double value)
+    {
+        m_expected = double_expected;
+        m_double = value;
+    }
+    void set_expected(std::string const& value)
+    {
+        m_expected = string_expected;
+        m_string = value;
+    }
+
+    // Implement visitation logic for all supported types
+    void operator() (int const& value) const
+    {
+        BOOST_CHECK_EQUAL(m_expected, int_expected);
+        BOOST_CHECK_EQUAL(m_int, value);
+    }
+    void operator() (double const& value) const
+    {
+        BOOST_CHECK_EQUAL(m_expected, double_expected);
+        BOOST_CHECK_CLOSE(m_double, value, 0.001);
+    }
+    void operator() (std::string const& value) const
+    {
+        BOOST_CHECK_EQUAL(m_expected, string_expected);
+        BOOST_CHECK_EQUAL(m_string, value);
+    }
+
+private:
+    type_expected m_expected;
+    int m_int;
+    double m_double;
+    std::string m_string;
+};
 
 } // namespace
 

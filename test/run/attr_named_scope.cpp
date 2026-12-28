@@ -31,16 +31,16 @@ namespace attrs = logging::attributes;
 
 namespace {
 
-    template< typename >
-    struct scope_test_data;
+template< typename >
+struct scope_test_data;
 
-    template< >
-    struct scope_test_data< char >
-    {
-        static logging::string_literal scope1() { return logging::str_literal("scope1"); }
-        static logging::string_literal scope2() { return logging::str_literal("scope2"); }
-        static logging::string_literal file() { return logging::str_literal(__FILE__); }
-    };
+template< >
+struct scope_test_data< char >
+{
+    static logging::string_literal scope1() { return logging::str_literal("scope1"); }
+    static logging::string_literal scope2() { return logging::str_literal("scope2"); }
+    static logging::string_literal file() { return logging::str_literal(__FILE__); }
+};
 
 } // namespace
 

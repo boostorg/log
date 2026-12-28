@@ -30,25 +30,25 @@ namespace expr = logging::expressions;
 
 namespace {
 
-    template< typename >
-    struct format_test_data;
+template< typename >
+struct format_test_data;
 
 #ifdef BOOST_LOG_USE_CHAR
-    template< >
-    struct format_test_data< char > :
-        public test_data< char >
-    {
-        static const char* format1() { return "%1%, %2%"; }
-    };
+template< >
+struct format_test_data< char > :
+    public test_data< char >
+{
+    static const char* format1() { return "%1%, %2%"; }
+};
 #endif // BOOST_LOG_USE_CHAR
 
 #ifdef BOOST_LOG_USE_WCHAR_T
-    template< >
-    struct format_test_data< wchar_t > :
-        public test_data< wchar_t >
-    {
-        static const wchar_t* format1() { return L"%1%, %2%"; }
-    };
+template< >
+struct format_test_data< wchar_t > :
+    public test_data< wchar_t >
+{
+    static const wchar_t* format1() { return L"%1%, %2%"; }
+};
 #endif // BOOST_LOG_USE_WCHAR_T
 
 } // namespace

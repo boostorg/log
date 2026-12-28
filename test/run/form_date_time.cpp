@@ -43,43 +43,43 @@ using duration = ptime::time_duration_type;
 
 namespace {
 
-    template< typename CharT >
-    struct date_time_formats;
+template< typename CharT >
+struct date_time_formats;
 
 #ifdef BOOST_LOG_USE_CHAR
-    template< >
-    struct date_time_formats< char >
-    {
-        using string_literal_type = logging::basic_string_literal< char >;
+template< >
+struct date_time_formats< char >
+{
+    using string_literal_type = logging::basic_string_literal< char >;
 
-        static string_literal_type default_date_format() { return logging::str_literal("%Y-%b-%d"); }
-        static string_literal_type default_time_format() { return logging::str_literal("%H:%M:%S.%f"); }
-        static string_literal_type default_date_time_format() { return logging::str_literal("%Y-%b-%d %H:%M:%S.%f"); }
-        static string_literal_type default_time_duration_format() { return logging::str_literal("%-%H:%M:%S.%f"); }
+    static string_literal_type default_date_format() { return logging::str_literal("%Y-%b-%d"); }
+    static string_literal_type default_time_format() { return logging::str_literal("%H:%M:%S.%f"); }
+    static string_literal_type default_date_time_format() { return logging::str_literal("%Y-%b-%d %H:%M:%S.%f"); }
+    static string_literal_type default_time_duration_format() { return logging::str_literal("%-%H:%M:%S.%f"); }
 
-        static string_literal_type date_format() { return logging::str_literal("%d/%m/%Y"); }
-        static string_literal_type time_format() { return logging::str_literal("%H.%M.%S"); }
-        static string_literal_type date_time_format() { return logging::str_literal("%d/%m/%Y %H.%M.%S"); }
-        static string_literal_type time_duration_format() { return logging::str_literal("%+%H.%M.%S.%f"); }
-    };
+    static string_literal_type date_format() { return logging::str_literal("%d/%m/%Y"); }
+    static string_literal_type time_format() { return logging::str_literal("%H.%M.%S"); }
+    static string_literal_type date_time_format() { return logging::str_literal("%d/%m/%Y %H.%M.%S"); }
+    static string_literal_type time_duration_format() { return logging::str_literal("%+%H.%M.%S.%f"); }
+};
 #endif // BOOST_LOG_USE_CHAR
 
 #ifdef BOOST_LOG_USE_WCHAR_T
-    template< >
-    struct date_time_formats< wchar_t >
-    {
-        using string_literal_type = logging::basic_string_literal< wchar_t >;
+template< >
+struct date_time_formats< wchar_t >
+{
+    using string_literal_type = logging::basic_string_literal< wchar_t >;
 
-        static string_literal_type default_date_format() { return logging::str_literal(L"%Y-%b-%d"); }
-        static string_literal_type default_time_format() { return logging::str_literal(L"%H:%M:%S.%f"); }
-        static string_literal_type default_date_time_format() { return logging::str_literal(L"%Y-%b-%d %H:%M:%S.%f"); }
-        static string_literal_type default_time_duration_format() { return logging::str_literal(L"%-%H:%M:%S.%f"); }
+    static string_literal_type default_date_format() { return logging::str_literal(L"%Y-%b-%d"); }
+    static string_literal_type default_time_format() { return logging::str_literal(L"%H:%M:%S.%f"); }
+    static string_literal_type default_date_time_format() { return logging::str_literal(L"%Y-%b-%d %H:%M:%S.%f"); }
+    static string_literal_type default_time_duration_format() { return logging::str_literal(L"%-%H:%M:%S.%f"); }
 
-        static string_literal_type date_format() { return logging::str_literal(L"%d/%m/%Y"); }
-        static string_literal_type time_format() { return logging::str_literal(L"%H.%M.%S"); }
-        static string_literal_type date_time_format() { return logging::str_literal(L"%d/%m/%Y %H.%M.%S"); }
-        static string_literal_type time_duration_format() { return logging::str_literal(L"%+%H.%M.%S.%f"); }
-    };
+    static string_literal_type date_format() { return logging::str_literal(L"%d/%m/%Y"); }
+    static string_literal_type time_format() { return logging::str_literal(L"%H.%M.%S"); }
+    static string_literal_type date_time_format() { return logging::str_literal(L"%d/%m/%Y %H.%M.%S"); }
+    static string_literal_type time_duration_format() { return logging::str_literal(L"%+%H.%M.%S.%f"); }
+};
 #endif // BOOST_LOG_USE_WCHAR_T
 
 } // namespace

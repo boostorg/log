@@ -149,27 +149,27 @@ BOOST_AUTO_TEST_CASE(in_range_check)
 
 namespace {
 
-    struct predicate
+struct predicate
+{
+    using result_type = bool;
+
+    explicit predicate(unsigned int& present_counter, bool& result) :
+        m_present_counter(present_counter),
+        m_result(result)
     {
-        using result_type = bool;
+    }
 
-        explicit predicate(unsigned int& present_counter, bool& result) :
-            m_present_counter(present_counter),
-            m_result(result)
-        {
-        }
+    template< typename T, typename TagT >
+    result_type operator() (logging::value_ref< T, TagT > const& val) const
+    {
+        m_present_counter += !val.empty();
+        return m_result;
+    }
 
-        template< typename T, typename TagT >
-        result_type operator() (logging::value_ref< T, TagT > const& val) const
-        {
-            m_present_counter += !val.empty();
-            return m_result;
-        }
-
-    private:
-        unsigned int& m_present_counter;
-        bool& m_result;
-    };
+private:
+    unsigned int& m_present_counter;
+    bool& m_result;
+};
 
 } // namespace
 

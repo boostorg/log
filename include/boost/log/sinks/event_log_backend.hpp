@@ -53,321 +53,327 @@ namespace sinks {
 
 namespace event_log {
 
-    //! Event log source registration modes
-    enum registration_mode
-    {
-        never,      //!< Never register event source, even if it's not registered
-        on_demand,  //!< Register if the source is not registered yet
-        forced      //!< Register always, event if the source is already registered
-    };
+//! Event log source registration modes
+enum registration_mode
+{
+    never,      //!< Never register event source, even if it's not registered
+    on_demand,  //!< Register if the source is not registered yet
+    forced      //!< Register always, event if the source is already registered
+};
 
+/*!
+ * \brief Straightforward event type mapping
+ *
+ * This type of mapping assumes that attribute with a particular name always
+ * provides values that map directly onto the native event types. The mapping
+ * simply returns the extracted attribute value converted to the native event type.
+ */
+template< typename AttributeValueT = int >
+class direct_event_type_mapping :
+    public basic_direct_mapping< event_type, AttributeValueT >
+{
+private:
+    //! Base type
+    using base_type = basic_direct_mapping< event_type, AttributeValueT >;
+
+public:
     /*!
-     * \brief Straightforward event type mapping
+     * Constructor
      *
-     * This type of mapping assumes that attribute with a particular name always
-     * provides values that map directly onto the native event types. The mapping
-     * simply returns the extracted attribute value converted to the native event type.
+     * \param name Attribute name
      */
-    template< typename AttributeValueT = int >
-    class direct_event_type_mapping :
-        public basic_direct_mapping< event_type, AttributeValueT >
+    explicit direct_event_type_mapping(attribute_name const& name) :
+        base_type(name, info)
     {
-        //! Base type
-        using base_type = basic_direct_mapping< event_type, AttributeValueT >;
+    }
+};
 
-    public:
-        /*!
-         * Constructor
-         *
-         * \param name Attribute name
-         */
-        explicit direct_event_type_mapping(attribute_name const& name) :
-            base_type(name, info)
-        {
-        }
-    };
+/*!
+ * \brief Customizable event type mapping
+ *
+ * The class allows to setup a custom mapping between an attribute and native event types.
+ * The mapping should be initialized similarly to the standard \c map container, by using
+ * indexing operator and assignment.
+ */
+template< typename AttributeValueT = int >
+class custom_event_type_mapping :
+    public basic_custom_mapping< event_type, AttributeValueT >
+{
+private:
+    //! Base type
+    using base_type = basic_custom_mapping< event_type, AttributeValueT >;
 
+public:
     /*!
-     * \brief Customizable event type mapping
+     * Constructor
      *
-     * The class allows to setup a custom mapping between an attribute and native event types.
-     * The mapping should be initialized similarly to the standard \c map container, by using
-     * indexing operator and assignment.
+     * \param name Attribute name
      */
-    template< typename AttributeValueT = int >
-    class custom_event_type_mapping :
-        public basic_custom_mapping< event_type, AttributeValueT >
+    explicit custom_event_type_mapping(attribute_name const& name) :
+        base_type(name, info)
     {
-        //! Base type
-        using base_type = basic_custom_mapping< event_type, AttributeValueT >;
+    }
+};
 
-    public:
-        /*!
-         * Constructor
-         *
-         * \param name Attribute name
-         */
-        explicit custom_event_type_mapping(attribute_name const& name) :
-            base_type(name, info)
-        {
-        }
-    };
+/*!
+ * \brief Straightforward event ID mapping
+ *
+ * This type of mapping assumes that attribute with a particular name always
+ * provides values that map directly onto the event identifiers. The mapping
+ * simply returns the extracted attribute value converted to the event ID.
+ */
+template< typename AttributeValueT = int >
+class direct_event_id_mapping :
+    public basic_direct_mapping< event_id, AttributeValueT >
+{
+private:
+    //! Base type
+    using base_type = basic_direct_mapping< event_id, AttributeValueT >;
 
+public:
     /*!
-     * \brief Straightforward event ID mapping
+     * Constructor
      *
-     * This type of mapping assumes that attribute with a particular name always
-     * provides values that map directly onto the event identifiers. The mapping
-     * simply returns the extracted attribute value converted to the event ID.
+     * \param name Attribute name
      */
-    template< typename AttributeValueT = int >
-    class direct_event_id_mapping :
-        public basic_direct_mapping< event_id, AttributeValueT >
+    explicit direct_event_id_mapping(attribute_name const& name) :
+        base_type(name, make_event_id(0))
     {
-        //! Base type
-        using base_type = basic_direct_mapping< event_id, AttributeValueT >;
+    }
+};
 
-    public:
-        /*!
-         * Constructor
-         *
-         * \param name Attribute name
-         */
-        explicit direct_event_id_mapping(attribute_name const& name) :
-            base_type(name, make_event_id(0))
-        {
-        }
-    };
+/*!
+ * \brief Customizable event ID mapping
+ *
+ * The class allows to setup a custom mapping between an attribute and event identifiers.
+ * The mapping should be initialized similarly to the standard \c map container, by using
+ * indexing operator and assignment.
+ */
+template< typename AttributeValueT = int >
+class custom_event_id_mapping :
+    public basic_custom_mapping< event_id, AttributeValueT >
+{
+private:
+    //! Base type
+    using base_type = basic_custom_mapping< event_id, AttributeValueT >;
 
+public:
     /*!
-     * \brief Customizable event ID mapping
+     * Constructor
      *
-     * The class allows to setup a custom mapping between an attribute and event identifiers.
-     * The mapping should be initialized similarly to the standard \c map container, by using
-     * indexing operator and assignment.
+     * \param name Attribute name
      */
-    template< typename AttributeValueT = int >
-    class custom_event_id_mapping :
-        public basic_custom_mapping< event_id, AttributeValueT >
+    explicit custom_event_id_mapping(attribute_name const& name) :
+        base_type(name, make_event_id(0))
     {
-        //! Base type
-        using base_type = basic_custom_mapping< event_id, AttributeValueT >;
+    }
+};
 
-    public:
-        /*!
-         * Constructor
-         *
-         * \param name Attribute name
-         */
-        explicit custom_event_id_mapping(attribute_name const& name) :
-            base_type(name, make_event_id(0))
-        {
-        }
-    };
+/*!
+ * \brief Straightforward event category mapping
+ *
+ * This type of mapping assumes that attribute with a particular name always
+ * provides values that map directly onto the event categories. The mapping
+ * simply returns the extracted attribute value converted to the event category.
+ */
+template< typename AttributeValueT = int >
+class direct_event_category_mapping :
+    public basic_direct_mapping< event_category, AttributeValueT >
+{
+private:
+    //! Base type
+    using base_type = basic_direct_mapping< event_category, AttributeValueT >;
 
+public:
     /*!
-     * \brief Straightforward event category mapping
+     * Constructor
      *
-     * This type of mapping assumes that attribute with a particular name always
-     * provides values that map directly onto the event categories. The mapping
-     * simply returns the extracted attribute value converted to the event category.
+     * \param name Attribute name
      */
-    template< typename AttributeValueT = int >
-    class direct_event_category_mapping :
-        public basic_direct_mapping< event_category, AttributeValueT >
+    explicit direct_event_category_mapping(attribute_name const& name) :
+        base_type(name, make_event_category(0))
     {
-        //! Base type
-        using base_type = basic_direct_mapping< event_category, AttributeValueT >;
+    }
+};
 
-    public:
-        /*!
-         * Constructor
-         *
-         * \param name Attribute name
-         */
-        explicit direct_event_category_mapping(attribute_name const& name) :
-            base_type(name, make_event_category(0))
-        {
-        }
-    };
+/*!
+ * \brief Customizable event category mapping
+ *
+ * The class allows to setup a custom mapping between an attribute and event categories.
+ * The mapping should be initialized similarly to the standard \c map container, by using
+ * indexing operator and assignment.
+ */
+template< typename AttributeValueT = int >
+class custom_event_category_mapping :
+    public basic_custom_mapping< event_category, AttributeValueT >
+{
+private:
+    //! Base type
+    using base_type = basic_custom_mapping< event_category, AttributeValueT >;
 
+public:
     /*!
-     * \brief Customizable event category mapping
+     * Constructor
      *
-     * The class allows to setup a custom mapping between an attribute and event categories.
-     * The mapping should be initialized similarly to the standard \c map container, by using
-     * indexing operator and assignment.
+     * \param name Attribute name
      */
-    template< typename AttributeValueT = int >
-    class custom_event_category_mapping :
-        public basic_custom_mapping< event_category, AttributeValueT >
+    explicit custom_event_category_mapping(attribute_name const& name) :
+        base_type(name, make_event_category(0))
     {
-        //! Base type
-        using base_type = basic_custom_mapping< event_category, AttributeValueT >;
+    }
+};
 
-    public:
-        /*!
-         * Constructor
-         *
-         * \param name Attribute name
-         */
-        explicit custom_event_category_mapping(attribute_name const& name) :
-            base_type(name, make_event_category(0))
-        {
-        }
-    };
+/*!
+ * \brief An event composer
+ *
+ * This class is a function object that extracts event identifier from the attribute values set
+ * and formats insertion strings for the particular event. Each insertion string is formatted with
+ * a distinct formatter, which can be created just like regular sinks formatters.
+ *
+ * Before using, the composer must be initialized with the following information:
+ * \li Event identifier extraction logic. One can use \c basic_direct_event_id_mapping or
+ *     \c basic_custom_event_id_mapping classes in order to create such extractor and pass it
+ *     to the composer constructor.
+ * \li Event identifiers and insertion string formatters. The composer provides the following
+ *     syntax to provide this information:
+ *
+ *     \code
+ *     event_composer comp;
+ *     comp[MY_EVENT_ID1] % formatter1 % ... % formatterN;
+ *     comp[MY_EVENT_ID2] % formatter1 % ... % formatterN;
+ *     ...
+ *     \endcode
+ *
+ *     The event identifiers in square brackets are provided by the message compiler generated
+ *     header (the actual names are specified in the .mc file). The formatters represent
+ *     the insertion strings that will be used to replace placeholders in event messages,
+ *     thus the number and the order of the formatters must correspond to the message definition.
+ */
+template< typename CharT >
+class BOOST_LOG_API basic_event_composer
+{
+public:
+    //! Character type
+    using char_type = CharT;
+    //! String type to be used as a message text holder
+    using string_type = std::basic_string< char_type >;
 
-    /*!
-     * \brief An event composer
-     *
-     * This class is a function object that extracts event identifier from the attribute values set
-     * and formats insertion strings for the particular event. Each insertion string is formatted with
-     * a distinct formatter, which can be created just like regular sinks formatters.
-     *
-     * Before using, the composer must be initialized with the following information:
-     * \li Event identifier extraction logic. One can use \c basic_direct_event_id_mapping or
-     *     \c basic_custom_event_id_mapping classes in order to create such extractor and pass it
-     *     to the composer constructor.
-     * \li Event identifiers and insertion string formatters. The composer provides the following
-     *     syntax to provide this information:
-     *
-     *     \code
-     *     event_composer comp;
-     *     comp[MY_EVENT_ID1] % formatter1 % ... % formatterN;
-     *     comp[MY_EVENT_ID2] % formatter1 % ... % formatterN;
-     *     ...
-     *     \endcode
-     *
-     *     The event identifiers in square brackets are provided by the message compiler generated
-     *     header (the actual names are specified in the .mc file). The formatters represent
-     *     the insertion strings that will be used to replace placeholders in event messages,
-     *     thus the number and the order of the formatters must correspond to the message definition.
-     */
-    template< typename CharT >
-    class BOOST_LOG_API basic_event_composer
+    //! Event identifier mapper type
+    using event_id_mapper_type = boost::log::aux::light_function< event_id (record_view const&) >;
+
+    //! Type of an insertion composer (a formatter)
+    using formatter_type = basic_formatter< char_type >;
+    //! Type of the composed insertions list
+    using insertion_list = std::vector< string_type >;
+
+private:
+    //! \cond
+
+    //! The class that implements formatting of insertion strings
+    class insertion_composer;
+
+    //! Type of the events map
+    using event_map = std::map< event_id, insertion_composer >;
+
+    //! A smart reference that puts formatters into the composer
+    class event_map_reference;
+    friend class event_map_reference;
+    class event_map_reference
     {
-    public:
-        //! Character type
-        using char_type = CharT;
-        //! String type to be used as a message text holder
-        using string_type = std::basic_string< char_type >;
-
-        //! Event identifier mapper type
-        using event_id_mapper_type = boost::log::aux::light_function< event_id (record_view const&) >;
-
-        //! Type of an insertion composer (a formatter)
-        using formatter_type = basic_formatter< char_type >;
-        //! Type of the composed insertions list
-        using insertion_list = std::vector< string_type >;
-
     private:
-        //! \cond
-
-        //! The class that implements formatting of insertion strings
-        class insertion_composer;
-
-        //! Type of the events map
-        using event_map = std::map< event_id, insertion_composer >;
-
-        //! A smart reference that puts formatters into the composer
-        class event_map_reference;
-        friend class event_map_reference;
-        class event_map_reference
-        {
-        private:
-            //! Event identifier
-            event_id m_id;
-            //! A reference to the object that created the reference
-            basic_event_composer< char_type >& m_owner;
-            //! A hint for the owner to optimize insertion
-            insertion_composer* m_composer;
-
-        public:
-            //! Initializing constructor
-            explicit event_map_reference(event_id id, basic_event_composer< char_type >& owner) :
-                m_id(id),
-                m_owner(owner),
-                m_composer(0)
-            {
-            }
-            //! The operator puts the formatter into the composer
-            template< typename FormatterT >
-            event_map_reference& operator% (FormatterT const& fmt)
-            {
-                m_composer = m_owner.add_formatter(m_id, m_composer, formatter_type(fmt));
-                return *this;
-            }
-        };
-
-        //! \endcond
-
-    private:
-        //! The mapper that will extract the event identifier
-        event_id_mapper_type m_event_id_mapper;
-        //! The map of event identifiers and their insertion composers
-        event_map m_event_map;
+        //! Event identifier
+        event_id m_id;
+        //! A reference to the object that created the reference
+        basic_event_composer< char_type >& m_owner;
+        //! A hint for the owner to optimize insertion
+        insertion_composer* m_composer;
 
     public:
-        /*!
-         * Default constructor. Creates an empty map of events.
-         *
-         * \param id_mapper An event identifier mapping function that will be used to extract event ID from attribute values
-         */
-        explicit basic_event_composer(event_id_mapper_type const& id_mapper);
-        /*!
-         * Copy constructor. Performs a deep copy of the object.
-         */
-        basic_event_composer(basic_event_composer const& that);
-        /*!
-         * Destructor
-         */
-        ~basic_event_composer();
+        //! Initializing constructor
+        explicit event_map_reference(event_id id, basic_event_composer< char_type >& owner) :
+            m_id(id),
+            m_owner(owner),
+            m_composer(0)
+        {
+        }
+        //! The operator puts the formatter into the composer
+        template< typename FormatterT >
+        event_map_reference& operator% (FormatterT const& fmt)
+        {
+            m_composer = m_owner.add_formatter(m_id, m_composer, formatter_type(fmt));
+            return *this;
+        }
+    };
 
-        /*!
-         * Assignment. Provides strong exception guarantee.
-         */
-        basic_event_composer& operator= (basic_event_composer that);
-        /*!
-         * Swaps \c *this and \c that objects.
-         */
-        void swap(basic_event_composer& that);
-        /*!
-         * Initiates creation of a new event description. The result of the operator can be used to
-         * add formatters for insertion strings construction. The returned reference type is implementation detail.
-         *
-         * \param id Event identifier.
-         */
-        event_map_reference operator[] (event_id id);
-        /*!
-         * Initiates creation of a new event description. The result of the operator can be used to
-         * add formatters for insertion strings construction. The returned reference type is implementation detail.
-         *
-         * \param id Event identifier.
-         */
-        event_map_reference operator[] (int id);
-        /*!
-         * Event composition operator. Extracts an event identifier from the attribute values by calling event ID mapper.
-         * Then runs all formatters that were registered for the event with the extracted ID. The results of formatting
-         * are returned in the \a insertions parameter.
-         *
-         * \param rec Log record view
-         * \param insertions A sequence of formatted insertion strings
-         * \return An event identifier that was extracted from \c attributes
-         */
-        event_id operator() (record_view const& rec, insertion_list& insertions) const;
+    //! \endcond
 
-    private:
+private:
+    //! The mapper that will extract the event identifier
+    event_id_mapper_type m_event_id_mapper;
+    //! The map of event identifiers and their insertion composers
+    event_map m_event_map;
+
+public:
+    /*!
+     * Default constructor. Creates an empty map of events.
+     *
+     * \param id_mapper An event identifier mapping function that will be used to extract event ID from attribute values
+     */
+    explicit basic_event_composer(event_id_mapper_type const& id_mapper);
+    /*!
+     * Copy constructor. Performs a deep copy of the object.
+     */
+    basic_event_composer(basic_event_composer const& that);
+    /*!
+     * Destructor
+     */
+    ~basic_event_composer();
+
+    /*!
+     * Assignment. Provides strong exception guarantee.
+     */
+    basic_event_composer& operator= (basic_event_composer that);
+    /*!
+     * Swaps \c *this and \c that objects.
+     */
+    void swap(basic_event_composer& that);
+    /*!
+     * Initiates creation of a new event description. The result of the operator can be used to
+     * add formatters for insertion strings construction. The returned reference type is implementation detail.
+     *
+     * \param id Event identifier.
+     */
+    event_map_reference operator[] (event_id id);
+    /*!
+     * Initiates creation of a new event description. The result of the operator can be used to
+     * add formatters for insertion strings construction. The returned reference type is implementation detail.
+     *
+     * \param id Event identifier.
+     */
+    event_map_reference operator[] (int id);
+    /*!
+     * Event composition operator. Extracts an event identifier from the attribute values by calling event ID mapper.
+     * Then runs all formatters that were registered for the event with the extracted ID. The results of formatting
+     * are returned in the \a insertions parameter.
+     *
+     * \param rec Log record view
+     * \param insertions A sequence of formatted insertion strings
+     * \return An event identifier that was extracted from \c attributes
+     */
+    event_id operator() (record_view const& rec, insertion_list& insertions) const;
+
+private:
 #ifndef BOOST_LOG_DOXYGEN_PASS
-        //! Adds a formatter to the insertion composers list
-        insertion_composer* add_formatter(event_id id, insertion_composer* composer, formatter_type const& fmt);
+    //! Adds a formatter to the insertion composers list
+    insertion_composer* add_formatter(event_id id, insertion_composer* composer, formatter_type const& fmt);
 #endif // BOOST_LOG_DOXYGEN_PASS
-    };
+};
 
 #ifdef BOOST_LOG_USE_CHAR
-    using event_composer = basic_event_composer< char >;          //!< Convenience typedef for narrow-character logging
+using event_composer = basic_event_composer< char >;          //!< Convenience typedef for narrow-character logging
 #endif
 #ifdef BOOST_LOG_USE_WCHAR_T
-    using wevent_composer = basic_event_composer< wchar_t >;      //!< Convenience typedef for wide-character logging
+using wevent_composer = basic_event_composer< wchar_t >;      //!< Convenience typedef for wide-character logging
 #endif
 
 } // namespace event_log
@@ -514,6 +520,7 @@ template< typename CharT >
 class basic_event_log_backend :
     public basic_sink_backend< synchronized_feeding >
 {
+private:
     //! Base type
     using base_type = basic_sink_backend< synchronized_feeding >;
     //! Implementation type

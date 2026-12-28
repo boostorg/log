@@ -52,71 +52,73 @@ enum ip_versions
 
 namespace syslog {
 
-    //! The enumeration defined the possible implementation types for the syslog backend
-    enum impl_types
-    {
+//! The enumeration defined the possible implementation types for the syslog backend
+enum impl_types
+{
 #ifdef BOOST_LOG_USE_NATIVE_SYSLOG
-        native = 0                  //!< Use native syslog API
+    native = 0                  //!< Use native syslog API
 #ifndef BOOST_LOG_WITHOUT_ASIO
-        ,
+    ,
 #endif
 #endif
 #ifndef BOOST_LOG_WITHOUT_ASIO
-        udp_socket_based = 1        //!< Use UDP sockets, according to RFC3164
+    udp_socket_based = 1        //!< Use UDP sockets, according to RFC3164
 #endif
-    };
+};
 
+/*!
+ * \brief Straightforward severity level mapping
+ *
+ * This type of mapping assumes that attribute with a particular name always
+ * provides values that map directly onto the Syslog levels. The mapping
+ * simply returns the extracted attribute value converted to the Syslog severity level.
+ */
+template< typename AttributeValueT = int >
+class direct_severity_mapping :
+    public basic_direct_mapping< level, AttributeValueT >
+{
+private:
+    //! Base type
+    using base_type = basic_direct_mapping< level, AttributeValueT >;
+
+public:
     /*!
-     * \brief Straightforward severity level mapping
+     * Constructor
      *
-     * This type of mapping assumes that attribute with a particular name always
-     * provides values that map directly onto the Syslog levels. The mapping
-     * simply returns the extracted attribute value converted to the Syslog severity level.
+     * \param name Attribute name
      */
-    template< typename AttributeValueT = int >
-    class direct_severity_mapping :
-        public basic_direct_mapping< level, AttributeValueT >
+    explicit direct_severity_mapping(attribute_name const& name) :
+        base_type(name, info)
     {
-        //! Base type
-        using base_type = basic_direct_mapping< level, AttributeValueT >;
+    }
+};
 
-    public:
-        /*!
-         * Constructor
-         *
-         * \param name Attribute name
-         */
-        explicit direct_severity_mapping(attribute_name const& name) :
-            base_type(name, info)
-        {
-        }
-    };
+/*!
+ * \brief Customizable severity level mapping
+ *
+ * The class allows to setup a custom mapping between an attribute and Syslog severity levels.
+ * The mapping should be initialized similarly to the standard \c map container, by using
+ * indexing operator and assignment.
+ */
+template< typename AttributeValueT = int >
+class custom_severity_mapping :
+    public basic_custom_mapping< level, AttributeValueT >
+{
+private:
+    //! Base type
+    using base_type = basic_custom_mapping< level, AttributeValueT >;
 
+public:
     /*!
-     * \brief Customizable severity level mapping
+     * Constructor
      *
-     * The class allows to setup a custom mapping between an attribute and Syslog severity levels.
-     * The mapping should be initialized similarly to the standard \c map container, by using
-     * indexing operator and assignment.
+     * \param name Attribute name
      */
-    template< typename AttributeValueT = int >
-    class custom_severity_mapping :
-        public basic_custom_mapping< level, AttributeValueT >
+    explicit custom_severity_mapping(attribute_name const& name) :
+        base_type(name, info)
     {
-        //! Base type
-        using base_type = basic_custom_mapping< level, AttributeValueT >;
-
-    public:
-        /*!
-         * Constructor
-         *
-         * \param name Attribute name
-         */
-        explicit custom_severity_mapping(attribute_name const& name) :
-            base_type(name, info)
-        {
-        }
-    };
+    }
+};
 
 } // namespace syslog
 

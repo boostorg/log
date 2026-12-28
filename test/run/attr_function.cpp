@@ -26,79 +26,79 @@ namespace attrs = logging::attributes;
 
 namespace {
 
-    // Type dispatcher for the supported types
-    struct my_dispatcher :
-        public logging::static_type_dispatcher<
-            boost::mpl::vector< int, std::string >
-        >
+// Type dispatcher for the supported types
+struct my_dispatcher :
+    public logging::static_type_dispatcher<
+        boost::mpl::vector< int, std::string >
+    >
+{
+    using base_type = logging::static_type_dispatcher<
+        boost::mpl::vector< int, std::string >
+    >;
+
+    enum type_expected
     {
-        using base_type = logging::static_type_dispatcher<
-            boost::mpl::vector< int, std::string >
-        >;
-
-        enum type_expected
-        {
-            none_expected,
-            int_expected,
-            string_expected
-        };
-
-        my_dispatcher() : base_type(*this), m_expected(none_expected), m_int(0) {}
-
-        void set_expected()
-        {
-            m_expected = none_expected;
-        }
-        void set_expected(int value)
-        {
-            m_expected = int_expected;
-            m_int = value;
-        }
-        void set_expected(std::string const& value)
-        {
-            m_expected = string_expected;
-            m_string = value;
-        }
-
-        // Implement visitation logic for all supported types
-        void operator() (int const& value) const
-        {
-            BOOST_CHECK_EQUAL(m_expected, int_expected);
-            BOOST_CHECK_EQUAL(m_int, value);
-        }
-        void operator() (std::string const& value) const
-        {
-            BOOST_CHECK_EQUAL(m_expected, string_expected);
-            BOOST_CHECK_EQUAL(m_string, value);
-        }
-
-    private:
-        type_expected m_expected;
-        int m_int;
-        std::string m_string;
+        none_expected,
+        int_expected,
+        string_expected
     };
 
-    // A test function that returns an attribute value
-    int get_attr_value()
+    my_dispatcher() : base_type(*this), m_expected(none_expected), m_int(0) {}
+
+    void set_expected()
     {
-        return 10;
+        m_expected = none_expected;
+    }
+    void set_expected(int value)
+    {
+        m_expected = int_expected;
+        m_int = value;
+    }
+    void set_expected(std::string const& value)
+    {
+        m_expected = string_expected;
+        m_string = value;
     }
 
-    // A test functional object that returns an attribute value
-    struct attr_value_generator
+    // Implement visitation logic for all supported types
+    void operator() (int const& value) const
     {
-        using result_type = std::string;
+        BOOST_CHECK_EQUAL(m_expected, int_expected);
+        BOOST_CHECK_EQUAL(m_int, value);
+    }
+    void operator() (std::string const& value) const
+    {
+        BOOST_CHECK_EQUAL(m_expected, string_expected);
+        BOOST_CHECK_EQUAL(m_string, value);
+    }
 
-        explicit attr_value_generator(unsigned int& count) : m_calls_count(count) {}
-        result_type operator() () const
-        {
-            ++m_calls_count;
-            return "Hello, world!";
-        }
+private:
+    type_expected m_expected;
+    int m_int;
+    std::string m_string;
+};
 
-    private:
-        unsigned int& m_calls_count;
-    };
+// A test function that returns an attribute value
+int get_attr_value()
+{
+    return 10;
+}
+
+// A test functional object that returns an attribute value
+struct attr_value_generator
+{
+    using result_type = std::string;
+
+    explicit attr_value_generator(unsigned int& count) : m_calls_count(count) {}
+    result_type operator() () const
+    {
+        ++m_calls_count;
+        return "Hello, world!";
+    }
+
+private:
+    unsigned int& m_calls_count;
+};
 
 } // namespace
 

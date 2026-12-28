@@ -193,18 +193,18 @@ inline attribute_value_ordering< ValueT, FunT > make_attr_ordering(attribute_nam
 
 namespace aux {
 
-    //! An ordering predicate constructor that uses SFINAE to disable invalid instantiations
-    template<
-        typename FunT,
-        typename ArityCheckT = typename boost::enable_if_c< aux::arity_of< FunT >::value == 2 >::type,
-        typename Arg1T = typename aux::first_argument_type_of< FunT >::type,
-        typename Arg2T = typename aux::second_argument_type_of< FunT >::type,
-        typename ArgsCheckT = typename boost::enable_if_c< is_same< Arg1T, Arg2T >::value >::type
-    >
-    struct make_attr_ordering_type
-    {
-        using type = attribute_value_ordering< Arg1T, FunT >;
-    };
+//! An ordering predicate constructor that uses SFINAE to disable invalid instantiations
+template<
+    typename FunT,
+    typename ArityCheckT = typename boost::enable_if_c< aux::arity_of< FunT >::value == 2 >::type,
+    typename Arg1T = typename aux::first_argument_type_of< FunT >::type,
+    typename Arg2T = typename aux::second_argument_type_of< FunT >::type,
+    typename ArgsCheckT = typename boost::enable_if_c< is_same< Arg1T, Arg2T >::value >::type
+>
+struct make_attr_ordering_type
+{
+    using type = attribute_value_ordering< Arg1T, FunT >;
+};
 
 } // namespace aux
 

@@ -34,29 +34,29 @@ namespace attrs = logging::attributes;
 
 namespace {
 
-    //! A simple attribute value receiver functional object
-    template< typename T >
-    struct receiver
+//! A simple attribute value receiver functional object
+template< typename T >
+struct receiver
+{
+    using result_type = void;
+    receiver(T& val) : m_val(val) {}
+    result_type operator() (T const& val) const
     {
-        using result_type = void;
-        receiver(T& val) : m_val(val) {}
-        result_type operator() (T const& val) const
-        {
-            m_val = val;
-        }
-
-    private:
-        T& m_val;
-    };
-
-    //! The function extracts attribute value
-    template< typename T >
-    inline bool get_attr_value(logging::attribute_value const& val, T& res)
-    {
-        receiver< T > r(res);
-        logging::static_type_dispatcher< T > disp(r);
-        return val.dispatch(disp);
+        m_val = val;
     }
+
+private:
+    T& m_val;
+};
+
+//! The function extracts attribute value
+template< typename T >
+inline bool get_attr_value(logging::attribute_value const& val, T& res)
+{
+    receiver< T > r(res);
+    logging::static_type_dispatcher< T > disp(r);
+    return val.dispatch(disp);
+}
 
 } // namespace
 

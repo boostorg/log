@@ -1121,15 +1121,15 @@ namespace file {
 
 namespace aux {
 
-    //! Creates and returns a file collector with the specified parameters
-    BOOST_LOG_API shared_ptr< collector > make_collector(
-        filesystem::path const& target_dir,
-        std::uintmax_t max_size,
-        std::uintmax_t min_free_space,
-        std::uintmax_t max_files)
-    {
-        return file_collector_repository::get()->get_collector(target_dir, max_size, min_free_space, max_files);
-    }
+//! Creates and returns a file collector with the specified parameters
+BOOST_LOG_API shared_ptr< collector > make_collector(
+    filesystem::path const& target_dir,
+    std::uintmax_t max_size,
+    std::uintmax_t min_free_space,
+    std::uintmax_t max_files)
+{
+    return file_collector_repository::get()->get_collector(target_dir, max_size, min_free_space, max_files);
+}
 
 } // namespace aux
 

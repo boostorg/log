@@ -35,20 +35,21 @@ namespace expr = logging::expressions;
 
 namespace {
 
-    class my_class
+class my_class
+{
+private:
+    int m_data;
+
+public:
+    explicit my_class(int data) : m_data(data) {}
+
+    template< typename CharT, typename TraitsT >
+    friend std::basic_ostream< CharT, TraitsT >& operator<< (std::basic_ostream< CharT, TraitsT >& strm, my_class const& obj)
     {
-        int m_data;
-
-    public:
-        explicit my_class(int data) : m_data(data) {}
-
-        template< typename CharT, typename TraitsT >
-        friend std::basic_ostream< CharT, TraitsT >& operator<< (std::basic_ostream< CharT, TraitsT >& strm, my_class const& obj)
-        {
-            strm << "[data: " << obj.m_data << "]";
-            return strm;
-        }
-    };
+        strm << "[data: " << obj.m_data << "]";
+        return strm;
+    }
+};
 
 } // namespace
 

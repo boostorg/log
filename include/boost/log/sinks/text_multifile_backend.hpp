@@ -45,87 +45,87 @@ namespace sinks {
 
 namespace file {
 
+/*!
+ * An adapter class that allows to use regular formatters as file name generators.
+ */
+template< typename FormatterT >
+class file_name_composer_adapter
+{
+public:
+    //! Functor result type
+    using result_type = filesystem::path;
+    //! File name character type
+    using native_char_type = result_type::string_type::value_type;
+    //! The adopted formatter type
+    using formatter_type = FormatterT;
+    //! Formatting stream type
+    using stream_type = basic_formatting_ostream< native_char_type >;
+
+private:
+    //! The adopted formatter
+    formatter_type m_formatter;
+    //! Formatted file name storage
+    mutable result_type::string_type m_file_name;
+    //! Formatting stream
+    mutable stream_type m_formatting_stream;
+
+public:
     /*!
-     * An adapter class that allows to use regular formatters as file name generators.
+     * Initializing constructor
      */
-    template< typename FormatterT >
-    class file_name_composer_adapter
+    explicit file_name_composer_adapter(formatter_type const& formatter, std::locale const& loc = std::locale()) :
+        m_formatter(formatter),
+        m_formatting_stream(m_file_name)
     {
-    public:
-        //! Functor result type
-        using result_type = filesystem::path;
-        //! File name character type
-        using native_char_type = result_type::string_type::value_type;
-        //! The adopted formatter type
-        using formatter_type = FormatterT;
-        //! Formatting stream type
-        using stream_type = basic_formatting_ostream< native_char_type >;
-
-    private:
-        //! The adopted formatter
-        formatter_type m_formatter;
-        //! Formatted file name storage
-        mutable result_type::string_type m_file_name;
-        //! Formatting stream
-        mutable stream_type m_formatting_stream;
-
-    public:
-        /*!
-         * Initializing constructor
-         */
-        explicit file_name_composer_adapter(formatter_type const& formatter, std::locale const& loc = std::locale()) :
-            m_formatter(formatter),
-            m_formatting_stream(m_file_name)
-        {
-            m_formatting_stream.exceptions(std::ios_base::badbit | std::ios_base::failbit);
-            m_formatting_stream.imbue(loc);
-        }
-        /*!
-         * Copy constructor
-         */
-        file_name_composer_adapter(file_name_composer_adapter const& that) :
-            m_formatter(that.m_formatter),
-            m_formatting_stream(m_file_name)
-        {
-            m_formatting_stream.exceptions(std::ios_base::badbit | std::ios_base::failbit);
-            m_formatting_stream.imbue(that.m_formatting_stream.getloc());
-        }
-        /*!
-         * Assignment
-         */
-        file_name_composer_adapter& operator= (file_name_composer_adapter const& that)
-        {
-            m_formatter = that.m_formatter;
-            return *this;
-        }
-
-        /*!
-         * The operator generates a file name based on the log record
-         */
-        result_type operator() (record_view const& rec) const
-        {
-            boost::log::aux::cleanup_guard< stream_type > cleanup1(m_formatting_stream);
-            boost::log::aux::cleanup_guard< result_type::string_type > cleanup2(m_file_name);
-
-            m_formatter(rec, m_formatting_stream);
-            m_formatting_stream.flush();
-
-            return result_type(m_file_name);
-        }
-    };
-
-    /*!
-     * The function adopts a log record formatter into a file name generator
-     *
-     * \param fmt The formatter function object to adopt
-     * \param loc The locale to use to character code conversion and formatting
-     */
-    template< typename FormatterT >
-    inline file_name_composer_adapter< FormatterT > as_file_name_composer(
-        FormatterT const& fmt, std::locale const& loc = std::locale())
-    {
-        return file_name_composer_adapter< FormatterT >(fmt, loc);
+        m_formatting_stream.exceptions(std::ios_base::badbit | std::ios_base::failbit);
+        m_formatting_stream.imbue(loc);
     }
+    /*!
+     * Copy constructor
+     */
+    file_name_composer_adapter(file_name_composer_adapter const& that) :
+        m_formatter(that.m_formatter),
+        m_formatting_stream(m_file_name)
+    {
+        m_formatting_stream.exceptions(std::ios_base::badbit | std::ios_base::failbit);
+        m_formatting_stream.imbue(that.m_formatting_stream.getloc());
+    }
+    /*!
+     * Assignment
+     */
+    file_name_composer_adapter& operator= (file_name_composer_adapter const& that)
+    {
+        m_formatter = that.m_formatter;
+        return *this;
+    }
+
+    /*!
+     * The operator generates a file name based on the log record
+     */
+    result_type operator() (record_view const& rec) const
+    {
+        boost::log::aux::cleanup_guard< stream_type > cleanup1(m_formatting_stream);
+        boost::log::aux::cleanup_guard< result_type::string_type > cleanup2(m_file_name);
+
+        m_formatter(rec, m_formatting_stream);
+        m_formatting_stream.flush();
+
+        return result_type(m_file_name);
+    }
+};
+
+/*!
+ * The function adopts a log record formatter into a file name generator
+ *
+ * \param fmt The formatter function object to adopt
+ * \param loc The locale to use to character code conversion and formatting
+ */
+template< typename FormatterT >
+inline file_name_composer_adapter< FormatterT > as_file_name_composer(
+    FormatterT const& fmt, std::locale const& loc = std::locale())
+{
+    return file_name_composer_adapter< FormatterT >(fmt, loc);
+}
 
 } // namespace file
 

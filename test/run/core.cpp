@@ -155,24 +155,24 @@ BOOST_AUTO_TEST_CASE(filtering)
 #ifndef BOOST_LOG_NO_THREADS
 namespace {
 
-    //! A test routine that runs in a separate thread
-    void thread_attributes_test()
-    {
-        using data = test_data< char >;
-        using core = logging::core;
-        using record_type = logging::record;
-        using attr_set = logging::attribute_set;
-        attrs::constant< short > attr4(255);
+//! A test routine that runs in a separate thread
+void thread_attributes_test()
+{
+    using data = test_data< char >;
+    using core = logging::core;
+    using record_type = logging::record;
+    using attr_set = logging::attribute_set;
+    attrs::constant< short > attr4(255);
 
-        boost::shared_ptr< core > core_ptr = core::get();
-        core_ptr->add_thread_attribute(data::attr4(), attr4);
+    boost::shared_ptr< core > core_ptr = core::get();
+    core_ptr->add_thread_attribute(data::attr4(), attr4);
 
-        attr_set set1;
-        record_type rec = core_ptr->open_record(set1);
-        BOOST_CHECK(rec);
-        if (rec)
-            core_ptr->push_record(std::move(rec));
-    }
+    attr_set set1;
+    record_type rec = core_ptr->open_record(set1);
+    BOOST_CHECK(rec);
+    if (rec)
+        core_ptr->push_record(std::move(rec));
+}
 
 } // namespace
 #endif // BOOST_LOG_NO_THREADS

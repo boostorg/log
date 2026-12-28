@@ -31,21 +31,22 @@ namespace expr = logging::expressions;
 
 namespace {
 
-    class my_class
-    {
-        int m_data;
+class my_class
+{
+private:
+    int m_data;
 
-    public:
-        explicit my_class(int data) : m_data(data) {}
+public:
+    explicit my_class(int data) : m_data(data) {}
 
-        int get_data() const { return m_data; }
-    };
+    int get_data() const { return m_data; }
+};
 
-    template< typename StreamT >
-    inline void format_my_class(StreamT& strm, my_class const& obj)
-    {
-        strm << "[data: " << obj.get_data() << "]";
-    }
+template< typename StreamT >
+inline void format_my_class(StreamT& strm, my_class const& obj)
+{
+    strm << "[data: " << obj.get_data() << "]";
+}
 
 } // namespace
 
