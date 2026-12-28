@@ -13,22 +13,16 @@
  */
 
 #include <boost/log/utility/unique_identifier_name.hpp>
-
-// Some hints to avoid warnings about unused variables in this test
-#if defined(__GNUC__)
-#define BOOST_LOG_AUX_UNUSED_ATTR __attribute__((unused))
-#else
-#define BOOST_LOG_AUX_UNUSED_ATTR
-#endif
+#include <boost/config.hpp>
 
 int main(int, char*[])
 {
     // Names with the same prefixes may coexist in different lines
-    BOOST_LOG_AUX_UNUSED_ATTR int BOOST_LOG_UNIQUE_IDENTIFIER_NAME(var) = 0;
-    BOOST_LOG_AUX_UNUSED_ATTR int BOOST_LOG_UNIQUE_IDENTIFIER_NAME(var) = 0;
+    BOOST_ATTRIBUTE_UNUSED int BOOST_LOG_UNIQUE_IDENTIFIER_NAME(var) = 0;
+    BOOST_ATTRIBUTE_UNUSED int BOOST_LOG_UNIQUE_IDENTIFIER_NAME(var) = 0;
 
     // Names with different prefixes may coexist on the same line
-    BOOST_LOG_AUX_UNUSED_ATTR int BOOST_LOG_UNIQUE_IDENTIFIER_NAME(var1) = 0; BOOST_LOG_AUX_UNUSED_ATTR int BOOST_LOG_UNIQUE_IDENTIFIER_NAME(var2) = 0;
+    BOOST_ATTRIBUTE_UNUSED int BOOST_LOG_UNIQUE_IDENTIFIER_NAME(var1) = 0; BOOST_ATTRIBUTE_UNUSED int BOOST_LOG_UNIQUE_IDENTIFIER_NAME(var2) = 0;
 
     return 0;
 }
