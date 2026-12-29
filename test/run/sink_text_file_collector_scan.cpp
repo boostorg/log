@@ -14,12 +14,16 @@
 
 #define BOOST_TEST_MODULE sink_text_file_collector_scan
 
+// The tests use the Boost.Filesystem v4 API.
+#define BOOST_FILESYSTEM_VERSION 4
+
 #include <cstdint>
 #include <ctime>
 #include <cstdio>
 #include <ios>
 #include <limits>
 #include <string>
+#include <boost/config.hpp>
 #include <boost/test/unit_test.hpp>
 #include <boost/smart_ptr/shared_ptr.hpp>
 #include <boost/smart_ptr/make_shared_object.hpp>
@@ -48,7 +52,7 @@ struct temp_dir_fixture
     fs::path dir;
 
     temp_dir_fixture() :
-        dir(fs::temp_directory_path() / fs::unique_path("boost_log_test_collector_scan_%%%%-%%%%-%%%%-%%%%"))
+        dir(fs::temp_directory_path() / fs::unique_path("boost_log_test_" BOOST_STRINGIZE(BOOST_TEST_MODULE) "_%%%%-%%%%-%%%%-%%%%"))
     {
         fs::create_directories(dir);
     }
