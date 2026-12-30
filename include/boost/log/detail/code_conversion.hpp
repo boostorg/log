@@ -1,5 +1,5 @@
 /*
- *          Copyright Andrey Semashev 2007 - 2015.
+ *          Copyright Andrey Semashev 2007 - 2026.
  * Distributed under the Boost Software License, Version 1.0.
  *    (See accompanying file LICENSE_1_0.txt or copy at
  *          http://www.boost.org/LICENSE_1_0.txt)
@@ -42,7 +42,10 @@ BOOST_LOG_API bool code_convert_impl(const wchar_t* str1, std::size_t len, std::
 //! The function converts one string to the character type of another
 BOOST_LOG_API bool code_convert_impl(const char* str1, std::size_t len, std::wstring& str2, std::size_t max_size, std::locale const& loc = std::locale());
 
-#if !defined(BOOST_LOG_NO_CXX11_CODECVT_FACETS)
+// The conversion functions for char16_t and char32_t below are implemented in terms of the
+// wchar_t conversions, and require wchar_t to use a Unicode encoding,
+// see BOOST_LOG_NO_CXX11_CHAR_TYPES_CODECVT in config.hpp.
+#if !defined(BOOST_LOG_NO_CXX11_CHAR_TYPES_CODECVT)
 //! The function converts one string to the character type of another
 BOOST_LOG_API bool code_convert_impl(const char16_t* str1, std::size_t len, std::string& str2, std::size_t max_size, std::locale const& loc = std::locale());
 //! The function converts one string to the character type of another
@@ -59,7 +62,7 @@ BOOST_LOG_API bool code_convert_impl(const char32_t* str1, std::size_t len, std:
 BOOST_LOG_API bool code_convert_impl(const char16_t* str1, std::size_t len, std::u32string& str2, std::size_t max_size, std::locale const& loc = std::locale());
 //! The function converts one string to the character type of another
 BOOST_LOG_API bool code_convert_impl(const char32_t* str1, std::size_t len, std::u16string& str2, std::size_t max_size, std::locale const& loc = std::locale());
-#endif // !defined(BOOST_LOG_NO_CXX11_CODECVT_FACETS)
+#endif // !defined(BOOST_LOG_NO_CXX11_CHAR_TYPES_CODECVT)
 
 //! The function converts one string to the character type of another
 template< typename SourceCharT, typename TargetCharT, typename TargetTraitsT, typename TargetAllocatorT >

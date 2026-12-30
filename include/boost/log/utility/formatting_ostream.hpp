@@ -57,7 +57,7 @@ template< typename R >
 struct enable_if_streamable_char_type< wchar_t, R > { using type = R; };
 template< typename R >
 struct disable_if_streamable_char_type< wchar_t, R > {};
-#if !defined(BOOST_LOG_NO_CXX11_CODECVT_FACETS)
+#if !defined(BOOST_LOG_NO_CXX11_CHAR_TYPES_CODECVT)
 template< typename R >
 struct enable_if_streamable_char_type< char16_t, R > { using type = R; };
 template< typename R >
@@ -447,7 +447,7 @@ public:
         return this->formatted_write(p, static_cast< std::streamsize >(std::char_traits< wchar_t >::length(p)));
     }
 #endif
-#if !defined(BOOST_LOG_NO_CXX11_CODECVT_FACETS)
+#if !defined(BOOST_LOG_NO_CXX11_CHAR_TYPES_CODECVT)
     basic_formatting_ostream& operator<< (char16_t c)
     {
         return this->formatted_write(&c, 1);

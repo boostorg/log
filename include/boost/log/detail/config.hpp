@@ -1,5 +1,5 @@
 /*
- *          Copyright Andrey Semashev 2007 - 2015.
+ *          Copyright Andrey Semashev 2007 - 2026.
  * Distributed under the Boost Software License, Version 1.0.
  *    (See accompanying file LICENSE_1_0.txt or copy at
  *          http://www.boost.org/LICENSE_1_0.txt)
@@ -47,16 +47,23 @@
 #pragma once
 #endif
 
-#if (defined(BOOST_NO_CXX11_HDR_CODECVT) && BOOST_CXX_VERSION < 201703) || (BOOST_CXX_VERSION >= 202002) || \
-    (defined(_MSVC_STL_VERSION) && _MSVC_STL_VERSION < 142)
-    // The compiler does not support std::codecvt<char16_t> and std::codecvt<char32_t> specializations defined in <locale>.
-    // The BOOST_NO_CXX11_HDR_CODECVT macro means there's no usable <codecvt>, which is slightly different from this macro.
-    // But in order for <codecvt> to be implemented the std::codecvt specializations have to be implemented as well.
-    // We need to check the C++ version as well, since <codecvt> is deprecated from C++17 onwards which may cause
-    // BOOST_NO_CXX11_HDR_CODECVT to be set, even though std::codecvt in <locale> is just fine.
-    // The std::codecvt<char16_t> and std::codecvt<char32_t> specializations were eventually deprecated in C++20.
-    // There is also a known issue with MSVC-14.0, where the standard library does not export id symbols for the codecvt facets.
-#   define BOOST_LOG_NO_CXX11_CODECVT_FACETS
+#if !(defined(__STDC_ISO_10646__) || defined(BOOST_WINDOWS))
+// The macro indicates that character code conversion between char16_t/char32_t and char/wchar_t
+// are not supported.
+//
+// Character code conversion to/from char16_t and char32_t is implemented by converting the string
+// to/from wchar_t, which requires wchar_t to use a Unicode encoding (UTF-16 or UTF-32, depending
+// on sizeof(wchar_t)).
+//
+// The __STDC_ISO_10646__ macro, which is defined in C11 and provided by the C library headers
+// (e.g. <limits.h> included above), indicates that wchar_t values are encoded according to the
+// ISO 10646 (Unicode) standard and represent all Unicode characters. If the macro is not defined,
+// wchar_t does not necessarily use a Unicode encoding and the conversion to/from char16_t and
+// char32_t cannot be implemented.
+//
+// Windows is a special case as wchar_t is UTF-16 on that platform. __STDC_ISO_10646__ is not defined
+// there because a single wchar_t cannot represent all Unicode characters.
+#   define BOOST_LOG_NO_CXX11_CHAR_TYPES_CODECVT
 #endif
 
 #if defined(__CYGWIN__) && !defined(BOOST_LOG_WITHOUT_ASIO)

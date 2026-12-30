@@ -238,7 +238,7 @@ public:
         return *this;
     }
 #endif
-#if !defined(BOOST_LOG_NO_CXX11_CODECVT_FACETS)
+#if !defined(BOOST_LOG_NO_CXX11_CHAR_TYPES_CODECVT)
     basic_record_ostream& operator<< (char16_t c)
     {
         static_cast< base_type& >(*this) << c;

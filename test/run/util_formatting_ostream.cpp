@@ -488,4 +488,199 @@ BOOST_AUTO_TEST_CASE(character_code_conversion)
 #endif
 }
 
+#if !defined(BOOST_LOG_NO_CXX11_CHAR_TYPES_CODECVT)
+
+namespace {
+
+//! The same string as \c wide_chars, but in UTF-16 and UTF-32 encodings
+const char16_t wide16_chars[] = { 0x041f, 0x0440, 0x0438, 0x0432, 0x0435, 0x0442, u',', u' ', 0x043c, 0x0438, 0x0440, u'!', 0 };
+const char32_t wide32_chars[] = { 0x041f, 0x0440, 0x0438, 0x0432, 0x0435, 0x0442, U',', U' ', 0x043c, 0x0438, 0x0440, U'!', 0 };
+
+//! A string containing a character outside the Basic Multilingual Plane, which is encoded as a surrogate pair in UTF-16
+const char narrow_astral_chars[] = "a\xf0\x9d\x84\x9e!";
+const char16_t wide16_astral_chars[] = { u'a', 0xD834u, 0xDD1Eu, u'!', 0 };
+const char32_t wide32_astral_chars[] = { U'a', U'\U0001D11E', U'!', 0 };
+
+//! The function compares two strings of an arbitrary character type and prints information about the first difference if they are not equal
+template< typename CharT >
+bool equal_char_strings(std::basic_string< CharT > const& left, std::basic_string< CharT > const& right)
+{
+    if (left != right)
+    {
+        std::cout << "Left size:  " << left.size() << "\nRight size: " << right.size() << std::endl;
+        const std::size_t common_size = left.size() < right.size() ? left.size() : right.size();
+        for (std::size_t i = 0; i < common_size; ++i)
+        {
+            if (left[i] != right[i])
+            {
+                std::cout << "First difference at position " << i << ": 0x" << std::hex <<
+                    static_cast< unsigned int >(left[i]) << " vs 0x" <<
+                    static_cast< unsigned int >(right[i]) << std::dec << std::endl;
+                break;
+            }
+        }
+        return false;
+    }
+    else
+        return true;
+}
+
+/*!
+ * Streams a string of type \a StringT constructed from \a source to a formatting stream
+ * with the character type \a StreamCharT, and compares the result with \a expected.
+ */
+template< typename StreamCharT, typename SourceCharT, typename StringT >
+void run_code_conversion_test(const SourceCharT* source, std::basic_string< StreamCharT > const& expected)
+{
+    using stream_type = logging::basic_formatting_ostream< StreamCharT >;
+    using string_type = std::basic_string< StreamCharT >;
+
+    std::locale loc(std::locale::classic(), new utf8_codecvt_facet());
+
+    // Test rvalues
+    {
+        string_type str_fmt;
+        stream_type strm_fmt(str_fmt);
+        strm_fmt.imbue(loc);
+        strm_fmt << (StringT)source;
+        strm_fmt.flush();
+
+        BOOST_CHECK(equal_char_strings(str_fmt, expected));
+    }
+    // Test lvalues
+    {
+        string_type str_fmt;
+        stream_type strm_fmt(str_fmt);
+        strm_fmt.imbue(loc);
+        StringT str = StringT(source);
+        strm_fmt << str;
+        strm_fmt.flush();
+
+        BOOST_CHECK(equal_char_strings(str_fmt, expected));
+    }
+    // Test const lvalues
+    {
+        string_type str_fmt;
+        stream_type strm_fmt(str_fmt);
+        strm_fmt.imbue(loc);
+        const StringT str = StringT(source);
+        strm_fmt << str;
+        strm_fmt.flush();
+
+        BOOST_CHECK(equal_char_strings(str_fmt, expected));
+    }
+}
+
+} // namespace
+
+// Test character code conversion between char16_t/char32_t and char
+BOOST_AUTO_TEST_CASE(character_code_conversion_charN_char)
+{
+    const std::string expected_narrow(narrow_chars);
+    const std::string expected_narrow_astral(narrow_astral_chars);
+    const std::u16string expected_u16(wide16_chars);
+    const std::u16string expected_u16_astral(wide16_astral_chars);
+    const std::u32string expected_u32(wide32_chars);
+    const std::u32string expected_u32_astral(wide32_astral_chars);
+
+    // char16_t to char
+    run_code_conversion_test< char, char16_t, const char16_t* >(wide16_chars, expected_narrow);
+    run_code_conversion_test< char, char16_t, std::u16string >(wide16_chars, expected_narrow);
+    run_code_conversion_test< char, char16_t, boost::u16string_view >(wide16_chars, expected_narrow);
+#if !defined(BOOST_NO_CXX17_HDR_STRING_VIEW)
+    run_code_conversion_test< char, char16_t, std::u16string_view >(wide16_chars, expected_narrow);
+#endif
+    // char16_t string with an astral character to char
+    run_code_conversion_test< char, char16_t, const char16_t* >(wide16_astral_chars, expected_narrow_astral);
+    run_code_conversion_test< char, char16_t, std::u16string >(wide16_astral_chars, expected_narrow_astral);
+
+    // char to char16_t
+    run_code_conversion_test< char16_t, char, const char* >(narrow_chars, expected_u16);
+    run_code_conversion_test< char16_t, char, std::string >(narrow_chars, expected_u16);
+    run_code_conversion_test< char16_t, char, boost::string_view >(narrow_chars, expected_u16);
+#if !defined(BOOST_NO_CXX17_HDR_STRING_VIEW)
+    run_code_conversion_test< char16_t, char, std::string_view >(narrow_chars, expected_u16);
+#endif
+    // char string with an astral character to char16_t
+    run_code_conversion_test< char16_t, char, const char* >(narrow_astral_chars, expected_u16_astral);
+    run_code_conversion_test< char16_t, char, std::string >(narrow_astral_chars, expected_u16_astral);
+
+    // char32_t to char
+    run_code_conversion_test< char, char32_t, const char32_t* >(wide32_chars, expected_narrow);
+    run_code_conversion_test< char, char32_t, std::u32string >(wide32_chars, expected_narrow);
+    run_code_conversion_test< char, char32_t, boost::u32string_view >(wide32_chars, expected_narrow);
+#if !defined(BOOST_NO_CXX17_HDR_STRING_VIEW)
+    run_code_conversion_test< char, char32_t, std::u32string_view >(wide32_chars, expected_narrow);
+#endif
+    // char32_t string with an astral character to char
+    run_code_conversion_test< char, char32_t, const char32_t* >(wide32_astral_chars, expected_narrow_astral);
+    run_code_conversion_test< char, char32_t, std::u32string >(wide32_astral_chars, expected_narrow_astral);
+
+    // char to char32_t
+    run_code_conversion_test< char32_t, char, const char* >(narrow_chars, expected_u32);
+    run_code_conversion_test< char32_t, char, std::string >(narrow_chars, expected_u32);
+    run_code_conversion_test< char32_t, char, boost::string_view >(narrow_chars, expected_u32);
+#if !defined(BOOST_NO_CXX17_HDR_STRING_VIEW)
+    run_code_conversion_test< char32_t, char, std::string_view >(narrow_chars, expected_u32);
+#endif
+    // char string with an astral character to char32_t
+    run_code_conversion_test< char32_t, char, const char* >(narrow_astral_chars, expected_u32_astral);
+    run_code_conversion_test< char32_t, char, std::string >(narrow_astral_chars, expected_u32_astral);
+}
+
+// Test character code conversion between char16_t/char32_t and wchar_t
+BOOST_AUTO_TEST_CASE(character_code_conversion_charN_wchar_t)
+{
+    const std::wstring expected_wide(wide_chars);
+
+    // char16_t to wchar_t
+    run_code_conversion_test< wchar_t, char16_t, const char16_t* >(wide16_chars, expected_wide);
+    run_code_conversion_test< wchar_t, char16_t, std::u16string >(wide16_chars, expected_wide);
+    run_code_conversion_test< wchar_t, char16_t, boost::u16string_view >(wide16_chars, expected_wide);
+#if !defined(BOOST_NO_CXX17_HDR_STRING_VIEW)
+    run_code_conversion_test< wchar_t, char16_t, std::u16string_view >(wide16_chars, expected_wide);
+#endif
+
+    // char32_t to wchar_t
+    run_code_conversion_test< wchar_t, char32_t, const char32_t* >(wide32_chars, expected_wide);
+    run_code_conversion_test< wchar_t, char32_t, std::u32string >(wide32_chars, expected_wide);
+    run_code_conversion_test< wchar_t, char32_t, boost::u32string_view >(wide32_chars, expected_wide);
+#if !defined(BOOST_NO_CXX17_HDR_STRING_VIEW)
+    run_code_conversion_test< wchar_t, char32_t, std::u32string_view >(wide32_chars, expected_wide);
+#endif
+}
+
+// Test character code conversion between char16_t and char32_t
+BOOST_AUTO_TEST_CASE(character_code_conversion_char16_char32)
+{
+    const std::u16string expected_u16(wide16_chars);
+    const std::u16string expected_u16_astral(wide16_astral_chars);
+    const std::u32string expected_u32(wide32_chars);
+    const std::u32string expected_u32_astral(wide32_astral_chars);
+
+    // char16_t to char32_t
+    run_code_conversion_test< char32_t, char16_t, const char16_t* >(wide16_chars, expected_u32);
+    run_code_conversion_test< char32_t, char16_t, std::u16string >(wide16_chars, expected_u32);
+    run_code_conversion_test< char32_t, char16_t, boost::u16string_view >(wide16_chars, expected_u32);
+#if !defined(BOOST_NO_CXX17_HDR_STRING_VIEW)
+    run_code_conversion_test< char32_t, char16_t, std::u16string_view >(wide16_chars, expected_u32);
+#endif
+    // char16_t string with an astral character to char32_t
+    run_code_conversion_test< char32_t, char16_t, const char16_t* >(wide16_astral_chars, expected_u32_astral);
+    run_code_conversion_test< char32_t, char16_t, std::u16string >(wide16_astral_chars, expected_u32_astral);
+
+    // char32_t to char16_t
+    run_code_conversion_test< char16_t, char32_t, const char32_t* >(wide32_chars, expected_u16);
+    run_code_conversion_test< char16_t, char32_t, std::u32string >(wide32_chars, expected_u16);
+    run_code_conversion_test< char16_t, char32_t, boost::u32string_view >(wide32_chars, expected_u16);
+#if !defined(BOOST_NO_CXX17_HDR_STRING_VIEW)
+    run_code_conversion_test< char16_t, char32_t, std::u32string_view >(wide32_chars, expected_u16);
+#endif
+    // char32_t string with an astral character to char16_t
+    run_code_conversion_test< char16_t, char32_t, const char32_t* >(wide32_astral_chars, expected_u16_astral);
+    run_code_conversion_test< char16_t, char32_t, std::u32string >(wide32_astral_chars, expected_u16_astral);
+}
+
+#endif // !defined(BOOST_LOG_NO_CXX11_CHAR_TYPES_CODECVT)
+
 #endif

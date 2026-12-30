@@ -1,5 +1,5 @@
 /*
- *          Copyright Andrey Semashev 2007 - 2015.
+ *          Copyright Andrey Semashev 2007 - 2026.
  * Distributed under the Boost Software License, Version 1.0.
  *    (See accompanying file LICENSE_1_0.txt or copy at
  *          http://www.boost.org/LICENSE_1_0.txt)
@@ -162,71 +162,227 @@ BOOST_LOG_API bool code_convert_impl(const char* str1, std::size_t len, std::wst
     return code_convert(str1, str1 + len, str2, max_size, std::use_facet< std::codecvt< wchar_t, char, std::mbstate_t > >(loc)) == len;
 }
 
-#if !defined(BOOST_LOG_NO_CXX11_CODECVT_FACETS)
+#if !defined(BOOST_LOG_NO_CXX11_CHAR_TYPES_CODECVT)
+
+namespace {
+
+/*!
+ * Converts a UTF-16 string to UTF-32.
+ *
+ * The function throws a \c conversion_error exception if the input string is not a valid UTF-16 string.
+ */
+std::u32string utf16_to_utf32(const char16_t* str, std::size_t len)
+{
+    std::u32string res;
+    res.reserve(len);
+    for (std::size_t pos = 0u; pos < len; ++pos)
+    {
+        const char16_t c = str[pos];
+        char32_t c32 = static_cast< char32_t >(c);
+        if ((c & 0xFC00u) == 0xD800u)
+        {
+            // This is a leading surrogate, which must be followed by a trailing surrogate
+            if (BOOST_UNLIKELY(c > 0xDBFFu))
+                BOOST_LOG_THROW_DESCR(conversion_error, "Unexpected trailing surrogate in UTF-16 string");
+
+            ++pos;
+            if (BOOST_UNLIKELY(pos == len))
+                BOOST_LOG_THROW_DESCR(conversion_error, "Truncated surrogate pair in UTF-16 string");
+
+            const char16_t c2 = str[pos];
+            if (BOOST_UNLIKELY(c2 < 0xDC00u || c2 > 0xDFFFu))
+                BOOST_LOG_THROW_DESCR(conversion_error, "Invalid surrogate pair in UTF-16 string");
+
+            c32 = static_cast< char32_t >(0x10000u + ((c - 0xD800u) << 10u) + (c2 - 0xDC00u));
+        }
+
+        res.push_back(c32);
+    }
+
+    return res;
+}
+
+/*!
+ * Converts a UTF-32 string to UTF-16.
+ *
+ * The function throws a \c conversion_error exception if the input string contains invalid code points.
+ */
+std::u16string utf32_to_utf16(const char32_t* str, std::size_t len)
+{
+    std::u16string res;
+    res.reserve(len);
+    for (std::size_t pos = 0u; pos < len; ++pos)
+    {
+        const char32_t c = str[pos];
+        if (c <= 0xFFFFu)
+        {
+            if (BOOST_UNLIKELY(c >= 0xD800u))
+                BOOST_LOG_THROW_DESCR(conversion_error, "Surrogate code point in UTF-32 string");
+
+            res.push_back(static_cast< char16_t >(c));
+        }
+        else
+        {
+            if (BOOST_UNLIKELY(c > 0x10FFFFu))
+                BOOST_LOG_THROW_DESCR(conversion_error, "Invalid code point in UTF-32 string");
+
+            res.push_back(static_cast< char16_t >(0xD800u + ((c - 0x10000u) >> 10u)));
+            res.push_back(static_cast< char16_t >(0xDC00u + (c & 0x3FFu)));
+        }
+    }
+
+    return res;
+}
+
+/*!
+ * Appends the source string to the target string, truncated at the maximum target size.
+ *
+ * \returns \c false if the appended string was truncated, \c true otherwise.
+ */
+template< typename TargetCharT, typename TargetTraitsT, typename TargetAllocatorT >
+bool append_string_truncated(
+    std::basic_string< TargetCharT, TargetTraitsT, TargetAllocatorT >& str2,
+    const TargetCharT* str,
+    std::size_t len,
+    std::size_t max_size)
+{
+    const std::size_t size_left = str2.size() < max_size ? max_size - str2.size() : static_cast< std::size_t >(0u);
+    const bool overflow = len > size_left;
+    str2.append(str, overflow ? size_left : len);
+    return !overflow;
+}
+
+} // namespace
 
 //! The function converts one string to the character type of another
 BOOST_LOG_API bool code_convert_impl(const char16_t* str1, std::size_t len, std::string& str2, std::size_t max_size, std::locale const& loc)
 {
-    return code_convert(str1, str1 + len, str2, max_size, std::use_facet< std::codecvt< char16_t, char, std::mbstate_t > >(loc)) == len;
+    std::codecvt< wchar_t, char, std::mbstate_t > const& fac = std::use_facet< std::codecvt< wchar_t, char, std::mbstate_t > >(loc);
+    const std::size_t size_left = str2.size() < max_size ? max_size - str2.size() : static_cast< std::size_t >(0u);
+    BOOST_IF_CONSTEXPR (sizeof(char16_t) == sizeof(wchar_t))
+    {
+        // wchar_t uses UTF-16 encoding, so no Unicode conversion is needed
+        const wchar_t* wstr = reinterpret_cast< const wchar_t* >(str1);
+        return code_convert(wstr, wstr + len, str2, size_left, fac) == len;
+    }
+    else
+    {
+        // wchar_t uses UTF-32 encoding, so convert the string from UTF-16 to UTF-32 first
+        const std::u32string u32str = utf16_to_utf32(str1, len);
+        const wchar_t* wstr = reinterpret_cast< const wchar_t* >(u32str.c_str());
+        const std::size_t u32len = u32str.size();
+        return code_convert(wstr, wstr + u32len, str2, size_left, fac) == u32len;
+    }
 }
 
 //! The function converts one string to the character type of another
 BOOST_LOG_API bool code_convert_impl(const char* str1, std::size_t len, std::u16string& str2, std::size_t max_size, std::locale const& loc)
 {
-    return code_convert(str1, str1 + len, str2, max_size, std::use_facet< std::codecvt< char16_t, char, std::mbstate_t > >(loc)) == len;
+    std::wstring wstr;
+    code_convert(str1, str1 + len, wstr, wstr.max_size(), std::use_facet< std::codecvt< wchar_t, char, std::mbstate_t > >(loc));
+    BOOST_IF_CONSTEXPR (sizeof(char16_t) == sizeof(wchar_t))
+    {
+        // wchar_t uses UTF-16 encoding, so no Unicode conversion is needed
+        return append_string_truncated(str2, reinterpret_cast< const char16_t* >(wstr.c_str()), wstr.size(), max_size);
+    }
+    else
+    {
+        // wchar_t uses UTF-32 encoding, so convert the string from UTF-32 to UTF-16
+        const std::u16string u16str = utf32_to_utf16(reinterpret_cast< const char32_t* >(wstr.c_str()), wstr.size());
+        return append_string_truncated(str2, u16str.c_str(), u16str.size(), max_size);
+    }
 }
 
 //! The function converts one string to the character type of another
 BOOST_LOG_API bool code_convert_impl(const char16_t* str1, std::size_t len, std::wstring& str2, std::size_t max_size, std::locale const& loc)
 {
-    std::string temp_str;
-    code_convert(str1, str1 + len, temp_str, temp_str.max_size(), std::use_facet< std::codecvt< char16_t, char, std::mbstate_t > >(loc));
-    const std::size_t temp_size = temp_str.size();
-    return code_convert(temp_str.c_str(), temp_str.c_str() + temp_size, str2, max_size, std::use_facet< std::codecvt< wchar_t, char, std::mbstate_t > >(loc)) == temp_size;
+    BOOST_IF_CONSTEXPR (sizeof(char16_t) == sizeof(wchar_t))
+    {
+        // wchar_t uses UTF-16 encoding, so no Unicode conversion is needed
+        return append_string_truncated(str2, reinterpret_cast< const wchar_t* >(str1), len, max_size);
+    }
+    else
+    {
+        // wchar_t uses UTF-32 encoding, so convert the string from UTF-16 to UTF-32 first
+        const std::u32string u32str = utf16_to_utf32(str1, len);
+        return append_string_truncated(str2, reinterpret_cast< const wchar_t* >(u32str.c_str()), u32str.size(), max_size);
+    }
 }
-
 
 //! The function converts one string to the character type of another
 BOOST_LOG_API bool code_convert_impl(const char32_t* str1, std::size_t len, std::string& str2, std::size_t max_size, std::locale const& loc)
 {
-    return code_convert(str1, str1 + len, str2, max_size, std::use_facet< std::codecvt< char32_t, char, std::mbstate_t > >(loc)) == len;
+    std::codecvt< wchar_t, char, std::mbstate_t > const& fac = std::use_facet< std::codecvt< wchar_t, char, std::mbstate_t > >(loc);
+    const std::size_t size_left = str2.size() < max_size ? max_size - str2.size() : static_cast< std::size_t >(0u);
+    BOOST_IF_CONSTEXPR (sizeof(char32_t) == sizeof(wchar_t))
+    {
+        // wchar_t uses UTF-32 encoding, so no Unicode conversion is needed
+        const wchar_t* wstr = reinterpret_cast< const wchar_t* >(str1);
+        return code_convert(wstr, wstr + len, str2, size_left, fac) == len;
+    }
+    else
+    {
+        // wchar_t uses UTF-16 encoding, so convert the string from UTF-32 to UTF-16 first
+        const std::u16string u16str = utf32_to_utf16(str1, len);
+        const wchar_t* wstr = reinterpret_cast< const wchar_t* >(u16str.c_str());
+        const std::size_t u16len = u16str.size();
+        return code_convert(wstr, wstr + u16len, str2, size_left, fac) == u16len;
+    }
 }
 
 //! The function converts one string to the character type of another
 BOOST_LOG_API bool code_convert_impl(const char* str1, std::size_t len, std::u32string& str2, std::size_t max_size, std::locale const& loc)
 {
-    return code_convert(str1, str1 + len, str2, max_size, std::use_facet< std::codecvt< char32_t, char, std::mbstate_t > >(loc)) == len;
+    std::wstring wstr;
+    code_convert(str1, str1 + len, wstr, wstr.max_size(), std::use_facet< std::codecvt< wchar_t, char, std::mbstate_t > >(loc));
+    BOOST_IF_CONSTEXPR (sizeof(char32_t) == sizeof(wchar_t))
+    {
+        // wchar_t uses UTF-32 encoding, so no Unicode conversion is needed
+        return append_string_truncated(str2, reinterpret_cast< const char32_t* >(wstr.c_str()), wstr.size(), max_size);
+    }
+    else
+    {
+        // wchar_t uses UTF-16 encoding, so convert the string from UTF-16 to UTF-32
+        const std::u32string u32str = utf16_to_utf32(reinterpret_cast< const char16_t* >(wstr.c_str()), wstr.size());
+        return append_string_truncated(str2, u32str.c_str(), u32str.size(), max_size);
+    }
 }
 
 //! The function converts one string to the character type of another
 BOOST_LOG_API bool code_convert_impl(const char32_t* str1, std::size_t len, std::wstring& str2, std::size_t max_size, std::locale const& loc)
 {
-    std::string temp_str;
-    code_convert(str1, str1 + len, temp_str, temp_str.max_size(), std::use_facet< std::codecvt< char32_t, char, std::mbstate_t > >(loc));
-    const std::size_t temp_size = temp_str.size();
-    return code_convert(temp_str.c_str(), temp_str.c_str() + temp_size, str2, max_size, std::use_facet< std::codecvt< wchar_t, char, std::mbstate_t > >(loc)) == temp_size;
+    BOOST_IF_CONSTEXPR (sizeof(char32_t) == sizeof(wchar_t))
+    {
+        // wchar_t uses UTF-32 encoding, so no Unicode conversion is needed
+        return append_string_truncated(str2, reinterpret_cast< const wchar_t* >(str1), len, max_size);
+    }
+    else
+    {
+        // wchar_t uses UTF-16 encoding, so convert the string from UTF-32 to UTF-16
+        const std::u16string u16str = utf32_to_utf16(str1, len);
+        return append_string_truncated(str2, reinterpret_cast< const wchar_t* >(u16str.c_str()), u16str.size(), max_size);
+    }
 }
-
 
 //! The function converts one string to the character type of another
 BOOST_LOG_API bool code_convert_impl(const char16_t* str1, std::size_t len, std::u32string& str2, std::size_t max_size, std::locale const& loc)
 {
-    std::string temp_str;
-    code_convert(str1, str1 + len, temp_str, temp_str.max_size(), std::use_facet< std::codecvt< char16_t, char, std::mbstate_t > >(loc));
-    const std::size_t temp_size = temp_str.size();
-    return code_convert(temp_str.c_str(), temp_str.c_str() + temp_size, str2, max_size, std::use_facet< std::codecvt< char32_t, char, std::mbstate_t > >(loc)) == temp_size;
+    // char16_t and char32_t use UTF-16 and UTF-32 encodings respectively,
+    // so convert the string from UTF-16 to UTF-32
+    const std::u32string u32str = utf16_to_utf32(str1, len);
+    return append_string_truncated(str2, u32str.c_str(), u32str.size(), max_size);
 }
 
 //! The function converts one string to the character type of another
 BOOST_LOG_API bool code_convert_impl(const char32_t* str1, std::size_t len, std::u16string& str2, std::size_t max_size, std::locale const& loc)
 {
-    std::string temp_str;
-    code_convert(str1, str1 + len, temp_str, temp_str.max_size(), std::use_facet< std::codecvt< char32_t, char, std::mbstate_t > >(loc));
-    const std::size_t temp_size = temp_str.size();
-    return code_convert(temp_str.c_str(), temp_str.c_str() + temp_size, str2, max_size, std::use_facet< std::codecvt< char16_t, char, std::mbstate_t > >(loc)) == temp_size;
+    // char16_t and char32_t use UTF-16 and UTF-32 encodings respectively,
+    // so convert the string from UTF-32 to UTF-16
+    const std::u16string u16str = utf32_to_utf16(str1, len);
+    return append_string_truncated(str2, u16str.c_str(), u16str.size(), max_size);
 }
 
-#endif // !defined(BOOST_LOG_NO_CXX11_CODECVT_FACETS)
+#endif // !defined(BOOST_LOG_NO_CXX11_CHAR_TYPES_CODECVT)
 
 #if defined(BOOST_WINDOWS)
 
