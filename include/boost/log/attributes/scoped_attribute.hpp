@@ -94,15 +94,7 @@ public:
             m_logger->remove_attribute(m_it_attribute);
     }
 
-#ifndef BOOST_LOG_BROKEN_REFERENCE_FROM_RVALUE_INIT
     scoped_logger_attribute(scoped_logger_attribute const&) = delete;
-#else // BOOST_LOG_BROKEN_REFERENCE_FROM_RVALUE_INIT
-    scoped_logger_attribute(scoped_logger_attribute const& that) noexcept : m_logger(that.m_logger), m_it_attribute(that.m_it_attribute)
-    {
-        const_cast< scoped_logger_attribute& >(that).m_logger = nullptr;
-    }
-#endif // BOOST_LOG_BROKEN_REFERENCE_FROM_RVALUE_INIT
-
     scoped_logger_attribute& operator= (scoped_logger_attribute const&) = delete;
 };
 
@@ -182,15 +174,7 @@ public:
             m_core->remove_thread_attribute(m_it_attribute);
     }
 
-#ifndef BOOST_LOG_BROKEN_REFERENCE_FROM_RVALUE_INIT
     scoped_thread_attribute(scoped_thread_attribute const&) = delete;
-#else // BOOST_LOG_BROKEN_REFERENCE_FROM_RVALUE_INIT
-    scoped_thread_attribute(scoped_thread_attribute const& that) : m_it_attribute(that.m_it_attribute)
-    {
-        m_core.swap(const_cast< scoped_thread_attribute& >(that).m_core);
-    }
-#endif // BOOST_LOG_BROKEN_REFERENCE_FROM_RVALUE_INIT
-
     scoped_thread_attribute& operator= (scoped_thread_attribute const&) = delete;
 };
 
