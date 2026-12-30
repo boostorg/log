@@ -19,9 +19,6 @@
 #include <boost/type_traits/integral_constant.hpp>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/detail/locks.hpp>
-#if defined(BOOST_LOG_BROKEN_CONSTANT_EXPRESSIONS)
-#include <boost/mpl/less.hpp>
-#endif
 #include <boost/log/detail/header.hpp>
 
 #ifdef BOOST_HAS_PRAGMA_ONCE
@@ -131,11 +128,7 @@ namespace aux {
 template<
     typename LeftLockT,
     typename RightLockT,
-#if !defined(BOOST_LOG_BROKEN_CONSTANT_EXPRESSIONS)
     bool CondV = (thread_access_mode_of< LeftLockT >::value < thread_access_mode_of< RightLockT >::value)
-#else
-    bool CondV = mpl::less< thread_access_mode_of< LeftLockT >, thread_access_mode_of< RightLockT > >::value
-#endif
 >
 struct strictest_lock_impl
 {

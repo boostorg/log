@@ -47,11 +47,6 @@
 #pragma once
 #endif
 
-#if defined(BOOST_MSVC) && BOOST_MSVC <= 1600
-    // MSVC cannot interpret constant expressions in certain contexts, such as non-type template parameters
-#   define BOOST_LOG_BROKEN_CONSTANT_EXPRESSIONS
-#endif
-
 #if (defined(BOOST_NO_CXX11_HDR_CODECVT) && BOOST_CXX_VERSION < 201703) || (BOOST_CXX_VERSION >= 202002) || \
     (defined(_MSVC_STL_VERSION) && _MSVC_STL_VERSION < 142)
     // The compiler does not support std::codecvt<char16_t> and std::codecvt<char32_t> specializations defined in <locale>.
