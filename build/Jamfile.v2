@@ -35,7 +35,8 @@ lib rt ;
 lib socket ;
 lib nsl ;
 lib ipv6 ;
-explicit rt socket nsl ipv6 ;
+lib network ;
+explicit rt socket nsl ipv6 network ;
 
 constant boost_log_public_deps :
     <library>/boost/assert//boost_assert
@@ -193,6 +194,7 @@ project
 
         <target-os>freebsd:<library>rt
         <target-os>qnxnto:<library>socket
+        <target-os>haiku:<library>network
         <toolset>pgi:<library>rt
 
         # Set these to computed values according to the build.
