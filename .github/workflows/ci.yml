@@ -163,15 +163,14 @@ jobs:
             container: ubuntu:18.04
             install:
               - clang-7
-          # Note: clang-8 does not fully support C++20, so it is not compatible with libstdc++-8 in this mode
+          # Note: clang-8 does not fully support C++20
           - toolset: clang
             compiler: clang++-8
-            cxxstd: "11,14,17,2a"
+            cxxstd: "11,14,17"
             os: ubuntu-latest
             container: ubuntu:18.04
             install:
               - clang-8
-              - g++-7
             gcc_toolchain: 7
           - toolset: clang
             compiler: clang++-9
