@@ -39,19 +39,7 @@ BOOST_LOG_OPEN_NAMESPACE
 #define BOOST_LOG_AUX_STANDARD_TYPE_WCHAR_T()
 #endif
 
-#if !defined(BOOST_LOG_NO_CXX11_CHAR_TYPES_CODECVT)
-#define BOOST_LOG_AUX_STANDARD_TYPE_CHAR16_T() (char16_t)
-#else
-#define BOOST_LOG_AUX_STANDARD_TYPE_CHAR16_T()
-#endif
-
-#if !defined(BOOST_LOG_NO_CXX11_CHAR_TYPES_CODECVT)
-#define BOOST_LOG_AUX_STANDARD_TYPE_CHAR32_T() (char32_t)
-#else
-#define BOOST_LOG_AUX_STANDARD_TYPE_CHAR32_T()
-#endif
-
-#if !defined(BOOST_LOG_NO_CXX20_CHAR8_T_CODECVT)
+#if !defined(BOOST_NO_CXX20_CHAR8_T)
 #define BOOST_LOG_AUX_STANDARD_TYPE_CHAR8_T() (char8_t)
 #else
 #define BOOST_LOG_AUX_STANDARD_TYPE_CHAR8_T()
@@ -59,17 +47,11 @@ BOOST_LOG_OPEN_NAMESPACE
 
 //! Boost.Preprocessor sequence of character types
 #define BOOST_LOG_STANDARD_CHAR_TYPES()\
-    (char)BOOST_LOG_AUX_STANDARD_TYPE_WCHAR_T()BOOST_LOG_AUX_STANDARD_TYPE_CHAR16_T()BOOST_LOG_AUX_STANDARD_TYPE_CHAR32_T()BOOST_LOG_AUX_STANDARD_TYPE_CHAR8_T()
-
-#if defined(BOOST_HAS_LONG_LONG)
-#define BOOST_LOG_AUX_STANDARD_LONG_LONG_TYPES() (long long)(unsigned long long)
-#else
-#define BOOST_LOG_AUX_STANDARD_LONG_LONG_TYPES()
-#endif
+    (char)BOOST_LOG_AUX_STANDARD_TYPE_WCHAR_T()(char16_t)(char32_t)BOOST_LOG_AUX_STANDARD_TYPE_CHAR8_T()
 
 //! Boost.Preprocessor sequence of integral types
 #define BOOST_LOG_STANDARD_INTEGRAL_TYPES()\
-    (bool)(signed char)(unsigned char)(short)(unsigned short)(int)(unsigned int)(long)(unsigned long)BOOST_LOG_AUX_STANDARD_LONG_LONG_TYPES()\
+    (bool)(signed char)(unsigned char)(short)(unsigned short)(int)(unsigned int)(long)(unsigned long)(long long)(unsigned long long)\
     BOOST_LOG_STANDARD_CHAR_TYPES()
 
 //! Boost.Preprocessor sequence of floating point types
