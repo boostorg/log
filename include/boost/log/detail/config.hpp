@@ -30,6 +30,10 @@
 #   error Boost.Log: RTTI is required by the library
 #endif
 
+#if defined(__OpenBSD__)
+#include <sys/param.h> // OpenBSD macro
+#endif
+
 #if defined(_MSC_VER) && _MSC_VER >= 1600
 #   define BOOST_LOG_HAS_PRAGMA_DETECT_MISMATCH
 #endif
@@ -47,13 +51,14 @@
 #pragma once
 #endif
 
-#if !(defined(__STDC_ISO_10646__) || defined(BOOST_WINDOWS))
-// The macro indicates that character code conversion between char16_t/char32_t and char/wchar_t
-// are not supported.
-//
-// Character code conversion to/from char16_t and char32_t is implemented by converting the string
-// to/from wchar_t, which requires wchar_t to use a Unicode encoding (UTF-16 or UTF-32, depending
-// on sizeof(wchar_t)).
+#if !defined(BOOST_LOG_UNICODE_WCHAR_T) && \
+    ( \
+        defined(__STDC_ISO_10646__) || \
+        defined(BOOST_WINDOWS) || \
+        (defined(__OpenBSD__) && (OpenBSD >= 201605)) || \
+        (defined(__ANDROID__) && (__ANDROID_API__ >= 9)) \
+    )
+// The macro indicates that wchar_t can be assumed to always have UTF-32 or UTF-16 encoding.
 //
 // The __STDC_ISO_10646__ macro, which is defined in C11 and provided by the C library headers
 // (e.g. <limits.h> included above), indicates that wchar_t values are encoded according to the
@@ -63,15 +68,28 @@
 //
 // Windows is a special case as wchar_t is UTF-16 on that platform. __STDC_ISO_10646__ is not defined
 // there because a single wchar_t cannot represent all Unicode characters.
+//
+// OpenBSD 5.9 and later only support UTF-8 and ASCII locales, which use UTF-32 encoding for wchar_t.
+// Android is the same since Gingerbread.
+#define BOOST_LOG_UNICODE_WCHAR_T
+#endif
+
+#if !defined(BOOST_LOG_UNICODE_WCHAR_T)
+// The macro indicates that character code conversion between char16_t/char32_t and char/wchar_t
+// are not supported.
+//
+// Character code conversion to/from char16_t and char32_t is implemented by converting the string
+// to/from wchar_t, which requires wchar_t to use a Unicode encoding (UTF-16 or UTF-32, depending
+// on sizeof(wchar_t)).
 #   define BOOST_LOG_NO_CXX11_CHAR_TYPES_CODECVT
 #endif
 
-#if defined(BOOST_NO_CXX20_CHAR8_T) || defined(BOOST_LOG_NO_CXX11_CHAR_TYPES_CODECVT)
+#if defined(BOOST_NO_CXX20_CHAR8_T) || !defined(BOOST_LOG_UNICODE_WCHAR_T)
 // The macro indicates that character code conversion between char8_t and other character types
 // is not supported.
 //
 // The char8_t conversions are implemented in terms of the char16_t/char32_t and wchar_t conversions,
-// so they require the same support as those conversions, see BOOST_LOG_NO_CXX11_CHAR_TYPES_CODECVT above.
+// so they also require wchar_t to use a Unicode encoding.
 #   define BOOST_LOG_NO_CXX20_CHAR8_T_CODECVT
 #endif
 

@@ -1,4 +1,4 @@
-# Copyright 2021-2025 Andrey Semashev
+# Copyright 2021-2026 Andrey Semashev
 #
 # Distributed under the Boost Software License, Version 1.0.
 # See accompanying file LICENSE_1_0.txt or copy at https://www.boost.org/LICENSE_1_0.txt
@@ -22,6 +22,7 @@ set(BOOST_LOG_WITHOUT_IPC OFF CACHE BOOL "Disable support for inter-process comm
 set(BOOST_LOG_WITHOUT_ASIO OFF CACHE BOOL "Disable support for Boost.ASIO in Boost.Log")
 set(BOOST_LOG_WITHOUT_SYSLOG OFF CACHE BOOL "Disable support for syslog API in Boost.Log")
 set(BOOST_LOG_USE_NATIVE_SYSLOG OFF CACHE BOOL "Force-enable using native syslog API in Boost.Log")
+set(BOOST_LOG_UNICODE_WCHAR_T OFF CACHE BOOL "Assume wchar_t always uses UTF-32 or UTF-16 encoding in Boost.Log")
 
 set(BOOST_LOG_REGEX_BACKENDS "std::regex" "Boost.Regex" "Boost.Xpressive")
 set(BOOST_LOG_USE_REGEX_BACKEND "Boost.Regex" CACHE STRING "Regular expressions backend to use in Boost.Log")
@@ -402,6 +403,9 @@ if (WIN32)
     if (BOOST_LOG_WITHOUT_EVENT_LOG)
         list(APPEND boost_log_common_private_defines BOOST_LOG_WITHOUT_EVENT_LOG)
     endif()
+endif()
+if (BOOST_LOG_UNICODE_WCHAR_T)
+    list(APPEND boost_log_common_public_defines BOOST_LOG_UNICODE_WCHAR_T)
 endif()
 
 
