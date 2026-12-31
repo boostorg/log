@@ -66,6 +66,15 @@
 #   define BOOST_LOG_NO_CXX11_CHAR_TYPES_CODECVT
 #endif
 
+#if defined(BOOST_NO_CXX20_CHAR8_T) || defined(BOOST_LOG_NO_CXX11_CHAR_TYPES_CODECVT)
+// The macro indicates that character code conversion between char8_t and other character types
+// is not supported.
+//
+// The char8_t conversions are implemented in terms of the char16_t/char32_t and wchar_t conversions,
+// so they require the same support as those conversions, see BOOST_LOG_NO_CXX11_CHAR_TYPES_CODECVT above.
+#   define BOOST_LOG_NO_CXX20_CHAR8_T_CODECVT
+#endif
+
 #if defined(__CYGWIN__) && !defined(BOOST_LOG_WITHOUT_ASIO)
     // Boost.ASIO is broken on Cygwin
 #   define BOOST_LOG_WITHOUT_ASIO

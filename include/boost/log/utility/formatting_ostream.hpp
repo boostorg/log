@@ -67,6 +67,12 @@ struct enable_if_streamable_char_type< char32_t, R > { using type = R; };
 template< typename R >
 struct disable_if_streamable_char_type< char32_t, R > {};
 #endif
+#if !defined(BOOST_LOG_NO_CXX20_CHAR8_T_CODECVT)
+template< typename R >
+struct enable_if_streamable_char_type< char8_t, R > { using type = R; };
+template< typename R >
+struct disable_if_streamable_char_type< char8_t, R > {};
+#endif
 
 template< typename StreamT, typename T, bool ByValueV, typename R >
 struct enable_formatting_ostream_generic_operator {};
@@ -463,6 +469,16 @@ public:
     basic_formatting_ostream& operator<< (const char32_t* p)
     {
         return this->formatted_write(p, static_cast< std::streamsize >(std::char_traits< char32_t >::length(p)));
+    }
+#endif
+#if !defined(BOOST_LOG_NO_CXX20_CHAR8_T_CODECVT)
+    basic_formatting_ostream& operator<< (char8_t c)
+    {
+        return this->formatted_write(&c, 1);
+    }
+    basic_formatting_ostream& operator<< (const char8_t* p)
+    {
+        return this->formatted_write(p, static_cast< std::streamsize >(std::char_traits< char8_t >::length(p)));
     }
 #endif
 

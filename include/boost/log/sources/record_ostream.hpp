@@ -260,6 +260,18 @@ public:
         return *this;
     }
 #endif
+#if !defined(BOOST_LOG_NO_CXX20_CHAR8_T_CODECVT)
+    basic_record_ostream& operator<< (char8_t c)
+    {
+        static_cast< base_type& >(*this) << c;
+        return *this;
+    }
+    basic_record_ostream& operator<< (const char8_t* p)
+    {
+        static_cast< base_type& >(*this) << p;
+        return *this;
+    }
+#endif
 
     basic_record_ostream& operator<< (bool value)
     {

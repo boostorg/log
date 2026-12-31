@@ -17,6 +17,7 @@
 #define BOOST_LOG_WINDOWS_UTF_CODE_CONVERSION_HPP_INCLUDED_
 
 #include <boost/log/detail/config.hpp>
+#include <cstddef>
 #include <string>
 #include <boost/log/detail/header.hpp>
 
@@ -27,9 +28,19 @@ BOOST_LOG_OPEN_NAMESPACE
 namespace aux {
 
 //! Converts UTF-8 to UTF-16
-std::wstring utf8_to_utf16(const char* str);
+std::wstring utf8_to_utf16(const char* str, std::size_t size);
+//! Converts UTF-8 to UTF-16
+inline std::wstring utf8_to_utf16(const char* str)
+{
+    return aux::utf8_to_utf16(str, std::char_traits< char >::length(str));
+}
 //! Converts UTF-16 to UTF-8
-std::string utf16_to_utf8(const wchar_t* str);
+std::string utf16_to_utf8(const wchar_t* str, std::size_t size);
+//! Converts UTF-16 to UTF-8
+inline std::string utf16_to_utf8(const wchar_t* str)
+{
+    return aux::utf16_to_utf8(str, std::char_traits< wchar_t >::length(str));
+}
 
 } // namespace aux
 

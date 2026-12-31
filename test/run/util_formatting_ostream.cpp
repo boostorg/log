@@ -501,6 +501,11 @@ const char narrow_astral_chars[] = "a\xf0\x9d\x84\x9e!";
 const char16_t wide16_astral_chars[] = { u'a', 0xD834u, 0xDD1Eu, u'!', 0 };
 const char32_t wide32_astral_chars[] = { U'a', U'\U0001D11E', U'!', 0 };
 
+//! A string containing characters in the upper part of the Basic Multilingual Plane (U+E000 - U+FFFF), which must not be confused with surrogates
+const char high_bmp_chars[] = "\xef\xa0\x80\xee\x80\x80\xef\xbf\xbd";
+const char16_t high_bmp_chars16[] = { 0xF800, 0xE000, 0xFFFD, 0 };
+const char32_t high_bmp_chars32[] = { 0xF800, 0xE000, 0xFFFD, 0 };
+
 //! The function compares two strings of an arbitrary character type and prints information about the first difference if they are not equal
 template< typename CharT >
 bool equal_char_strings(std::basic_string< CharT > const& left, std::basic_string< CharT > const& right)
@@ -681,6 +686,162 @@ BOOST_AUTO_TEST_CASE(character_code_conversion_char16_char32)
     run_code_conversion_test< char16_t, char32_t, std::u32string >(wide32_astral_chars, expected_u16_astral);
 }
 
+// Test that characters in the upper part of the Basic Multilingual Plane (U+E000 - U+FFFF)
+// are not confused with surrogates
+BOOST_AUTO_TEST_CASE(character_code_conversion_high_bmp)
+{
+    const std::u16string expected_u16(high_bmp_chars16);
+    const std::u32string expected_u32(high_bmp_chars32);
+    const std::string expected_narrow(high_bmp_chars);
+
+    // char32_t to char16_t
+    run_code_conversion_test< char16_t, char32_t, const char32_t* >(high_bmp_chars32, expected_u16);
+    run_code_conversion_test< char16_t, char32_t, std::u32string >(high_bmp_chars32, expected_u16);
+    // char16_t to char32_t
+    run_code_conversion_test< char32_t, char16_t, const char16_t* >(high_bmp_chars16, expected_u32);
+    run_code_conversion_test< char32_t, char16_t, std::u16string >(high_bmp_chars16, expected_u32);
+    // char16_t to char
+    run_code_conversion_test< char, char16_t, const char16_t* >(high_bmp_chars16, expected_narrow);
+    run_code_conversion_test< char16_t, char, const char* >(high_bmp_chars, expected_u16);
+    // char32_t to char
+    run_code_conversion_test< char, char32_t, const char32_t* >(high_bmp_chars32, expected_narrow);
+    run_code_conversion_test< char32_t, char, const char* >(high_bmp_chars, expected_u32);
+}
+
 #endif // !defined(BOOST_LOG_NO_CXX11_CHAR_TYPES_CODECVT)
+
+#if !defined(BOOST_LOG_NO_CXX20_CHAR8_T_CODECVT)
+
+namespace {
+
+// Note: \x escapes are not used in the u8 literals below, because escapes with values above 0x7F
+// are interpreted differently by different compilers in u8 literals: e.g. u8"\xd0" is encoded as
+// the two octets C3 90 (the UTF-8 encoding of the character U+00D0) by some compilers (MSVC),
+// whereas other compilers (GCC, Clang) emit the single raw octet D0. The \u and \U escapes
+// unambiguously denote code points and are consistently encoded as UTF-8 by all compilers.
+
+//! The same string as \c narrow_chars, but in char8_t (UTF-8) encoding
+const char8_t narrow8_chars[] = u8"\u041F\u0440\u0438\u0432\u0435\u0442, \u043C\u0438\u0440!";
+
+//! A string containing a character outside the Basic Multilingual Plane, encoded in UTF-8
+const char8_t narrow8_astral_chars[] = u8"a\U0001D11E!";
+
+//! The same string as \c high_bmp_chars, but in char8_t (UTF-8) encoding
+const char8_t high_bmp_chars8[] = u8"\uF800\uE000\uFFFD";
+
+} // namespace
+
+// Test character code conversion between char8_t and char
+BOOST_AUTO_TEST_CASE(character_code_conversion_char8_char)
+{
+    const std::string expected_narrow(narrow_chars);
+    const std::string expected_narrow_astral(narrow_astral_chars);
+    const std::u8string expected_u8(narrow8_chars);
+    const std::u8string expected_u8_astral(narrow8_astral_chars);
+
+    // char8_t to char
+    run_code_conversion_test< char, char8_t, const char8_t* >(narrow8_chars, expected_narrow);
+    run_code_conversion_test< char, char8_t, std::u8string >(narrow8_chars, expected_narrow);
+    run_code_conversion_test< char, char8_t, std::u8string_view >(narrow8_chars, expected_narrow);
+    // char8_t string with an astral character to char
+    run_code_conversion_test< char, char8_t, const char8_t* >(narrow8_astral_chars, expected_narrow_astral);
+    run_code_conversion_test< char, char8_t, std::u8string >(narrow8_astral_chars, expected_narrow_astral);
+
+    // char to char8_t
+    run_code_conversion_test< char8_t, char, const char* >(narrow_chars, expected_u8);
+    run_code_conversion_test< char8_t, char, std::string >(narrow_chars, expected_u8);
+    run_code_conversion_test< char8_t, char, boost::string_view >(narrow_chars, expected_u8);
+    run_code_conversion_test< char8_t, char, std::string_view >(narrow_chars, expected_u8);
+    // char string with an astral character to char8_t
+    run_code_conversion_test< char8_t, char, const char* >(narrow_astral_chars, expected_u8_astral);
+    run_code_conversion_test< char8_t, char, std::string >(narrow_astral_chars, expected_u8_astral);
+}
+
+// Test character code conversion between char8_t and wchar_t
+BOOST_AUTO_TEST_CASE(character_code_conversion_char8_wchar_t)
+{
+    const std::wstring expected_wide(wide_chars);
+    const std::u8string expected_u8(narrow8_chars);
+
+    // char8_t to wchar_t
+    run_code_conversion_test< wchar_t, char8_t, const char8_t* >(narrow8_chars, expected_wide);
+    run_code_conversion_test< wchar_t, char8_t, std::u8string >(narrow8_chars, expected_wide);
+    run_code_conversion_test< wchar_t, char8_t, std::u8string_view >(narrow8_chars, expected_wide);
+
+    // wchar_t to char8_t
+    run_code_conversion_test< char8_t, wchar_t, const wchar_t* >(wide_chars, expected_u8);
+    run_code_conversion_test< char8_t, wchar_t, std::wstring >(wide_chars, expected_u8);
+    run_code_conversion_test< char8_t, wchar_t, boost::wstring_view >(wide_chars, expected_u8);
+    run_code_conversion_test< char8_t, wchar_t, std::wstring_view >(wide_chars, expected_u8);
+}
+
+// Test character code conversion between char8_t and char16_t/char32_t
+BOOST_AUTO_TEST_CASE(character_code_conversion_char8_char16_char32)
+{
+    const std::u16string expected_u16(wide16_chars);
+    const std::u16string expected_u16_astral(wide16_astral_chars);
+    const std::u32string expected_u32(wide32_chars);
+    const std::u32string expected_u32_astral(wide32_astral_chars);
+    const std::u8string expected_u8(narrow8_chars);
+    const std::u8string expected_u8_astral(narrow8_astral_chars);
+
+    // char8_t to char16_t
+    run_code_conversion_test< char16_t, char8_t, const char8_t* >(narrow8_chars, expected_u16);
+    run_code_conversion_test< char16_t, char8_t, std::u8string >(narrow8_chars, expected_u16);
+    run_code_conversion_test< char16_t, char8_t, std::u8string_view >(narrow8_chars, expected_u16);
+    // char8_t string with an astral character to char16_t
+    run_code_conversion_test< char16_t, char8_t, const char8_t* >(narrow8_astral_chars, expected_u16_astral);
+    run_code_conversion_test< char16_t, char8_t, std::u8string >(narrow8_astral_chars, expected_u16_astral);
+
+    // char16_t to char8_t
+    run_code_conversion_test< char8_t, char16_t, const char16_t* >(wide16_chars, expected_u8);
+    run_code_conversion_test< char8_t, char16_t, std::u16string >(wide16_chars, expected_u8);
+    run_code_conversion_test< char8_t, char16_t, boost::u16string_view >(wide16_chars, expected_u8);
+    run_code_conversion_test< char8_t, char16_t, std::u16string_view >(wide16_chars, expected_u8);
+    // char16_t string with an astral character to char8_t
+    run_code_conversion_test< char8_t, char16_t, const char16_t* >(wide16_astral_chars, expected_u8_astral);
+    run_code_conversion_test< char8_t, char16_t, std::u16string >(wide16_astral_chars, expected_u8_astral);
+
+    // char8_t to char32_t
+    run_code_conversion_test< char32_t, char8_t, const char8_t* >(narrow8_chars, expected_u32);
+    run_code_conversion_test< char32_t, char8_t, std::u8string >(narrow8_chars, expected_u32);
+    run_code_conversion_test< char32_t, char8_t, std::u8string_view >(narrow8_chars, expected_u32);
+    // char8_t string with an astral character to char32_t
+    run_code_conversion_test< char32_t, char8_t, const char8_t* >(narrow8_astral_chars, expected_u32_astral);
+    run_code_conversion_test< char32_t, char8_t, std::u8string >(narrow8_astral_chars, expected_u32_astral);
+
+    // char32_t to char8_t
+    run_code_conversion_test< char8_t, char32_t, const char32_t* >(wide32_chars, expected_u8);
+    run_code_conversion_test< char8_t, char32_t, std::u32string >(wide32_chars, expected_u8);
+    run_code_conversion_test< char8_t, char32_t, boost::u32string_view >(wide32_chars, expected_u8);
+    run_code_conversion_test< char8_t, char32_t, std::u32string_view >(wide32_chars, expected_u8);
+    // char32_t string with an astral character to char8_t
+    run_code_conversion_test< char8_t, char32_t, const char32_t* >(wide32_astral_chars, expected_u8_astral);
+    run_code_conversion_test< char8_t, char32_t, std::u32string >(wide32_astral_chars, expected_u8_astral);
+}
+
+// Test that characters in the upper part of the Basic Multilingual Plane (U+E000 - U+FFFF)
+// are not confused with surrogates in char8_t conversions
+BOOST_AUTO_TEST_CASE(character_code_conversion_high_bmp_char8)
+{
+    const std::u16string expected_u16(high_bmp_chars16);
+    const std::u32string expected_u32(high_bmp_chars32);
+    const std::u8string expected_u8(high_bmp_chars8);
+
+    // char8_t to char16_t
+    run_code_conversion_test< char16_t, char8_t, const char8_t* >(high_bmp_chars8, expected_u16);
+    run_code_conversion_test< char16_t, char8_t, std::u8string >(high_bmp_chars8, expected_u16);
+    // char8_t to char32_t
+    run_code_conversion_test< char32_t, char8_t, const char8_t* >(high_bmp_chars8, expected_u32);
+    run_code_conversion_test< char32_t, char8_t, std::u8string >(high_bmp_chars8, expected_u32);
+    // char16_t to char8_t
+    run_code_conversion_test< char8_t, char16_t, const char16_t* >(high_bmp_chars16, expected_u8);
+    run_code_conversion_test< char8_t, char16_t, std::u16string >(high_bmp_chars16, expected_u8);
+    // char32_t to char8_t
+    run_code_conversion_test< char8_t, char32_t, const char32_t* >(high_bmp_chars32, expected_u8);
+    run_code_conversion_test< char8_t, char32_t, std::u32string >(high_bmp_chars32, expected_u8);
+}
+
+#endif // !defined(BOOST_LOG_NO_CXX20_CHAR8_T_CODECVT)
 
 #endif

@@ -22,8 +22,8 @@
 #include <locale>
 #include <string>
 #include <streambuf>
+#include <type_traits>
 #include <boost/assert.hpp>
-#include <boost/type_traits/integral_constant.hpp>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/detail/header.hpp>
 
@@ -282,21 +282,58 @@ protected:
     size_type length_until_boundary(const char_type* s, size_type n, size_type max_size) const
     {
         BOOST_ASSERT(max_size <= n);
-        return length_until_boundary(s, n, max_size, boost::integral_constant< std::size_t, sizeof(char_type) >());
+        return length_until_boundary(s, n, max_size, std::integral_constant< std::size_t, sizeof(char_type) >());
     }
 
 private:
     //! Finds the string length so that it includes only complete characters, and does not exceed \a max_size
-    size_type length_until_boundary(const char_type* s, size_type n, size_type max_size, boost::integral_constant< std::size_t, 1u >) const
+    size_type length_until_boundary(const char_type* s, size_type n, size_type max_size, std::integral_constant< std::size_t, 1u >) const
     {
-        std::locale loc = this->getloc();
-        std::codecvt< wchar_t, char, std::mbstate_t > const& fac = std::use_facet< std::codecvt< wchar_t, char, std::mbstate_t > >(loc);
-        std::mbstate_t mbs = std::mbstate_t();
-        return static_cast< size_type >(fac.length(mbs, s, s + max_size, n));
+#if !defined(BOOST_NO_CXX20_CHAR8_T)
+        BOOST_IF_CONSTEXPR (std::is_same< char_type, char8_t >::value)
+        {
+            // char8_t always uses UTF-8 encoding, so find the last UTF-8 sequence in the string,
+            // and truncate the string at the beginning of this sequence if it is incomplete
+            size_type pos = max_size;
+            while (pos > 0u && (static_cast< unsigned char >(s[pos - 1u]) & 0xC0u) == 0x80u)
+                --pos;
+
+            if (pos == 0u)
+                return 0u;
+
+            const unsigned char c = static_cast< unsigned char >(s[pos - 1u]);
+            size_type seq_len;
+            if (c < 0x80u)
+                seq_len = 1u;
+            else if (c < 0xE0u)
+                seq_len = 2u;
+            else if (c < 0xF0u)
+                seq_len = 3u;
+            else
+                seq_len = 4u;
+
+            if ((pos - 1u + seq_len) <= max_size)
+                return max_size;
+            else
+                return pos - 1u;
+        }
+        else
+#endif // !defined(BOOST_NO_CXX20_CHAR8_T)
+        {
+            // The character type uses the encoding of the current locale,
+            // so ask the locale facet where the character boundary is
+            std::locale loc = this->getloc();
+            std::codecvt< wchar_t, char, std::mbstate_t > const& fac = std::use_facet< std::codecvt< wchar_t, char, std::mbstate_t > >(loc);
+            std::mbstate_t mbs = std::mbstate_t();
+            // The codecvt facet works with char strings, so reinterpret the source string as a char string;
+            // this is a no-op if char_type is char, and the branch above handles char8_t otherwise
+            const char* cs = reinterpret_cast< const char* >(s);
+            return static_cast< size_type >(fac.length(mbs, cs, cs + max_size, n));
+        }
     }
 
     //! Finds the string length so that it includes only complete characters, and does not exceed \a max_size
-    static size_type length_until_boundary(const char_type* s, size_type n, size_type max_size, boost::integral_constant< std::size_t, 2u >)
+    static size_type length_until_boundary(const char_type* s, size_type n, size_type max_size, std::integral_constant< std::size_t, 2u >)
     {
         // Note: Although it's not required to be true for wchar_t, here we assume that the string has Unicode encoding (UTF-16 or UCS-2).
         // Compilers use some version of Unicode for wchar_t on all tested platforms, and std::locale doesn't offer a way
@@ -315,7 +352,7 @@ private:
     }
 
     //! Finds the string length so that it includes only complete characters, and does not exceed \a max_size
-    static size_type length_until_boundary(const char_type* s, size_type n, size_type max_size, boost::integral_constant< std::size_t, 4u >)
+    static size_type length_until_boundary(const char_type* s, size_type n, size_type max_size, std::integral_constant< std::size_t, 4u >)
     {
         // In UTF-32 and UCS-4 one code point is encoded as one code unit
         return max_size;

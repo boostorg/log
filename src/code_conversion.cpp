@@ -19,14 +19,9 @@
 #include <string>
 #include <stdexcept>
 #include <algorithm>
+#include <type_traits>
 #include <boost/log/exceptions.hpp>
 #include <boost/log/detail/code_conversion.hpp>
-#if defined(BOOST_WINDOWS)
-#include <cstring>
-#include <limits>
-#include <boost/winapi/get_last_error.hpp>
-#include <boost/winapi/character_code_conversion.hpp>
-#endif
 #include <boost/log/detail/header.hpp>
 
 namespace boost {
@@ -150,6 +145,274 @@ done:
 #pragma warning(pop)
 #endif
 
+namespace {
+
+/*!
+ * \brief Decodes the next character from a UTF-8 string.
+ *
+ * \param p On input, the pointer to the first character to decode; on output, advanced by the number of bytes read.
+ * \param end The pointer past the end of the string.
+ *
+ * The function throws a \c conversion_error exception if the input string is not a valid UTF-8 string.
+ */
+inline char32_t decode_utf8(const unsigned char*& p, const unsigned char* end)
+{
+    const unsigned char c = static_cast< unsigned char >(*p);
+    char32_t c32;
+    if (c < 0x80u)
+    {
+        // Single-byte sequence (ASCII character)
+        c32 = c;
+        ++p;
+    }
+    else if (BOOST_UNLIKELY(c < 0xC0u))
+    {
+        // Unexpected continuation byte
+        BOOST_LOG_THROW_DESCR(conversion_error, "Unexpected continuation byte in UTF-8 string");
+    }
+    else if (BOOST_UNLIKELY(c < 0xC2u))
+    {
+        // 0xC0 and 0xC1 are overlong encodings of ASCII characters
+        BOOST_LOG_THROW_DESCR(conversion_error, "Overlong encoding in UTF-8 string");
+    }
+    else if (c < 0xE0u)
+    {
+        // Two-byte sequence (0xC2 - 0xDF)
+        if (BOOST_UNLIKELY(end - p < 2))
+            BOOST_LOG_THROW_DESCR(conversion_error, "Truncated character in UTF-8 string");
+
+        const unsigned char c2 = static_cast< unsigned char >(p[1]);
+        if (BOOST_UNLIKELY((c2 & 0xC0u) != 0x80u))
+            BOOST_LOG_THROW_DESCR(conversion_error, "Invalid continuation byte in UTF-8 string");
+
+        c32 = static_cast< char32_t >((c & 0x1Fu) << 6u | (c2 & 0x3Fu));
+        p += 2;
+    }
+    else if (c < 0xF0u)
+    {
+        // Three-byte sequence (0xE0 - 0xEF)
+        if (BOOST_UNLIKELY(end - p < 3))
+            BOOST_LOG_THROW_DESCR(conversion_error, "Truncated character in UTF-8 string");
+
+        const unsigned char c2 = static_cast< unsigned char >(p[1]);
+        const unsigned char c3 = static_cast< unsigned char >(p[2]);
+        if (BOOST_UNLIKELY((c2 & 0xC0u) != 0x80u || (c3 & 0xC0u) != 0x80u))
+            BOOST_LOG_THROW_DESCR(conversion_error, "Invalid continuation byte in UTF-8 string");
+
+        if (BOOST_UNLIKELY(c == 0xE0u && c2 < 0xA0u))
+            BOOST_LOG_THROW_DESCR(conversion_error, "Overlong encoding in UTF-8 string");
+
+        c32 = static_cast< char32_t >((c & 0x0Fu) << 12u | (c2 & 0x3Fu) << 6u | (c3 & 0x3Fu));
+        p += 3;
+    }
+    else if (BOOST_LIKELY(c <= 0xF4u))
+    {
+        // Four-byte sequence (0xF0 - 0xF4)
+        if (BOOST_UNLIKELY(end - p < 4))
+            BOOST_LOG_THROW_DESCR(conversion_error, "Truncated character in UTF-8 string");
+
+        const unsigned char c2 = static_cast< unsigned char >(p[1]);
+        const unsigned char c3 = static_cast< unsigned char >(p[2]);
+        const unsigned char c4 = static_cast< unsigned char >(p[3]);
+        if (BOOST_UNLIKELY((c2 & 0xC0u) != 0x80u || (c3 & 0xC0u) != 0x80u || (c4 & 0xC0u) != 0x80u))
+            BOOST_LOG_THROW_DESCR(conversion_error, "Invalid continuation byte in UTF-8 string");
+
+        if (BOOST_UNLIKELY(c == 0xF0u && c2 < 0x90u))
+            BOOST_LOG_THROW_DESCR(conversion_error, "Overlong encoding in UTF-8 string");
+
+        c32 = static_cast< char32_t >((c & 0x07u) << 18u | (c2 & 0x3Fu) << 12u | (c3 & 0x3Fu) << 6u | (c4 & 0x3Fu));
+        p += 4;
+    }
+    else
+    {
+        // Invalid leading byte
+        BOOST_LOG_THROW_DESCR(conversion_error, "Invalid leading byte in UTF-8 string");
+    }
+
+    if (BOOST_UNLIKELY(c32 > 0x10FFFFu || (c32 - 0xD800u) <= 0x7FFu))
+        BOOST_LOG_THROW_DESCR(conversion_error, "Invalid code point in UTF-8 string");
+
+    return c32;
+}
+
+/*!
+ * \brief Encodes a character as UTF-8.
+ *
+ * \param c32 The character to encode.
+ * \param p On input, the pointer to the output buffer; on output, advanced by the number of bytes written.
+ *
+ * The output buffer must be able to accommodate at least 4 bytes.
+ * The function throws a \c conversion_error exception if the character is not a valid Unicode code point.
+ */
+inline void encode_utf8(char32_t c32, unsigned char*& p)
+{
+    // The surrogate range [0xD800, 0xDFFF] is checked with the unsigned wraparound range check
+    // instead of a mask check, because a mask check would also match valid non-BMP code points
+    // whose lower bits match the surrogate pattern, such as 0x1D800
+    if (BOOST_UNLIKELY((c32 - 0xD800u) <= 0x7FFu))
+        BOOST_LOG_THROW_DESCR(conversion_error, "Surrogate code point in UTF-32 string");
+
+    if (BOOST_UNLIKELY(c32 > 0x10FFFFu))
+        BOOST_LOG_THROW_DESCR(conversion_error, "Invalid code point in UTF-32 string");
+
+    // Encode the code point as UTF-8
+    if (c32 < 0x80u)
+    {
+        *p++ = static_cast< unsigned char >(c32);
+    }
+    else if (c32 < 0x800u)
+    {
+        *p++ = static_cast< unsigned char >(0xC0u | (c32 >> 6u));
+        *p++ = static_cast< unsigned char >(0x80u | (c32 & 0x3Fu));
+    }
+    else if (c32 < 0x10000u)
+    {
+        *p++ = static_cast< unsigned char >(0xE0u | (c32 >> 12u));
+        *p++ = static_cast< unsigned char >(0x80u | ((c32 >> 6u) & 0x3Fu));
+        *p++ = static_cast< unsigned char >(0x80u | (c32 & 0x3Fu));
+    }
+    else
+    {
+        *p++ = static_cast< unsigned char >(0xF0u | (c32 >> 18u));
+        *p++ = static_cast< unsigned char >(0x80u | ((c32 >> 12u) & 0x3Fu));
+        *p++ = static_cast< unsigned char >(0x80u | ((c32 >> 6u) & 0x3Fu));
+        *p++ = static_cast< unsigned char >(0x80u | (c32 & 0x3Fu));
+    }
+}
+
+/*!
+ * \brief Decodes the next character from a UTF-16 string.
+ *
+ * \param p On input, the pointer to the first character to decode; on output, advanced by the number of code units read.
+ * \param end The pointer past the end of the string.
+ *
+ * The function throws a \c conversion_error exception if the input string is not a valid UTF-16 string.
+ */
+inline char32_t decode_utf16(const char16_t*& p, const char16_t* end)
+{
+    const char16_t c = *p;
+    char32_t c32 = static_cast< char32_t >(c);
+    if ((c & 0xFC00u) == 0xD800u)
+    {
+        // This is a leading surrogate, which must be followed by a trailing surrogate
+        ++p;
+        if (BOOST_UNLIKELY(p == end))
+            BOOST_LOG_THROW_DESCR(conversion_error, "Truncated surrogate pair in UTF-16 string");
+
+        const char16_t c2 = *p;
+        if (BOOST_UNLIKELY((c2 & 0xFC00u) != 0xDC00u))
+            BOOST_LOG_THROW_DESCR(conversion_error, "Invalid surrogate pair in UTF-16 string");
+
+        c32 = static_cast< char32_t >(0x10000u + ((c - 0xD800u) << 10u) + (c2 - 0xDC00u));
+        ++p;
+    }
+    else if (BOOST_UNLIKELY((c & 0xFC00u) == 0xDC00u))
+    {
+        // This is a trailing surrogate, which must be preceded by a leading surrogate
+        BOOST_LOG_THROW_DESCR(conversion_error, "Unexpected trailing surrogate in UTF-16 string");
+    }
+    else
+    {
+        ++p;
+    }
+
+    return c32;
+}
+
+/*!
+ * \brief Encodes a character as UTF-16.
+ *
+ * \param c32 The character to encode.
+ * \param p On input, the pointer to the output buffer; on output, advanced by the number of code units written.
+ *
+ * The output buffer must be able to accommodate at least 2 code units.
+ * The function throws a \c conversion_error exception if the character is not a valid Unicode code point.
+ */
+inline void encode_utf16(char32_t c32, char16_t*& p)
+{
+    if (c32 <= 0xFFFFu)
+    {
+        // The surrogate range [0xD800, 0xDFFF] is checked with the unsigned wraparound range check,
+        // so that the valid characters above the surrogate range, up to 0xFFFF, are not rejected
+        if (BOOST_UNLIKELY((c32 - 0xD800u) <= 0x7FFu))
+            BOOST_LOG_THROW_DESCR(conversion_error, "Surrogate code point in UTF-32 string");
+
+        *p++ = static_cast< char16_t >(c32);
+    }
+    else
+    {
+        if (BOOST_UNLIKELY(c32 > 0x10FFFFu))
+            BOOST_LOG_THROW_DESCR(conversion_error, "Invalid code point in UTF-32 string");
+
+        *p++ = static_cast< char16_t >(0xD800u + ((c32 - 0x10000u) >> 10u));
+        *p++ = static_cast< char16_t >(0xDC00u + (c32 & 0x3FFu));
+    }
+}
+
+/*!
+ * Converts a UTF-8 string to UTF-16.
+ *
+ * \param str The pointer to the source string of the \a CharT character type.
+ * \param len The length of the source string in characters.
+ *
+ * The conversion is performed by decoding each character from UTF-8 to UTF-32 and encoding it to UTF-16.
+ * The function throws a \c conversion_error exception if the input string is not a valid UTF-8 string.
+ */
+template< typename OutputCharT, typename InputCharT >
+typename std::enable_if<
+    sizeof(OutputCharT) == 2u && sizeof(InputCharT) == 1u,
+    std::basic_string< OutputCharT >
+>::type utf8_to_utf16(const InputCharT* str, std::size_t len)
+{
+    std::basic_string< OutputCharT > res;
+    res.reserve(len);
+    const unsigned char* p = reinterpret_cast< const unsigned char* >(str);
+    const unsigned char* end = p + len;
+    while (p != end)
+    {
+        const char32_t c32 = decode_utf8(p, end);
+        char16_t buf[2];
+        char16_t* q = buf;
+        encode_utf16(c32, q);
+        res.append(reinterpret_cast< const OutputCharT* >(buf), static_cast< typename std::basic_string< OutputCharT >::size_type >(q - buf));
+    }
+
+    return res;
+}
+
+/*!
+ * Converts a UTF-16 string to UTF-8.
+ *
+ * \param str The pointer to the source UTF-16 string.
+ * \param len The length of the source string in characters.
+ *
+ * The conversion is performed by decoding each character from UTF-16 to UTF-32 and encoding it to UTF-8.
+ * The function throws a \c conversion_error exception if the input string is not a valid UTF-16 string.
+ */
+template< typename OutputCharT, typename InputCharT >
+typename std::enable_if<
+    sizeof(OutputCharT) == 1u && sizeof(InputCharT) == 2u,
+    std::basic_string< OutputCharT >
+>::type utf16_to_utf8(const InputCharT* str, std::size_t len)
+{
+    std::basic_string< OutputCharT > res;
+    res.reserve(len);
+    const char16_t* p = reinterpret_cast< const char16_t* >(str);
+    const char16_t* end = p + len;
+    while (p != end)
+    {
+        const char32_t c32 = decode_utf16(p, end);
+        unsigned char buf[4];
+        unsigned char* q = buf;
+        encode_utf8(c32, q);
+        res.append(reinterpret_cast< const OutputCharT* >(buf), static_cast< typename std::basic_string< OutputCharT >::size_type >(q - buf));
+    }
+
+    return res;
+}
+
+} // namespace
+
 //! The function converts one string to the character type of another
 BOOST_LOG_API bool code_convert_impl(const wchar_t* str1, std::size_t len, std::string& str2, std::size_t max_size, std::locale const& loc)
 {
@@ -175,29 +438,10 @@ std::u32string utf16_to_utf32(const char16_t* str, std::size_t len)
 {
     std::u32string res;
     res.reserve(len);
-    for (std::size_t pos = 0u; pos < len; ++pos)
-    {
-        const char16_t c = str[pos];
-        char32_t c32 = static_cast< char32_t >(c);
-        if ((c & 0xFC00u) == 0xD800u)
-        {
-            // This is a leading surrogate, which must be followed by a trailing surrogate
-            if (BOOST_UNLIKELY(c > 0xDBFFu))
-                BOOST_LOG_THROW_DESCR(conversion_error, "Unexpected trailing surrogate in UTF-16 string");
-
-            ++pos;
-            if (BOOST_UNLIKELY(pos == len))
-                BOOST_LOG_THROW_DESCR(conversion_error, "Truncated surrogate pair in UTF-16 string");
-
-            const char16_t c2 = str[pos];
-            if (BOOST_UNLIKELY(c2 < 0xDC00u || c2 > 0xDFFFu))
-                BOOST_LOG_THROW_DESCR(conversion_error, "Invalid surrogate pair in UTF-16 string");
-
-            c32 = static_cast< char32_t >(0x10000u + ((c - 0xD800u) << 10u) + (c2 - 0xDC00u));
-        }
-
-        res.push_back(c32);
-    }
+    const char16_t* p = str;
+    const char16_t* end = p + len;
+    while (p != end)
+        res.push_back(decode_utf16(p, end));
 
     return res;
 }
@@ -211,24 +455,15 @@ std::u16string utf32_to_utf16(const char32_t* str, std::size_t len)
 {
     std::u16string res;
     res.reserve(len);
-    for (std::size_t pos = 0u; pos < len; ++pos)
+    const char32_t* p = str;
+    const char32_t* end = p + len;
+    while (p != end)
     {
-        const char32_t c = str[pos];
-        if (c <= 0xFFFFu)
-        {
-            if (BOOST_UNLIKELY(c >= 0xD800u))
-                BOOST_LOG_THROW_DESCR(conversion_error, "Surrogate code point in UTF-32 string");
-
-            res.push_back(static_cast< char16_t >(c));
-        }
-        else
-        {
-            if (BOOST_UNLIKELY(c > 0x10FFFFu))
-                BOOST_LOG_THROW_DESCR(conversion_error, "Invalid code point in UTF-32 string");
-
-            res.push_back(static_cast< char16_t >(0xD800u + ((c - 0x10000u) >> 10u)));
-            res.push_back(static_cast< char16_t >(0xDC00u + (c & 0x3FFu)));
-        }
+        const char32_t c32 = *p++;
+        char16_t buf[2];
+        char16_t* q = buf;
+        encode_utf16(c32, q);
+        res.append(buf, static_cast< std::u16string::size_type >(q - buf));
     }
 
     return res;
@@ -384,60 +619,164 @@ BOOST_LOG_API bool code_convert_impl(const char32_t* str1, std::size_t len, std:
 
 #endif // !defined(BOOST_LOG_NO_CXX11_CHAR_TYPES_CODECVT)
 
+#if !defined(BOOST_LOG_NO_CXX20_CHAR8_T_CODECVT)
+
+namespace {
+
+/*!
+ * Converts a UTF-8 string to UTF-32.
+ *
+ * \param str The pointer to the source char8_t string.
+ * \param len The length of the source string in characters.
+ *
+ * The function throws a \c conversion_error exception if the input string is not a valid UTF-8 string.
+ */
+std::u32string utf8_to_utf32(const char8_t* str, std::size_t len)
+{
+    std::u32string res;
+    res.reserve(len);
+    const unsigned char* p = reinterpret_cast< const unsigned char* >(str);
+    const unsigned char* end = p + len;
+    while (p != end)
+        res.push_back(decode_utf8(p, end));
+
+    return res;
+}
+
+/*!
+ * Converts a UTF-32 string to UTF-8.
+ *
+ * \param str The pointer to the source char32_t string.
+ * \param len The length of the source string in characters.
+ *
+ * The function throws a \c conversion_error exception if the input string contains invalid code points.
+ */
+std::u8string utf32_to_utf8(const char32_t* str, std::size_t len)
+{
+    std::u8string res;
+    res.reserve(len);
+    const char32_t* p = str;
+    const char32_t* end = p + len;
+    while (p != end)
+    {
+        const char32_t c32 = *p++;
+        unsigned char buf[4];
+        unsigned char* q = buf;
+        encode_utf8(c32, q);
+        res.append(reinterpret_cast< const char8_t* >(buf), static_cast< std::u8string::size_type >(q - buf));
+    }
+
+    return res;
+}
+
+} // namespace
+
+//! The function converts one string to the character type of another
+BOOST_LOG_API bool code_convert_impl(const char8_t* str1, std::size_t len, std::string& str2, std::size_t max_size, std::locale const& loc)
+{
+    // char8_t uses UTF-8 encoding, so convert the string to wchar_t first,
+    // and then to char using the locale facet
+    std::wstring wstr;
+    code_convert_impl(str1, len, wstr, wstr.max_size(), loc);
+    std::codecvt< wchar_t, char, std::mbstate_t > const& fac = std::use_facet< std::codecvt< wchar_t, char, std::mbstate_t > >(loc);
+    const std::size_t size_left = str2.size() < max_size ? max_size - str2.size() : static_cast< std::size_t >(0u);
+    return code_convert(wstr.c_str(), wstr.c_str() + wstr.size(), str2, size_left, fac) == wstr.size();
+}
+
+//! The function converts one string to the character type of another
+BOOST_LOG_API bool code_convert_impl(const char* str1, std::size_t len, std::u8string& str2, std::size_t max_size, std::locale const& loc)
+{
+    // char8_t uses UTF-8 encoding, so convert the string to wchar_t first,
+    // and then to char8_t
+    std::wstring wstr;
+    code_convert(str1, str1 + len, wstr, wstr.max_size(), std::use_facet< std::codecvt< wchar_t, char, std::mbstate_t > >(loc));
+    return code_convert_impl(wstr.c_str(), wstr.size(), str2, max_size, loc);
+}
+
+//! The function converts one string to the character type of another
+BOOST_LOG_API bool code_convert_impl(const char8_t* str1, std::size_t len, std::wstring& str2, std::size_t max_size, std::locale const& loc)
+{
+    BOOST_IF_CONSTEXPR (sizeof(wchar_t) == sizeof(char16_t))
+    {
+        // wchar_t uses UTF-16 encoding, so convert the string from UTF-8 to UTF-16 first
+        // and reuse the char16_t -> wchar_t conversion
+        const std::u16string u16str = utf8_to_utf16< char16_t >(str1, len);
+        return code_convert_impl(u16str.c_str(), u16str.size(), str2, max_size, loc);
+    }
+    else
+    {
+        // wchar_t uses UTF-32 encoding, so convert the string from UTF-8 to UTF-32
+        // and reuse the char32_t -> wchar_t conversion
+        const std::u32string u32str = aux::utf8_to_utf32(str1, len);
+        return code_convert_impl(u32str.c_str(), u32str.size(), str2, max_size, loc);
+    }
+}
+
+//! The function converts one string to the character type of another
+BOOST_LOG_API bool code_convert_impl(const wchar_t* str1, std::size_t len, std::u8string& str2, std::size_t max_size, std::locale const& loc)
+{
+    BOOST_IF_CONSTEXPR (sizeof(wchar_t) == sizeof(char16_t))
+    {
+        // wchar_t uses UTF-16 encoding, so reuse the char16_t -> char8_t conversion
+        return code_convert_impl(reinterpret_cast< const char16_t* >(str1), len, str2, max_size, loc);
+    }
+    else
+    {
+        // wchar_t uses UTF-32 encoding, so reuse the char32_t -> char8_t conversion
+        return code_convert_impl(reinterpret_cast< const char32_t* >(str1), len, str2, max_size, loc);
+    }
+}
+
+//! The function converts one string to the character type of another
+BOOST_LOG_API bool code_convert_impl(const char8_t* str1, std::size_t len, std::u16string& str2, std::size_t max_size, std::locale const& loc)
+{
+    // char8_t uses UTF-8 encoding and char16_t uses UTF-16 encoding,
+    // so convert the string from UTF-8 to UTF-16
+    const std::u16string u16str = utf8_to_utf16< char16_t >(str1, len);
+    return append_string_truncated(str2, u16str.c_str(), u16str.size(), max_size);
+}
+
+//! The function converts one string to the character type of another
+BOOST_LOG_API bool code_convert_impl(const char8_t* str1, std::size_t len, std::u32string& str2, std::size_t max_size, std::locale const& loc)
+{
+    // char8_t uses UTF-8 encoding and char32_t uses UTF-32 encoding,
+    // so convert the string from UTF-8 to UTF-32
+    const std::u32string u32str = utf8_to_utf32(str1, len);
+    return append_string_truncated(str2, u32str.c_str(), u32str.size(), max_size);
+}
+
+//! The function converts one string to the character type of another
+BOOST_LOG_API bool code_convert_impl(const char16_t* str1, std::size_t len, std::u8string& str2, std::size_t max_size, std::locale const& loc)
+{
+    // char16_t uses UTF-16 encoding and char8_t uses UTF-8 encoding,
+    // so convert the string from UTF-16 to UTF-8
+    const std::u8string u8str = utf16_to_utf8< char8_t >(str1, len);
+    return append_string_truncated(str2, u8str.c_str(), u8str.size(), max_size);
+}
+
+//! The function converts one string to the character type of another
+BOOST_LOG_API bool code_convert_impl(const char32_t* str1, std::size_t len, std::u8string& str2, std::size_t max_size, std::locale const& loc)
+{
+    // char32_t uses UTF-32 encoding and char8_t uses UTF-8 encoding,
+    // so convert the string from UTF-32 to UTF-8
+    const std::u8string u8str = utf32_to_utf8(str1, len);
+    return append_string_truncated(str2, u8str.c_str(), u8str.size(), max_size);
+}
+
+#endif // !defined(BOOST_LOG_NO_CXX20_CHAR8_T_CODECVT)
+
 #if defined(BOOST_WINDOWS)
 
 //! Converts UTF-8 to UTF-16
-std::wstring utf8_to_utf16(const char* str)
+std::wstring utf8_to_utf16(const char* str, std::size_t size)
 {
-    std::size_t utf8_len = std::strlen(str);
-    if (utf8_len == 0)
-        return std::wstring();
-    else if (BOOST_UNLIKELY(utf8_len > static_cast< std::size_t >((std::numeric_limits< int >::max)())))
-        BOOST_LOG_THROW_DESCR(bad_alloc, "UTF-8 string too long");
-
-    int len = boost::winapi::MultiByteToWideChar(boost::winapi::CP_UTF8_, boost::winapi::MB_ERR_INVALID_CHARS_, str, static_cast< int >(utf8_len), nullptr, 0);
-    if (BOOST_LIKELY(len > 0))
-    {
-        std::wstring wstr;
-        wstr.resize(len);
-
-        len = boost::winapi::MultiByteToWideChar(boost::winapi::CP_UTF8_, boost::winapi::MB_ERR_INVALID_CHARS_, str, static_cast< int >(utf8_len), &wstr[0], len);
-        if (BOOST_LIKELY(len > 0))
-        {
-            return wstr;
-        }
-    }
-
-    const boost::winapi::DWORD_ err = boost::winapi::GetLastError();
-    BOOST_LOG_THROW_DESCR_PARAMS(system_error, "Failed to convert UTF-8 to UTF-16", (err));
-    BOOST_LOG_UNREACHABLE_RETURN(std::wstring());
+    return utf8_to_utf16< wchar_t >(str, size);
 }
 
 //! Converts UTF-16 to UTF-8
-std::string utf16_to_utf8(const wchar_t* wstr)
+std::string utf16_to_utf8(const wchar_t* wstr, std::size_t size)
 {
-    std::size_t utf16_len = std::wcslen(wstr);
-    if (utf16_len == 0)
-        return std::string();
-    else if (BOOST_UNLIKELY(utf16_len > static_cast< std::size_t >((std::numeric_limits< int >::max)())))
-        BOOST_LOG_THROW_DESCR(bad_alloc, "UTF-16 string too long");
-
-    int len = boost::winapi::WideCharToMultiByte(boost::winapi::CP_UTF8_, boost::winapi::WC_ERR_INVALID_CHARS_, wstr, static_cast< int >(utf16_len), nullptr, 0, nullptr, nullptr);
-    if (BOOST_LIKELY(len > 0))
-    {
-        std::string str;
-        str.resize(len);
-
-        len = boost::winapi::WideCharToMultiByte(boost::winapi::CP_UTF8_, boost::winapi::WC_ERR_INVALID_CHARS_, wstr, static_cast< int >(utf16_len), &str[0], len, nullptr, nullptr);
-        if (BOOST_LIKELY(len > 0))
-        {
-            return str;
-        }
-    }
-
-    const boost::winapi::DWORD_ err = boost::winapi::GetLastError();
-    BOOST_LOG_THROW_DESCR_PARAMS(system_error, "Failed to convert UTF-16 to UTF-8", (err));
-    BOOST_LOG_UNREACHABLE_RETURN(std::string());
+    return utf16_to_utf8< char >(wstr, size);
 }
 
 #endif // defined(BOOST_WINDOWS)

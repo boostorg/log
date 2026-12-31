@@ -58,6 +58,14 @@ struct is_character_type< char32_t >
     static constexpr bool value = true;
 };
 
+#if !defined(BOOST_LOG_NO_CXX20_CHAR8_T_CODECVT)
+template< >
+struct is_character_type< char8_t >
+{
+    static constexpr bool value = true;
+};
+#endif
+
 } // namespace aux
 
 BOOST_LOG_CLOSE_NAMESPACE // namespace log

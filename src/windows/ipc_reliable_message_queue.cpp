@@ -212,7 +212,7 @@ public:
         m_name(name)
     {
         BOOST_ASSERT(block_size >= block_header::get_header_overhead());
-        const std::wstring wname = boost::log::aux::utf8_to_utf16(name.c_str());
+        const std::wstring wname = boost::log::aux::utf8_to_utf16(name.c_str(), name.size());
         const std::size_t shmem_size = estimate_region_size(capacity, block_size);
         m_shared_memory.create(wname.c_str(), shmem_size, perms);
         m_shared_memory.map();
@@ -236,7 +236,7 @@ public:
         m_name(name)
     {
         BOOST_ASSERT(block_size >= block_header::get_header_overhead());
-        const std::wstring wname = boost::log::aux::utf8_to_utf16(name.c_str());
+        const std::wstring wname = boost::log::aux::utf8_to_utf16(name.c_str(), name.size());
         const std::size_t shmem_size = estimate_region_size(capacity, block_size);
         const bool created = m_shared_memory.create_or_open(wname.c_str(), shmem_size, perms);
         m_shared_memory.map();
@@ -260,7 +260,7 @@ public:
         m_block_size_log2(0u),
         m_name(name)
     {
-        const std::wstring wname = boost::log::aux::utf8_to_utf16(name.c_str());
+        const std::wstring wname = boost::log::aux::utf8_to_utf16(name.c_str(), name.size());
         m_shared_memory.open(wname.c_str());
         m_shared_memory.map();
 
