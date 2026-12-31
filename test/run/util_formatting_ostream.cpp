@@ -1,5 +1,5 @@
 /*
- *          Copyright Andrey Semashev 2007 - 2015.
+ *          Copyright Andrey Semashev 2007 - 2026.
  * Distributed under the Boost Software License, Version 1.0.
  *    (See accompanying file LICENSE_1_0.txt or copy at
  *          http://www.boost.org/LICENSE_1_0.txt)
@@ -28,6 +28,25 @@
 #include <boost/utility/string_view.hpp>
 #include <boost/log/utility/formatting_ostream.hpp>
 #include "char_definitions.hpp"
+
+// The tests that instantiate basic_formatting_ostream with char16_t, char32_t, or char8_t character
+// type are enabled only for libstdc++ 15 and above, for the following reason.
+//
+// Setting up a formatting stream (see basic_formatting_ostream::init_stream()) resets the fill
+// character by calling std::basic_ostream::fill(), which may need the std::ctype facet of the
+// stream's character type in order to widen the fill character. The C++ standard only guarantees
+// the ctype facet for char and wchar_t, and no standard library provides it for char16_t,
+// char32_t, and char8_t.
+//
+// - libstdc++ before 15 initializes the fill character lazily by calling std::basic_ios::widen(),
+//   which throws std::bad_cast if the ctype facet is missing.
+// - libc++ fails to compile std::basic_ios<charN_t>::widen() because it implicitly instantiates the
+//   undefined std::ctype<charN_t> template.
+// - libstdc++ 15 changed the fill() setter to assign the fill character directly, without calling
+//   widen(), so formatting streams with charN_t character types work there.
+#if defined(BOOST_LIBSTDCXX_VERSION) && (BOOST_LIBSTDCXX_VERSION >= 150000)
+#   define BOOST_LOG_TEST_CHARN_T_STREAMS
+#endif
 
 #if defined(BOOST_LOG_USE_CHAR) && defined(BOOST_LOG_USE_WCHAR_T)
 
@@ -578,15 +597,15 @@ void run_code_conversion_test(const SourceCharT* source, std::basic_string< Stre
 
 } // namespace
 
-// Test character code conversion between char16_t/char32_t and char
-BOOST_AUTO_TEST_CASE(character_code_conversion_charN_char)
+// Test character code conversion from char16_t to char and wchar_t.
+// Only basic_formatting_ostream instances with char and wchar_t character types are created here,
+// so this test is enabled on all platforms.
+BOOST_AUTO_TEST_CASE(character_code_conversion_char16_to_char_wchar_t)
 {
     const std::string expected_narrow(narrow_chars);
     const std::string expected_narrow_astral(narrow_astral_chars);
-    const std::u16string expected_u16(wide16_chars);
-    const std::u16string expected_u16_astral(wide16_astral_chars);
-    const std::u32string expected_u32(wide32_chars);
-    const std::u32string expected_u32_astral(wide32_astral_chars);
+    const std::wstring expected_wide(wide_chars);
+    const std::string expected_narrow_high_bmp(high_bmp_chars);
 
     // char16_t to char
     run_code_conversion_test< char, char16_t, const char16_t* >(wide16_chars, expected_narrow);
@@ -599,6 +618,30 @@ BOOST_AUTO_TEST_CASE(character_code_conversion_charN_char)
     run_code_conversion_test< char, char16_t, const char16_t* >(wide16_astral_chars, expected_narrow_astral);
     run_code_conversion_test< char, char16_t, std::u16string >(wide16_astral_chars, expected_narrow_astral);
 
+    // char16_t to wchar_t
+    run_code_conversion_test< wchar_t, char16_t, const char16_t* >(wide16_chars, expected_wide);
+    run_code_conversion_test< wchar_t, char16_t, std::u16string >(wide16_chars, expected_wide);
+    run_code_conversion_test< wchar_t, char16_t, boost::u16string_view >(wide16_chars, expected_wide);
+#if !defined(BOOST_NO_CXX17_HDR_STRING_VIEW)
+    run_code_conversion_test< wchar_t, char16_t, std::u16string_view >(wide16_chars, expected_wide);
+#endif
+
+    // Characters in the upper part of the Basic Multilingual Plane (U+E000 - U+FFFF) to char;
+    // they must not be confused with surrogates
+    run_code_conversion_test< char, char16_t, const char16_t* >(high_bmp_chars16, expected_narrow_high_bmp);
+}
+
+#if defined(BOOST_LOG_TEST_CHARN_T_STREAMS)
+
+// Test character code conversion to char16_t.
+// This test creates basic_formatting_ostream instances with char16_t character type,
+// see the BOOST_LOG_TEST_CHARN_T_STREAMS comment above.
+BOOST_AUTO_TEST_CASE(character_code_conversion_char16_streams)
+{
+    const std::u16string expected_u16(wide16_chars);
+    const std::u16string expected_u16_astral(wide16_astral_chars);
+    const std::u16string expected_u16_high_bmp(high_bmp_chars16);
+
     // char to char16_t
     run_code_conversion_test< char16_t, char, const char* >(narrow_chars, expected_u16);
     run_code_conversion_test< char16_t, char, std::string >(narrow_chars, expected_u16);
@@ -609,6 +652,36 @@ BOOST_AUTO_TEST_CASE(character_code_conversion_charN_char)
     // char string with an astral character to char16_t
     run_code_conversion_test< char16_t, char, const char* >(narrow_astral_chars, expected_u16_astral);
     run_code_conversion_test< char16_t, char, std::string >(narrow_astral_chars, expected_u16_astral);
+
+    // char32_t to char16_t
+    run_code_conversion_test< char16_t, char32_t, const char32_t* >(wide32_chars, expected_u16);
+    run_code_conversion_test< char16_t, char32_t, std::u32string >(wide32_chars, expected_u16);
+    run_code_conversion_test< char16_t, char32_t, boost::u32string_view >(wide32_chars, expected_u16);
+#if !defined(BOOST_NO_CXX17_HDR_STRING_VIEW)
+    run_code_conversion_test< char16_t, char32_t, std::u32string_view >(wide32_chars, expected_u16);
+#endif
+    // char32_t string with an astral character to char16_t
+    run_code_conversion_test< char16_t, char32_t, const char32_t* >(wide32_astral_chars, expected_u16_astral);
+    run_code_conversion_test< char16_t, char32_t, std::u32string >(wide32_astral_chars, expected_u16_astral);
+
+    // Characters in the upper part of the Basic Multilingual Plane (U+E000 - U+FFFF);
+    // they must not be confused with surrogates
+    run_code_conversion_test< char16_t, char32_t, const char32_t* >(high_bmp_chars32, expected_u16_high_bmp);
+    run_code_conversion_test< char16_t, char32_t, std::u32string >(high_bmp_chars32, expected_u16_high_bmp);
+    run_code_conversion_test< char16_t, char, const char* >(high_bmp_chars, expected_u16_high_bmp);
+}
+
+#endif // defined(BOOST_LOG_TEST_CHARN_T_STREAMS)
+
+// Test character code conversion from char32_t to char and wchar_t.
+// Only basic_formatting_ostream instances with char and wchar_t character types are created here,
+// so this test is enabled on all platforms.
+BOOST_AUTO_TEST_CASE(character_code_conversion_char32_to_char_wchar_t)
+{
+    const std::string expected_narrow(narrow_chars);
+    const std::string expected_narrow_astral(narrow_astral_chars);
+    const std::wstring expected_wide(wide_chars);
+    const std::string expected_narrow_high_bmp(high_bmp_chars);
 
     // char32_t to char
     run_code_conversion_test< char, char32_t, const char32_t* >(wide32_chars, expected_narrow);
@@ -621,6 +694,30 @@ BOOST_AUTO_TEST_CASE(character_code_conversion_charN_char)
     run_code_conversion_test< char, char32_t, const char32_t* >(wide32_astral_chars, expected_narrow_astral);
     run_code_conversion_test< char, char32_t, std::u32string >(wide32_astral_chars, expected_narrow_astral);
 
+    // char32_t to wchar_t
+    run_code_conversion_test< wchar_t, char32_t, const char32_t* >(wide32_chars, expected_wide);
+    run_code_conversion_test< wchar_t, char32_t, std::u32string >(wide32_chars, expected_wide);
+    run_code_conversion_test< wchar_t, char32_t, boost::u32string_view >(wide32_chars, expected_wide);
+#if !defined(BOOST_NO_CXX17_HDR_STRING_VIEW)
+    run_code_conversion_test< wchar_t, char32_t, std::u32string_view >(wide32_chars, expected_wide);
+#endif
+
+    // Characters in the upper part of the Basic Multilingual Plane (U+E000 - U+FFFF) to char;
+    // they must not be confused with surrogates
+    run_code_conversion_test< char, char32_t, const char32_t* >(high_bmp_chars32, expected_narrow_high_bmp);
+}
+
+#if defined(BOOST_LOG_TEST_CHARN_T_STREAMS)
+
+// Test character code conversion to char32_t.
+// This test creates basic_formatting_ostream instances with char32_t character type,
+// see the BOOST_LOG_TEST_CHARN_T_STREAMS comment above.
+BOOST_AUTO_TEST_CASE(character_code_conversion_char32_streams)
+{
+    const std::u32string expected_u32(wide32_chars);
+    const std::u32string expected_u32_astral(wide32_astral_chars);
+    const std::u32string expected_u32_high_bmp(high_bmp_chars32);
+
     // char to char32_t
     run_code_conversion_test< char32_t, char, const char* >(narrow_chars, expected_u32);
     run_code_conversion_test< char32_t, char, std::string >(narrow_chars, expected_u32);
@@ -631,37 +728,6 @@ BOOST_AUTO_TEST_CASE(character_code_conversion_charN_char)
     // char string with an astral character to char32_t
     run_code_conversion_test< char32_t, char, const char* >(narrow_astral_chars, expected_u32_astral);
     run_code_conversion_test< char32_t, char, std::string >(narrow_astral_chars, expected_u32_astral);
-}
-
-// Test character code conversion between char16_t/char32_t and wchar_t
-BOOST_AUTO_TEST_CASE(character_code_conversion_charN_wchar_t)
-{
-    const std::wstring expected_wide(wide_chars);
-
-    // char16_t to wchar_t
-    run_code_conversion_test< wchar_t, char16_t, const char16_t* >(wide16_chars, expected_wide);
-    run_code_conversion_test< wchar_t, char16_t, std::u16string >(wide16_chars, expected_wide);
-    run_code_conversion_test< wchar_t, char16_t, boost::u16string_view >(wide16_chars, expected_wide);
-#if !defined(BOOST_NO_CXX17_HDR_STRING_VIEW)
-    run_code_conversion_test< wchar_t, char16_t, std::u16string_view >(wide16_chars, expected_wide);
-#endif
-
-    // char32_t to wchar_t
-    run_code_conversion_test< wchar_t, char32_t, const char32_t* >(wide32_chars, expected_wide);
-    run_code_conversion_test< wchar_t, char32_t, std::u32string >(wide32_chars, expected_wide);
-    run_code_conversion_test< wchar_t, char32_t, boost::u32string_view >(wide32_chars, expected_wide);
-#if !defined(BOOST_NO_CXX17_HDR_STRING_VIEW)
-    run_code_conversion_test< wchar_t, char32_t, std::u32string_view >(wide32_chars, expected_wide);
-#endif
-}
-
-// Test character code conversion between char16_t and char32_t
-BOOST_AUTO_TEST_CASE(character_code_conversion_char16_char32)
-{
-    const std::u16string expected_u16(wide16_chars);
-    const std::u16string expected_u16_astral(wide16_astral_chars);
-    const std::u32string expected_u32(wide32_chars);
-    const std::u32string expected_u32_astral(wide32_astral_chars);
 
     // char16_t to char32_t
     run_code_conversion_test< char32_t, char16_t, const char16_t* >(wide16_chars, expected_u32);
@@ -674,39 +740,14 @@ BOOST_AUTO_TEST_CASE(character_code_conversion_char16_char32)
     run_code_conversion_test< char32_t, char16_t, const char16_t* >(wide16_astral_chars, expected_u32_astral);
     run_code_conversion_test< char32_t, char16_t, std::u16string >(wide16_astral_chars, expected_u32_astral);
 
-    // char32_t to char16_t
-    run_code_conversion_test< char16_t, char32_t, const char32_t* >(wide32_chars, expected_u16);
-    run_code_conversion_test< char16_t, char32_t, std::u32string >(wide32_chars, expected_u16);
-    run_code_conversion_test< char16_t, char32_t, boost::u32string_view >(wide32_chars, expected_u16);
-#if !defined(BOOST_NO_CXX17_HDR_STRING_VIEW)
-    run_code_conversion_test< char16_t, char32_t, std::u32string_view >(wide32_chars, expected_u16);
-#endif
-    // char32_t string with an astral character to char16_t
-    run_code_conversion_test< char16_t, char32_t, const char32_t* >(wide32_astral_chars, expected_u16_astral);
-    run_code_conversion_test< char16_t, char32_t, std::u32string >(wide32_astral_chars, expected_u16_astral);
+    // Characters in the upper part of the Basic Multilingual Plane (U+E000 - U+FFFF);
+    // they must not be confused with surrogates
+    run_code_conversion_test< char32_t, char16_t, const char16_t* >(high_bmp_chars16, expected_u32_high_bmp);
+    run_code_conversion_test< char32_t, char16_t, std::u16string >(high_bmp_chars16, expected_u32_high_bmp);
+    run_code_conversion_test< char32_t, char, const char* >(high_bmp_chars, expected_u32_high_bmp);
 }
 
-// Test that characters in the upper part of the Basic Multilingual Plane (U+E000 - U+FFFF)
-// are not confused with surrogates
-BOOST_AUTO_TEST_CASE(character_code_conversion_high_bmp)
-{
-    const std::u16string expected_u16(high_bmp_chars16);
-    const std::u32string expected_u32(high_bmp_chars32);
-    const std::string expected_narrow(high_bmp_chars);
-
-    // char32_t to char16_t
-    run_code_conversion_test< char16_t, char32_t, const char32_t* >(high_bmp_chars32, expected_u16);
-    run_code_conversion_test< char16_t, char32_t, std::u32string >(high_bmp_chars32, expected_u16);
-    // char16_t to char32_t
-    run_code_conversion_test< char32_t, char16_t, const char16_t* >(high_bmp_chars16, expected_u32);
-    run_code_conversion_test< char32_t, char16_t, std::u16string >(high_bmp_chars16, expected_u32);
-    // char16_t to char
-    run_code_conversion_test< char, char16_t, const char16_t* >(high_bmp_chars16, expected_narrow);
-    run_code_conversion_test< char16_t, char, const char* >(high_bmp_chars, expected_u16);
-    // char32_t to char
-    run_code_conversion_test< char, char32_t, const char32_t* >(high_bmp_chars32, expected_narrow);
-    run_code_conversion_test< char32_t, char, const char* >(high_bmp_chars, expected_u32);
-}
+#endif // defined(BOOST_LOG_TEST_CHARN_T_STREAMS)
 
 #endif // !defined(BOOST_LOG_NO_CXX11_CHAR_TYPES_CODECVT)
 
@@ -731,13 +772,14 @@ const char8_t high_bmp_chars8[] = u8"\uF800\uE000\uFFFD";
 
 } // namespace
 
-// Test character code conversion between char8_t and char
-BOOST_AUTO_TEST_CASE(character_code_conversion_char8_char)
+// Test character code conversion from char8_t to char and wchar_t.
+// Only basic_formatting_ostream instances with char and wchar_t character types are created here,
+// so this test is enabled on all platforms.
+BOOST_AUTO_TEST_CASE(character_code_conversion_char8_to_char_wchar_t)
 {
     const std::string expected_narrow(narrow_chars);
     const std::string expected_narrow_astral(narrow_astral_chars);
-    const std::u8string expected_u8(narrow8_chars);
-    const std::u8string expected_u8_astral(narrow8_astral_chars);
+    const std::wstring expected_wide(wide_chars);
 
     // char8_t to char
     run_code_conversion_test< char, char8_t, const char8_t* >(narrow8_chars, expected_narrow);
@@ -747,6 +789,29 @@ BOOST_AUTO_TEST_CASE(character_code_conversion_char8_char)
     run_code_conversion_test< char, char8_t, const char8_t* >(narrow8_astral_chars, expected_narrow_astral);
     run_code_conversion_test< char, char8_t, std::u8string >(narrow8_astral_chars, expected_narrow_astral);
 
+    // char8_t to wchar_t
+    run_code_conversion_test< wchar_t, char8_t, const char8_t* >(narrow8_chars, expected_wide);
+    run_code_conversion_test< wchar_t, char8_t, std::u8string >(narrow8_chars, expected_wide);
+    run_code_conversion_test< wchar_t, char8_t, std::u8string_view >(narrow8_chars, expected_wide);
+}
+
+#if defined(BOOST_LOG_TEST_CHARN_T_STREAMS)
+
+// Test character code conversion to char8_t and between char8_t and char16_t/char32_t.
+// These tests create basic_formatting_ostream instances with char8_t, char16_t, or char32_t
+// character type, see the BOOST_LOG_TEST_CHARN_T_STREAMS comment above.
+BOOST_AUTO_TEST_CASE(character_code_conversion_char8_streams)
+{
+    const std::u8string expected_u8(narrow8_chars);
+    const std::u8string expected_u8_astral(narrow8_astral_chars);
+    const std::u16string expected_u16(wide16_chars);
+    const std::u16string expected_u16_astral(wide16_astral_chars);
+    const std::u32string expected_u32(wide32_chars);
+    const std::u32string expected_u32_astral(wide32_astral_chars);
+    const std::u8string expected_u8_high_bmp(high_bmp_chars8);
+    const std::u16string expected_u16_high_bmp(high_bmp_chars16);
+    const std::u32string expected_u32_high_bmp(high_bmp_chars32);
+
     // char to char8_t
     run_code_conversion_test< char8_t, char, const char* >(narrow_chars, expected_u8);
     run_code_conversion_test< char8_t, char, std::string >(narrow_chars, expected_u8);
@@ -755,35 +820,12 @@ BOOST_AUTO_TEST_CASE(character_code_conversion_char8_char)
     // char string with an astral character to char8_t
     run_code_conversion_test< char8_t, char, const char* >(narrow_astral_chars, expected_u8_astral);
     run_code_conversion_test< char8_t, char, std::string >(narrow_astral_chars, expected_u8_astral);
-}
-
-// Test character code conversion between char8_t and wchar_t
-BOOST_AUTO_TEST_CASE(character_code_conversion_char8_wchar_t)
-{
-    const std::wstring expected_wide(wide_chars);
-    const std::u8string expected_u8(narrow8_chars);
-
-    // char8_t to wchar_t
-    run_code_conversion_test< wchar_t, char8_t, const char8_t* >(narrow8_chars, expected_wide);
-    run_code_conversion_test< wchar_t, char8_t, std::u8string >(narrow8_chars, expected_wide);
-    run_code_conversion_test< wchar_t, char8_t, std::u8string_view >(narrow8_chars, expected_wide);
 
     // wchar_t to char8_t
     run_code_conversion_test< char8_t, wchar_t, const wchar_t* >(wide_chars, expected_u8);
     run_code_conversion_test< char8_t, wchar_t, std::wstring >(wide_chars, expected_u8);
     run_code_conversion_test< char8_t, wchar_t, boost::wstring_view >(wide_chars, expected_u8);
     run_code_conversion_test< char8_t, wchar_t, std::wstring_view >(wide_chars, expected_u8);
-}
-
-// Test character code conversion between char8_t and char16_t/char32_t
-BOOST_AUTO_TEST_CASE(character_code_conversion_char8_char16_char32)
-{
-    const std::u16string expected_u16(wide16_chars);
-    const std::u16string expected_u16_astral(wide16_astral_chars);
-    const std::u32string expected_u32(wide32_chars);
-    const std::u32string expected_u32_astral(wide32_astral_chars);
-    const std::u8string expected_u8(narrow8_chars);
-    const std::u8string expected_u8_astral(narrow8_astral_chars);
 
     // char8_t to char16_t
     run_code_conversion_test< char16_t, char8_t, const char8_t* >(narrow8_chars, expected_u16);
@@ -818,29 +860,20 @@ BOOST_AUTO_TEST_CASE(character_code_conversion_char8_char16_char32)
     // char32_t string with an astral character to char8_t
     run_code_conversion_test< char8_t, char32_t, const char32_t* >(wide32_astral_chars, expected_u8_astral);
     run_code_conversion_test< char8_t, char32_t, std::u32string >(wide32_astral_chars, expected_u8_astral);
+
+    // Characters in the upper part of the Basic Multilingual Plane (U+E000 - U+FFFF);
+    // they must not be confused with surrogates
+    run_code_conversion_test< char16_t, char8_t, const char8_t* >(high_bmp_chars8, expected_u16_high_bmp);
+    run_code_conversion_test< char16_t, char8_t, std::u8string >(high_bmp_chars8, expected_u16_high_bmp);
+    run_code_conversion_test< char32_t, char8_t, const char8_t* >(high_bmp_chars8, expected_u32_high_bmp);
+    run_code_conversion_test< char32_t, char8_t, std::u8string >(high_bmp_chars8, expected_u32_high_bmp);
+    run_code_conversion_test< char8_t, char16_t, const char16_t* >(high_bmp_chars16, expected_u8_high_bmp);
+    run_code_conversion_test< char8_t, char16_t, std::u16string >(high_bmp_chars16, expected_u8_high_bmp);
+    run_code_conversion_test< char8_t, char32_t, const char32_t* >(high_bmp_chars32, expected_u8_high_bmp);
+    run_code_conversion_test< char8_t, char32_t, std::u32string >(high_bmp_chars32, expected_u8_high_bmp);
 }
 
-// Test that characters in the upper part of the Basic Multilingual Plane (U+E000 - U+FFFF)
-// are not confused with surrogates in char8_t conversions
-BOOST_AUTO_TEST_CASE(character_code_conversion_high_bmp_char8)
-{
-    const std::u16string expected_u16(high_bmp_chars16);
-    const std::u32string expected_u32(high_bmp_chars32);
-    const std::u8string expected_u8(high_bmp_chars8);
-
-    // char8_t to char16_t
-    run_code_conversion_test< char16_t, char8_t, const char8_t* >(high_bmp_chars8, expected_u16);
-    run_code_conversion_test< char16_t, char8_t, std::u8string >(high_bmp_chars8, expected_u16);
-    // char8_t to char32_t
-    run_code_conversion_test< char32_t, char8_t, const char8_t* >(high_bmp_chars8, expected_u32);
-    run_code_conversion_test< char32_t, char8_t, std::u8string >(high_bmp_chars8, expected_u32);
-    // char16_t to char8_t
-    run_code_conversion_test< char8_t, char16_t, const char16_t* >(high_bmp_chars16, expected_u8);
-    run_code_conversion_test< char8_t, char16_t, std::u16string >(high_bmp_chars16, expected_u8);
-    // char32_t to char8_t
-    run_code_conversion_test< char8_t, char32_t, const char32_t* >(high_bmp_chars32, expected_u8);
-    run_code_conversion_test< char8_t, char32_t, std::u32string >(high_bmp_chars32, expected_u8);
-}
+#endif // defined(BOOST_LOG_TEST_CHARN_T_STREAMS)
 
 #endif // !defined(BOOST_LOG_NO_CXX20_CHAR8_T_CODECVT)
 
