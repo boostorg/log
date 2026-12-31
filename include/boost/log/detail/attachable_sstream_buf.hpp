@@ -335,20 +335,28 @@ private:
     //! Finds the string length so that it includes only complete characters, and does not exceed \a max_size
     static size_type length_until_boundary(const char_type* s, size_type n, size_type max_size, std::integral_constant< std::size_t, 2u >)
     {
-        // Note: Although it's not required to be true for wchar_t, here we assume that the string has Unicode encoding (UTF-16 or UCS-2).
-        // Compilers use some version of Unicode for wchar_t on all tested platforms, and std::locale doesn't offer a way
-        // to find the character boundary for character types other than char anyway.
-        size_type pos = max_size;
-        while (pos > 0u)
+#if !defined(BOOST_LOG_UNICODE_WCHAR_T)
+        BOOST_IF_CONSTEXPR (std::is_same< char_type, wchar_t >::value)
         {
-            --pos;
-            std::uint_fast16_t c = static_cast< std::uint_fast16_t >(s[pos]);
-            // Check if this is a leading surrogate
-            if ((c & 0xFC00u) != 0xD800u)
-                return pos + 1u;
+            // We don't know wchar_t encoding, and std::locale doesn't offer a way to find character boundary for character types other
+            // than char. Just return the size as is.
+            return max_size;
         }
+        else
+#endif // !defined(BOOST_LOG_UNICODE_WCHAR_T)
+        {
+            size_type pos = max_size;
+            while (pos > 0u)
+            {
+                --pos;
+                std::uint_fast16_t c = static_cast< std::uint_fast16_t >(s[pos]);
+                // Check if this is a leading surrogate
+                if ((c & 0xFC00u) != 0xD800u)
+                    return pos + 1u;
+            }
 
-        return 0u;
+            return 0u;
+        }
     }
 
     //! Finds the string length so that it includes only complete characters, and does not exceed \a max_size
