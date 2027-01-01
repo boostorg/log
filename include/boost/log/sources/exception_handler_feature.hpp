@@ -16,9 +16,7 @@
 #define BOOST_LOG_SOURCES_EXCEPTION_HANDLER_FEATURE_HPP_INCLUDED_
 
 #include <utility>
-#include <boost/type_traits/is_same.hpp>
-#include <boost/type_traits/is_nothrow_move_constructible.hpp>
-#include <boost/type_traits/conditional.hpp>
+#include <type_traits>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/detail/light_function.hpp>
 #include <boost/log/detail/locks.hpp>
@@ -102,7 +100,7 @@ public:
     /*!
      * Move constructor
      */
-    basic_exception_handler_logger(basic_exception_handler_logger&& that) noexcept(boost::is_nothrow_move_constructible< base_type >::value && boost::is_nothrow_move_constructible< exception_handler_type >::value) :
+    basic_exception_handler_logger(basic_exception_handler_logger&& that) noexcept(std::is_nothrow_move_constructible< base_type >::value && std::is_nothrow_move_constructible< exception_handler_type >::value) :
         base_type(std::move(static_cast< base_type& >(that))),
         m_exception_handler(std::move(that.m_exception_handler))
     {
@@ -195,8 +193,8 @@ private:
         // we shall acquire a read lock here, when an exception is caught.
         // If other features do require locking, the thread model is
         // already locked by now, and we don't do locking at all.
-        using lock_type = typename boost::conditional<
-            is_same< no_lock< threading_model >, typename final_type::push_record_lock >::value,
+        using lock_type = typename std::conditional<
+            std::is_same< no_lock< threading_model >, typename final_type::push_record_lock >::value,
             boost::log::aux::shared_lock_guard< threading_model >,
             no_lock< threading_model >
         >::type;

@@ -19,7 +19,7 @@
 #include <cstddef>
 #include <locale>
 #include <string>
-#include <boost/core/enable_if.hpp>
+#include <type_traits>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/detail/is_character_type.hpp>
 #include <boost/log/detail/header.hpp>
@@ -117,7 +117,7 @@ struct is_char8_char_pair< char, char8_t >
 
 //! The function converts one string to the character type of another
 template< typename SourceCharT, typename TargetCharT, typename TargetTraitsT, typename TargetAllocatorT >
-inline typename boost::enable_if_c<
+inline typename std::enable_if<
     is_character_type< SourceCharT >::value && is_character_type< TargetCharT >::value &&
         sizeof(SourceCharT) == sizeof(TargetCharT) && !is_char8_char_pair< SourceCharT, TargetCharT >::value,
     bool
@@ -138,7 +138,7 @@ inline typename boost::enable_if_c<
 
 //! The function converts one string to the character type of another
 template< typename SourceCharT, typename SourceTraitsT, typename SourceAllocatorT, typename TargetCharT, typename TargetTraitsT, typename TargetAllocatorT >
-inline typename boost::enable_if_c<
+inline typename std::enable_if<
     is_character_type< SourceCharT >::value && is_character_type< TargetCharT >::value &&
         sizeof(SourceCharT) == sizeof(TargetCharT) && !is_char8_char_pair< SourceCharT, TargetCharT >::value,
     bool
@@ -155,7 +155,7 @@ inline typename boost::enable_if_c<
 
 //! The function converts one string to the character type of another
 template< typename SourceCharT, typename SourceTraitsT, typename SourceAllocatorT, typename TargetCharT, typename TargetTraitsT, typename TargetAllocatorT >
-inline typename boost::enable_if_c<
+inline typename std::enable_if<
     is_character_type< SourceCharT >::value && is_character_type< TargetCharT >::value &&
         sizeof(SourceCharT) == sizeof(TargetCharT) && !is_char8_char_pair< SourceCharT, TargetCharT >::value,
     bool
@@ -170,7 +170,7 @@ inline typename boost::enable_if_c<
 }
 //! The function converts one string to the character type of another
 template< typename SourceCharT, typename TargetCharT, typename TargetTraitsT, typename TargetAllocatorT >
-inline typename boost::enable_if_c<
+inline typename std::enable_if<
     is_character_type< SourceCharT >::value && is_character_type< TargetCharT >::value &&
         sizeof(SourceCharT) == sizeof(TargetCharT) && !is_char8_char_pair< SourceCharT, TargetCharT >::value,
     bool
@@ -187,7 +187,7 @@ inline typename boost::enable_if_c<
 
 //! The function converts one string to the character type of another
 template< typename SourceCharT, typename SourceTraitsT, typename SourceAllocatorT, typename TargetCharT, typename TargetTraitsT, typename TargetAllocatorT >
-inline typename boost::enable_if_c<
+inline typename std::enable_if<
     is_character_type< SourceCharT >::value && is_character_type< TargetCharT >::value &&
         (sizeof(SourceCharT) != sizeof(TargetCharT) || is_char8_char_pair< SourceCharT, TargetCharT >::value),
     bool
@@ -203,7 +203,7 @@ inline typename boost::enable_if_c<
 
 //! The function converts one string to the character type of another
 template< typename SourceCharT, typename TargetCharT, typename TargetTraitsT, typename TargetAllocatorT >
-inline typename boost::enable_if_c<
+inline typename std::enable_if<
     is_character_type< SourceCharT >::value && is_character_type< TargetCharT >::value &&
         (sizeof(SourceCharT) != sizeof(TargetCharT) || is_char8_char_pair< SourceCharT, TargetCharT >::value),
     bool
@@ -220,7 +220,7 @@ inline typename boost::enable_if_c<
 
 //! The function converts one string to the character type of another
 template< typename SourceCharT, typename SourceTraitsT, typename SourceAllocatorT, typename TargetCharT, typename TargetTraitsT, typename TargetAllocatorT >
-inline typename boost::enable_if_c<
+inline typename std::enable_if<
     is_character_type< SourceCharT >::value && is_character_type< TargetCharT >::value &&
         (sizeof(SourceCharT) != sizeof(TargetCharT) || is_char8_char_pair< SourceCharT, TargetCharT >::value),
     bool
@@ -237,7 +237,7 @@ inline typename boost::enable_if_c<
 
 //! The function converts one string to the character type of another
 template< typename SourceCharT, typename TargetCharT, typename TargetTraitsT, typename TargetAllocatorT >
-inline typename boost::enable_if_c<
+inline typename std::enable_if<
     is_character_type< SourceCharT >::value && is_character_type< TargetCharT >::value &&
         (sizeof(SourceCharT) != sizeof(TargetCharT) || is_char8_char_pair< SourceCharT, TargetCharT >::value),
     bool

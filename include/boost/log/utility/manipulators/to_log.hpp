@@ -16,7 +16,7 @@
 #define BOOST_LOG_UTILITY_MANIPULATORS_TO_LOG_HPP_INCLUDED_
 
 #include <iosfwd>
-#include <boost/core/enable_if.hpp>
+#include <type_traits>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/detail/is_ostream.hpp>
 #include <boost/log/utility/formatting_ostream_fwd.hpp>
@@ -54,7 +54,7 @@ public:
 };
 
 template< typename StreamT, typename T, typename TagT >
-inline typename enable_if_c< log::aux::is_ostream< StreamT >::value, StreamT& >::type operator<< (StreamT& strm, to_log_manip< T, TagT > manip)
+inline typename std::enable_if< log::aux::is_ostream< StreamT >::value, StreamT& >::type operator<< (StreamT& strm, to_log_manip< T, TagT > manip)
 {
     strm << manip.get();
     return strm;

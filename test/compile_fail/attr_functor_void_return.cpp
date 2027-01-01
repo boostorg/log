@@ -15,7 +15,7 @@
 
 #define BOOST_TEST_MODULE attr_functor_void_return
 
-#include <boost/utility/result_of.hpp>
+#include <boost/config.hpp>
 #include <boost/log/attributes/attribute.hpp>
 #include <boost/log/attributes/function.hpp>
 
@@ -31,12 +31,7 @@ void get_attr_value() {}
 
 int main(int, char*[])
 {
-    logging::attribute attr1 =
-#ifndef BOOST_NO_RESULT_OF
-        attrs::make_function(&get_attr_value);
-#else
-        attrs::make_function< void >(&get_attr_value);
-#endif
+    BOOST_ATTRIBUTE_UNUSED logging::attribute attr1 = attrs::make_function(&get_attr_value);
 
     return 0;
 }

@@ -16,16 +16,13 @@
 #ifndef BOOST_LOG_ATTRIBUTES_VALUE_EXTRACTION_HPP_INCLUDED_
 #define BOOST_LOG_ATTRIBUTES_VALUE_EXTRACTION_HPP_INCLUDED_
 
+#include <type_traits>
 #include <boost/mpl/vector.hpp>
-#include <boost/mpl/joint_view.hpp>
-#include <boost/mpl/if.hpp>
-#include <boost/mpl/eval_if.hpp>
+#include <boost/mpl/and.hpp>
 #include <boost/mpl/identity.hpp>
 #include <boost/mpl/is_sequence.hpp>
 #include <boost/mpl/contains.hpp>
 #include <boost/mpl/push_back.hpp>
-#include <boost/type_traits/is_same.hpp>
-#include <boost/core/enable_if.hpp>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/exceptions.hpp>
 #include <boost/log/core/record.hpp>
@@ -62,22 +59,25 @@ namespace result_of {
 template< typename T, typename DefaultT, typename TagT >
 struct extract_or_default
 {
-    using extracted_type = typename mpl::eval_if<
-        mpl::is_sequence< T >,
-        mpl::eval_if<
-            mpl::contains< T, DefaultT >,
-            mpl::identity< T >,
-            mpl::push_back< T, DefaultT >
-        >,
-        mpl::if_<
-            is_same< T, DefaultT >,
-            T,
-            mpl::vector2< T, DefaultT >
-        >
-    >::type;
+    // mpl::and_ is used instead of a plain nested conditional because mpl::contains and
+    // mpl::push_back are not defined for non-sequence T, and mpl::and_ short-circuits
+    // (mpl::eval_if was lazy in the same way).
+    using extracted_type = typename std::conditional<
+        mpl::and_< mpl::is_sequence< T >, mpl::contains< T, DefaultT > >::value,
+        mpl::identity< T >,
+        typename std::conditional<
+            mpl::is_sequence< T >::value,
+            mpl::push_back< T, DefaultT >,
+            std::conditional<
+                std::is_same< T, DefaultT >::value,
+                T,
+                mpl::vector2< T, DefaultT >
+            >
+        >::type
+    >::type::type;
 
-    using type = typename mpl::if_<
-        mpl::is_sequence< extracted_type >,
+    using type = typename std::conditional<
+        mpl::is_sequence< extracted_type >::value,
         value_ref< extracted_type, TagT >,
         extracted_type const&
     >::type;
@@ -93,8 +93,8 @@ struct extract_or_default
 template< typename T, typename TagT >
 struct extract_or_throw
 {
-    using type = typename mpl::if_<
-        mpl::is_sequence< T >,
+    using type = typename std::conditional<
+        mpl::is_sequence< T >::value,
         value_ref< T, TagT >,
         T const&
     >::type;
@@ -137,14 +137,14 @@ private:
 
 //! The function unwraps \c value_ref, if possible
 template< typename T, typename TagT >
-BOOST_FORCEINLINE typename boost::enable_if_c< mpl::is_sequence< T >::value, value_ref< T, TagT > >::type
+BOOST_FORCEINLINE typename std::enable_if< mpl::is_sequence< T >::value, value_ref< T, TagT > >::type
 unwrap_value_ref(value_ref< T, TagT > const& r)
 {
     return r;
 }
 
 template< typename T, typename TagT >
-BOOST_FORCEINLINE typename boost::disable_if_c< mpl::is_sequence< T >::value, T const& >::type
+BOOST_FORCEINLINE typename std::enable_if< !mpl::is_sequence< T >::value, T const& >::type
 unwrap_value_ref(value_ref< T, TagT > const& r)
 {
     return r.get();
@@ -668,8 +668,8 @@ inline typename result_of::extract_or_default< T, T, TagT >::type attribute_valu
 }
 
 template< typename T, typename TagT, typename DefaultT >
-inline typename boost::enable_if_c<
-    !boost::is_same< T, DefaultT >::value,
+inline typename std::enable_if<
+    !std::is_same< T, DefaultT >::value,
     typename result_of::extract_or_default< T, DefaultT, TagT >::type
 >::type attribute_value::extract_or_default(DefaultT const& def_value) const
 {

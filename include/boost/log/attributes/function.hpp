@@ -15,10 +15,7 @@
 #ifndef BOOST_LOG_ATTRIBUTES_FUNCTION_HPP_INCLUDED_
 #define BOOST_LOG_ATTRIBUTES_FUNCTION_HPP_INCLUDED_
 
-#include <boost/utility/result_of.hpp>
-#include <boost/type_traits/is_void.hpp>
-#include <boost/type_traits/remove_cv.hpp>
-#include <boost/type_traits/remove_reference.hpp>
+#include <type_traits>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/attributes/attribute.hpp>
 #include <boost/log/attributes/attribute_cast.hpp>
@@ -48,7 +45,7 @@ template< typename R >
 class function :
     public attribute
 {
-    static_assert(!is_void< R >::value, "Boost.Log: Function object return type must not be void");
+    static_assert(!std::is_void< R >::value, "Boost.Log: Function object return type must not be void");
 
 public:
     //! The attribute value type
@@ -103,8 +100,6 @@ public:
     }
 };
 
-#ifndef BOOST_NO_RESULT_OF
-
 /*!
  * The function constructs \c function attribute instance with the provided function object.
  *
@@ -113,24 +108,22 @@ public:
  */
 template< typename T >
 inline function<
-    typename remove_cv<
-        typename remove_reference<
-            typename boost::result_of< T() >::type
+    typename std::remove_cv<
+        typename std::remove_reference<
+            decltype(std::declval< T >()())
         >::type
     >::type
 > make_function(T const& fun)
 {
-    using result_type = typename remove_cv<
-        typename remove_reference<
-            typename boost::result_of< T() >::type
+    using result_type = typename std::remove_cv<
+        typename std::remove_reference<
+            decltype(std::declval< T >()())
         >::type
     >::type;
 
     using function_type = function< result_type >;
     return function_type(fun);
 }
-
-#endif // BOOST_NO_RESULT_OF
 
 #ifndef BOOST_LOG_DOXYGEN_PASS
 
@@ -143,13 +136,13 @@ inline function<
  */
 template< typename R, typename T >
 inline function<
-    typename remove_cv<
-        typename remove_reference< R >::type
+    typename std::remove_cv<
+        typename std::remove_reference< R >::type
     >::type
 > make_function(T const& fun)
 {
-    using result_type = typename remove_cv<
-        typename remove_reference< R >::type
+    using result_type = typename std::remove_cv<
+        typename std::remove_reference< R >::type
     >::type;
 
     using function_type = function< result_type >;

@@ -27,7 +27,7 @@
 #include <limits>
 #include <string>
 #include <vector>
-#include <boost/type_traits/make_unsigned.hpp>
+#include <type_traits>
 #include <boost/spirit/include/karma_uint.hpp>
 #include <boost/spirit/include/karma_generate.hpp>
 #include <boost/log/utility/ipc/object_name.hpp>
@@ -56,7 +56,7 @@ template< typename Identifier >
 inline void format_id(Identifier id, std::string& str)
 {
     // Note: in the code below, avoid involving locale for string formatting to make sure the names are as stable as possible
-    using unsigned_id_t = typename boost::make_unsigned< Identifier >::type;
+    using unsigned_id_t = typename std::make_unsigned< Identifier >::type;
     char buf[std::numeric_limits< unsigned_id_t >::digits10 + 2];
     char* p = buf;
 

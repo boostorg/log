@@ -19,13 +19,13 @@
 
 #define BOOST_TEST_MODULE current_function_support
 
+#include <type_traits>
 #include <boost/current_function.hpp>
-#include <boost/type_traits/is_array.hpp>
 
 template< typename T >
 void check(T& param)
 {
-    static_assert(boost::is_array< T >::value, "T must be an array");
+    static_assert(std::is_array< T >::value, "T must be an array");
 }
 
 int main(int, char*[])

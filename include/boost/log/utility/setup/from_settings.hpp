@@ -17,9 +17,8 @@
 #define BOOST_LOG_UTILITY_SETUP_FROM_SETTINGS_HPP_INCLUDED_
 
 #include <string>
+#include <type_traits>
 #include <boost/smart_ptr/shared_ptr.hpp>
-#include <boost/core/enable_if.hpp>
-#include <boost/type_traits/is_base_and_derived.hpp>
 #include <boost/log/detail/setup_config.hpp>
 #include <boost/log/sinks/sink.hpp>
 #include <boost/log/utility/setup/settings.hpp>
@@ -65,7 +64,7 @@ struct sink_factory
     /*!
      * Virtual destructor
      */
-    virtual ~sink_factory() {}
+    virtual ~sink_factory() = default;
 
     /*!
      * The function creates a formatter for the specified attribute.
@@ -126,8 +125,8 @@ inline void register_sink_factory(std::string const& sink_name, shared_ptr< sink
  * \param factory Pointer to the custom sink factory. Must not be nullptr.
  */
 template< typename FactoryT >
-inline typename boost::enable_if_c<
-    is_base_and_derived< sink_factory< typename FactoryT::char_type >, FactoryT >::value
+inline typename std::enable_if<
+    std::is_base_of< sink_factory< typename FactoryT::char_type >, FactoryT >::value
 >::type register_sink_factory(const char* sink_name, shared_ptr< FactoryT > const& factory)
 {
     using factory_base = sink_factory< typename FactoryT::char_type >;
@@ -147,8 +146,8 @@ inline typename boost::enable_if_c<
  * \param factory Pointer to the custom sink factory. Must not be nullptr.
  */
 template< typename FactoryT >
-inline typename boost::enable_if_c<
-    is_base_and_derived< sink_factory< typename FactoryT::char_type >, FactoryT >::value
+inline typename std::enable_if<
+    std::is_base_of< sink_factory< typename FactoryT::char_type >, FactoryT >::value
 >::type register_sink_factory(std::string const& sink_name, shared_ptr< FactoryT > const& factory)
 {
     using factory_base = sink_factory< typename FactoryT::char_type >;

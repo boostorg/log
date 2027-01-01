@@ -16,7 +16,7 @@
 #ifndef BOOST_LOG_UTILITY_STRICTEST_LOCK_HPP_INCLUDED_
 #define BOOST_LOG_UTILITY_STRICTEST_LOCK_HPP_INCLUDED_
 
-#include <boost/type_traits/integral_constant.hpp>
+#include <type_traits>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/detail/locks.hpp>
 #include <boost/log/detail/header.hpp>
@@ -43,7 +43,7 @@ template< typename LockT >
 struct thread_access_mode_of;
 
 template< typename MutexT >
-struct thread_access_mode_of< no_lock< MutexT > > : boost::integral_constant< lock_access_mode, unlocked_access >
+struct thread_access_mode_of< no_lock< MutexT > > : std::integral_constant< lock_access_mode, unlocked_access >
 {
 };
 
@@ -51,72 +51,72 @@ struct thread_access_mode_of< no_lock< MutexT > > : boost::integral_constant< lo
 
 #if !defined(BOOST_MSSTL_VERSION) || (BOOST_MSSTL_VERSION != 140)
 template< typename MutexT >
-struct thread_access_mode_of< std::lock_guard< MutexT > > : boost::integral_constant< lock_access_mode, exclusive_access >
+struct thread_access_mode_of< std::lock_guard< MutexT > > : std::integral_constant< lock_access_mode, exclusive_access >
 {
 };
 #else // !defined(BOOST_MSSTL_VERSION) || (BOOST_MSSTL_VERSION != 140)
 template< typename... MutexesT >
-struct thread_access_mode_of< std::lock_guard< MutexesT... > > : boost::integral_constant< lock_access_mode, exclusive_access >
+struct thread_access_mode_of< std::lock_guard< MutexesT... > > : std::integral_constant< lock_access_mode, exclusive_access >
 {
 };
 #endif // !defined(BOOST_MSSTL_VERSION) || (BOOST_MSSTL_VERSION != 140)
 
 template< typename MutexT >
-struct thread_access_mode_of< std::unique_lock< MutexT > > : boost::integral_constant< lock_access_mode, exclusive_access >
+struct thread_access_mode_of< std::unique_lock< MutexT > > : std::integral_constant< lock_access_mode, exclusive_access >
 {
 };
 
 #if !defined(BOOST_NO_CXX14_HDR_SHARED_MUTEX)
 template< typename MutexT >
-struct thread_access_mode_of< std::shared_lock< MutexT > > : boost::integral_constant< lock_access_mode, shared_access >
+struct thread_access_mode_of< std::shared_lock< MutexT > > : std::integral_constant< lock_access_mode, shared_access >
 {
 };
 #endif // !defined(BOOST_NO_CXX14_HDR_SHARED_MUTEX)
 
 #if defined(__cpp_lib_scoped_lock) && (__cpp_lib_scoped_lock >= 201703l)
 template< typename... MutexesT >
-struct thread_access_mode_of< std::scoped_lock< MutexesT... > > : boost::integral_constant< lock_access_mode, exclusive_access >
+struct thread_access_mode_of< std::scoped_lock< MutexesT... > > : std::integral_constant< lock_access_mode, exclusive_access >
 {
 };
 #endif
 
 template< typename MutexT >
-struct thread_access_mode_of< lock_guard< MutexT > > : boost::integral_constant< lock_access_mode, exclusive_access >
+struct thread_access_mode_of< lock_guard< MutexT > > : std::integral_constant< lock_access_mode, exclusive_access >
 {
 };
 
 template< typename MutexT >
-struct thread_access_mode_of< shared_lock_guard< MutexT > > : boost::integral_constant< lock_access_mode, shared_access >
+struct thread_access_mode_of< shared_lock_guard< MutexT > > : std::integral_constant< lock_access_mode, shared_access >
 {
 };
 
 template< typename MutexT >
-struct thread_access_mode_of< unique_lock< MutexT > > : boost::integral_constant< lock_access_mode, exclusive_access >
+struct thread_access_mode_of< unique_lock< MutexT > > : std::integral_constant< lock_access_mode, exclusive_access >
 {
 };
 
 template< typename MutexT >
-struct thread_access_mode_of< shared_lock< MutexT > > : boost::integral_constant< lock_access_mode, shared_access >
+struct thread_access_mode_of< shared_lock< MutexT > > : std::integral_constant< lock_access_mode, shared_access >
 {
 };
 
 template< typename MutexT >
-struct thread_access_mode_of< upgrade_lock< MutexT > > : boost::integral_constant< lock_access_mode, shared_access >
+struct thread_access_mode_of< upgrade_lock< MutexT > > : std::integral_constant< lock_access_mode, shared_access >
 {
 };
 
 template< typename MutexT >
-struct thread_access_mode_of< boost::log::aux::exclusive_lock_guard< MutexT > > : boost::integral_constant< lock_access_mode, exclusive_access >
+struct thread_access_mode_of< boost::log::aux::exclusive_lock_guard< MutexT > > : std::integral_constant< lock_access_mode, exclusive_access >
 {
 };
 
 template< typename MutexT >
-struct thread_access_mode_of< boost::log::aux::shared_lock_guard< MutexT > > : boost::integral_constant< lock_access_mode, shared_access >
+struct thread_access_mode_of< boost::log::aux::shared_lock_guard< MutexT > > : std::integral_constant< lock_access_mode, shared_access >
 {
 };
 
 template< typename MutexT1, typename MutexT2 >
-struct thread_access_mode_of< boost::log::aux::multiple_unique_lock2< MutexT1, MutexT2 > > : boost::integral_constant< lock_access_mode, exclusive_access >
+struct thread_access_mode_of< boost::log::aux::multiple_unique_lock2< MutexT1, MutexT2 > > : std::integral_constant< lock_access_mode, exclusive_access >
 {
 };
 

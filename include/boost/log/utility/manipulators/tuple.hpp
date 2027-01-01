@@ -16,10 +16,7 @@
 #define BOOST_LOG_UTILITY_MANIPULATORS_TUPLE_HPP_INCLUDED_
 
 #include <cstddef>
-#include <boost/core/enable_if.hpp>
-#include <boost/type_traits/is_scalar.hpp>
-#include <boost/type_traits/conditional.hpp>
-#include <boost/type_traits/integral_constant.hpp>
+#include <type_traits>
 #include <boost/fusion/include/fold.hpp>
 #include <boost/fusion/include/for_each.hpp>
 #include <boost/log/detail/config.hpp>
@@ -41,8 +38,8 @@ template< typename TupleT, typename DelimiterT >
 class tuple_manipulator
 {
 private:
-    using stored_delimiter_type = typename conditional<
-        is_scalar< DelimiterT >::value,
+    using stored_delimiter_type = typename std::conditional<
+        std::is_scalar< DelimiterT >::value,
         DelimiterT,
         DelimiterT const&
     >::type;
@@ -50,7 +47,7 @@ private:
     template< typename StreamT >
     struct output_visitor
     {
-        using result_type = boost::true_type;
+        using result_type = std::true_type;
 
         output_visitor(StreamT& stream, stored_delimiter_type delimiter) noexcept :
             m_stream(stream),
@@ -59,14 +56,14 @@ private:
         }
 
         template< typename T >
-        result_type operator() (boost::true_type, T const& elem) const
+        result_type operator() (std::true_type, T const& elem) const
         {
             m_stream << m_delimiter;
-            return operator()(boost::false_type(), elem);
+            return operator()(std::false_type(), elem);
         }
 
         template< typename T >
-        result_type operator() (boost::false_type, T const& elem) const
+        result_type operator() (std::false_type, T const& elem) const
         {
             m_stream << elem;
             return result_type();
@@ -93,7 +90,7 @@ public:
     template< typename StreamT >
     void output(StreamT& stream) const
     {
-        boost::fusion::fold(m_tuple, boost::false_type(), output_visitor< StreamT >(stream, m_delimiter));
+        boost::fusion::fold(m_tuple, std::false_type(), output_visitor< StreamT >(stream, m_delimiter));
     }
 };
 
@@ -146,7 +143,7 @@ public:
  * Stream output operator for \c tuple_manipulator. Outputs every element of the sequence, separated with a delimiter, if one was specified on manipulator construction.
  */
 template< typename StreamT, typename TupleT, typename DelimiterT >
-inline typename boost::enable_if_c< log::aux::is_ostream< StreamT >::value, StreamT& >::type operator<< (StreamT& strm, tuple_manipulator< TupleT, DelimiterT > const& manip)
+inline typename std::enable_if< log::aux::is_ostream< StreamT >::value, StreamT& >::type operator<< (StreamT& strm, tuple_manipulator< TupleT, DelimiterT > const& manip)
 {
     if (BOOST_LIKELY(strm.good()))
         manip.output(strm);
@@ -164,8 +161,8 @@ inline typename boost::enable_if_c< log::aux::is_ostream< StreamT >::value, Stre
  * \note Both \a tuple and \a delimiter objects must outlive the created manipulator object.
  */
 template< typename TupleT, typename DelimiterT >
-inline typename boost::enable_if_c<
-    is_scalar< DelimiterT >::value,
+inline typename std::enable_if<
+    std::is_scalar< DelimiterT >::value,
     tuple_manipulator< TupleT, DelimiterT >
 >::type tuple_manip(TupleT const& tuple, DelimiterT delimiter) noexcept
 {
@@ -182,8 +179,8 @@ inline typename boost::enable_if_c<
  * \note Both \a tuple and \a delimiter objects must outlive the created manipulator object.
  */
 template< typename TupleT, typename DelimiterT >
-inline typename boost::disable_if_c<
-    is_scalar< DelimiterT >::value,
+inline typename std::enable_if<
+    !std::is_scalar< DelimiterT >::value,
     tuple_manipulator< TupleT, DelimiterT >
 >::type tuple_manip(TupleT const& tuple, DelimiterT const& delimiter) noexcept
 {

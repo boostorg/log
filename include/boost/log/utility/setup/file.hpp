@@ -15,8 +15,7 @@
 #ifndef BOOST_LOG_UTILITY_SETUP_FILE_HPP_INCLUDED_
 #define BOOST_LOG_UTILITY_SETUP_FILE_HPP_INCLUDED_
 
-#include <boost/type_traits/is_void.hpp>
-#include <boost/type_traits/integral_constant.hpp>
+#include <type_traits>
 #include <boost/smart_ptr/shared_ptr.hpp>
 #include <boost/smart_ptr/make_shared_object.hpp>
 #include <boost/parameter/parameters.hpp> // for is_named_argument
@@ -62,12 +61,12 @@ namespace aux {
 
 //! The function creates a file collector according to the specified arguments
 template< typename ArgsT >
-inline shared_ptr< sinks::file::collector > setup_file_collector(ArgsT const&, boost::true_type)
+inline shared_ptr< sinks::file::collector > setup_file_collector(ArgsT const&, std::true_type)
 {
     return shared_ptr< sinks::file::collector >();
 }
 template< typename ArgsT >
-inline shared_ptr< sinks::file::collector > setup_file_collector(ArgsT const& args, boost::false_type)
+inline shared_ptr< sinks::file::collector > setup_file_collector(ArgsT const& args, std::false_type)
 {
     return sinks::file::make_collector(args);
 }
@@ -80,7 +79,7 @@ shared_ptr< BOOST_LOG_FILE_SINK_FRONTEND_INTERNAL< sinks::text_file_backend > > 
     shared_ptr< backend_t > backend = boost::make_shared< backend_t >(args);
 
     shared_ptr< sinks::file::collector > collector = aux::setup_file_collector(args,
-        typename is_void< typename parameter::binding< ArgsT, keywords::tag::target, void >::type >::type());
+        typename std::is_void< typename parameter::binding< ArgsT, keywords::tag::target, void >::type >::type());
     if (collector)
     {
         backend->set_file_collector(collector);
@@ -91,10 +90,10 @@ shared_ptr< BOOST_LOG_FILE_SINK_FRONTEND_INTERNAL< sinks::text_file_backend > > 
         boost::make_shared< BOOST_LOG_FILE_SINK_FRONTEND_INTERNAL< backend_t > >(backend);
 
     aux::setup_filter(*sink, args,
-        typename is_void< typename parameter::binding< ArgsT, keywords::tag::filter, void >::type >::type());
+        typename std::is_void< typename parameter::binding< ArgsT, keywords::tag::filter, void >::type >::type());
 
     aux::setup_formatter(*sink, args,
-        typename is_void< typename parameter::binding< ArgsT, keywords::tag::format, void >::type >::type());
+        typename std::is_void< typename parameter::binding< ArgsT, keywords::tag::format, void >::type >::type());
 
     core::get()->add_sink(sink);
 

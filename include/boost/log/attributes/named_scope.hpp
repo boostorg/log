@@ -20,8 +20,8 @@
 #include <memory>
 #include <ostream>
 #include <iterator>
+#include <type_traits>
 #include <boost/current_function.hpp>
-#include <boost/type_traits/conditional.hpp>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/utility/string_literal.hpp>
 #include <boost/log/utility/unique_identifier_name.hpp>
@@ -144,12 +144,12 @@ protected:
         //  Standard typedefs
         using difference_type = named_scope_list::difference_type;
         using value_type = named_scope_list::value_type;
-        using reference = typename boost::conditional<
+        using reference = typename std::conditional<
             ConstV,
             named_scope_list::const_reference,
             named_scope_list::reference
         >::type;
-        using pointer = typename boost::conditional<
+        using pointer = typename std::conditional<
             ConstV,
             named_scope_list::const_pointer,
             named_scope_list::pointer

@@ -20,12 +20,9 @@
 #include <iosfwd>
 #include <ostream>
 #include <utility>
+#include <type_traits>
 #include <boost/assert.hpp>
-#include <boost/type_traits/is_enum.hpp>
-#include <boost/type_traits/is_scalar.hpp>
-#include <boost/type_traits/remove_cv.hpp>
 #include <boost/core/addressof.hpp>
-#include <boost/core/enable_if.hpp>
 #include <boost/core/uncaught_exceptions.hpp>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/core/record.hpp>
@@ -51,19 +48,19 @@ struct enable_record_ostream_generic_operator {};
 
 template< typename CharT, typename T, typename R >
 struct enable_record_ostream_generic_operator< basic_record_ostream< CharT >, T, false, R > :
-    public boost::disable_if_c< boost::is_scalar< typename boost::remove_cv< T >::type >::value, R >
+    public std::enable_if< !std::is_scalar< typename std::remove_cv< T >::type >::value, R >
 {
 };
 
 template< typename CharT, typename T, typename R >
 struct enable_record_ostream_generic_operator< basic_record_ostream< CharT >, T, true, R > :
-    public boost::enable_if_c< boost::is_enum< typename boost::remove_cv< T >::type >::value, R >
+    public std::enable_if< std::is_enum< typename std::remove_cv< T >::type >::value, R >
 {
 };
 
 template< typename CharT, typename T, typename R >
 struct enable_record_ostream_generic_operator< basic_record_ostream< CharT >, T*, true, R > :
-    public disable_if_streamable_char_type< typename boost::remove_cv< T >::type, R >
+    public disable_if_streamable_char_type< typename std::remove_cv< T >::type, R >
 {
 };
 

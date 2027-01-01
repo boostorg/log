@@ -17,7 +17,7 @@
 #ifndef BOOST_LOG_SINKS_FRONTEND_REQUIREMENTS_HPP_INCLUDED_
 #define BOOST_LOG_SINKS_FRONTEND_REQUIREMENTS_HPP_INCLUDED_
 
-#include <boost/type_traits/is_base_of.hpp>
+#include <type_traits>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/detail/header.hpp>
 
@@ -99,7 +99,7 @@ struct combine_requirements
  */
 template< typename TestedT, typename RequiredT >
 struct has_requirement :
-    public is_base_of< RequiredT, TestedT >
+    public std::is_base_of< RequiredT, TestedT >
 {
 };
 

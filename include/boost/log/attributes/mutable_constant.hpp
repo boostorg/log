@@ -16,9 +16,8 @@
 #define BOOST_LOG_ATTRIBUTES_MUTABLE_CONSTANT_HPP_INCLUDED_
 
 #include <utility>
+#include <type_traits>
 #include <boost/smart_ptr/intrusive_ptr.hpp>
-#include <boost/type_traits/is_void.hpp>
-#include <boost/type_traits/conditional.hpp>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/detail/locks.hpp>
 #include <boost/log/attributes/attribute.hpp>
@@ -58,7 +57,7 @@ template<
     typename MutexT = void,
     typename ScopedWriteLockT =
 #ifndef BOOST_LOG_NO_THREADS
-        typename boost::conditional<
+        typename std::conditional<
             boost::log::aux::is_exclusively_lockable< MutexT >::value,
             boost::log::aux::exclusive_lock_guard< MutexT >,
             void
@@ -68,7 +67,7 @@ template<
 #endif // BOOST_LOG_NO_THREADS
     typename ScopedReadLockT =
 #ifndef BOOST_LOG_NO_THREADS
-        typename boost::conditional<
+        typename std::conditional<
             boost::log::aux::is_shared_lockable< MutexT >::value,
             boost::log::aux::shared_lock_guard< MutexT >,
             ScopedWriteLockT
@@ -97,7 +96,7 @@ protected:
         using scoped_read_lock = ScopedReadLockT;
         //! Exclusive lock type
         using scoped_write_lock = ScopedWriteLockT;
-        static_assert(!(is_void< mutex_type >::value || is_void< scoped_read_lock >::value || is_void< scoped_write_lock >::value), "Boost.Log: Mutex and both lock types either must not be void or must all be void");
+        static_assert(!(std::is_void< mutex_type >::value || std::is_void< scoped_read_lock >::value || std::is_void< scoped_write_lock >::value), "Boost.Log: Mutex and both lock types either must not be void or must all be void");
         //! Attribute value wrapper
         using attr_value = attribute_value_impl< value_type >;
 

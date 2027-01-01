@@ -15,15 +15,12 @@
 #ifndef BOOST_LOG_EXPRESSIONS_ATTR_HPP_INCLUDED_
 #define BOOST_LOG_EXPRESSIONS_ATTR_HPP_INCLUDED_
 
-#include <boost/mpl/bool.hpp>
-#include <boost/utility/result_of.hpp>
+#include <type_traits>
 #include <boost/phoenix/core/actor.hpp>
 #include <boost/phoenix/core/terminal_fwd.hpp>
 #include <boost/phoenix/core/is_nullary.hpp>
 #include <boost/phoenix/core/environment.hpp>
 #include <boost/fusion/sequence/intrinsic/at_c.hpp>
-#include <boost/type_traits/remove_cv.hpp>
-#include <boost/type_traits/remove_reference.hpp>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/detail/copy_cv.hpp>
 #include <boost/log/detail/custom_terminal_spec.hpp>
@@ -75,13 +72,13 @@ public:
     template< typename ThisT, typename ContextT >
     struct result< ThisT(ContextT) >
     {
-        using env_type = typename remove_cv<
-            typename remove_reference< typename phoenix::result_of::env< ContextT >::type >::type
+        using env_type = typename std::remove_cv<
+            typename std::remove_reference< typename phoenix::result_of::env< ContextT >::type >::type
         >::type;
         using args_type = typename env_type::args_type;
         using cv_value_extractor_type = typename boost::log::aux::copy_cv< ThisT, value_extractor_type >::type;
 
-        using type = typename boost::result_of< cv_value_extractor_type(attribute_name const&, typename fusion::result_of::at_c< args_type, 0 >::type) >::type;
+        using type = decltype(std::declval< cv_value_extractor_type >()(std::declval< attribute_name const& >(), std::declval< typename fusion::result_of::at_c< args_type, 0 >::type >()));
     };
 
 private:
@@ -256,7 +253,7 @@ namespace result_of {
 
 template< typename T, typename FallbackPolicyT, typename TagT >
 struct is_nullary< custom_terminal< boost::log::expressions::attribute_terminal< T, FallbackPolicyT, TagT > > > :
-    public mpl::false_
+    public std::false_type
 {
 };
 

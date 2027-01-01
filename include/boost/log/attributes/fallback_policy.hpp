@@ -15,9 +15,8 @@
 #ifndef BOOST_LOG_ATTRIBUTES_FALLBACK_POLICY_HPP_INCLUDED_
 #define BOOST_LOG_ATTRIBUTES_FALLBACK_POLICY_HPP_INCLUDED_
 
+#include <type_traits>
 #include <boost/type_index.hpp>
-#include <boost/type_traits/remove_cv.hpp>
-#include <boost/type_traits/remove_reference.hpp>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/exceptions.hpp>
 #include <boost/log/attributes/fallback_policy_fwd.hpp>
@@ -122,7 +121,7 @@ struct fallback_to_default
     enum { guaranteed_result = true };
 
     //! Default value type
-    using default_type = typename remove_cv< typename remove_reference< DefaultT >::type >::type;
+    using default_type = typename std::remove_cv< typename std::remove_reference< DefaultT >::type >::type;
 
     /*!
      * Default constructor.

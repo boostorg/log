@@ -19,9 +19,7 @@
 #include <string>
 #include <locale>
 #include <ostream>
-#include <boost/mpl/if.hpp>
-#include <boost/mpl/bool.hpp>
-#include <boost/type_traits/is_same.hpp>
+#include <type_traits>
 #include <boost/filesystem/path.hpp>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/detail/light_function.hpp>

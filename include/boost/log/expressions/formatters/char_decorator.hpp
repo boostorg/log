@@ -18,14 +18,15 @@
 #include <vector>
 #include <string>
 #include <iterator>
+#include <type_traits>
 #include <boost/assert.hpp>
-#include <boost/mpl/bool.hpp>
 #include <boost/range/begin.hpp>
 #include <boost/range/end.hpp>
 #include <boost/range/size.hpp>
 #include <boost/range/const_iterator.hpp>
 #include <boost/range/value_type.hpp>
 #include <boost/core/addressof.hpp>
+#include <boost/core/enable_if.hpp>
 #include <boost/phoenix/core/actor.hpp>
 #include <boost/phoenix/core/meta_grammar.hpp>
 #include <boost/phoenix/core/terminal_fwd.hpp>
@@ -33,9 +34,6 @@
 #include <boost/phoenix/core/environment.hpp>
 #include <boost/phoenix/support/vector.hpp>
 #include <boost/fusion/sequence/intrinsic/at_c.hpp>
-#include <boost/type_traits/is_same.hpp>
-#include <boost/type_traits/remove_cv.hpp>
-#include <boost/type_traits/remove_reference.hpp>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/detail/custom_terminal_spec.hpp>
 #include <boost/log/detail/deduce_char_type.hpp>
@@ -254,7 +252,7 @@ public:
     template< typename ThisT, typename ContextT >
     struct result< ThisT(ContextT) >
     {
-        using context_type = typename remove_cv< typename remove_reference< ContextT >::type >::type;
+        using context_type = typename std::remove_cv< typename std::remove_reference< ContextT >::type >::type;
         using type = typename phoenix::evaluator::impl<
             typename LeftT::proto_base_expr&,
             context_type,
@@ -422,8 +420,8 @@ public:
         using env_type = phoenix::vector3<
             subactor_type*,
             typename fusion::result_of::at_c<
-                typename remove_cv<
-                    typename remove_reference<
+                typename std::remove_cv<
+                    typename std::remove_reference<
                         typename phoenix::result_of::env< ContextT const& >::type
                     >::type
                 >::type::args_type,
@@ -454,8 +452,8 @@ public:
         using env_type = phoenix::vector3<
             const subactor_type*,
             typename fusion::result_of::at_c<
-                typename remove_cv<
-                    typename remove_reference<
+                typename std::remove_cv<
+                    typename std::remove_reference<
                         typename phoenix::result_of::env< ContextT const& >::type
                     >::type
                 >::type::args_type,
@@ -554,7 +552,7 @@ class char_decorator_gen2
 
     using from_char_type = typename boost::log::aux::deduce_char_type< typename range_value< FromRangeT >::type >::type;
     using to_char_type = typename boost::log::aux::deduce_char_type< typename range_value< ToRangeT >::type >::type;
-    static_assert(is_same< from_char_type, to_char_type >::value, "Boost.Log: character decorator cannot be instantiated with different character types for source and replacement strings");
+    static_assert(std::is_same< from_char_type, to_char_type >::value, "Boost.Log: character decorator cannot be instantiated with different character types for source and replacement strings");
 
 public:
     char_decorator_gen2(FromRangeT const& from, ToRangeT const& to) : m_from(from), m_to(to)
@@ -615,13 +613,13 @@ namespace result_of {
 
 template< typename SubactorT, typename ImplT >
 struct is_nullary< custom_terminal< boost::log::expressions::char_decorator_terminal< SubactorT, ImplT > > > :
-    public mpl::false_
+    public std::false_type
 {
 };
 
 template< typename LeftT, typename SubactorT, typename ImplT >
 struct is_nullary< custom_terminal< boost::log::expressions::aux::char_decorator_output_terminal< LeftT, SubactorT, ImplT > > > :
-    public mpl::false_
+    public std::false_type
 {
 };
 

@@ -17,7 +17,7 @@
 #define BOOST_LOG_DETAIL_EMBEDDED_STRING_TYPE_HPP_INCLUDED_
 
 #include <string>
-#include <boost/type_traits/remove_cv.hpp>
+#include <type_traits>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/detail/header.hpp>
 
@@ -88,7 +88,7 @@ struct make_embedded_string_type_impl< const char32_t, ArgT >
 //! An auxiliary type translator to store strings by value in function objects and attribute values
 template< typename ArgT >
 struct make_embedded_string_type :
-    public remove_cv< ArgT >
+    public std::remove_cv< ArgT >
 {
 };
 

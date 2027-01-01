@@ -16,7 +16,7 @@
 #ifndef BOOST_LOG_UTILITY_FUNCTIONAL_BIND_HPP_INCLUDED_
 #define BOOST_LOG_UTILITY_FUNCTIONAL_BIND_HPP_INCLUDED_
 
-#include <boost/type_traits/remove_cv.hpp>
+#include <type_traits>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/detail/header.hpp>
 
@@ -78,7 +78,7 @@ private:
 template< typename FunT, typename FirstArgT >
 struct binder1st< FunT&, FirstArgT >
 {
-    using result_type = typename remove_cv< FunT >::type::result_type;
+    using result_type = typename std::remove_cv< FunT >::type::result_type;
 
     binder1st(FunT& fun, typename aux::make_arg_type< FirstArgT >::type arg) : m_fun(fun), m_arg(arg) {}
 
@@ -145,7 +145,7 @@ private:
 template< typename FunT, typename SecondArgT >
 struct binder2nd< FunT&, SecondArgT >
 {
-    using result_type = typename remove_cv< FunT >::type::result_type;
+    using result_type = typename std::remove_cv< FunT >::type::result_type;
 
     binder2nd(FunT& fun, typename aux::make_arg_type< SecondArgT >::type arg) : m_fun(fun), m_arg(arg) {}
 
@@ -201,7 +201,7 @@ private:
 template< typename FunT, typename ThirdArgT >
 struct binder3rd< FunT&, ThirdArgT >
 {
-    using result_type = typename remove_cv< FunT >::type::result_type;
+    using result_type = typename std::remove_cv< FunT >::type::result_type;
 
     binder3rd(FunT& fun, typename aux::make_arg_type< ThirdArgT >::type arg) : m_fun(fun), m_arg(arg) {}
 

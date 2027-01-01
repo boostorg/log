@@ -16,13 +16,12 @@
 #define BOOST_LOG_EXPRESSIONS_FORMATTERS_WRAP_FORMATTER_HPP_INCLUDED_
 
 #include <string>
+#include <type_traits>
 #include <boost/mpl/has_xxx.hpp>
 #include <boost/phoenix/core/actor.hpp>
 #include <boost/phoenix/core/terminal_fwd.hpp>
 #include <boost/phoenix/core/is_nullary.hpp>
 #include <boost/phoenix/core/environment.hpp>
-#include <boost/type_traits/remove_cv.hpp>
-#include <boost/type_traits/remove_reference.hpp>
 #include <boost/fusion/sequence/intrinsic/at_c.hpp>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/detail/custom_terminal_spec.hpp>
@@ -66,7 +65,7 @@ public:
     template< typename ThisT, typename ContextT >
     struct result< ThisT(ContextT) >
     {
-        using context_type = typename remove_cv< typename remove_reference< ContextT >::type >::type;
+        using context_type = typename std::remove_cv< typename std::remove_reference< ContextT >::type >::type;
         using type = typename phoenix::evaluator::impl<
             typename LeftT::proto_base_expr&,
             context_type,
@@ -134,14 +133,14 @@ struct default_char_type< FunT, true, HasSecondArgumentV, HasArg2V >
 template< typename FunT, bool HasArg2V >
 struct default_char_type< FunT, false, true, HasArg2V >
 {
-    using argument_type = typename remove_cv< typename remove_reference< typename FunT::second_argument_type >::type >::type;
+    using argument_type = typename std::remove_cv< typename std::remove_reference< typename FunT::second_argument_type >::type >::type;
     using type = typename argument_type::char_type;
 };
 
 template< typename FunT >
 struct default_char_type< FunT, false, false, true >
 {
-    using argument_type = typename remove_cv< typename remove_reference< typename FunT::arg2_type >::type >::type;
+    using argument_type = typename std::remove_cv< typename std::remove_reference< typename FunT::arg2_type >::type >::type;
     using type = typename argument_type::char_type;
 };
 
@@ -315,13 +314,13 @@ namespace result_of {
 
 template< typename LeftT, typename FunT >
 struct is_nullary< custom_terminal< boost::log::expressions::aux::wrapped_formatter_output_terminal< LeftT, FunT > > > :
-    public mpl::false_
+    public std::false_type
 {
 };
 
 template< typename FunT, typename CharT >
 struct is_nullary< custom_terminal< boost::log::expressions::wrapped_formatter_terminal< FunT, CharT > > > :
-    public mpl::false_
+    public std::false_type
 {
 };
 

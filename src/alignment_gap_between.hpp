@@ -17,7 +17,6 @@
 #define BOOST_LOG_ALIGNMENT_GAP_BETWEEN_HPP_INCLUDED_
 
 #include <boost/log/detail/config.hpp>
-#include <boost/type_traits/alignment_of.hpp>
 #include <boost/log/detail/header.hpp>
 
 namespace boost {
@@ -33,7 +32,7 @@ struct alignment_gap_between
 {
     enum _
     {
-        T2_alignment = boost::alignment_of< T2 >::value,
+        T2_alignment = alignof(T2),
         tail_size = sizeof(T1) % T2_alignment,
         value = tail_size > 0 ? T2_alignment - tail_size : 0
     };

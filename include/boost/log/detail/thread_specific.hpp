@@ -16,7 +16,7 @@
 #ifndef BOOST_LOG_DETAIL_THREAD_SPECIFIC_HPP_INCLUDED_
 #define BOOST_LOG_DETAIL_THREAD_SPECIFIC_HPP_INCLUDED_
 
-#include <boost/type_traits/is_pod.hpp>
+#include <type_traits>
 #include <boost/log/detail/config.hpp>
 
 #ifdef BOOST_HAS_PRAGMA_ONCE
@@ -62,7 +62,8 @@ template< typename T >
 class thread_specific :
     public thread_specific_base
 {
-    static_assert(sizeof(T) <= sizeof(void*) && is_pod< T >::value, "Boost.Log: Thread-specific values must be PODs and must not exceed the size of a pointer");
+    static_assert(sizeof(T) <= sizeof(void*) && std::is_trivially_copyable< T >::value && std::is_trivially_destructible< T >::value,
+        "Boost.Log: Thread-specific values must be trivially copyable, trivially destructible, and not exceed the size of a pointer");
 
 private:
     //! Union to perform type casting

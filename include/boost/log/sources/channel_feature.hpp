@@ -17,7 +17,7 @@
 
 #include <string>
 #include <utility>
-#include <boost/type_traits/is_nothrow_move_constructible.hpp>
+#include <type_traits>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/detail/locks.hpp>
 #include <boost/log/detail/default_attribute_names.hpp>
@@ -115,7 +115,7 @@ public:
     /*!
      * Move constructor
      */
-    basic_channel_logger(basic_channel_logger&& that) noexcept(boost::is_nothrow_move_constructible< base_type >::value && boost::is_nothrow_move_constructible< channel_attribute >::value) :
+    basic_channel_logger(basic_channel_logger&& that) noexcept(std::is_nothrow_move_constructible< base_type >::value && std::is_nothrow_move_constructible< channel_attribute >::value) :
         base_type(std::move(static_cast< base_type& >(that))),
         m_channel_attr(std::move(that.m_channel_attr))
     {

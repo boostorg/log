@@ -15,7 +15,7 @@
 #ifndef BOOST_LOG_EXPRESSIONS_IS_KEYWORD_DESCRIPTOR_HPP_INCLUDED_
 #define BOOST_LOG_EXPRESSIONS_IS_KEYWORD_DESCRIPTOR_HPP_INCLUDED_
 
-#include <boost/mpl/bool.hpp>
+#include <type_traits>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/detail/header.hpp>
 
@@ -44,14 +44,14 @@ struct keyword_descriptor
  */
 template< typename T, typename VoidT = void >
 struct is_keyword_descriptor :
-    public mpl::false_
+    public std::false_type
 {
 };
 
 #ifndef BOOST_LOG_DOXYGEN_PASS
 template< typename T >
 struct is_keyword_descriptor< T, typename T::_is_boost_log_keyword_descriptor > :
-    public mpl::true_
+    public std::true_type
 {
 };
 #endif

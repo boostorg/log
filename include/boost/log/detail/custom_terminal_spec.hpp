@@ -15,13 +15,10 @@
 #ifndef BOOST_LOG_DETAIL_CUSTOM_TERMINAL_SPEC_HPP_INCLUDED_
 #define BOOST_LOG_DETAIL_CUSTOM_TERMINAL_SPEC_HPP_INCLUDED_
 
-#include <boost/mpl/bool.hpp>
+#include <type_traits>
 #include <boost/phoenix/core/terminal_fwd.hpp>
 #include <boost/phoenix/core/is_nullary.hpp>
 #include <boost/phoenix/core/terminal.hpp> // needed for terminal-related part of the grammar
-#include <boost/type_traits/remove_cv.hpp>
-#include <boost/type_traits/remove_reference.hpp>
-#include <boost/utility/result_of.hpp>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/detail/header.hpp>
 
@@ -35,7 +32,7 @@ namespace phoenix {
 
 template< typename T >
 struct is_custom_terminal< T, typename T::_is_boost_log_terminal > :
-    public mpl::true_
+    public std::true_type
 {
 };
 
@@ -50,8 +47,8 @@ struct custom_terminal< T, typename T::_is_boost_log_terminal >
     template< typename ThisT, typename TermT, typename ContextT >
     struct result< ThisT(TermT, ContextT) >
     {
-        using term = typename remove_cv< typename remove_reference< TermT >::type >::type;
-        using type = typename boost::result_of< const term(ContextT) >::type;
+        using term = typename std::remove_cv< typename std::remove_reference< TermT >::type >::type;
+        using type = decltype(std::declval< const term >()(std::declval< ContextT >()));
     };
 
     template< typename ContextT >

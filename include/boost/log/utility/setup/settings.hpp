@@ -18,8 +18,8 @@
 #include <cstddef>
 #include <string>
 #include <iterator>
+#include <type_traits>
 #include <boost/assert.hpp>
-#include <boost/type_traits/conditional.hpp>
 #include <boost/iterator/iterator_adaptor.hpp>
 #include <boost/optional/optional.hpp>
 #include <boost/property_tree/ptree.hpp>
@@ -100,7 +100,7 @@ private:
     class ref
     {
     private:
-        using section_type = typename boost::conditional<
+        using section_type = typename std::conditional<
             IsConstV,
             basic_settings_section< char_type > const,
             basic_settings_section< char_type >

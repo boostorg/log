@@ -19,10 +19,10 @@
 #include <utility>
 #include <ostream>
 #include <exception>
+#include <type_traits>
 #include <boost/assert.hpp>
 #include <boost/core/addressof.hpp>
 #include <boost/type_traits/is_nothrow_swappable.hpp>
-#include <boost/type_traits/is_nothrow_move_constructible.hpp>
 #include <boost/preprocessor/facilities/empty.hpp>
 #include <boost/preprocessor/facilities/identity.hpp>
 #include <boost/preprocessor/seq/enum.hpp>
@@ -152,9 +152,9 @@ public:
      *
      * \param that Source logger
      */
-    basic_logger(basic_logger&& that) noexcept(boost::is_nothrow_move_constructible< threading_model >::value &&
-                                               boost::is_nothrow_move_constructible< core_ptr >::value &&
-                                               boost::is_nothrow_move_constructible< attribute_set >::value) :
+    basic_logger(basic_logger&& that) noexcept(std::is_nothrow_move_constructible< threading_model >::value &&
+                                               std::is_nothrow_move_constructible< core_ptr >::value &&
+                                               std::is_nothrow_move_constructible< attribute_set >::value) :
         threading_model(std::move(static_cast< threading_model& >(that))),
         m_core(std::move(that.m_core)),
         m_attributes(std::move(that.m_attributes))
@@ -352,7 +352,7 @@ public:
     /*!
      * Move constructor
      */
-    basic_composite_logger(logger_base&& that) noexcept(boost::is_nothrow_move_constructible< base_type >::value) :
+    basic_composite_logger(logger_base&& that) noexcept(std::is_nothrow_move_constructible< base_type >::value) :
         base_type(std::move(static_cast< base_type& >(that)))
     {
     }
@@ -524,7 +524,7 @@ public:
         base_type(static_cast< base_type const& >(that))
     {
     }
-    basic_composite_logger(logger_base&& that) noexcept(boost::is_nothrow_move_constructible< base_type >::value) :
+    basic_composite_logger(logger_base&& that) noexcept(std::is_nothrow_move_constructible< base_type >::value) :
         base_type(std::move(static_cast< base_type& >(that)))
     {
     }
@@ -595,7 +595,7 @@ protected:
         class_type() = default;\
         class_type(class_type const& that) : class_type::logger_base(\
             static_cast< typename_keyword() class_type::logger_base const& >(that)) {}\
-        class_type(class_type&& that) noexcept(boost::is_nothrow_move_constructible< typename_keyword() class_type::logger_base >::value) : class_type::logger_base(\
+        class_type(class_type&& that) noexcept(std::is_nothrow_move_constructible< typename_keyword() class_type::logger_base >::value) : class_type::logger_base(\
             ::std::move(static_cast< typename_keyword() class_type::logger_base& >(that))) {}\
         BOOST_LOG_PARAMETRIZED_CONSTRUCTORS_FORWARD(class_type, class_type::logger_base)\
 

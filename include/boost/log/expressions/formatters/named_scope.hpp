@@ -18,7 +18,7 @@
 #include <string>
 #include <iterator>
 #include <utility>
-#include <boost/type_traits/is_same.hpp>
+#include <type_traits>
 #include <boost/parameter/binding.hpp>
 #include <boost/preprocessor/iteration/iterate.hpp>
 #include <boost/preprocessor/repetition/enum_params.hpp>
@@ -519,7 +519,7 @@ template< typename DescriptorT, template< typename > class ActorT, typename Char
 BOOST_FORCEINLINE format_named_scope_actor< fallback_to_none, CharT, ActorT >
 format_named_scope(attribute_keyword< DescriptorT, ActorT > const& keyword, const CharT* element_format)
 {
-    static_assert(is_same< typename DescriptorT::value_type, attributes::named_scope::value_type >::value,
+    static_assert(std::is_same< typename DescriptorT::value_type, attributes::named_scope::value_type >::value,
         "Boost.Log: Named scope formatter only accepts attribute values of type attributes::named_scope::value_type.");
 
     using actor_type = format_named_scope_actor< fallback_to_none, CharT, ActorT >;
@@ -539,7 +539,7 @@ template< typename DescriptorT, template< typename > class ActorT, typename Char
 BOOST_FORCEINLINE format_named_scope_actor< fallback_to_none, CharT, ActorT >
 format_named_scope(attribute_keyword< DescriptorT, ActorT > const& keyword, std::basic_string< CharT > const& element_format)
 {
-    static_assert(is_same< typename DescriptorT::value_type, attributes::named_scope::value_type >::value,
+    static_assert(std::is_same< typename DescriptorT::value_type, attributes::named_scope::value_type >::value,
         "Boost.Log: Named scope formatter only accepts attribute values of type attributes::named_scope::value_type.");
 
     using actor_type = format_named_scope_actor< fallback_to_none, CharT, ActorT >;
@@ -559,7 +559,7 @@ template< typename T, typename FallbackPolicyT, typename TagT, template< typenam
 BOOST_FORCEINLINE format_named_scope_actor< FallbackPolicyT, CharT, ActorT >
 format_named_scope(attribute_actor< T, FallbackPolicyT, TagT, ActorT > const& placeholder, const CharT* element_format)
 {
-    static_assert(is_same< T, attributes::named_scope::value_type >::value,
+    static_assert(std::is_same< T, attributes::named_scope::value_type >::value,
         "Boost.Log: Named scope formatter only accepts attribute values of type attributes::named_scope::value_type.");
 
     using actor_type = format_named_scope_actor< FallbackPolicyT, CharT, ActorT >;
@@ -579,7 +579,7 @@ template< typename T, typename FallbackPolicyT, typename TagT, template< typenam
 BOOST_FORCEINLINE format_named_scope_actor< FallbackPolicyT, CharT, ActorT >
 format_named_scope(attribute_actor< T, FallbackPolicyT, TagT, ActorT > const& placeholder, std::basic_string< CharT > const& element_format)
 {
-    static_assert(is_same< T, attributes::named_scope::value_type >::value,
+    static_assert(std::is_same< T, attributes::named_scope::value_type >::value,
         "Boost.Log: Named scope formatter only accepts attribute values of type attributes::named_scope::value_type.");
 
     using actor_type = format_named_scope_actor< FallbackPolicyT, CharT, ActorT >;
@@ -633,7 +633,7 @@ namespace result_of {
 
 template< typename FallbackPolicyT, typename CharT >
 struct is_nullary< custom_terminal< boost::log::expressions::format_named_scope_terminal< FallbackPolicyT, CharT > > > :
-    public mpl::false_
+    public std::false_type
 {
 };
 

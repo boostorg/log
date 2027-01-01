@@ -15,10 +15,7 @@
 #ifndef BOOST_LOG_UTILITY_MANIPULATORS_ADD_VALUE_HPP_INCLUDED_
 #define BOOST_LOG_UTILITY_MANIPULATORS_ADD_VALUE_HPP_INCLUDED_
 
-#include <boost/type_traits/is_scalar.hpp>
-#include <boost/type_traits/remove_cv.hpp>
-#include <boost/type_traits/remove_reference.hpp>
-#include <boost/type_traits/conditional.hpp>
+#include <type_traits>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/detail/embedded_string_type.hpp>
 #include <boost/log/attributes/attribute_name.hpp>
@@ -53,22 +50,22 @@ public:
     //! Stored reference type
     using reference_type = RefT;
     //! Attribute value type
-    using value_type = typename remove_cv< typename remove_reference< reference_type >::type >::type;
+    using value_type = typename std::remove_cv< typename std::remove_reference< reference_type >::type >::type;
 
 private:
     //  The stored reference type is an lvalue reference since apparently different compilers (GCC and MSVC) have different quirks when rvalue references are stored as members.
     //  Additionally, MSVC (at least 11.0) has a bug which causes a dangling reference to be stored in the manipulator, if a scalar rvalue is passed to the add_value generator.
     //  To work around this problem we save the value inside the manipulator in this case.
-    using lvalue_reference_type = typename remove_reference< reference_type >::type&;
+    using lvalue_reference_type = typename std::remove_reference< reference_type >::type&;
 
-    using stored_type = typename conditional<
-        is_scalar< value_type >::value,
+    using stored_type = typename std::conditional<
+        std::is_scalar< value_type >::value,
         value_type,
         lvalue_reference_type
     >::type;
 
-    using get_value_result_type = typename conditional<
-        is_scalar< value_type >::value,
+    using get_value_result_type = typename std::conditional<
+        std::is_scalar< value_type >::value,
         value_type,
         reference_type
     >::type;

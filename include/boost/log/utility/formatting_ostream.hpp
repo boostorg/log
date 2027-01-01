@@ -19,12 +19,9 @@
 #include <string>
 #include <memory>
 #include <locale>
-#include <boost/core/enable_if.hpp>
+#include <type_traits>
 #include <boost/utility/string_ref_fwd.hpp>
 #include <boost/utility/string_view_fwd.hpp>
-#include <boost/type_traits/is_enum.hpp>
-#include <boost/type_traits/is_scalar.hpp>
-#include <boost/type_traits/remove_cv.hpp>
 #include <boost/log/detail/config.hpp>
 #if !defined(BOOST_NO_CXX17_HDR_STRING_VIEW)
 #include <string_view>
@@ -79,19 +76,19 @@ struct enable_formatting_ostream_generic_operator {};
 
 template< typename CharT, typename TraitsT, typename AllocatorT, typename T, typename R >
 struct enable_formatting_ostream_generic_operator< basic_formatting_ostream< CharT, TraitsT, AllocatorT >, T, false, R > :
-    public boost::disable_if_c< boost::is_scalar< typename boost::remove_cv< T >::type >::value, R >
+    public std::enable_if< !std::is_scalar< typename std::remove_cv< T >::type >::value, R >
 {
 };
 
 template< typename CharT, typename TraitsT, typename AllocatorT, typename T, typename R >
 struct enable_formatting_ostream_generic_operator< basic_formatting_ostream< CharT, TraitsT, AllocatorT >, T, true, R > :
-    public boost::enable_if_c< boost::is_enum< typename boost::remove_cv< T >::type >::value, R >
+    public std::enable_if< std::is_enum< typename std::remove_cv< T >::type >::value, R >
 {
 };
 
 template< typename CharT, typename TraitsT, typename AllocatorT, typename T, typename R >
 struct enable_formatting_ostream_generic_operator< basic_formatting_ostream< CharT, TraitsT, AllocatorT >, T*, true, R > :
-    public disable_if_streamable_char_type< typename boost::remove_cv< T >::type, R >
+    public disable_if_streamable_char_type< typename std::remove_cv< T >::type, R >
 {
 };
 

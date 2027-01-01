@@ -16,6 +16,7 @@
 #ifndef BOOST_LOG_DETAIL_FUNCTION_TRAITS_HPP_INCLUDED_
 #define BOOST_LOG_DETAIL_FUNCTION_TRAITS_HPP_INCLUDED_
 
+#include <type_traits>
 #include <boost/mpl/has_xxx.hpp>
 #include <boost/log/detail/config.hpp>
 
@@ -25,11 +26,8 @@
 #   endif
 #else
 
-#include <boost/mpl/int.hpp>
 #include <boost/mpl/front.hpp>
 #include <boost/mpl/pop_front.hpp>
-#include <boost/type_traits/remove_cv.hpp>
-#include <boost/type_traits/remove_reference.hpp>
 #include <boost/function_types/function_arity.hpp>
 #include <boost/function_types/parameter_types.hpp>
 #include <boost/function_types/is_nonmember_callable_builtin.hpp>
@@ -79,16 +77,14 @@ struct has_arity
     static FunT const& get_FunT();
 
     enum value_t { value = (sizeof(has_arity_no_adl::has_arity_impl(get_FunT(), 0)) == sizeof(has_arity_no_adl::yes_type)) };
-    using type = mpl::bool_< value >;
+    using type = std::integral_constant< bool, value >;
 };
 
 //! The metafunction results in an unqualified type with removed reference
 template< typename T >
 struct root_type :
-    public remove_cv<
-        typename remove_reference<
-            T
-        >::type
+    public std::remove_cv<
+        typename std::remove_reference< T >::type
     >
 {
 };
@@ -202,17 +198,17 @@ struct arity_of_impl< FunT, true, false, false, false > :
 };
 template< typename FunT, bool HasArgumentTypeV, bool HasSecondArgumentTypeV >
 struct arity_of_impl< FunT, false, true, HasArgumentTypeV, HasSecondArgumentTypeV > :
-    public mpl::int_< FunT::arity >
+    public std::integral_constant< int, FunT::arity >
 {
 };
 template< typename FunT, bool HasArgumentTypeV >
 struct arity_of_impl< FunT, false, false, HasArgumentTypeV, true > :
-    public mpl::int_< 2 >
+    public std::integral_constant< int, 2 >
 {
 };
 template< typename FunT >
 struct arity_of_impl< FunT, false, false, true, false > :
-    public mpl::int_< 1 >
+    public std::integral_constant< int, 1 >
 {
 };
 

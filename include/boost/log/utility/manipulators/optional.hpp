@@ -16,10 +16,7 @@
 #define BOOST_LOG_UTILITY_MANIPULATORS_OPTIONAL_HPP_INCLUDED_
 
 #include <cstddef>
-#include <boost/core/enable_if.hpp>
-#include <boost/type_traits/is_array.hpp>
-#include <boost/type_traits/is_scalar.hpp>
-#include <boost/type_traits/conditional.hpp>
+#include <type_traits>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/detail/is_ostream.hpp>
 #include <boost/log/detail/header.hpp>
@@ -39,14 +36,14 @@ template< typename OptionalT, typename NoneT >
 class optional_manipulator
 {
 private:
-    using stored_optional_type = typename conditional<
-        is_scalar< OptionalT >::value,
+    using stored_optional_type = typename std::conditional<
+        std::is_scalar< OptionalT >::value,
         OptionalT,
         OptionalT const&
     >::type;
 
-    using stored_none_type = typename conditional<
-        is_scalar< NoneT >::value,
+    using stored_none_type = typename std::conditional<
+        std::is_scalar< NoneT >::value,
         NoneT,
         NoneT const&
     >::type;
@@ -81,8 +78,8 @@ template< typename OptionalT >
 class optional_manipulator< OptionalT, void >
 {
 private:
-    using stored_optional_type = typename conditional<
-        is_scalar< OptionalT >::value,
+    using stored_optional_type = typename std::conditional<
+        std::is_scalar< OptionalT >::value,
         OptionalT,
         OptionalT const&
     >::type;
@@ -110,7 +107,7 @@ public:
  * Stream output operator for \c optional_manipulator. Outputs the optional value or the "none" marker, if one was specified on manipulator construction.
  */
 template< typename StreamT, typename OptionalT, typename NoneT >
-inline typename boost::enable_if_c< log::aux::is_ostream< StreamT >::value, StreamT& >::type operator<< (StreamT& strm, optional_manipulator< OptionalT, NoneT > const& manip)
+inline typename std::enable_if< log::aux::is_ostream< StreamT >::value, StreamT& >::type operator<< (StreamT& strm, optional_manipulator< OptionalT, NoneT > const& manip)
 {
     manip.output(strm);
     return strm;
@@ -126,8 +123,8 @@ inline typename boost::enable_if_c< log::aux::is_ostream< StreamT >::value, Stre
  * \note Both \a opt and \a none objects must outlive the created manipulator object.
  */
 template< typename OptionalT, typename NoneT >
-inline typename boost::enable_if_c<
-    is_scalar< OptionalT >::value && is_scalar< NoneT >::value,
+inline typename std::enable_if<
+    std::is_scalar< OptionalT >::value && std::is_scalar< NoneT >::value,
     optional_manipulator< OptionalT, NoneT >
 >::type optional_manip(OptionalT opt, NoneT none) noexcept
 {
@@ -144,8 +141,8 @@ inline typename boost::enable_if_c<
  * \note Both \a opt and \a none objects must outlive the created manipulator object.
  */
 template< typename OptionalT, typename NoneT >
-inline typename boost::enable_if_c<
-    is_scalar< OptionalT >::value && !is_scalar< NoneT >::value,
+inline typename std::enable_if<
+    std::is_scalar< OptionalT >::value && !std::is_scalar< NoneT >::value,
     optional_manipulator< OptionalT, NoneT >
 >::type optional_manip(OptionalT opt, NoneT const& none) noexcept
 {
@@ -162,8 +159,8 @@ inline typename boost::enable_if_c<
  * \note Both \a opt and \a none objects must outlive the created manipulator object.
  */
 template< typename OptionalT, typename NoneElementT, std::size_t N >
-inline typename boost::enable_if_c<
-    is_scalar< OptionalT >::value,
+inline typename std::enable_if<
+    std::is_scalar< OptionalT >::value,
     optional_manipulator< OptionalT, NoneElementT* >
 >::type optional_manip(OptionalT opt, NoneElementT (&none)[N]) noexcept
 {
@@ -180,8 +177,8 @@ inline typename boost::enable_if_c<
  * \note Both \a opt and \a none objects must outlive the created manipulator object.
  */
 template< typename OptionalT, typename NoneT >
-inline typename boost::enable_if_c<
-    !is_scalar< OptionalT >::value && !is_array< OptionalT >::value && is_scalar< NoneT >::value,
+inline typename std::enable_if<
+    !std::is_scalar< OptionalT >::value && !std::is_array< OptionalT >::value && std::is_scalar< NoneT >::value,
     optional_manipulator< OptionalT, NoneT >
 >::type optional_manip(OptionalT const& opt, NoneT none) noexcept
 {
@@ -198,8 +195,8 @@ inline typename boost::enable_if_c<
  * \note Both \a opt and \a none objects must outlive the created manipulator object.
  */
 template< typename OptionalT, typename NoneT >
-inline typename boost::enable_if_c<
-    !is_scalar< OptionalT >::value && !is_array< OptionalT >::value && !is_scalar< NoneT >::value,
+inline typename std::enable_if<
+    !std::is_scalar< OptionalT >::value && !std::is_array< OptionalT >::value && !std::is_scalar< NoneT >::value,
     optional_manipulator< OptionalT, NoneT >
 >::type optional_manip(OptionalT const& opt, NoneT const& none) noexcept
 {
@@ -216,8 +213,8 @@ inline typename boost::enable_if_c<
  * \note Both \a opt and \a none objects must outlive the created manipulator object.
  */
 template< typename OptionalT, typename NoneElementT, std::size_t N >
-inline typename boost::enable_if_c<
-    !is_scalar< OptionalT >::value && !is_array< OptionalT >::value,
+inline typename std::enable_if<
+    !std::is_scalar< OptionalT >::value && !std::is_array< OptionalT >::value,
     optional_manipulator< OptionalT, NoneElementT* >
 >::type optional_manip(OptionalT const& opt, NoneElementT (&none)[N]) noexcept
 {
@@ -233,8 +230,8 @@ inline typename boost::enable_if_c<
  * \note \a opt object must outlive the created manipulator object.
  */
 template< typename OptionalT >
-inline typename boost::enable_if_c<
-    is_scalar< OptionalT >::value,
+inline typename std::enable_if<
+    std::is_scalar< OptionalT >::value,
     optional_manipulator< OptionalT, void >
 >::type optional_manip(OptionalT opt) noexcept
 {
@@ -250,8 +247,8 @@ inline typename boost::enable_if_c<
  * \note \a opt object must outlive the created manipulator object.
  */
 template< typename OptionalT >
-inline typename boost::enable_if_c<
-    !is_scalar< OptionalT >::value && !is_array< OptionalT >::value,
+inline typename std::enable_if<
+    !std::is_scalar< OptionalT >::value && !std::is_array< OptionalT >::value,
     optional_manipulator< OptionalT, void >
 >::type optional_manip(OptionalT const& opt) noexcept
 {

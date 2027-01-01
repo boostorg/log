@@ -15,9 +15,8 @@
 #ifndef BOOST_LOG_ATTRIBUTE_VALUE_HPP_INCLUDED_
 #define BOOST_LOG_ATTRIBUTE_VALUE_HPP_INCLUDED_
 
+#include <type_traits>
 #include <boost/type_index.hpp>
-#include <boost/core/enable_if.hpp>
-#include <boost/type_traits/is_same.hpp>
 #include <boost/smart_ptr/intrusive_ptr.hpp>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/utility/type_dispatch/type_dispatcher.hpp>
@@ -258,8 +257,8 @@ public:
      *         metafunction for information on the nature of the result value.
      */
     template< typename T, typename TagT = void, typename DefaultT >
-    typename boost::enable_if_c<
-        !boost::is_same< T, DefaultT >::value,
+    typename std::enable_if<
+        !std::is_same< T, DefaultT >::value,
         typename result_of::extract_or_default< T, DefaultT, TagT >::type
     >::type extract_or_default(DefaultT const& def_value) const;
 

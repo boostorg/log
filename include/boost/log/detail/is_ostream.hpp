@@ -18,7 +18,7 @@
 #define BOOST_LOG_DETAIL_IS_OSTREAM_HPP_INCLUDED_
 
 #include <iosfwd>
-#include <boost/type_traits/is_base_of.hpp>
+#include <type_traits>
 #include <boost/type_traits/has_left_shift.hpp>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/utility/formatting_ostream_fwd.hpp>
@@ -37,7 +37,7 @@ namespace aux {
 template< typename T >
 struct is_ostream
 {
-    static constexpr bool value = is_base_of< std::ios_base, T >::value && has_left_shift< T, int >::value;
+    static constexpr bool value = std::is_base_of< std::ios_base, T >::value && has_left_shift< T, int >::value;
 };
 
 template< typename CharT, typename TraitsT, typename AllocatorT >

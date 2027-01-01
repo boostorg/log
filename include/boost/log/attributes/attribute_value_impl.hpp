@@ -16,13 +16,11 @@
 #define BOOST_LOG_ATTRIBUTES_ATTRIBUTE_VALUE_IMPL_HPP_INCLUDED_
 
 #include <utility>
+#include <type_traits>
 #include <boost/type_index.hpp>
-#include <boost/type_traits/remove_cv.hpp>
-#include <boost/type_traits/is_nothrow_move_constructible.hpp>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/attributes/attribute_value.hpp>
 #include <boost/log/utility/type_dispatch/type_dispatcher.hpp>
-#include <boost/type_traits/remove_reference.hpp>
 #include <boost/log/detail/header.hpp>
 
 #ifdef BOOST_HAS_PRAGMA_ONCE
@@ -62,7 +60,7 @@ public:
     /*!
      * Constructor with initialization of the stored value
      */
-    explicit attribute_value_impl(value_type&& v) noexcept(boost::is_nothrow_move_constructible< value_type >::value) :
+    explicit attribute_value_impl(value_type&& v) noexcept(std::is_nothrow_move_constructible< value_type >::value) :
         m_value(std::move(v))
     {
     }
@@ -104,7 +102,7 @@ public:
 template< typename T >
 inline attribute_value make_attribute_value(T&& v)
 {
-    using value_type = typename remove_cv< typename remove_reference< T >::type >::type;
+    using value_type = typename std::remove_cv< typename std::remove_reference< T >::type >::type;
     return attribute_value(new attribute_value_impl< value_type >(std::forward< T >(v)));
 }
 

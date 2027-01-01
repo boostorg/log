@@ -16,13 +16,13 @@
 #define BOOST_LOG_UTILITY_STRING_LITERAL_HPP_INCLUDED_
 
 #include <cstddef>
-#include <stdexcept>
 #include <iosfwd>
 #include <ios> // std::streamsize
 #include <string>
 #include <iterator>
+#include <stdexcept>
+#include <type_traits>
 #include <boost/throw_exception.hpp>
-#include <boost/type_traits/is_same.hpp>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/utility/string_literal_fwd.hpp>
 #include <boost/log/detail/sfinae_tools.hpp>
@@ -94,7 +94,7 @@ public:
     template< typename T, size_type LenV >
     constexpr basic_string_literal(T(&p)[LenV]
         //! \cond
-        , typename boost::enable_if_c< is_same< T, const value_type >::value, boost::log::aux::sfinae_dummy >::type = boost::log::aux::sfinae_dummy()
+        , typename std::enable_if< std::is_same< T, const value_type >::value, boost::log::aux::sfinae_dummy >::type = boost::log::aux::sfinae_dummy()
         //! \endcond
         ) noexcept
         : m_start(p), m_len(LenV - 1)
@@ -128,8 +128,8 @@ public:
     template< typename T, size_type LenV >
     BOOST_CXX14_CONSTEXPR
 #ifndef BOOST_LOG_DOXYGEN_PASS
-    typename boost::enable_if_c<
-        is_same< T, const value_type >::value,
+    typename std::enable_if<
+        std::is_same< T, const value_type >::value,
         this_type&
     >::type
 #else
@@ -447,8 +447,8 @@ public:
     template< typename T, size_type LenV >
     BOOST_CXX14_CONSTEXPR
 #ifndef BOOST_LOG_DOXYGEN_PASS
-    typename boost::enable_if_c<
-        is_same< T, const value_type >::value,
+    typename std::enable_if<
+        std::is_same< T, const value_type >::value,
         this_type&
     >::type
 #else
@@ -666,8 +666,8 @@ inline BOOST_CXX14_CONSTEXPR void swap(basic_string_literal< CharT, TraitsT >& l
 template< typename T, std::size_t LenV >
 inline constexpr
 #ifndef BOOST_LOG_DOXYGEN_PASS
-typename boost::enable_if_c<
-    is_same< T, const char >::value,
+typename std::enable_if<
+    std::is_same< T, const char >::value,
     string_literal
 >::type
 #else
@@ -683,8 +683,8 @@ str_literal(T(&p)[LenV]) noexcept
 
 #ifdef BOOST_LOG_USE_WCHAR_T
 template< typename T, std::size_t LenV >
-inline constexpr typename boost::enable_if_c<
-    is_same< T, const wchar_t >::value,
+inline constexpr typename std::enable_if<
+    std::is_same< T, const wchar_t >::value,
     wstring_literal
 >::type
 str_literal(T(&p)[LenV]) noexcept

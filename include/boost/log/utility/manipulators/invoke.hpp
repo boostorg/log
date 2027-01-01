@@ -16,10 +16,8 @@
 #define BOOST_LOG_UTILITY_MANIPULATORS_INVOKE_HPP_INCLUDED_
 
 #include <cstddef>
-#include <boost/core/enable_if.hpp>
+#include <type_traits>
 #include <boost/log/detail/config.hpp>
-#include <boost/type_traits/remove_cv.hpp>
-#include <boost/type_traits/remove_reference.hpp>
 #include <boost/log/detail/is_ostream.hpp>
 #include <boost/log/detail/header.hpp>
 
@@ -65,7 +63,7 @@ public:
  * Stream output operator for \c invoke_manipulator. Invokes the function saved in the manipulator.
  */
 template< typename StreamT, typename FunctionT >
-inline typename boost::enable_if_c< log::aux::is_ostream< StreamT >::value, StreamT& >::type operator<< (StreamT& stream, invoke_manipulator< FunctionT > const& manip)
+inline typename std::enable_if< log::aux::is_ostream< StreamT >::value, StreamT& >::type operator<< (StreamT& stream, invoke_manipulator< FunctionT > const& manip)
 {
     manip.output(stream);
     return stream;
@@ -77,15 +75,15 @@ inline typename boost::enable_if_c< log::aux::is_ostream< StreamT >::value, Stre
 //! Invoke manipulator generator function
 template< typename FunctionT >
 inline invoke_manipulator<
-    typename boost::remove_cv<
-        typename boost::remove_reference< FunctionT >::type
+    typename std::remove_cv<
+        typename std::remove_reference< FunctionT >::type
     >::type
 >
 invoke_manip(FunctionT&& func)
 {
     return invoke_manipulator<
-        typename boost::remove_cv<
-            typename boost::remove_reference< FunctionT >::type
+        typename std::remove_cv<
+            typename std::remove_reference< FunctionT >::type
         >::type
     >(static_cast< FunctionT&& >(func));
 }

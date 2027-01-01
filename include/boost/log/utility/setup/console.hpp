@@ -16,7 +16,7 @@
 #define BOOST_LOG_UTILITY_SETUP_CONSOLE_HPP_INCLUDED_
 
 #include <iostream>
-#include <boost/type_traits/is_void.hpp>
+#include <type_traits>
 #include <boost/smart_ptr/shared_ptr.hpp>
 #include <boost/smart_ptr/make_shared_object.hpp>
 #include <boost/core/null_deleter.hpp>
@@ -71,10 +71,10 @@ shared_ptr<
     shared_ptr< sink_t > sink = boost::make_shared< sink_t >(backend);
 
     aux::setup_filter(*sink, args,
-        typename is_void< typename parameter::binding< ArgsT, keywords::tag::filter, void >::type >::type());
+        typename std::is_void< typename parameter::binding< ArgsT, keywords::tag::filter, void >::type >::type());
 
     aux::setup_formatter(*sink, args,
-        typename is_void< typename parameter::binding< ArgsT, keywords::tag::format, void >::type >::type());
+        typename std::is_void< typename parameter::binding< ArgsT, keywords::tag::format, void >::type >::type());
 
     core::get()->add_sink(sink);
 

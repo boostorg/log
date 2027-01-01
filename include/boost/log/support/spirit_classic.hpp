@@ -15,8 +15,7 @@
 #ifndef BOOST_LOG_SUPPORT_SPIRIT_CLASSIC_HPP_INCLUDED_
 #define BOOST_LOG_SUPPORT_SPIRIT_CLASSIC_HPP_INCLUDED_
 
-#include <boost/mpl/bool.hpp>
-#include <boost/core/enable_if.hpp>
+#include <type_traits>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/utility/functional/matches.hpp>
 
@@ -74,12 +73,12 @@ private:
 
 public:
     enum { value = sizeof(check_spirit_classic_parser(get_T())) == sizeof(yes_type) };
-    using type = mpl::bool_< value >;
+    using type = std::integral_constant< bool, value >;
 };
 
 //! The metafunction detects the matching expression kind and returns a tag that is used to specialize \c match_traits
 template< typename ExpressionT >
-struct matching_expression_kind< ExpressionT, typename boost::enable_if_c< is_spirit_classic_parser< ExpressionT >::value >::type >
+struct matching_expression_kind< ExpressionT, typename std::enable_if< is_spirit_classic_parser< ExpressionT >::value >::type >
 {
     using type = boost_spirit_classic_expression_tag;
 };

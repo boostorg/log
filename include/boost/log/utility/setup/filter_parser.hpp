@@ -17,11 +17,10 @@
 
 #include <string>
 #include <sstream>
+#include <type_traits>
 #include <boost/smart_ptr/shared_ptr.hpp>
 #include <boost/smart_ptr/make_shared_object.hpp>
 #include <boost/phoenix/operator/comparison.hpp>
-#include <boost/type_traits/is_base_and_derived.hpp>
-#include <boost/core/enable_if.hpp>
 #include <boost/log/detail/setup_config.hpp>
 #include <boost/log/detail/code_conversion.hpp>
 #include <boost/log/exceptions.hpp>
@@ -248,8 +247,8 @@ BOOST_LOG_SETUP_API void register_filter_factory(
  * \param factory The filter factory
  */
 template< typename FactoryT >
-inline typename boost::enable_if_c<
-    is_base_and_derived< filter_factory< typename FactoryT::char_type >, FactoryT >::value
+inline typename std::enable_if<
+    std::is_base_of< filter_factory< typename FactoryT::char_type >, FactoryT >::value
 >::type register_filter_factory(attribute_name const& name, shared_ptr< FactoryT > const& factory)
 {
     using factory_base = filter_factory< typename FactoryT::char_type >;

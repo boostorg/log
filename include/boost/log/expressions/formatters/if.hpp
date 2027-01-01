@@ -15,15 +15,13 @@
 #ifndef BOOST_LOG_EXPRESSIONS_FORMATTERS_IF_HPP_INCLUDED_
 #define BOOST_LOG_EXPRESSIONS_FORMATTERS_IF_HPP_INCLUDED_
 
-#include <boost/mpl/bool.hpp>
+#include <type_traits>
 #include <boost/phoenix/core/actor.hpp>
 #include <boost/phoenix/core/meta_grammar.hpp>
 #include <boost/phoenix/core/terminal_fwd.hpp>
 #include <boost/phoenix/core/is_nullary.hpp>
 #include <boost/phoenix/core/environment.hpp>
 #include <boost/fusion/sequence/intrinsic/at_c.hpp>
-#include <boost/type_traits/remove_cv.hpp>
-#include <boost/type_traits/remove_reference.hpp>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/detail/custom_terminal_spec.hpp>
 #include <boost/log/detail/header.hpp>
@@ -60,7 +58,7 @@ public:
     template< typename ThisT, typename ContextT >
     struct result< ThisT(ContextT) >
     {
-        using context_type = typename remove_cv< typename remove_reference< ContextT >::type >::type;
+        using context_type = typename std::remove_cv< typename std::remove_reference< ContextT >::type >::type;
         using type = typename phoenix::evaluator::impl<
             typename LeftT::proto_base_expr&,
             context_type,
@@ -125,7 +123,7 @@ public:
     template< typename ThisT, typename ContextT >
     struct result< ThisT(ContextT) >
     {
-        using context_type = typename remove_cv< typename remove_reference< ContextT >::type >::type;
+        using context_type = typename std::remove_cv< typename std::remove_reference< ContextT >::type >::type;
         using type = typename phoenix::evaluator::impl<
             typename LeftT::proto_base_expr&,
             context_type,
@@ -292,13 +290,13 @@ namespace result_of {
 
 template< typename LeftT, typename CondT, typename ThenT >
 struct is_nullary< custom_terminal< boost::log::expressions::aux::if_output_terminal< LeftT, CondT, ThenT > > > :
-    public mpl::false_
+    public std::false_type
 {
 };
 
 template< typename LeftT, typename CondT, typename ThenT, typename ElseT >
 struct is_nullary< custom_terminal< boost::log::expressions::aux::if_else_output_terminal< LeftT, CondT, ThenT, ElseT > > > :
-    public mpl::false_
+    public std::false_type
 {
 };
 

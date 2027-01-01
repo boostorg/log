@@ -29,8 +29,6 @@
 #include <memory>
 #include <utility>
 #include <boost/atomic/atomic.hpp>
-#include <boost/type_traits/alignment_of.hpp>
-#include <boost/type_traits/aligned_storage.hpp>
 #include <boost/log/utility/use_std_allocator.hpp>
 #include <boost/log/detail/allocator_traits.hpp>
 #include <boost/log/detail/header.hpp>
@@ -73,18 +71,17 @@ template< typename T >
 struct threadsafe_queue_node :
     public threadsafe_queue_impl::node_base
 {
-    using storage_type = typename aligned_storage< sizeof(T), alignment_of< T >::value >::type;
-    storage_type storage;
+    alignas(T) unsigned char storage[sizeof(T)];
 
     threadsafe_queue_node() = default;
-    explicit threadsafe_queue_node(T const& val) { new (storage.address()) T(val); }
+    explicit threadsafe_queue_node(T const& val) { new (static_cast< void* >(storage)) T(val); }
 
     // Copying and assignment is prohibited
     threadsafe_queue_node(threadsafe_queue_node const&) = delete;
     threadsafe_queue_node& operator= (threadsafe_queue_node const&) = delete;
 
-    T& value() noexcept { return *static_cast< T* >(storage.address()); }
-    void destroy() noexcept { static_cast< T* >(storage.address())->~T(); }
+    T& value() noexcept { return *static_cast< T* >(static_cast< void* >(storage)); }
+    void destroy() noexcept { static_cast< T* >(static_cast< void* >(storage))->~T(); }
 };
 
 /*!

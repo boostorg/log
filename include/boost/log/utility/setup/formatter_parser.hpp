@@ -19,10 +19,9 @@
 #include <iosfwd>
 #include <map>
 #include <string>
+#include <type_traits>
 #include <boost/smart_ptr/shared_ptr.hpp>
 #include <boost/smart_ptr/make_shared_object.hpp>
-#include <boost/core/enable_if.hpp>
-#include <boost/type_traits/is_base_and_derived.hpp>
 #include <boost/log/detail/setup_config.hpp>
 #include <boost/log/attributes/attribute_name.hpp>
 #include <boost/log/core/record.hpp>
@@ -136,8 +135,8 @@ BOOST_LOG_SETUP_API void register_formatter_factory(
  * \param factory Pointer to the formatter factory
  */
 template< typename FactoryT >
-inline typename boost::enable_if_c<
-    is_base_and_derived< formatter_factory< typename FactoryT::char_type >, FactoryT >::value
+inline typename std::enable_if<
+    std::is_base_of< formatter_factory< typename FactoryT::char_type >, FactoryT >::value
 >::type register_formatter_factory(attribute_name const& attr_name, shared_ptr< FactoryT > const& factory)
 {
     using factory_base = formatter_factory< typename FactoryT::char_type >;

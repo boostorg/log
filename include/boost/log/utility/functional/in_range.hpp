@@ -16,8 +16,8 @@
 #define BOOST_LOG_UTILITY_FUNCTIONAL_IN_RANGE_HPP_INCLUDED_
 
 #include <utility>
+#include <type_traits>
 #include <boost/type_traits/is_integral.hpp>
-#include <boost/type_traits/integral_constant.hpp>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/utility/functional/logical.hpp> // make_common_integral_type
 #include <boost/log/detail/header.hpp>
@@ -38,17 +38,17 @@ struct in_range_fun
     template< typename T, typename U >
     bool operator() (T const& value, std::pair< U, U > const& rng) const
     {
-        return op(value, rng, integral_constant< bool, is_integral< T >::value && is_integral< U >::value >());
+        return op(value, rng, std::integral_constant< bool, is_integral< T >::value && is_integral< U >::value >());
     }
 
 private:
     template< typename T, typename U >
-    static bool op(T const& value, std::pair< U, U > const& rng, false_type)
+    static bool op(T const& value, std::pair< U, U > const& rng, std::false_type)
     {
         return (value >= rng.first && value < rng.second);
     }
     template< typename T, typename U >
-    static bool op(T const& value, std::pair< U, U > const& rng, true_type)
+    static bool op(T const& value, std::pair< U, U > const& rng, std::true_type)
     {
         using common_integral_type = typename aux::make_common_integral_type< T, U >::type;
         return (static_cast< common_integral_type >(value) >= static_cast< common_integral_type >(rng.first))

@@ -17,11 +17,8 @@
 #define BOOST_LOG_DETAIL_SINK_INIT_HELPERS_HPP_INCLUDED_
 
 #include <string>
+#include <type_traits>
 #include <boost/parameter/binding.hpp>
-#include <boost/type_traits/is_void.hpp>
-#include <boost/type_traits/is_array.hpp>
-#include <boost/type_traits/integral_constant.hpp>
-#include <boost/core/enable_if.hpp>
 #include <boost/utility/string_view_fwd.hpp>
 #include <boost/log/detail/config.hpp>
 #if !defined(BOOST_NO_CXX17_HDR_STRING_VIEW)
@@ -49,7 +46,7 @@ namespace aux {
 
 // The function creates a filter functional object from the provided argument
 template< typename CharT >
-inline typename boost::enable_if_c<
+inline typename std::enable_if<
     log::aux::is_character_type< CharT >::value,
     filter
 >::type acquire_filter(const CharT* filter)
@@ -80,8 +77,8 @@ inline filter acquire_filter(boost::basic_string_view< CharT, TraitsT > const& f
 }
 
 template< typename FilterT >
-inline typename boost::disable_if_c<
-    boost::is_array< FilterT >::value,
+inline typename std::enable_if<
+    !std::is_array< FilterT >::value,
     FilterT const&
 >::type acquire_filter(FilterT const& filter)
 {
@@ -90,12 +87,12 @@ inline typename boost::disable_if_c<
 
 // The function installs filter into the sink, if provided in the arguments pack
 template< typename SinkT, typename ArgsT >
-inline void setup_filter(SinkT&, ArgsT const&, boost::true_type)
+inline void setup_filter(SinkT&, ArgsT const&, std::true_type)
 {
 }
 
 template< typename SinkT, typename ArgsT >
-inline void setup_filter(SinkT& s, ArgsT const& args, boost::false_type)
+inline void setup_filter(SinkT& s, ArgsT const& args, std::false_type)
 {
     s.set_filter(aux::acquire_filter(args[keywords::filter]));
 }
@@ -103,7 +100,7 @@ inline void setup_filter(SinkT& s, ArgsT const& args, boost::false_type)
 
 // The function creates a formatter functional object from the provided argument
 template< typename CharT >
-inline typename boost::enable_if_c<
+inline typename std::enable_if<
     log::aux::is_character_type< CharT >::value,
     basic_formatter< CharT >
 >::type acquire_formatter(const CharT* formatter)
@@ -134,8 +131,8 @@ inline basic_formatter< CharT > acquire_formatter(boost::basic_string_view< Char
 }
 
 template< typename FormatterT >
-inline typename boost::disable_if_c<
-    boost::is_array< FormatterT >::value,
+inline typename std::enable_if<
+    !std::is_array< FormatterT >::value,
     FormatterT const&
 >::type acquire_formatter(FormatterT const& formatter)
 {
@@ -144,12 +141,12 @@ inline typename boost::disable_if_c<
 
 // The function installs filter into the sink, if provided in the arguments pack
 template< typename SinkT, typename ArgsT >
-inline void setup_formatter(SinkT&, ArgsT const&, boost::true_type)
+inline void setup_formatter(SinkT&, ArgsT const&, std::true_type)
 {
 }
 
 template< typename SinkT, typename ArgsT >
-inline void setup_formatter(SinkT& s, ArgsT const& args, boost::false_type)
+inline void setup_formatter(SinkT& s, ArgsT const& args, std::false_type)
 {
     s.set_formatter(aux::acquire_formatter(args[keywords::format]));
 }

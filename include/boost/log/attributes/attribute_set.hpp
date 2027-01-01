@@ -18,8 +18,7 @@
 #include <cstddef>
 #include <utility>
 #include <iterator>
-#include <boost/core/enable_if.hpp>
-#include <boost/type_traits/conditional.hpp>
+#include <type_traits>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/detail/sfinae_tools.hpp>
 #include <boost/log/attributes/attribute_name.hpp>
@@ -152,12 +151,12 @@ private:
         //  Standard typedefs
         using difference_type = attribute_set::difference_type;
         using value_type = attribute_set::value_type;
-        using reference = typename boost::conditional<
+        using reference = typename std::conditional<
             ConstV,
             attribute_set::const_reference,
             attribute_set::reference
         >::type;
-        using pointer = typename boost::conditional<
+        using pointer = typename std::conditional<
             ConstV,
             attribute_set::const_pointer,
             attribute_set::pointer
@@ -168,12 +167,12 @@ private:
         //  Constructors
         constexpr iter() noexcept : m_node(nullptr) {}
         explicit iter(node_base* node) noexcept : m_node(node) {}
-        template< bool OtherConstV, typename = typename boost::enable_if_c< !OtherConstV && OtherConstV != ConstV >::type >
+        template< bool OtherConstV, typename = typename std::enable_if< !OtherConstV && OtherConstV != ConstV >::type >
         iter(iter< OtherConstV > const& that) noexcept : m_node(that.m_node) {}
 
         //! Assignment
         template< bool OtherConstV >
-        typename boost::enable_if_c< !OtherConstV && OtherConstV != ConstV, iter& >::type operator= (iter< OtherConstV > const& that) noexcept
+        typename std::enable_if< !OtherConstV && OtherConstV != ConstV, iter& >::type operator= (iter< OtherConstV > const& that) noexcept
         {
             m_node = that.m_node;
             return *this;
@@ -181,9 +180,9 @@ private:
 
         //  Comparison
         template< bool OtherConstV >
-        typename boost::enable_if_c< !OtherConstV || OtherConstV == ConstV, bool >::type operator== (iter< OtherConstV > const& that) const noexcept { return (m_node == that.m_node); }
+        typename std::enable_if< !OtherConstV || OtherConstV == ConstV, bool >::type operator== (iter< OtherConstV > const& that) const noexcept { return (m_node == that.m_node); }
         template< bool OtherConstV >
-        typename boost::enable_if_c< !OtherConstV || OtherConstV == ConstV, bool >::type operator!= (iter< OtherConstV > const& that) const noexcept { return (m_node != that.m_node); }
+        typename std::enable_if< !OtherConstV || OtherConstV == ConstV, bool >::type operator!= (iter< OtherConstV > const& that) const noexcept { return (m_node != that.m_node); }
 
         //  Modification
         iter& operator++ () noexcept

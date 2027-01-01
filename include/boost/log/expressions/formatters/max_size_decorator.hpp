@@ -17,8 +17,8 @@
 
 #include <cstddef>
 #include <string>
+#include <type_traits>
 #include <boost/assert.hpp>
-#include <boost/mpl/bool.hpp>
 #include <boost/core/addressof.hpp>
 #include <boost/phoenix/core/actor.hpp>
 #include <boost/phoenix/core/meta_grammar.hpp>
@@ -27,8 +27,6 @@
 #include <boost/phoenix/core/environment.hpp>
 #include <boost/phoenix/support/vector.hpp>
 #include <boost/fusion/sequence/intrinsic/at_c.hpp>
-#include <boost/type_traits/remove_cv.hpp>
-#include <boost/type_traits/remove_reference.hpp>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/detail/custom_terminal_spec.hpp>
 #include <boost/log/utility/formatting_ostream.hpp>
@@ -76,7 +74,7 @@ public:
     template< typename ThisT, typename ContextT >
     struct result< ThisT(ContextT) >
     {
-        using context_type = typename remove_cv< typename remove_reference< ContextT >::type >::type;
+        using context_type = typename std::remove_cv< typename std::remove_reference< ContextT >::type >::type;
         using type = typename phoenix::evaluator::impl<
             typename LeftT::proto_base_expr&,
             context_type,
@@ -330,8 +328,8 @@ public:
         using env_type = phoenix::vector3<
             subactor_type*,
             typename fusion::result_of::at_c<
-                typename remove_cv<
-                    typename remove_reference<
+                typename std::remove_cv<
+                    typename std::remove_reference<
                         typename phoenix::result_of::env< ContextT const& >::type
                     >::type
                 >::type::args_type,
@@ -371,8 +369,8 @@ public:
         using env_type = phoenix::vector3<
             const subactor_type*,
             typename fusion::result_of::at_c<
-                typename remove_cv<
-                    typename remove_reference<
+                typename std::remove_cv<
+                    typename std::remove_reference<
                         typename phoenix::result_of::env< ContextT const& >::type
                     >::type
                 >::type::args_type,
@@ -534,13 +532,13 @@ namespace result_of {
 
 template< typename SubactorT, typename CharT >
 struct is_nullary< custom_terminal< boost::log::expressions::max_size_decorator_terminal< SubactorT, CharT > > > :
-    public mpl::false_
+    public std::false_type
 {
 };
 
 template< typename LeftT, typename SubactorT, typename CharT >
 struct is_nullary< custom_terminal< boost::log::expressions::aux::max_size_decorator_output_terminal< LeftT, SubactorT, CharT > > > :
-    public mpl::false_
+    public std::false_type
 {
 };
 

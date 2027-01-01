@@ -16,12 +16,10 @@
 #define BOOST_LOG_UTILITY_MANIPULATORS_RANGE_HPP_INCLUDED_
 
 #include <cstddef>
+#include <type_traits>
 #include <boost/range/begin.hpp>
 #include <boost/range/end.hpp>
 #include <boost/range/const_iterator.hpp>
-#include <boost/core/enable_if.hpp>
-#include <boost/type_traits/is_scalar.hpp>
-#include <boost/type_traits/conditional.hpp>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/detail/is_ostream.hpp>
 #include <boost/log/detail/header.hpp>
@@ -41,8 +39,8 @@ template< typename RangeT, typename DelimiterT >
 class range_manipulator
 {
 private:
-    using stored_delimiter_type = typename conditional<
-        is_scalar< DelimiterT >::value,
+    using stored_delimiter_type = typename std::conditional<
+        std::is_scalar< DelimiterT >::value,
         DelimiterT,
         DelimiterT const&
     >::type;
@@ -113,7 +111,7 @@ public:
  * Stream output operator for \c range_manipulator. Outputs every element of the range, separated with a delimiter, if one was specified on manipulator construction.
  */
 template< typename StreamT, typename RangeT, typename DelimiterT >
-inline typename boost::enable_if_c< log::aux::is_ostream< StreamT >::value, StreamT& >::type operator<< (StreamT& strm, range_manipulator< RangeT, DelimiterT > const& manip)
+inline typename std::enable_if< log::aux::is_ostream< StreamT >::value, StreamT& >::type operator<< (StreamT& strm, range_manipulator< RangeT, DelimiterT > const& manip)
 {
     if (BOOST_LIKELY(strm.good()))
         manip.output(strm);
@@ -131,8 +129,8 @@ inline typename boost::enable_if_c< log::aux::is_ostream< StreamT >::value, Stre
  * \note Both \a range and \a delimiter objects must outlive the created manipulator object.
  */
 template< typename RangeT, typename DelimiterT >
-inline typename boost::enable_if_c<
-    is_scalar< DelimiterT >::value,
+inline typename std::enable_if<
+    std::is_scalar< DelimiterT >::value,
     range_manipulator< RangeT, DelimiterT >
 >::type range_manip(RangeT const& range, DelimiterT delimiter) noexcept
 {
@@ -149,8 +147,8 @@ inline typename boost::enable_if_c<
  * \note Both \a range and \a delimiter objects must outlive the created manipulator object.
  */
 template< typename RangeT, typename DelimiterT >
-inline typename boost::disable_if_c<
-    is_scalar< DelimiterT >::value,
+inline typename std::enable_if<
+    !std::is_scalar< DelimiterT >::value,
     range_manipulator< RangeT, DelimiterT >
 >::type range_manip(RangeT const& range, DelimiterT const& delimiter) noexcept
 {

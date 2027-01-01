@@ -65,13 +65,11 @@ BOOST_LOG_CLOSE_NAMESPACE // namespace log
 
 #elif defined(BOOST_THREAD_PLATFORM_PTHREAD)
 
+#include <pthread.h>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
-#include <pthread.h>
-#include <boost/type_traits/conditional.hpp>
-#include <boost/type_traits/is_integral.hpp>
-#include <boost/type_traits/is_signed.hpp>
+#include <type_traits>
 #include <boost/log/detail/header.hpp>
 
 namespace boost {
@@ -83,7 +81,7 @@ namespace aux {
 namespace {
 
 //! Some portability magic to detect how to store the TLS key
-template< typename KeyT, bool IsStoreableV = sizeof(KeyT) <= sizeof(void*), bool IsIntegralV = boost::is_integral< KeyT >::value >
+template< typename KeyT, bool IsStoreableV = sizeof(KeyT) <= sizeof(void*), bool IsIntegralV = std::is_integral< KeyT >::value >
 struct pthread_key_traits
 {
     using pthread_key_type = KeyT;
@@ -128,14 +126,14 @@ struct pthread_key_traits< KeyT, true, true >
     using pthread_key_type = KeyT;
 
 #if defined(BOOST_HAS_INTPTR_T)
-    using intptr_type = typename boost::conditional<
-        boost::is_signed< pthread_key_type >::value,
+    using intptr_type = typename std::conditional<
+        std::is_signed< pthread_key_type >::value,
         std::intptr_t,
         std::uintptr_t
     >::type;
 #else
-    using intptr_type = typename boost::conditional<
-        boost::is_signed< pthread_key_type >::value,
+    using intptr_type = typename std::conditional<
+        std::is_signed< pthread_key_type >::value,
         std::ptrdiff_t,
         std::size_t
     >::type;

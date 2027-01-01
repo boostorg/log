@@ -17,12 +17,9 @@
 #ifndef BOOST_LOG_SOURCES_THREADING_MODELS_HPP_INCLUDED_
 #define BOOST_LOG_SOURCES_THREADING_MODELS_HPP_INCLUDED_
 
-#include <boost/type_traits/has_nothrow_constructor.hpp>
+#include <type_traits>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/detail/locks.hpp> // is_mutex_type
-#if !defined(BOOST_LOG_NO_THREADS)
-#include <boost/type_traits/integral_constant.hpp>
-#endif
 #include <boost/log/detail/header.hpp>
 
 #ifdef BOOST_HAS_PRAGMA_ONCE
@@ -72,10 +69,10 @@ inline void swap(single_thread_model&, single_thread_model&) noexcept
 template< typename MutexT >
 struct multi_thread_model
 {
-    multi_thread_model() noexcept(boost::has_nothrow_constructor< MutexT >::value) {}
-    multi_thread_model(multi_thread_model const&) noexcept(boost::has_nothrow_constructor< MutexT >::value) {}
+    multi_thread_model() noexcept(std::is_nothrow_default_constructible< MutexT >::value) {}
+    multi_thread_model(multi_thread_model const&) noexcept(std::is_nothrow_default_constructible< MutexT >::value) {}
     multi_thread_model& operator= (multi_thread_model const&) noexcept { return *this; }
-    multi_thread_model(multi_thread_model&&) noexcept(boost::has_nothrow_constructor< MutexT >::value) {}
+    multi_thread_model(multi_thread_model&&) noexcept(std::is_nothrow_default_constructible< MutexT >::value) {}
     multi_thread_model& operator= (multi_thread_model&&) noexcept { return *this; }
 
     void lock_shared() const { m_mutex.lock_shared(); }
@@ -119,12 +116,12 @@ BOOST_LOG_CLOSE_NAMESPACE // namespace log
 #if !defined(BOOST_LOG_NO_THREADS) && !defined(BOOST_LOG_DOXYGEN_PASS)
 
 template< >
-struct is_mutex_type< boost::log::sources::single_thread_model > : boost::true_type
+struct is_mutex_type< boost::log::sources::single_thread_model > : std::true_type
 {
 };
 
 template< typename T >
-struct is_mutex_type< boost::log::sources::multi_thread_model< T > > : boost::true_type
+struct is_mutex_type< boost::log::sources::multi_thread_model< T > > : std::true_type
 {
 };
 

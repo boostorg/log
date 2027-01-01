@@ -21,9 +21,8 @@
 
 #include <cstddef>
 #include <utility>
+#include <type_traits>
 #include <boost/log/detail/config.hpp>
-#include <boost/type_traits/remove_cv.hpp>
-#include <boost/type_traits/remove_reference.hpp>
 #include <boost/log/detail/header.hpp>
 
 #ifdef BOOST_HAS_PRAGMA_ONCE
@@ -137,7 +136,7 @@ public:
 
     template< typename FunT >
     light_function(FunT&& fun) :
-        m_impl(new impl< typename remove_cv< typename remove_reference< FunT >::type >::type >(std::forward< FunT >(fun)))
+        m_impl(new impl< typename std::remove_cv< typename std::remove_reference< FunT >::type >::type >(std::forward< FunT >(fun)))
     {
     }
 
@@ -290,7 +289,7 @@ public:
 
     template< typename FunT >
     light_function(FunT&& fun) :
-        m_impl(new impl< typename remove_cv< typename remove_reference< FunT >::type >::type >(std::forward< FunT >(fun)))
+        m_impl(new impl< typename std::remove_cv< typename std::remove_reference< FunT >::type >::type >(std::forward< FunT >(fun)))
     {
     }
 

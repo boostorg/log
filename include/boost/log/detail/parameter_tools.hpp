@@ -16,10 +16,9 @@
 #ifndef BOOST_LOG_DETAIL_PARAMETER_TOOLS_HPP_INCLUDED_
 #define BOOST_LOG_DETAIL_PARAMETER_TOOLS_HPP_INCLUDED_
 
+#include <type_traits>
 #include <boost/mpl/or.hpp>
-#include <boost/core/enable_if.hpp>
 #include <boost/parameter/keyword.hpp>
-#include <boost/type_traits/is_base_of.hpp>
 #include <boost/preprocessor/control/if.hpp>
 #include <boost/preprocessor/comparison/equal.hpp>
 #include <boost/preprocessor/repetition/enum_params.hpp>
@@ -106,7 +105,7 @@ struct make_arg_list< ArgT0 >
 };
 
 template< typename T, typename R >
-using enable_if_named_parameters = boost::enable_if_c< boost::mpl::or_< boost::is_base_of< boost::parameter::aux::tagged_argument_base, T >, boost::is_base_of< empty_arg_list, T > >::value, R >;
+using enable_if_named_parameters = std::enable_if< boost::mpl::or_< std::is_base_of< boost::parameter::aux::tagged_argument_base, T >, std::is_base_of< empty_arg_list, T > >::value, R >;
 
 
 } // namespace aux

@@ -16,6 +16,7 @@
 #define BOOST_LOG_EXPRESSIONS_FORMATTERS_DATE_TIME_HPP_INCLUDED_
 
 #include <string>
+#include <type_traits>
 #include <boost/phoenix/core/actor.hpp>
 #include <boost/phoenix/core/terminal_fwd.hpp>
 #include <boost/phoenix/core/is_nullary.hpp>
@@ -324,7 +325,7 @@ namespace result_of {
 
 template< typename T, typename FallbackPolicyT, typename CharT >
 struct is_nullary< custom_terminal< boost::log::expressions::format_date_time_terminal< T, FallbackPolicyT, CharT > > > :
-    public mpl::false_
+    public std::false_type
 {
 };
 

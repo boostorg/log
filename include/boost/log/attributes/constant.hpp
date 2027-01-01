@@ -16,8 +16,7 @@
 #define BOOST_LOG_ATTRIBUTES_CONSTANT_HPP_INCLUDED_
 
 #include <utility>
-#include <boost/type_traits/remove_reference.hpp>
-#include <boost/type_traits/is_nothrow_move_constructible.hpp>
+#include <type_traits>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/detail/embedded_string_type.hpp>
 #include <boost/log/attributes/attribute.hpp>
@@ -66,7 +65,7 @@ protected:
         /*!
          * Constructor with the stored value initialization
          */
-        explicit impl(value_type&& value) noexcept(boost::is_nothrow_move_constructible< value_type >::value) :
+        explicit impl(value_type&& value) noexcept(std::is_nothrow_move_constructible< value_type >::value) :
             base_type(std::move(value))
         {
         }
@@ -104,12 +103,12 @@ public:
 template< typename T >
 inline constant<
     typename boost::log::aux::make_embedded_string_type<
-        typename remove_reference< T >::type
+        typename std::remove_reference< T >::type
     >::type
 > make_constant(T&& val)
 {
     using value_type = typename boost::log::aux::make_embedded_string_type<
-        typename remove_reference< T >::type
+        typename std::remove_reference< T >::type
     >::type;
     return constant< value_type >(std::forward< T >(val));
 }

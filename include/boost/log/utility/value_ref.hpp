@@ -17,9 +17,8 @@
 
 #include <cstddef>
 #include <iosfwd>
+#include <type_traits>
 #include <boost/assert.hpp>
-#include <boost/mpl/if.hpp>
-#include <boost/mpl/eval_if.hpp>
 #include <boost/mpl/is_sequence.hpp>
 #include <boost/mpl/front.hpp>
 #include <boost/mpl/size.hpp>
@@ -31,7 +30,6 @@
 #include <boost/mpl/index_of.hpp>
 #include <boost/core/addressof.hpp>
 #include <boost/optional/optional_fwd.hpp>
-#include <boost/type_traits/is_void.hpp>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/detail/parameter_tools.hpp>
 #include <boost/log/detail/value_ref_visitation.hpp>
@@ -136,7 +134,7 @@ public:
 
     //! Returns a pointer to the referred value
     template< typename U >
-    typename boost::enable_if_c< compatibility_traits::is_compatible< value_type, U >::value, const U* >::type get_ptr() const noexcept
+    typename std::enable_if< compatibility_traits::is_compatible< value_type, U >::value, const U* >::type get_ptr() const noexcept
     {
         return m_ptr;
     }
@@ -157,7 +155,7 @@ public:
 
     //! Returns a reference to the value
     template< typename U >
-    typename boost::enable_if_c< compatibility_traits::is_compatible< value_type, U >::value, U const& >::type get() const noexcept
+    typename std::enable_if< compatibility_traits::is_compatible< value_type, U >::value, U const& >::type get() const noexcept
     {
         BOOST_ASSERT(m_ptr != nullptr);
         return *m_ptr;
@@ -194,7 +192,7 @@ public:
 
     //! Applies a visitor function object to the referred value
     template< typename VisitorT >
-    typename boost::enable_if_c< is_void< typename VisitorT::result_type >::value, bool >::type apply_visitor_optional(VisitorT visitor) const
+    typename std::enable_if< std::is_void< typename VisitorT::result_type >::value, bool >::type apply_visitor_optional(VisitorT visitor) const
     {
         if (m_ptr)
         {
@@ -207,7 +205,7 @@ public:
 
     //! Applies a visitor function object to the referred value
     template< typename VisitorT >
-    typename boost::disable_if_c< is_void< typename VisitorT::result_type >::value, optional< typename VisitorT::result_type > >::type apply_visitor_optional(VisitorT visitor) const
+    typename std::enable_if< !std::is_void< typename VisitorT::result_type >::value, optional< typename VisitorT::result_type > >::type apply_visitor_optional(VisitorT visitor) const
     {
         using result_type = optional< typename VisitorT::result_type >;
         if (m_ptr)
@@ -290,7 +288,7 @@ public:
 
     //! Returns a pointer to the referred value
     template< typename U >
-    typename boost::enable_if_c< compatibility_traits::is_compatible< value_type, U >::value, const U* >::type get_ptr() const noexcept
+    typename std::enable_if< compatibility_traits::is_compatible< value_type, U >::value, const U* >::type get_ptr() const noexcept
     {
         if (m_type_idx == static_cast< unsigned int >(mpl::index_of< value_type, U >::type::value))
             return static_cast< const U* >(m_ptr);
@@ -300,7 +298,7 @@ public:
 
     //! Returns a reference to the value
     template< typename U >
-    typename boost::enable_if_c< compatibility_traits::is_compatible< value_type, U >::value, U const& >::type get() const noexcept
+    typename std::enable_if< compatibility_traits::is_compatible< value_type, U >::value, U const& >::type get() const noexcept
     {
         const U* const p = get_ptr< U >();
         BOOST_ASSERT(p != nullptr);
@@ -334,7 +332,7 @@ public:
 
     //! Applies a visitor function object to the referred value
     template< typename VisitorT >
-    typename boost::enable_if_c< is_void< typename VisitorT::result_type >::value, bool >::type apply_visitor_optional(VisitorT visitor) const
+    typename std::enable_if< std::is_void< typename VisitorT::result_type >::value, bool >::type apply_visitor_optional(VisitorT visitor) const
     {
         if (m_ptr)
         {
@@ -347,7 +345,7 @@ public:
 
     //! Applies a visitor function object to the referred value
     template< typename VisitorT >
-    typename boost::disable_if_c< is_void< typename VisitorT::result_type >::value, optional< typename VisitorT::result_type > >::type apply_visitor_optional(VisitorT visitor) const
+    typename std::enable_if< !std::is_void< typename VisitorT::result_type >::value, optional< typename VisitorT::result_type > >::type apply_visitor_optional(VisitorT visitor) const
     {
         using result_type = optional< typename VisitorT::result_type >;
         if (m_ptr)
@@ -388,14 +386,14 @@ private:
 template< typename T, typename TagT >
 struct value_ref_base
 {
-    using value_type = typename mpl::eval_if<
-        mpl::and_< mpl::is_sequence< T >, mpl::equal_to< mpl::size< T >, mpl::int_< 1 > > >,
+    using value_type = typename std::conditional<
+        mpl::and_< mpl::is_sequence< T >, mpl::equal_to< mpl::size< T >, mpl::int_< 1 > > >::value,
         mpl::front< T >,
         mpl::identity< T >
-    >::type;
+    >::type::type;
 
-    using type = typename mpl::if_<
-        mpl::is_sequence< value_type >,
+    using type = typename std::conditional<
+        mpl::is_sequence< value_type >::value,
         variant_ref< value_type, TagT >,
         singular_ref< value_type, TagT >
     >::type;
@@ -457,7 +455,7 @@ public:
 #ifndef BOOST_LOG_DOXYGEN_PASS
 // MSVC-8 can't handle SFINAE in this case properly and often wrongly disables this constructor
 #if !defined(BOOST_MSVC) || BOOST_MSVC >= 1500
-        , typename boost::enable_if_c< compatibility_traits::template is_compatible< value_type, U >::value, boost::log::aux::sfinae_dummy >::type = boost::log::aux::sfinae_dummy()
+        , typename std::enable_if< compatibility_traits::template is_compatible< value_type, U >::value, boost::log::aux::sfinae_dummy >::type = boost::log::aux::sfinae_dummy()
 #endif
 #endif
     ) noexcept :

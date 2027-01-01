@@ -17,9 +17,9 @@
 
 #include <cstdint>
 #include <utility>
+#include <type_traits>
 #include <boost/core/invoke_swap.hpp>
 #include <boost/smart_ptr/intrusive_ptr.hpp>
-#include <boost/type_traits/is_nothrow_move_constructible.hpp>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/detail/locks.hpp>
 #include <boost/log/detail/default_attribute_names.hpp>
@@ -212,9 +212,9 @@ public:
     /*!
      * Move constructor
      */
-    basic_severity_logger(basic_severity_logger&& that) noexcept(boost::is_nothrow_move_constructible< base_type >::value &&
-                                                                                      boost::is_nothrow_move_constructible< severity_level >::value &&
-                                                                                      boost::is_nothrow_move_constructible< severity_attribute >::value) :
+    basic_severity_logger(basic_severity_logger&& that) noexcept(std::is_nothrow_move_constructible< base_type >::value &&
+                                                                 std::is_nothrow_move_constructible< severity_level >::value &&
+                                                                 std::is_nothrow_move_constructible< severity_attribute >::value) :
         base_type(std::move(static_cast< base_type& >(that))),
         m_default_severity(std::move(that.m_default_severity)),
         m_severity_attr(std::move(that.m_severity_attr))

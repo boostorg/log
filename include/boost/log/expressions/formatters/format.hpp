@@ -16,7 +16,7 @@
 #define BOOST_LOG_EXPRESSIONS_FORMATTERS_FORMAT_HPP_INCLUDED_
 
 #include <string>
-#include <boost/mpl/bool.hpp>
+#include <type_traits>
 #include <boost/phoenix/core/actor.hpp>
 #include <boost/phoenix/core/terminal_fwd.hpp>
 #include <boost/phoenix/core/is_nullary.hpp>
@@ -111,7 +111,7 @@ namespace result_of {
 
 template< typename CharT >
 struct is_nullary< custom_terminal< boost::log::expressions::format_terminal< CharT > > > :
-    public mpl::false_
+    public std::false_type
 {
 };
 

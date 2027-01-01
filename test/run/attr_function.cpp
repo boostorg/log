@@ -16,7 +16,6 @@
 
 #include <string>
 #include <boost/mpl/vector.hpp>
-#include <boost/utility/result_of.hpp>
 #include <boost/test/unit_test.hpp>
 #include <boost/log/attributes/function.hpp>
 #include <boost/log/utility/type_dispatch/static_type_dispatcher.hpp>
@@ -108,31 +107,24 @@ BOOST_AUTO_TEST_CASE(calling)
     unsigned int call_count = 0;
     my_dispatcher disp;
 
-    logging::attribute attr1 =
-#ifndef BOOST_NO_RESULT_OF
-        attrs::make_function(&get_attr_value);
-#else
-        attrs::make_function< int >(&get_attr_value);
-#endif
-
-    logging::attribute attr2 =
-#ifndef BOOST_NO_RESULT_OF
-        attrs::make_function(attr_value_generator(call_count));
-#else
-        attrs::make_function< std::string >(attr_value_generator(call_count));
-#endif
+    logging::attribute attr1 = attrs::make_function(&get_attr_value);
+    logging::attribute attr2 = attrs::make_function< int >(&get_attr_value); // explicitly specify return type
+    logging::attribute attr3 = attrs::make_function(attr_value_generator(call_count));
 
     logging::attribute_value p1(attr1.get_value());
     logging::attribute_value p2(attr2.get_value());
+    logging::attribute_value p3(attr3.get_value());
     BOOST_CHECK_EQUAL(call_count, 1u);
-    logging::attribute_value p3(attr2.get_value());
+    logging::attribute_value p4(attr3.get_value());
     BOOST_CHECK_EQUAL(call_count, 2u);
 
     disp.set_expected(10);
     BOOST_CHECK(p1.dispatch(disp));
     BOOST_CHECK(p1.dispatch(disp)); // check that the contained value doesn't change over time or upon dispatching
 
-    disp.set_expected("Hello, world!");
     BOOST_CHECK(p2.dispatch(disp));
+
+    disp.set_expected("Hello, world!");
     BOOST_CHECK(p3.dispatch(disp));
+    BOOST_CHECK(p4.dispatch(disp));
 }

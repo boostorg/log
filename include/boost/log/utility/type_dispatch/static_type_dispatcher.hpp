@@ -19,8 +19,8 @@
 #include <utility>
 #include <iterator>
 #include <algorithm>
+#include <type_traits>
 #include <boost/type_index.hpp>
-#include <boost/mpl/if.hpp>
 #include <boost/mpl/size.hpp>
 #include <boost/mpl/begin.hpp>
 #include <boost/mpl/end.hpp>
@@ -269,8 +269,8 @@ public:
 template< typename T >
 class static_type_dispatcher
 #ifndef BOOST_LOG_DOXYGEN_PASS
-    : public mpl::if_<
-        mpl::is_sequence< T >,
+    : public std::conditional<
+        mpl::is_sequence< T >::value,
         boost::log::aux::type_sequence_dispatcher< T >,
         boost::log::aux::single_type_dispatcher< T >
     >::type
@@ -278,8 +278,8 @@ class static_type_dispatcher
 {
 private:
     //! Base type
-    using base_type = typename mpl::if_<
-        mpl::is_sequence< T >,
+    using base_type = typename std::conditional<
+        mpl::is_sequence< T >::value,
         boost::log::aux::type_sequence_dispatcher< T >,
         boost::log::aux::single_type_dispatcher< T >
     >::type;

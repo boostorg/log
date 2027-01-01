@@ -17,7 +17,6 @@
 #define BOOST_LOG_DETAIL_SFINAE_TOOLS_HPP_INCLUDED_
 
 #include <boost/log/detail/config.hpp>
-#include <boost/core/enable_if.hpp>
 #include <boost/log/detail/header.hpp>
 
 #ifdef BOOST_HAS_PRAGMA_ONCE
