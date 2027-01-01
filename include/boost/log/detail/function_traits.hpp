@@ -52,12 +52,7 @@ struct no_type
 };
 
 template< typename FunT, int ArityV = FunT::arity >
-struct checker
-{
-};
-
-template< typename FunT >
-yes_type has_arity_impl(FunT const&, checker< FunT >*);
+yes_type has_arity_impl(FunT const&, int);
 template< typename FunT >
 no_type has_arity_impl(FunT const&, ...);
 
@@ -67,11 +62,14 @@ no_type has_arity_impl(FunT const&, ...);
 template< typename FunT >
 struct has_arity
 {
-    static FunT const& get_FunT();
-
-    enum value_t { value = (sizeof(has_arity_no_adl::has_arity_impl(get_FunT(), 0)) == sizeof(has_arity_no_adl::yes_type)) };
+    static constexpr bool value = sizeof(has_arity_no_adl::has_arity_impl(std::declval< FunT const& >(), 0)) == sizeof(has_arity_no_adl::yes_type);
     using type = std::integral_constant< bool, value >;
 };
+
+#if defined(BOOST_NO_CXX17_INLINE_VARIABLES)
+template< typename FunT >
+constexpr bool has_arity< FunT >::value;
+#endif
 
 //! The metafunction results in an unqualified type with removed reference
 template< typename T >
