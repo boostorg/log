@@ -188,8 +188,6 @@ inline attribute_value_ordering< ValueT, FunT > make_attr_ordering(attribute_nam
     return ordering_t(name, fun);
 }
 
-#if !defined(BOOST_LOG_NO_FUNCTION_TRAITS)
-
 namespace aux {
 
 //! An ordering predicate constructor that uses SFINAE to disable invalid instantiations
@@ -216,8 +214,6 @@ inline typename aux::make_attr_ordering_type< FunT >::type make_attr_ordering(at
     using ordering_t = typename aux::make_attr_ordering_type< FunT >::type;
     return ordering_t(name, fun);
 }
-
-#endif // BOOST_LOG_NO_FUNCTION_TRAITS
 
 BOOST_LOG_CLOSE_NAMESPACE // namespace log
 

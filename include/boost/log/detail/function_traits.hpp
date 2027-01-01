@@ -18,19 +18,12 @@
 
 #include <type_traits>
 #include <boost/mpl/has_xxx.hpp>
-#include <boost/log/detail/config.hpp>
-
-#if defined(BOOST_NO_SFINAE) || defined(BOOST_MPL_CFG_NO_HAS_XXX)
-#   if !defined(BOOST_LOG_NO_FUNCTION_TRAITS)
-#      define BOOST_LOG_NO_FUNCTION_TRAITS
-#   endif
-#else
-
 #include <boost/mpl/front.hpp>
 #include <boost/mpl/pop_front.hpp>
 #include <boost/function_types/function_arity.hpp>
 #include <boost/function_types/parameter_types.hpp>
 #include <boost/function_types/is_nonmember_callable_builtin.hpp>
+#include <boost/log/detail/config.hpp>
 #include <boost/log/detail/header.hpp>
 
 #ifdef BOOST_HAS_PRAGMA_ONCE
@@ -226,7 +219,5 @@ BOOST_LOG_CLOSE_NAMESPACE // namespace log
 } // namespace boost
 
 #include <boost/log/detail/footer.hpp>
-
-#endif // defined(BOOST_NO_SFINAE) || defined(BOOST_MPL_CFG_NO_HAS_XXX)
 
 #endif // BOOST_LOG_DETAIL_FUNCTION_TRAITS_HPP_INCLUDED_
