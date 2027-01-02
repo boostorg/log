@@ -47,6 +47,7 @@ template< typename T >
 class counter :
     public attribute
 {
+    // Note: We use is_integral from Boost.TypeTraits to support (u)int128_type
     static_assert(is_integral< T >::value, "Boost.Log: Only integral types are supported by the counter attribute");
 
 public:

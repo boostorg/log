@@ -38,6 +38,7 @@ struct in_range_fun
     template< typename T, typename U >
     bool operator() (T const& value, std::pair< U, U > const& rng) const
     {
+        // Note: We want to use is_integral from Boost.TypeTraits here to support (u)int128_type in integral conversions
         return op(value, rng, std::integral_constant< bool, is_integral< T >::value && is_integral< U >::value >());
     }
 

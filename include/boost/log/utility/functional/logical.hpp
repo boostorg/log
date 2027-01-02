@@ -15,7 +15,8 @@
  * may have different types, in which case the comparison is performed without type conversion.
  *
  * \note In case if arguments are integral, the conversion is performed according to the standard C++ rules
- *       in order to avoid warnings from the compiler.
+ *       in order to avoid warnings from the compiler. We use `is_integral` from Boost.TypeTraits to detect
+ *       `(u)int128_type` as integers for this purpose.
  */
 
 #ifndef BOOST_LOG_UTILITY_FUNCTIONAL_LOGICAL_HPP_INCLUDED_
