@@ -23,8 +23,6 @@
 #include <boost/mpl/front.hpp>
 #include <boost/mpl/size.hpp>
 #include <boost/mpl/int.hpp>
-#include <boost/mpl/and.hpp>
-#include <boost/mpl/identity.hpp>
 #include <boost/mpl/equal_to.hpp>
 #include <boost/mpl/contains.hpp>
 #include <boost/mpl/index_of.hpp>
@@ -32,6 +30,8 @@
 #include <boost/optional/optional_fwd.hpp>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/detail/parameter_tools.hpp>
+#include <boost/log/detail/type_traits/conjunction.hpp>
+#include <boost/log/detail/type_traits/type_identity.hpp>
 #include <boost/log/detail/value_ref_visitation.hpp>
 #include <boost/log/detail/sfinae_tools.hpp>
 #include <boost/log/utility/formatting_ostream_fwd.hpp>
@@ -387,9 +387,9 @@ template< typename T, typename TagT >
 struct value_ref_base
 {
     using value_type = typename std::conditional<
-        mpl::and_< mpl::is_sequence< T >, mpl::equal_to< mpl::size< T >, mpl::int_< 1 > > >::value,
+        aux::conjunction< mpl::is_sequence< T >, mpl::equal_to< mpl::size< T >, mpl::int_< 1 > > >::value,
         mpl::front< T >,
-        mpl::identity< T >
+        aux::type_identity< T >
     >::type::type;
 
     using type = typename std::conditional<

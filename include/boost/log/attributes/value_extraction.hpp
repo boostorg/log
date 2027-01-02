@@ -18,12 +18,12 @@
 
 #include <type_traits>
 #include <boost/mpl/vector.hpp>
-#include <boost/mpl/and.hpp>
-#include <boost/mpl/identity.hpp>
 #include <boost/mpl/is_sequence.hpp>
 #include <boost/mpl/contains.hpp>
 #include <boost/mpl/push_back.hpp>
 #include <boost/log/detail/config.hpp>
+#include <boost/log/detail/type_traits/conjunction.hpp>
+#include <boost/log/detail/type_traits/type_identity.hpp>
 #include <boost/log/exceptions.hpp>
 #include <boost/log/core/record.hpp>
 #include <boost/log/attributes/attribute_name.hpp>
@@ -59,12 +59,12 @@ namespace result_of {
 template< typename T, typename DefaultT, typename TagT >
 struct extract_or_default
 {
-    // mpl::and_ is used instead of a plain nested conditional because mpl::contains and
-    // mpl::push_back are not defined for non-sequence T, and mpl::and_ short-circuits
-    // (mpl::eval_if was lazy in the same way).
+    // aux::conjunction is used instead of a plain nested conditional because mpl::contains and
+    // mpl::push_back are not defined for non-sequence T; like mpl::and_ before it, conjunction
+    // short-circuits and never instantiates the operands following the first false one.
     using extracted_type = typename std::conditional<
-        mpl::and_< mpl::is_sequence< T >, mpl::contains< T, DefaultT > >::value,
-        mpl::identity< T >,
+        aux::conjunction< mpl::is_sequence< T >, mpl::contains< T, DefaultT > >::value,
+        aux::type_identity< T >,
         typename std::conditional<
             mpl::is_sequence< T >::value,
             mpl::push_back< T, DefaultT >,

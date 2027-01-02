@@ -17,7 +17,6 @@
 #define BOOST_LOG_DETAIL_PARAMETER_TOOLS_HPP_INCLUDED_
 
 #include <type_traits>
-#include <boost/mpl/or.hpp>
 #include <boost/parameter/keyword.hpp>
 #include <boost/preprocessor/control/if.hpp>
 #include <boost/preprocessor/comparison/equal.hpp>
@@ -29,6 +28,7 @@
 #include <boost/preprocessor/tuple/elem.hpp>
 #include <boost/log/detail/config.hpp>
 #include <boost/log/detail/sfinae_tools.hpp>
+#include <boost/log/detail/type_traits/disjunction.hpp>
 #include <boost/log/detail/header.hpp>
 
 #ifdef BOOST_HAS_PRAGMA_ONCE
@@ -105,7 +105,7 @@ struct make_arg_list< ArgT0 >
 };
 
 template< typename T, typename R >
-using enable_if_named_parameters = std::enable_if< boost::mpl::or_< std::is_base_of< boost::parameter::aux::tagged_argument_base, T >, std::is_base_of< empty_arg_list, T > >::value, R >;
+using enable_if_named_parameters = std::enable_if< aux::disjunction< std::is_base_of< boost::parameter::aux::tagged_argument_base, T >, std::is_base_of< empty_arg_list, T > >::value, R >;
 
 
 } // namespace aux
